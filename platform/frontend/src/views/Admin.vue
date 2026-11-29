@@ -1826,30 +1826,30 @@
       <transition name="fade">
         <div v-if="showCreateTrackModal" class="modal-overlay" @click.self="showCreateTrackModal = false">
           <div class="modal">
-            <h3 class="modal-title">Create Track</h3>
+            <h3 class="modal-title">{{ t('admin.createTrackTitle') }}</h3>
             <div class="form-group">
-              <label>Name</label>
-              <input aria-label="Name" v-model="trackForm.name" type="text" class="form-input" placeholder="e.g. Network Security" />
+              <label>{{ t('instructor.name') }}</label>
+              <input :aria-label="t('instructor.name')" v-model="trackForm.name" type="text" class="form-input" :placeholder="t('admin.trackNameExample')" />
             </div>
             <div class="form-group">
-              <label>Slug</label>
-              <input aria-label="Slug" v-model="trackForm.slug" type="text" class="form-input" placeholder="e.g. network-security" />
+              <label>{{ t('admin.slug') }}</label>
+              <input :aria-label="t('admin.slug')" v-model="trackForm.slug" type="text" class="form-input" :placeholder="t('admin.trackSlugExample')" />
             </div>
             <div class="form-group">
-              <label>Description</label>
-              <input aria-label="Description" v-model="trackForm.description" type="text" class="form-input" placeholder="Optional description" />
+              <label>{{ t('instructor.description') }}</label>
+              <input :aria-label="t('instructor.description')" v-model="trackForm.description" type="text" class="form-input" :placeholder="t('admin.optionalDescription')" />
             </div>
             <div class="form-group">
-              <label>Icon (emoji or class)</label>
-              <input aria-label="Icon (emoji or class)" v-model="trackForm.icon" type="text" class="form-input" placeholder="e.g. shield" />
+              <label>{{ t('admin.iconHint') }}</label>
+              <input :aria-label="t('admin.iconHint')" v-model="trackForm.icon" type="text" class="form-input" :placeholder="t('admin.iconExample')" />
             </div>
             <div class="form-group">
-              <label>Color</label>
-              <input aria-label="Color" v-model="trackForm.color" type="color" class="color-input" />
+              <label>{{ t('admin.color') }}</label>
+              <input :aria-label="t('admin.color')" v-model="trackForm.color" type="color" class="color-input" />
             </div>
             <div class="modal-actions">
-              <button @click="showCreateTrackModal = false" class="btn btn--secondary">Cancel</button>
-              <button @click="createTrack" class="btn btn--success">Create</button>
+              <button @click="showCreateTrackModal = false" class="btn btn--secondary">{{ t('admin.cancel') }}</button>
+              <button @click="createTrack" class="btn btn--success">{{ t('instructor.create') }}</button>
             </div>
           </div>
         </div>
@@ -1859,30 +1859,30 @@
       <transition name="fade">
         <div v-if="showEditTrackModal" class="modal-overlay" @click.self="showEditTrackModal = false">
           <div class="modal">
-            <h3 class="modal-title">Edit Track</h3>
+            <h3 class="modal-title">{{ t('admin.editTrack') }}</h3>
             <div class="form-group">
-              <label>Name</label>
-              <input aria-label="Name" v-model="trackForm.name" type="text" class="form-input" />
+              <label>{{ t('instructor.name') }}</label>
+              <input :aria-label="t('instructor.name')" v-model="trackForm.name" type="text" class="form-input" />
             </div>
             <div class="form-group">
-              <label>Description</label>
-              <input aria-label="Description" v-model="trackForm.description" type="text" class="form-input" />
+              <label>{{ t('instructor.description') }}</label>
+              <input :aria-label="t('instructor.description')" v-model="trackForm.description" type="text" class="form-input" />
             </div>
             <div class="form-group">
-              <label>Icon</label>
-              <input aria-label="Icon" v-model="trackForm.icon" type="text" class="form-input" />
+              <label>{{ t('admin.icon') }}</label>
+              <input :aria-label="t('admin.icon')" v-model="trackForm.icon" type="text" class="form-input" />
             </div>
             <div class="form-group">
-              <label>Color</label>
-              <input aria-label="Color" v-model="trackForm.color" type="color" class="color-input" />
+              <label>{{ t('admin.color') }}</label>
+              <input :aria-label="t('admin.color')" v-model="trackForm.color" type="color" class="color-input" />
             </div>
             <label class="checkbox-label">
               <input type="checkbox" v-model="trackForm.is_active" />
-              <span>Active</span>
+              <span>{{ t('profile.active') }}</span>
             </label>
             <div class="modal-actions">
-              <button @click="showEditTrackModal = false" class="btn btn--secondary">Cancel</button>
-              <button @click="updateTrack" class="btn btn--success">Save</button>
+              <button @click="showEditTrackModal = false" class="btn btn--secondary">{{ t('admin.cancel') }}</button>
+              <button @click="updateTrack" class="btn btn--success">{{ t('instructor.save') }}</button>
             </div>
           </div>
         </div>
@@ -1892,18 +1892,18 @@
       <transition name="fade">
         <div v-if="showCreateLevelModal" class="modal-overlay" @click.self="showCreateLevelModal = false">
           <div class="modal">
-            <h3 class="modal-title">Add Level to {{ levelFormTrack?.name }}</h3>
+            <h3 class="modal-title">{{ t('admin.addLevelTo', { name: levelFormTrack?.name }) }}</h3>
             <div class="form-group">
-              <label>Name</label>
-              <input aria-label="Name" v-model="levelForm.name" type="text" class="form-input" placeholder="e.g. Getting Started" />
+              <label>{{ t('instructor.name') }}</label>
+              <input :aria-label="t('instructor.name')" v-model="levelForm.name" type="text" class="form-input" :placeholder="t('admin.levelNameExample')" />
             </div>
             <div class="form-group">
-              <label>Description</label>
-              <input aria-label="Description" v-model="levelForm.description" type="text" class="form-input" placeholder="Optional description" />
+              <label>{{ t('instructor.description') }}</label>
+              <input :aria-label="t('instructor.description')" v-model="levelForm.description" type="text" class="form-input" :placeholder="t('admin.optionalDescription')" />
             </div>
             <div class="modal-actions">
-              <button @click="showCreateLevelModal = false" class="btn btn--secondary">Cancel</button>
-              <button @click="createLevel" class="btn btn--success">Create</button>
+              <button @click="showCreateLevelModal = false" class="btn btn--secondary">{{ t('admin.cancel') }}</button>
+              <button @click="createLevel" class="btn btn--success">{{ t('instructor.create') }}</button>
             </div>
           </div>
         </div>
@@ -1913,18 +1913,18 @@
       <transition name="fade">
         <div v-if="showEditLevelModal" class="modal-overlay" @click.self="showEditLevelModal = false">
           <div class="modal">
-            <h3 class="modal-title">Edit Level</h3>
+            <h3 class="modal-title">{{ t('admin.editLevelTitle') }}</h3>
             <div class="form-group">
-              <label>Name</label>
-              <input aria-label="Name" v-model="levelForm.name" type="text" class="form-input" />
+              <label>{{ t('instructor.name') }}</label>
+              <input :aria-label="t('instructor.name')" v-model="levelForm.name" type="text" class="form-input" />
             </div>
             <div class="form-group">
-              <label>Description</label>
-              <input aria-label="Description" v-model="levelForm.description" type="text" class="form-input" />
+              <label>{{ t('instructor.description') }}</label>
+              <input :aria-label="t('instructor.description')" v-model="levelForm.description" type="text" class="form-input" />
             </div>
             <div class="modal-actions">
-              <button @click="showEditLevelModal = false" class="btn btn--secondary">Cancel</button>
-              <button @click="updateLevel" class="btn btn--success">Save</button>
+              <button @click="showEditLevelModal = false" class="btn btn--secondary">{{ t('admin.cancel') }}</button>
+              <button @click="updateLevel" class="btn btn--success">{{ t('instructor.save') }}</button>
             </div>
           </div>
         </div>
@@ -1934,59 +1934,59 @@
       <transition name="fade">
         <div v-if="showDiskModal" class="modal-overlay" @click.self="showDiskModal = false">
           <div class="modal modal--large">
-            <h3 class="modal-title">Disk Management</h3>
-            <p class="modal-subtitle">Docker images, build cache, and disk usage</p>
+            <h3 class="modal-title">{{ t('admin.diskManagement') }}</h3>
+            <p class="modal-subtitle">{{ t('admin.diskSubtitle') }}</p>
 
             <div v-if="diskUsageLoading" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">
-              Loading disk usage...
+              {{ t('admin.loadingDiskUsage') }}
             </div>
             <div v-else-if="diskUsage" class="disk-usage-grid">
               <div class="disk-card">
-                <div class="disk-card__label">Images</div>
+                <div class="disk-card__label">{{ t('admin.images') }}</div>
                 <div class="disk-card__value">{{ formatBytes(diskUsage.images.total_bytes) }}</div>
-                <div class="disk-card__detail">{{ diskUsage.images.count }} images &middot; {{ formatBytes(diskUsage.images.reclaimable_bytes) }} reclaimable</div>
+                <div class="disk-card__detail">{{ t('admin.diskCountReclaimable', { count: diskUsage.images.count, unit: t('admin.images'), size: formatBytes(diskUsage.images.reclaimable_bytes) }) }}</div>
               </div>
               <div class="disk-card">
-                <div class="disk-card__label">Build Cache</div>
+                <div class="disk-card__label">{{ t('admin.buildCache') }}</div>
                 <div class="disk-card__value">{{ formatBytes(diskUsage.build_cache.total_bytes) }}</div>
-                <div class="disk-card__detail">{{ diskUsage.build_cache.count }} entries &middot; {{ formatBytes(diskUsage.build_cache.reclaimable_bytes) }} reclaimable</div>
+                <div class="disk-card__detail">{{ t('admin.diskCountReclaimable', { count: diskUsage.build_cache.count, unit: t('admin.entries'), size: formatBytes(diskUsage.build_cache.reclaimable_bytes) }) }}</div>
               </div>
               <div class="disk-card">
-                <div class="disk-card__label">Containers</div>
+                <div class="disk-card__label">{{ t('admin.containers') }}</div>
                 <div class="disk-card__value">{{ formatBytes(diskUsage.containers.total_bytes) }}</div>
-                <div class="disk-card__detail">{{ diskUsage.containers.count }} containers</div>
+                <div class="disk-card__detail">{{ t('admin.diskCount', { count: diskUsage.containers.count, unit: t('admin.containers') }) }}</div>
               </div>
               <div class="disk-card">
-                <div class="disk-card__label">Volumes</div>
+                <div class="disk-card__label">{{ t('admin.volumes') }}</div>
                 <div class="disk-card__value">{{ formatBytes(diskUsage.volumes.total_bytes) }}</div>
-                <div class="disk-card__detail">{{ diskUsage.volumes.count }} volumes &middot; {{ formatBytes(diskUsage.volumes.reclaimable_bytes) }} reclaimable</div>
+                <div class="disk-card__detail">{{ t('admin.diskCountReclaimable', { count: diskUsage.volumes.count, unit: t('admin.volumes'), size: formatBytes(diskUsage.volumes.reclaimable_bytes) }) }}</div>
               </div>
             </div>
 
             <div style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
               <div class="disk-action-row">
                 <div>
-                  <strong>Prune Unused Images</strong>
-                  <div class="disk-action-desc">Remove all images not used by running containers. Exercises rebuild on next launch.</div>
+                  <strong>{{ t('admin.pruneUnusedImages') }}</strong>
+                  <div class="disk-action-desc">{{ t('admin.pruneImagesHint') }}</div>
                 </div>
                 <button @click="pruneImages" :disabled="pruningImages" class="btn btn--danger btn--sm">
-                  {{ pruningImages ? 'Pruning...' : 'Prune Images' }}
+                  {{ pruningImages ? t('admin.pruning') : t('admin.pruneImages') }}
                 </button>
               </div>
               <div class="disk-action-row">
                 <div>
-                  <strong>Prune Build Cache</strong>
-                  <div class="disk-action-desc">Remove cached build layers. Future builds will take longer as layers rebuild from scratch.</div>
+                  <strong>{{ t('admin.pruneBuildCache') }}</strong>
+                  <div class="disk-action-desc">{{ t('admin.pruneCacheHint') }}</div>
                 </div>
                 <button @click="pruneBuildCache" :disabled="pruningBuildCache" class="btn btn--danger btn--sm">
-                  {{ pruningBuildCache ? 'Pruning...' : 'Prune Cache' }}
+                  {{ pruningBuildCache ? t('admin.pruning') : t('admin.pruneCache') }}
                 </button>
               </div>
             </div>
 
             <div class="modal-actions">
-              <button @click="showDiskModal = false" class="btn btn--secondary">Close</button>
-              <button @click="fetchDiskUsage" class="btn btn--primary" :disabled="diskUsageLoading">Refresh</button>
+              <button @click="showDiskModal = false" class="btn btn--secondary">{{ t('admin.close') }}</button>
+              <button @click="fetchDiskUsage" class="btn btn--primary" :disabled="diskUsageLoading">{{ t('admin.refresh') }}</button>
             </div>
           </div>
         </div>
@@ -1996,12 +1996,12 @@
       <transition name="fade">
         <div v-if="showCreateLabModal" class="modal-overlay" @click.self="showCreateLabModal = false">
           <div class="modal modal--xlarge">
-            <h3 class="modal-title">Create Exercise</h3>
+            <h3 class="modal-title">{{ t('admin.createExerciseTitle') }}</h3>
 
             <!-- Mode tabs -->
             <div class="create-lab-tabs">
-              <button @click="createLabMode = 'yaml'" :class="['create-lab-tab', { active: createLabMode === 'yaml' }]">Import from YAML</button>
-              <button @click="createLabMode = 'manual'" :class="['create-lab-tab', { active: createLabMode === 'manual' }]">Manual Entry</button>
+              <button @click="createLabMode = 'yaml'" :class="['create-lab-tab', { active: createLabMode === 'yaml' }]">{{ t('admin.importYaml') }}</button>
+              <button @click="createLabMode = 'manual'" :class="['create-lab-tab', { active: createLabMode === 'manual' }]">{{ t('admin.manualEntry') }}</button>
             </div>
 
             <!-- YAML Import Mode -->
@@ -2009,7 +2009,7 @@
               <div class="create-lab-yaml-grid">
                 <div class="create-lab-yaml-col">
                   <div class="form-group">
-                    <label>Lab YAML <span class="label-hint">Paste your complete lab.yaml</span></label>
+                    <label>{{ t('admin.labYaml') }} <span class="label-hint">{{ t('admin.pasteLabYaml') }}</span></label>
                     <textarea v-model="createLabForm.lab_yaml" @blur="parseLabYaml" class="form-input compose-textarea" rows="16" placeholder="name: Exercise Name
 description: ...
 difficulty: beginner
@@ -2033,7 +2033,7 @@ test:
                 </div>
                 <div class="create-lab-yaml-col">
                   <div class="form-group">
-                    <label>Docker Compose YAML <span class="label-hint">Paste your docker-compose.yml</span></label>
+                    <label>{{ t('admin.composeYaml') }} <span class="label-hint">{{ t('admin.pasteComposeYaml') }}</span></label>
                     <textarea v-model="createLabForm.compose_file" class="form-input compose-textarea" rows="16" placeholder="services:
   target:
     build:
@@ -2049,34 +2049,34 @@ test:
 
               <!-- Parsed YAML preview -->
               <div v-if="yamlParsed" class="yaml-preview">
-                <div class="yaml-preview__title">Parsed from YAML</div>
+                <div class="yaml-preview__title">{{ t('admin.parsedYaml') }}</div>
                 <div class="yaml-preview__grid">
                   <span v-if="yamlParsed.name" class="yaml-preview__tag">{{ yamlParsed.name }}</span>
-                  <span v-if="yamlParsed.difficulty" class="yaml-preview__tag">{{ yamlParsed.difficulty }}</span>
+                  <span v-if="yamlParsed.difficulty" class="yaml-preview__tag">{{ difficultyLabel(yamlParsed.difficulty) }}</span>
                   <span v-if="yamlParsed.category" class="yaml-preview__tag">{{ yamlParsed.category }}</span>
-                  <span v-if="yamlParsed.duration_minutes" class="yaml-preview__tag">{{ yamlParsed.duration_minutes }} min</span>
-                  <span v-if="yamlParsed.flag" class="yaml-preview__tag yaml-preview__tag--flag">Flag detected</span>
+                  <span v-if="yamlParsed.duration_minutes" class="yaml-preview__tag">{{ t('admin.minutes', { count: yamlParsed.duration_minutes }) }}</span>
+                  <span v-if="yamlParsed.flag" class="yaml-preview__tag yaml-preview__tag--flag">{{ t('admin.flagDetected') }}</span>
                   <span v-if="yamlParsed.visibility" class="yaml-preview__tag">{{ yamlParsed.visibility }}</span>
-                  <span v-if="yamlParsed.objectives_count" class="yaml-preview__tag">{{ yamlParsed.objectives_count }} objectives</span>
-                  <span v-if="yamlParsed.hints_count" class="yaml-preview__tag">{{ yamlParsed.hints_count }} hints</span>
-                  <span v-if="yamlParsed.test_steps_count" class="yaml-preview__tag yaml-preview__tag--test">{{ yamlParsed.test_steps_count }} test steps</span>
-                  <span v-if="yamlParsed.scenario" class="yaml-preview__tag">Scenario included</span>
+                  <span v-if="yamlParsed.objectives_count" class="yaml-preview__tag">{{ t('admin.objectivesCount', { count: yamlParsed.objectives_count }) }}</span>
+                  <span v-if="yamlParsed.hints_count" class="yaml-preview__tag">{{ t('admin.hintsCount', { count: yamlParsed.hints_count }) }}</span>
+                  <span v-if="yamlParsed.test_steps_count" class="yaml-preview__tag yaml-preview__tag--test">{{ t('admin.testStepsCount', { count: yamlParsed.test_steps_count }) }}</span>
+                  <span v-if="yamlParsed.scenario" class="yaml-preview__tag">{{ t('admin.scenarioIncluded') }}</span>
                 </div>
               </div>
 
               <!-- Required overrides for YAML mode -->
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem;">
                 <div class="form-group">
-                  <label>Slug <span class="label-hint">Required</span></label>
+                  <label>{{ t('admin.slug') }} <span class="label-hint">{{ t('admin.required') }}</span></label>
                   <input v-model="createLabForm.slug" type="text" class="form-input" placeholder="track-level-num-name" />
                 </div>
                 <div class="form-group">
-                  <label>Level <span class="label-hint">Optional</span></label>
+                  <label>{{ t('instructor.level') }} <span class="label-hint">{{ t('profile.optional') }}</span></label>
                   <select v-model="createLabForm.level_id" class="form-input">
-                    <option :value="null">-- No level --</option>
+                    <option :value="null">{{ t('admin.noLevel') }}</option>
                     <template v-for="track in curriculumTracks" :key="track.id">
                       <option v-for="level in track.levels" :key="level.id" :value="level.id">
-                        {{ track.name }} &rarr; Level {{ level.level_number }}: {{ level.name }}
+                        {{ track.name }} &rarr; {{ t('instructor.levelNumber', { number: level.level_number }) }}: {{ level.name }}
                       </option>
                     </template>
                   </select>
@@ -2088,35 +2088,35 @@ test:
             <div v-if="createLabMode === 'manual'">
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
                 <div class="form-group">
-                  <label>Name</label>
-                  <input aria-label="Name" v-model="createLabForm.name" type="text" class="form-input" placeholder="Exercise name" />
+                  <label>{{ t('instructor.name') }}</label>
+                  <input :aria-label="t('instructor.name')" v-model="createLabForm.name" type="text" class="form-input" :placeholder="t('admin.exerciseName')" />
                 </div>
                 <div class="form-group">
-                  <label>Slug</label>
-                  <input aria-label="Slug" v-model="createLabForm.slug" type="text" class="form-input" placeholder="track-level-num-name" />
+                  <label>{{ t('admin.slug') }}</label>
+                  <input :aria-label="t('admin.slug')" v-model="createLabForm.slug" type="text" class="form-input" placeholder="track-level-num-name" />
                 </div>
                 <div class="form-group">
-                  <label>Difficulty</label>
-                  <select aria-label="Difficulty" v-model="createLabForm.difficulty" class="form-input">
-                    <option value="beginner">Beginner</option>
-                    <option value="intermediate">Intermediate</option>
-                    <option value="advanced">Advanced</option>
+                  <label>{{ t('admin.difficulty') }}</label>
+                  <select :aria-label="t('admin.difficulty')" v-model="createLabForm.difficulty" class="form-input">
+                    <option value="beginner">{{ t('admin.beginner') }}</option>
+                    <option value="intermediate">{{ t('admin.intermediate') }}</option>
+                    <option value="advanced">{{ t('admin.advanced') }}</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Duration (min)</label>
-                  <input aria-label="Duration (min)" v-model.number="createLabForm.duration_minutes" type="number" class="form-input" />
+                  <label>{{ t('admin.durationMinutes') }}</label>
+                  <input :aria-label="t('admin.durationMinutes')" v-model.number="createLabForm.duration_minutes" type="number" class="form-input" />
                 </div>
                 <div class="form-group">
-                  <label>Category</label>
-                  <input aria-label="Category" v-model="createLabForm.category" type="text" class="form-input" placeholder="enumeration, web, network..." />
+                  <label>{{ t('admin.category') }}</label>
+                  <input :aria-label="t('admin.category')" v-model="createLabForm.category" type="text" class="form-input" :placeholder="t('admin.categoryExample')" />
                 </div>
                 <div class="form-group">
-                  <label>Visibility</label>
-                  <select aria-label="Visibility" v-model="createLabForm.visibility" class="form-input">
-                    <option value="public">Public</option>
-                    <option value="course">Course Only</option>
-                    <option value="draft">Draft</option>
+                  <label>{{ t('admin.visibility') }}</label>
+                  <select :aria-label="t('admin.visibility')" v-model="createLabForm.visibility" class="form-input">
+                    <option value="public">{{ t('admin.public') }}</option>
+                    <option value="course">{{ t('admin.courseOnly') }}</option>
+                    <option value="draft">{{ t('admin.draft') }}</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -2124,36 +2124,36 @@ test:
                   <input aria-label="Flag" v-model="createLabForm.flag" type="text" class="form-input" placeholder="OCR{...}" />
                 </div>
                 <div class="form-group">
-                  <label>Level</label>
-                  <select aria-label="Level" v-model="createLabForm.level_id" class="form-input">
-                    <option :value="null">-- No level --</option>
+                  <label>{{ t('instructor.level') }}</label>
+                  <select :aria-label="t('instructor.level')" v-model="createLabForm.level_id" class="form-input">
+                    <option :value="null">{{ t('admin.noLevel') }}</option>
                     <template v-for="track in curriculumTracks" :key="track.id">
                       <option v-for="level in track.levels" :key="level.id" :value="level.id">
-                        {{ track.name }} &rarr; Level {{ level.level_number }}: {{ level.name }}
+                        {{ track.name }} &rarr; {{ t('instructor.levelNumber', { number: level.level_number }) }}: {{ level.name }}
                       </option>
                     </template>
                   </select>
                 </div>
               </div>
               <div class="form-group">
-                <label>Description</label>
-                <textarea aria-label="Description" v-model="createLabForm.description" class="form-input" rows="2" placeholder="Brief exercise description"></textarea>
+                <label>{{ t('instructor.description') }}</label>
+                <textarea :aria-label="t('instructor.description')" v-model="createLabForm.description" class="form-input" rows="2" :placeholder="t('admin.exerciseDescriptionHint')"></textarea>
               </div>
               <div class="form-group">
-                <label>Scenario <span class="label-hint">Immersive narrative shown to students</span></label>
-                <textarea v-model="createLabForm.scenario" class="form-input" rows="4" placeholder="You've been hired by ACME Corp to assess..."></textarea>
+                <label>{{ t('admin.scenario') }} <span class="label-hint">{{ t('admin.scenarioHint') }}</span></label>
+                <textarea v-model="createLabForm.scenario" class="form-input" rows="4" :placeholder="t('admin.scenarioExample')"></textarea>
               </div>
               <div class="form-group">
-                <label>Docker Compose YAML</label>
-                <textarea aria-label="Docker Compose YAML" v-model="createLabForm.compose_file" class="form-input compose-textarea" rows="8" placeholder="services:
+                <label>{{ t('admin.composeYaml') }}</label>
+                <textarea :aria-label="t('admin.composeYaml')" v-model="createLabForm.compose_file" class="form-input compose-textarea" rows="8" placeholder="services:
   target:
     build: ..."></textarea>
               </div>
             </div>
 
             <div class="modal-actions">
-              <button @click="showCreateLabModal = false" class="btn btn--secondary">Cancel</button>
-              <button @click="createNewLab" class="btn btn--success">Create Exercise</button>
+              <button @click="showCreateLabModal = false" class="btn btn--secondary">{{ t('admin.cancel') }}</button>
+              <button @click="createNewLab" class="btn btn--success">{{ t('admin.createExerciseTitle') }}</button>
             </div>
           </div>
         </div>
@@ -2163,42 +2163,42 @@ test:
       <transition name="fade">
         <div v-if="showLabEditModal" class="modal-overlay" @click.self="showLabEditModal = false">
           <div class="modal modal--large">
-            <h3 class="modal-title">Edit Exercise</h3>
+            <h3 class="modal-title">{{ t('admin.editExercise') }}</h3>
             <p class="modal-subtitle">{{ editLab?.name }}</p>
             <div class="lab-edit-tabs">
-              <button :class="['lab-edit-tab', { 'lab-edit-tab--active': labEditTab === 'details' }]" @click="labEditTab = 'details'">Details</button>
-              <button :class="['lab-edit-tab', { 'lab-edit-tab--active': labEditTab === 'compose' }]" @click="labEditTab = 'compose'">Compose</button>
+              <button :class="['lab-edit-tab', { 'lab-edit-tab--active': labEditTab === 'details' }]" @click="labEditTab = 'details'">{{ t('admin.details') }}</button>
+              <button :class="['lab-edit-tab', { 'lab-edit-tab--active': labEditTab === 'compose' }]" @click="labEditTab = 'compose'">{{ t('admin.compose') }}</button>
             </div>
             <div v-if="labEditTab === 'details'" class="form-stack">
               <div class="form-group">
-                <label class="form-label">Name</label>
-                <input aria-label="Name" v-model="editLab.name" placeholder="Exercise name" class="form-input">
+                <label class="form-label">{{ t('instructor.name') }}</label>
+                <input :aria-label="t('instructor.name')" v-model="editLab.name" :placeholder="t('admin.exerciseName')" class="form-input">
               </div>
               <div class="form-group">
-                <label class="form-label">Duration (minutes)</label>
-                <input aria-label="Duration (minutes)" v-model="editLab.duration_minutes" type="number" placeholder="60" class="form-input">
+                <label class="form-label">{{ t('admin.durationMinutes') }}</label>
+                <input :aria-label="t('admin.durationMinutes')" v-model="editLab.duration_minutes" type="number" placeholder="60" class="form-input">
               </div>
               <div class="form-group">
-                <label class="form-label">Difficulty</label>
-                <select aria-label="Difficulty" v-model="editLab.difficulty" class="form-input">
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
+                <label class="form-label">{{ t('admin.difficulty') }}</label>
+                <select :aria-label="t('admin.difficulty')" v-model="editLab.difficulty" class="form-input">
+                  <option value="beginner">{{ t('admin.beginner') }}</option>
+                  <option value="intermediate">{{ t('admin.intermediate') }}</option>
+                  <option value="advanced">{{ t('admin.advanced') }}</option>
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label">Track</label>
-                <select aria-label="Track" v-model="editTrackId" @change="onEditTrackChange" class="form-input">
-                  <option :value="null">Course Assessments (no track)</option>
+                <label class="form-label">{{ t('instructor.track') }}</label>
+                <select :aria-label="t('instructor.track')" v-model="editTrackId" @change="onEditTrackChange" class="form-input">
+                  <option :value="null">{{ t('instructor.courseAssessments') }}</option>
                   <option v-for="t in trackCatalog" :key="t.id" :value="t.id">{{ t.name }}</option>
                 </select>
               </div>
               <div v-if="editTrackId" class="form-group">
-                <label class="form-label">Level</label>
-                <select aria-label="Level" v-model="editLab.level_id" class="form-input">
-                  <option :value="null">Select a level...</option>
+                <label class="form-label">{{ t('instructor.level') }}</label>
+                <select :aria-label="t('instructor.level')" v-model="editLab.level_id" class="form-input">
+                  <option :value="null">{{ t('instructor.selectLevel') }}</option>
                   <option v-for="lv in editLevelOptions" :key="lv.id" :value="lv.id">
-                    Level {{ lv.level_number }} - {{ lv.name }}
+                    {{ t('instructor.levelNumber', { number: lv.level_number }) }} - {{ lv.name }}
                   </option>
                 </select>
               </div>
@@ -2212,15 +2212,15 @@ test:
                     @click="revealFlag(editLab.id)"
                     class="btn btn--secondary btn--sm"
                     :disabled="flagRevealLoading"
-                  >{{ flagRevealLoading ? 'Loading...' : 'Reveal flag' }}</button>
+                  >{{ flagRevealLoading ? t('admin.loading') : t('admin.revealFlag') }}</button>
                   <template v-else>
-                    <code class="flag-reveal__value">{{ revealedFlag.flag || 'not set in lab.yaml' }}</code>
+                    <code class="flag-reveal__value">{{ revealedFlag.flag || t('instructor.flagNotSet') }}</code>
                     <button
                       v-if="revealedFlag.flag"
                       @click="copyFlag"
                       class="btn btn--secondary btn--sm"
-                    >{{ flagCopied ? 'Copied' : 'Copy' }}</button>
-                    <button @click="revealedFlag = null" class="btn btn--secondary btn--sm">Hide</button>
+                    >{{ flagCopied ? t('admin.copied') : t('admin.copy') }}</button>
+                    <button @click="revealedFlag = null" class="btn btn--secondary btn--sm">{{ t('admin.hide') }}</button>
                   </template>
                 </div>
                 <p v-if="revealedFlag && revealedFlag.message" class="flag-reveal__note">
@@ -2232,12 +2232,12 @@ test:
               </div>
             </div>
             <div v-if="labEditTab === 'compose'" class="form-group">
-              <label class="form-label">Docker Compose</label>
-              <textarea aria-label="Docker Compose" v-model="editLab.compose_file" class="form-input compose-textarea" rows="20" placeholder="docker-compose.yml content"></textarea>
+              <label class="form-label">{{ t('admin.dockerCompose') }}</label>
+              <textarea :aria-label="t('admin.dockerCompose')" v-model="editLab.compose_file" class="form-input compose-textarea" rows="20" :placeholder="t('admin.composeContentHint')"></textarea>
             </div>
             <div class="modal-actions">
-              <button @click="showLabEditModal = false" class="btn btn--secondary">Cancel</button>
-              <button @click="saveLabEdit" class="btn btn--primary">Save Changes</button>
+              <button @click="showLabEditModal = false" class="btn btn--secondary">{{ t('admin.cancel') }}</button>
+              <button @click="saveLabEdit" class="btn btn--primary">{{ t('instructor.saveChanges') }}</button>
             </div>
           </div>
         </div>
@@ -2247,19 +2247,19 @@ test:
       <transition name="fade">
         <div v-if="showEditUserModal" class="modal-overlay" @click.self="showEditUserModal = false">
           <div class="modal modal--large">
-            <h3 class="modal-title">Edit User: {{ editUser?.username }}</h3>
+            <h3 class="modal-title">{{ t('admin.editUserNamed', { username: editUser?.username }) }}</h3>
             
             <form @submit.prevent="saveUserEdits" class="edit-user-form">
               <div class="form-section">
-                <h4 class="section-title">Account Information</h4>
+                <h4 class="section-title">{{ t('profile.accountInfo') }}</h4>
                 
                 <div class="form-group">
-                  <label for="edit-username">Username</label>
-                  <input aria-label="Username"
+                  <label for="edit-username">{{ t('common.username') }}</label>
+                  <input :aria-label="t('common.username')"
                     id="edit-username"
                     v-model="editForm.username"
                     type="text"
-                    placeholder="Username"
+                    :placeholder="t('common.username')"
                     class="form-input"
                     :class="{ 'error': editErrors.username }"
                   />
@@ -2267,12 +2267,12 @@ test:
                 </div>
 
                 <div class="form-group">
-                  <label for="edit-email">Email</label>
-                  <input aria-label="Email"
+                  <label for="edit-email">{{ t('common.email') }}</label>
+                  <input :aria-label="t('common.email')"
                     id="edit-email"
                     v-model="editForm.email"
                     type="email"
-                    placeholder="Email"
+                    :placeholder="t('common.email')"
                     class="form-input"
                     :class="{ 'error': editErrors.email }"
                   />
@@ -2280,12 +2280,12 @@ test:
                 </div>
 
                 <div class="form-group">
-                  <label for="edit-password">New Password (leave blank to keep current)</label>
-                  <input aria-label="New Password (leave blank to keep current)"
+                  <label for="edit-password">{{ t('admin.newPasswordOptional') }}</label>
+                  <input :aria-label="t('admin.newPasswordOptional')"
                     id="edit-password"
                     v-model="editForm.password"
                     type="password"
-                    placeholder="New password"
+                    :placeholder="t('admin.newPassword')"
                     class="form-input"
                     :class="{ 'error': editErrors.password }"
                   />
@@ -2293,12 +2293,12 @@ test:
                 </div>
 
                 <div class="form-group">
-                  <label for="edit-confirm-password">Confirm New Password</label>
-                  <input aria-label="Confirm New Password"
+                  <label for="edit-confirm-password">{{ t('admin.confirmNewPassword') }}</label>
+                  <input :aria-label="t('admin.confirmNewPassword')"
                     id="edit-confirm-password"
                     v-model="editForm.confirmPassword"
                     type="password"
-                    placeholder="Confirm new password"
+                    :placeholder="t('admin.confirmNewPassword')"
                     class="form-input"
                     :class="{ 'error': editErrors.confirmPassword }"
                   />
@@ -2307,7 +2307,7 @@ test:
               </div>
 
               <div class="form-section">
-                <h4 class="section-title">Account Status</h4>
+                <h4 class="section-title">{{ t('profile.accountStatus') }}</h4>
                 
                 <div class="checkbox-group">
                   <label class="checkbox-label">
@@ -2316,15 +2316,15 @@ test:
                       type="checkbox"
                       class="checkbox-input"
                     />
-                    <span>Approved</span>
+                    <span>{{ t('profile.approved') }}</span>
                   </label>
 
                   <div class="form-group form-group--inline">
-                    <label>Role</label>
-                    <select aria-label="Role" v-model="editForm.role" class="form-select">
-                      <option value="student">Student</option>
-                      <option value="instructor">Instructor</option>
-                      <option value="admin">Admin</option>
+                    <label>{{ t('profile.role') }}</label>
+                    <select :aria-label="t('profile.role')" v-model="editForm.role" class="form-select">
+                      <option value="student">{{ t('profile.student') }}</option>
+                      <option value="instructor">{{ t('profile.instructor') }}</option>
+                      <option value="admin">{{ t('profile.admin') }}</option>
                     </select>
                   </div>
 
@@ -2334,7 +2334,7 @@ test:
                       type="checkbox"
                       class="checkbox-input"
                     />
-                    <span>Active</span>
+                    <span>{{ t('profile.active') }}</span>
                   </label>
 
                   <label class="checkbox-label">
@@ -2343,7 +2343,7 @@ test:
                       type="checkbox"
                       class="checkbox-input"
                     />
-                    <span>Force password change on next login</span>
+                    <span>{{ t('admin.forcePasswordChange') }}</span>
                   </label>
                 </div>
               </div>
@@ -2352,10 +2352,10 @@ test:
               <p v-if="editSuccessMessage" class="success-message">{{ editSuccessMessage }}</p>
 
               <div class="modal-actions">
-                <button type="button" @click="showEditUserModal = false" class="btn btn--secondary">Cancel</button>
+                <button type="button" @click="showEditUserModal = false" class="btn btn--secondary">{{ t('admin.cancel') }}</button>
                 <button type="submit" :disabled="editLoading" class="btn btn--primary">
-                  <span v-if="editLoading">Saving...</span>
-                  <span v-else>Save Changes</span>
+                  <span v-if="editLoading">{{ t('profile.saving') }}</span>
+                  <span v-else>{{ t('instructor.saveChanges') }}</span>
                 </button>
               </div>
             </form>
@@ -2368,54 +2368,54 @@ test:
       <transition name="fade">
         <div v-if="showUserDetailsModal" class="modal-overlay" @click.self="showUserDetailsModal = false">
           <div class="modal modal--large">
-            <h3 class="modal-title">User Details: {{ userDetails?.username }}</h3>
+            <h3 class="modal-title">{{ t('admin.userDetailsNamed', { username: userDetails?.username }) }}</h3>
             
             <div v-if="loadingUserDetails" class="loading-state">
-              <p>Loading user details...</p>
+              <p>{{ t('admin.loadingUserDetails') }}</p>
             </div>
             
             <div v-else-if="userDetails" class="user-details-content">
               <!-- User Information Section -->
               <div class="form-section">
-                <h4 class="section-title">Account Information</h4>
+                <h4 class="section-title">{{ t('profile.accountInfo') }}</h4>
                 <div class="info-grid">
                   <div class="info-item">
-                    <span class="info-label">Username:</span>
+                    <span class="info-label">{{ t('admin.usernameLabel') }}</span>
                     <span class="info-value">{{ userDetails.username }}</span>
                   </div>
                   <div class="info-item">
-                    <span class="info-label">Email:</span>
+                    <span class="info-label">{{ t('admin.emailLabel') }}</span>
                     <span class="info-value">{{ userDetails.email }}</span>
                   </div>
                   <div class="info-item" v-if="userDetails.student_id">
-                    <span class="info-label">Student ID:</span>
+                    <span class="info-label">{{ t('admin.studentIdLabel') }}</span>
                     <span class="info-value">{{ userDetails.student_id }}</span>
                   </div>
                   <div class="info-item">
-                    <span class="info-label">Role:</span>
+                    <span class="info-label">{{ t('admin.roleLabel') }}</span>
                     <span class="info-value">
-                      <span v-if="userDetails.role === 'admin'" class="status-badge status-badge--admin">Admin</span>
-                      <span v-else-if="userDetails.role === 'instructor'" class="status-badge status-badge--instructor">Instructor</span>
-                      <span v-else class="status-badge status-badge--approved">Student</span>
+                      <span v-if="userDetails.role === 'admin'" class="status-badge status-badge--admin">{{ t('profile.admin') }}</span>
+                      <span v-else-if="userDetails.role === 'instructor'" class="status-badge status-badge--instructor">{{ t('profile.instructor') }}</span>
+                      <span v-else class="status-badge status-badge--approved">{{ t('profile.student') }}</span>
                     </span>
                   </div>
                   <div class="info-item">
-                    <span class="info-label">Status:</span>
+                    <span class="info-label">{{ t('admin.statusLabel') }}</span>
                     <span class="info-value">
-                      <span v-if="userDetails.is_locked" class="status-badge status-badge--locked">Locked</span>
-                      <span v-else-if="!userDetails.is_approved" class="status-badge status-badge--pending">Pending</span>
-                      <span v-else class="status-badge status-badge--approved">Active</span>
+                      <span v-if="userDetails.is_locked" class="status-badge status-badge--locked">{{ t('admin.locked') }}</span>
+                      <span v-else-if="!userDetails.is_approved" class="status-badge status-badge--pending">{{ t('admin.pending') }}</span>
+                      <span v-else class="status-badge status-badge--approved">{{ t('profile.active') }}</span>
                     </span>
                   </div>
                   <div class="info-item">
-                    <span class="info-label">VPN Registered:</span>
+                    <span class="info-label">{{ t('admin.vpnRegisteredLabel') }}</span>
                     <span class="info-value">
-                      <span v-if="userDetails.vpn_registered" class="status-badge status-badge--approved">Yes</span>
-                      <span v-else class="status-badge status-badge--pending">No</span>
+                      <span v-if="userDetails.vpn_registered" class="status-badge status-badge--approved">{{ t('common.yes') }}</span>
+                      <span v-else class="status-badge status-badge--pending">{{ t('common.no') }}</span>
                     </span>
                   </div>
                   <div class="info-item">
-                    <span class="info-label">Account Created:</span>
+                    <span class="info-label">{{ t('admin.accountCreatedLabel') }}</span>
                     <span class="info-value">{{ formatDate(userDetails.created_at) }}</span>
                   </div>
                 </div>
@@ -2423,24 +2423,24 @@ test:
 
               <!-- Statistics Section -->
               <div class="form-section">
-                <h4 class="section-title">Statistics</h4>
+                <h4 class="section-title">{{ t('admin.statistics') }}</h4>
                 <div class="stats-grid">
                   <div class="stat-item">
-                    <span class="stat-label">Exercises Completed</span>
+                    <span class="stat-label">{{ t('admin.exercisesCompleted') }}</span>
                     <span class="stat-value">{{ userDetails.total_labs_completed }}</span>
                   </div>
                   <div class="stat-item">
-                    <span class="stat-label">Total Flag Attempts</span>
+                    <span class="stat-label">{{ t('admin.totalFlagAttempts') }}</span>
                     <span class="stat-value">{{ userDetails.total_flag_attempts }}</span>
                   </div>
                   <div class="stat-item">
-                    <span class="stat-label">Total Hints Used</span>
+                    <span class="stat-label">{{ t('admin.totalHintsUsed') }}</span>
                     <span class="stat-value">{{ userDetails.total_hints_used }}</span>
                   </div>
                   <div class="stat-item">
-                    <span class="stat-label">Avg Time per Exercise</span>
+                    <span class="stat-label">{{ t('admin.averageExerciseTime') }}</span>
                     <span class="stat-value">
-                      {{ userDetails.average_time_per_lab ? `${userDetails.average_time_per_lab} min` : 'N/A' }}
+                      {{ userDetails.average_time_per_lab ? t('admin.minutes', { count: userDetails.average_time_per_lab }) : t('admin.notAvailable') }}
                     </span>
                   </div>
                 </div>
@@ -2448,14 +2448,14 @@ test:
 
               <!-- Active Sessions Section -->
               <div class="form-section" v-if="userDetails.active_sessions && userDetails.active_sessions.length > 0">
-                <h4 class="section-title">Active Sessions</h4>
+                <h4 class="section-title">{{ t('admin.activeSessions', { count: userDetails.active_sessions.length }) }}</h4>
                 <div class="table-container">
                   <table class="data-table data-table--compact">
                     <thead>
                       <tr>
-                        <th>Exercise</th>
-                        <th>Started</th>
-                        <th>Status</th>
+                        <th>{{ t('admin.exercise') }}</th>
+                        <th>{{ t('admin.started') }}</th>
+                        <th>{{ t('vpn.status') }}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2473,22 +2473,22 @@ test:
 
               <!-- Completed Labs Section -->
               <div class="form-section">
-                <h4 class="section-title">Completed Exercises</h4>
+                <h4 class="section-title">{{ t('admin.completedExercises') }}</h4>
                 <div v-if="!userDetails.completions || userDetails.completions.length === 0" class="empty-state">
-                  <p>No exercises completed yet</p>
+                  <p>{{ t('admin.noCompletedExercises') }}</p>
                 </div>
                 <div v-else class="table-container">
                   <table class="data-table">
                     <thead>
                       <tr>
-                        <th>Exercise Name</th>
-                        <th>Track</th>
-                        <th>Level</th>
-                        <th>Completed</th>
-                        <th>Attempts</th>
-                        <th>Hints</th>
-                        <th>Time</th>
-                        <th>Actions</th>
+                        <th>{{ t('admin.exerciseName') }}</th>
+                        <th>{{ t('instructor.track') }}</th>
+                        <th>{{ t('instructor.level') }}</th>
+                        <th>{{ t('track.completed') }}</th>
+                        <th>{{ t('instructor.attempts') }}</th>
+                        <th>{{ t('admin.hints') }}</th>
+                        <th>{{ t('ops.time') }}</th>
+                        <th>{{ t('admin.actions') }}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2499,15 +2499,15 @@ test:
                         <td>{{ formatDate(completion.completed_at) }}</td>
                         <td>{{ completion.attempts }}</td>
                         <td>{{ completion.hints_used }}</td>
-                        <td>{{ completion.time_spent_minutes ? `${completion.time_spent_minutes} min` : '-' }}</td>
+                        <td>{{ completion.time_spent_minutes ? t('admin.minutes', { count: completion.time_spent_minutes }) : '-' }}</td>
                         <td class="cell-actions">
                           <button 
                             @click="resetLabForUser(userDetails.id, completion.lab_id, completion.lab_name)"
                             class="btn btn--secondary btn--sm"
                             :disabled="resettingLab"
-                            title="Reset this exercise for the user"
+                            :title="t('admin.resetUserExerciseHint')"
                           >
-                            Reset
+                            {{ t('instructor.reset') }}
                           </button>
                         </td>
                       </tr>
@@ -2518,7 +2518,7 @@ test:
             </div>
 
             <div class="modal-actions">
-              <button @click="showUserDetailsModal = false" class="btn btn--secondary">Close</button>
+              <button @click="showUserDetailsModal = false" class="btn btn--secondary">{{ t('admin.close') }}</button>
             </div>
           </div>
         </div>
@@ -2528,13 +2528,13 @@ test:
       <transition name="fade">
         <div v-if="showLaunchAsModal" class="modal-overlay" @click.self="showLaunchAsModal = false">
           <div class="modal">
-            <h3 class="modal-title">Launch Lab As Student</h3>
-            <p class="modal-subtitle">Start a lab environment under a student's account. The session will be marked as admin-initiated and your RangeBox will be bridged to their network.</p>
+            <h3 class="modal-title">{{ t('admin.launchLabAsStudent') }}</h3>
+            <p class="modal-subtitle">{{ t('admin.launchLabAsStudentHint') }}</p>
 
             <div class="form-group">
-              <label class="form-label">Student</label>
-              <select aria-label="Student" v-model="launchAsForm.userId" class="form-input">
-                <option value="">Select a student...</option>
+              <label class="form-label">{{ t('profile.student') }}</label>
+              <select :aria-label="t('profile.student')" v-model="launchAsForm.userId" class="form-input">
+                <option value="">{{ t('admin.selectStudent') }}</option>
                 <option
                   v-for="u in launchAsStudentList"
                   :key="u.id"
@@ -2544,9 +2544,9 @@ test:
             </div>
 
             <div class="form-group">
-              <label class="form-label">Lab Exercise</label>
-              <select aria-label="Lab Exercise" v-model="launchAsForm.labSlug" class="form-input">
-                <option value="">Select a lab...</option>
+              <label class="form-label">{{ t('admin.labExercise') }}</label>
+              <select :aria-label="t('admin.labExercise')" v-model="launchAsForm.labSlug" class="form-input">
+                <option value="">{{ t('admin.selectLab') }}</option>
                 <option
                   v-for="l in launchAsLabList"
                   :key="l.slug"
@@ -2560,14 +2560,14 @@ test:
             </div>
 
             <div class="modal-actions">
-              <button @click="showLaunchAsModal = false" class="btn btn--secondary">Cancel</button>
+              <button @click="showLaunchAsModal = false" class="btn btn--secondary">{{ t('admin.cancel') }}</button>
               <button
                 @click="launchAsStudent"
                 class="btn impersonate-btn"
                 :disabled="!launchAsForm.userId || !launchAsForm.labSlug || launchAsLoading"
                 style="background: rgba(139, 92, 246, 0.15); border: 1px solid #8b5cf6; color: #8b5cf6;"
               >
-                {{ launchAsLoading ? 'Launching...' : 'Launch' }}
+                {{ launchAsLoading ? t('admin.launching') : t('track.launch') }}
               </button>
             </div>
           </div>
@@ -2590,6 +2590,7 @@ import { usePrivacy } from '../composables/usePrivacy'
 
 const route = useRoute()
 const { t } = useI18n()
+const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
 const testResultLabel = value => ({ ok: t('admin.passed'), warning: t('admin.warning'), failed: t('admin.failed'), untested: t('admin.untested') })[value] || value
 const router = useRouter()
 const { privacyMode, maskUsername, maskEmail } = usePrivacy()
