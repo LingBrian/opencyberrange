@@ -155,7 +155,7 @@ echo -e "${BLUE}${BOLD}     ╚═════╝  ╚═════╝╚═�
 echo ""
 echo -e "${BOLD}${MAGENTA}    ╔═══════════════════════════════════════╗${NC}"
 echo -e "${BOLD}${MAGENTA}    ║${NC}${BOLD}   O p e n C y b e r R a n g e         ${MAGENTA}║${NC}"
-echo -e "${BOLD}${MAGENTA}    ║${NC}${DIM}   Server Setup                       ${MAGENTA}${BOLD}║${NC}"
+echo -e "${BOLD}${MAGENTA}    ║${NC}${DIM}   服务器安装                         ${MAGENTA}${BOLD}║${NC}"
 echo -e "${BOLD}${MAGENTA}    ╚═══════════════════════════════════════╝${NC}"
 echo ""
 echo -e "  ${DIM}──────────────────────────────────────────${NC}"
@@ -929,7 +929,7 @@ phase_6_firewall_ports() {
 }
 
 phase_7_platform() {
-    header "Phase 7 — OpenCyberRange Platform"
+    header "阶段 7 — OpenCyberRange 平台"
 
     # Export deployment mode for install-platform.sh
     export OCR_VPN_ENABLED="true"
@@ -950,10 +950,10 @@ phase_7_platform() {
         lan_ip=""; fi
 
         if [ -n "$lan_ip" ]; then
-            log "Detected local IP: ${lan_ip}"
+            log "检测到局域网 IP：${lan_ip}"
         else
             lan_ip="localhost"
-            warn "Could not detect local IP — using localhost"
+            warn "无法检测局域网 IP，改用 localhost"
         fi
 
         export OCR_WG_SERVER_PUBKEY="$server_pubkey"
@@ -970,15 +970,15 @@ phase_7_platform() {
                     echo "")
 
         if [ -z "$public_ip" ]; then
-            warn "Could not auto-detect this server's public IP address."
-            echo -e "  ${YELLOW}This usually means the server has no internet access right now.${NC}"
-            echo -e "  ${YELLOW}You can find it manually: curl -4 ifconfig.me${NC}"
+            warn "无法自动检测服务器公网 IP。"
+            echo -e "  ${YELLOW}这通常表示服务器当前无法访问互联网。${NC}"
+            echo -e "  ${YELLOW}可手动查询：curl -4 ifconfig.me${NC}"
             echo ""
-            read -rp "  Enter this server's public IP address: " public_ip
+            read -rp "  请输入服务器公网 IP 地址：" public_ip
             public_ip="${public_ip// /}"  # strip spaces
             if [ -z "$public_ip" ]; then
-                warn "No IP provided — VPN endpoint will need to be set manually later."
-                warn "Edit $PLATFORM_DIR/.env and set WG_SERVER_ENDPOINT=YOUR_IP:51820"
+                warn "未提供 IP，稍后需要手动设置 VPN 端点。"
+                warn "请编辑 $PLATFORM_DIR/.env，设置 WG_SERVER_ENDPOINT=YOUR_IP:51820"
             fi
         fi
 
@@ -999,24 +999,24 @@ phase_7_platform() {
         ( cd "$PLATFORM_DIR" && docker compose ps backend 2>/dev/null | grep -qiE "up|running|healthy" )
     }
     if platform_healthy; then
-        warn "Existing healthy platform found at $PLATFORM_DIR — skipping install. Use 'Update' to update."
+        warn "在 $PLATFORM_DIR 找到运行正常的平台，跳过安装。如需升级，请选择“更新”。"
     else
         if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-            warn "A previous install is present but not running — repairing it."
+            warn "发现已有安装，但平台未运行，正在修复。"
         fi
         if [ -f "$REPO_DIR/scripts/install-platform.sh" ]; then
-            info "Running platform installer..."
+            info "正在运行平台安装器…"
             echo ""
             # Run directly (not via sudo -u) so SUDO_USER from the outer
             # invocation is preserved.
             if bash "$REPO_DIR/scripts/install-platform.sh" --fresh; then
                 chown -R "$REAL_USER":"$REAL_USER" "$PLATFORM_DIR" 2>/dev/null || true
-                log "Platform installer finished"
+                log "平台安装器已完成"
             else
                 chown -R "$REAL_USER":"$REAL_USER" "$PLATFORM_DIR" 2>/dev/null || true
                 PLATFORM_INSTALL_FAILED=1
-                err "Platform installation FAILED. The catalogue and services are not ready."
-                err "Fix the error above and re-run: sudo bash scripts/setup-range-server.sh --install"
+                err "平台安装失败，练习目录与服务尚未就绪。"
+                err "请修复上方错误后重新运行：sudo bash scripts/setup-range-server.sh --install"
                 return 1
             fi
         else
@@ -1028,8 +1028,8 @@ phase_7_platform() {
 ensure_platform_running() {
     # Returns 0 if platform is running, 1 if not installed, 2 if user declined to start
     if [ ! -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-        err "Platform not installed yet."
-        warn "Run ${BOLD}Install${NC} from the main menu first."
+        err "平台尚未安装。"
+        warn "请先在主菜单选择${BOLD}安装${NC}。"
         return 1
     fi
 
@@ -1038,36 +1038,36 @@ ensure_platform_running() {
         return 0
     fi
 
-    warn "Platform containers are not running."
-    read -rp "  Start them now? (Y/n): " start_choice
+    warn "平台容器尚未运行。"
+    read -rp "  现在启动容器吗？(Y/n)：" start_choice
     if [[ "$start_choice" =~ ^[Nn]$ ]]; then
         return 2
     fi
 
-    info "Starting platform containers..."
+    info "正在启动平台容器…"
     if docker compose up -d; then
         # Wait for backend to be ready
-        info "Waiting for backend to be ready..."
+        info "正在等待后端就绪…"
         local retries=0
         while [ $retries -lt 30 ]; do
             if docker compose ps backend 2>/dev/null | grep -qi "up\|running"; then
                 sleep 2  # Give it a moment to finish startup
-                log "Platform is running"
+                log "平台正在运行"
                 return 0
             fi
             sleep 1
             retries=$((retries + 1))
         done
-        warn "Backend may still be starting — continuing anyway."
+        warn "后端可能仍在启动，继续执行。"
         return 0
     else
-        err "Failed to start platform containers."
+        err "启动平台容器失败。"
         return 2
     fi
 }
 
 phase_7b_load_labs() {
-    header "Load Labs"
+    header "导入靶场"
 
     if ! ensure_platform_running; then
         return
@@ -1077,13 +1077,13 @@ phase_7b_load_labs() {
 
     # ── Step 1: Discover labs into the database ──────────────────────────────
     echo ""
-    echo -e "  ${BOLD}Step 1 — Discover Labs${NC}"
-    echo -e "  ${DIM}Scans the labs directory and registers them in the database.${NC}"
-    echo -e "  ${DIM}This is fast (seconds).${NC}"
+    echo -e "  ${BOLD}步骤 1 — 扫描靶场${NC}"
+    echo -e "  ${DIM}扫描靶场目录并在数据库中登记。${NC}"
+    echo -e "  ${DIM}通常只需几秒。${NC}"
     echo ""
-    read -rp "  Discover labs now? (Y/n): " discover_choice
+    read -rp "  现在扫描靶场吗？(Y/n)：" discover_choice
     if [[ ! "$discover_choice" =~ ^[Nn]$ ]]; then
-        info "Scanning labs directory..."
+        info "正在扫描靶场目录…"
         local script_output=""
         local script_found=false
 
@@ -1097,39 +1097,39 @@ phase_7b_load_labs() {
 
         if [ "$script_found" = true ]; then
             echo "$script_output"
-            log "${GREEN}✓ Lab discovery complete${NC}"
+            log "${GREEN}✓ 靶场扫描完成${NC}"
         else
-            warn "discover_labs.py not found in container."
-            warn "You can discover labs from the admin UI instead: Admin → Labs → Scan for Labs"
+            warn "容器中未找到 discover_labs.py。"
+            warn "也可在管理后台扫描：管理员 → 练习 → 扫描练习"
         fi
     else
-        info "Skipped. You can discover labs later from the admin UI: Admin → Labs → Scan for Labs"
+        info "已跳过。稍后可在管理后台扫描：管理员 → 练习 → 扫描练习"
     fi
 
     # ── Step 2: Pre-build lab Docker images ──────────────────────────────────
     echo ""
-    echo -e "  ${BOLD}Step 2 — Pre-build Lab Images${NC}"
-    echo -e "  ${DIM}Builds Docker images for all labs so student spawns are instant.${NC}"
-    echo -e "  ${YELLOW}  This can take a long time (10–60+ minutes depending on lab count).${NC}"
+    echo -e "  ${BOLD}步骤 2 — 预构建靶场镜像${NC}"
+    echo -e "  ${DIM}预先构建所有靶场的 Docker 镜像，以加快学员启动速度。${NC}"
+    echo -e "  ${YELLOW}  根据靶场数量，可能需要 10–60 分钟或更久。${NC}"
     echo ""
-    read -rp "  Pre-build lab images now? (y/N): " prebuild_choice
+    read -rp "  现在预构建靶场镜像吗？(y/N)：" prebuild_choice
     if [[ "$prebuild_choice" =~ ^[Yy]$ ]]; then
         local prebuild_script="$REPO_DIR/scripts/prebuild-labs.sh"
         if [ -f "$prebuild_script" ]; then
             chmod +x "$prebuild_script"
-            info "Building lab images (this will take a while)..."
+            info "正在构建靶场镜像，这可能需要一些时间…"
             if bash "$prebuild_script"; then
-                log "${GREEN}✓ All lab images pre-built successfully${NC}"
+                log "${GREEN}✓ 所有靶场镜像预构建成功${NC}"
             else
-                warn "Some lab images failed to build — see output above."
-                warn "Students may experience slower first spawns for those labs."
+                warn "部分靶场镜像构建失败，请查看上方输出。"
+                warn "这些靶场首次为学员启动时可能较慢。"
             fi
         else
-            warn "prebuild-labs.sh not found at $prebuild_script"
+            warn "在 $prebuild_script 未找到 prebuild-labs.sh"
         fi
     else
-        info "Skipped. Labs will build on first student spawn (slower first launch)."
-        info "You can pre-build later: bash $REPO_DIR/scripts/prebuild-labs.sh"
+        info "已跳过。靶场将在学员首次启动时构建，首次启动可能较慢。"
+        info "稍后可预构建：bash $REPO_DIR/scripts/prebuild-labs.sh"
     fi
 }
 
@@ -1137,82 +1137,82 @@ run_wstunnel() {
     if [ -f "$REPO_DIR/scripts/setup-wstunnel.sh" ]; then
         bash "$REPO_DIR/scripts/setup-wstunnel.sh"
     else
-        die "setup-wstunnel.sh not found at $REPO_DIR/scripts/"
+        die "在 $REPO_DIR/scripts/ 未找到 setup-wstunnel.sh"
     fi
 }
 
 phase_7c_wstunnel() {
-    header "WSTunnel (Optional)"
+    header "WSTunnel（可选）"
 
     echo ""
-    echo -e "  ${BOLD}Do you need WSTunnel?${NC}"
+    echo -e "  ${BOLD}是否需要 WSTunnel？${NC}"
     echo ""
-    echo -e "  Answer ${BOLD}YES${NC} if:"
-    echo -e "    • You are using ${BOLD}Cloudflare Tunnel${NC} (cloudflared) to expose this server"
-    echo -e "    • Your server does NOT have a direct public IP, or"
-    echo -e "    • Students will connect through Cloudflare instead of directly"
+    echo -e "  以下情况选择${BOLD}是${NC}："
+    echo -e "    • 使用 ${BOLD}Cloudflare Tunnel${NC}（cloudflared）对外提供服务"
+    echo -e "    • 服务器没有可直接访问的公网 IP，或"
+    echo -e "    • 学员通过 Cloudflare 连接"
     echo ""
-    echo -e "  Answer ${BOLD}NO${NC} if:"
-    echo -e "    • Students connect directly to this server's IP address"
-    echo -e "    • You are NOT using Cloudflare Tunnel"
+    echo -e "  以下情况选择${BOLD}否${NC}："
+    echo -e "    • 学员直接连接服务器 IP"
+    echo -e "    • 未使用 Cloudflare Tunnel"
     echo ""
-    echo -e "  ${DIM}Not sure? Choose No — you can set this up later from the main menu.${NC}"
+    echo -e "  ${DIM}不确定时请选择否，稍后仍可在主菜单配置。${NC}"
     echo ""
-    read -rp "  Set up wstunnel? (y/N): " wstunnel_choice
+    read -rp "  配置 WSTunnel 吗？(y/N)：" wstunnel_choice
     if [[ "$wstunnel_choice" =~ ^[Yy]$ ]]; then
         # Verify prerequisites before running
         if ! systemctl is-active --quiet cloudflared 2>/dev/null; then
-            warn "cloudflared service is not running."
-            echo -e "  ${YELLOW}WSTunnel requires Cloudflare Tunnel (cloudflared) to be set up first.${NC}"
-            echo -e "  ${YELLOW}Set up cloudflared, then run WSTunnel from the main menu (option 4).${NC}"
+            warn "cloudflared 服务未运行。"
+            echo -e "  ${YELLOW}请先配置 Cloudflare Tunnel（cloudflared），再配置 WSTunnel。${NC}"
+            echo -e "  ${YELLOW}配置 cloudflared 后，可从主菜单第 4 项运行 WSTunnel。${NC}"
             echo ""
             return
         fi
         run_wstunnel
     else
-        info "Skipped. You can set up wstunnel later from the main menu (option 4)."
+        info "已跳过。稍后可在主菜单选择第 4 项配置 WSTunnel。"
     fi
 }
 
 phase_7d_self_signed_cert() {
-    header "Phase 7d — Self-Signed TLS Certificate"
+    header "阶段 7d — 自签名 TLS 证书"
 
     local CERT_DIR="$PLATFORM_DIR/certs"
     if [ -f "$CERT_DIR/selfsigned.crt" ]; then
-        log "Self-signed certificate already exists at $CERT_DIR/"
+        log "自签名证书已存在于 $CERT_DIR/"
         return
     fi
 
     local SERVER_IP
     SERVER_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
     if [ -z "$SERVER_IP" ]; then
-        warn "Could not detect server IP — skipping cert generation"
-        info "Generate manually later: sudo bash scripts/generate-self-signed-cert.sh <IP>"
+        warn "无法检测服务器 IP，跳过证书生成"
+        info "稍后可手动生成：sudo bash scripts/generate-self-signed-cert.sh <IP>"
         return
     fi
 
     OCR_CERT_DIR="$PLATFORM_DIR/certs" bash "$REPO_DIR/scripts/generate-self-signed-cert.sh" "$SERVER_IP"
     if [ ! -f "$PLATFORM_DIR/certs/selfsigned.crt" ]; then
-        warn "Certificate was not written to $PLATFORM_DIR/certs — HTTPS not enabled. Platform works on HTTP."
+        warn "证书未写入 $PLATFORM_DIR/certs，HTTPS 尚未启用；平台仍可通过 HTTP 访问。"
         return
     fi
 
     # Rebuild frontend to pick up the entrypoint, then restart
-    info "Rebuilding frontend container with HTTPS support..."
+    info "正在重建前端容器以启用 HTTPS…"
     (cd "$PLATFORM_DIR" && docker compose up -d --force-recreate frontend) || {
-        warn "Frontend restart failed — HTTPS not active. Platform still works on HTTP."
+        warn "前端重启失败，HTTPS 尚未启用；平台仍可通过 HTTP 访问。"
         return
     }
     sleep 3
     if curl -ksS -o /dev/null "https://127.0.0.1/" 2>/dev/null; then
-        log "HTTPS enabled on port 443 (self-signed certificate for $SERVER_IP)"
+        log "HTTPS 已在 443 端口启用（$SERVER_IP 的自签名证书）"
     else
-        warn "HTTPS did not come up on 443 (cert present but not serving). Platform works on HTTP; check 'docker compose logs frontend'."
+        warn "443 端口上的 HTTPS 未就绪（证书已存在但服务未响应）。平台仍可通过 HTTP 访问；请检查 docker compose logs frontend。"
     fi
 }
 
 phase_8_verification() {
-    header "Phase 8 — Verification"
+    header "阶段 8 — 验证"
 
     echo ""
     PASS=0
@@ -1253,7 +1253,7 @@ phase_8_verification() {
         check "iptables NAT skip-MASQUERADE rule"    "iptables -t nat -C POSTROUTING -s ${LAB_CIDR} -o ${VPN_INTERFACE} -j RETURN"
         check "iptables VPN non-lab DROP rule"      "iptables -C FORWARD -i ${VPN_INTERFACE} -j DROP"
     else
-        info "VPN not installed — skipping WireGuard checks"
+        info "VPN 未安装，跳过 WireGuard 检查"
     fi
 
     # ── Platform checks ──
@@ -1311,7 +1311,7 @@ phase_8_verification() {
     echo ""
 
     if [ "$FAIL" -gt 0 ]; then
-        warn "Some checks failed. Review the output above."
+        warn "部分检查失败，请查看上方输出。"
     fi
 }
 
@@ -1444,8 +1444,8 @@ run_fix_menu() {
 
 run_platform_menu() {
     if [ ! -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-        err "Platform not installed yet."
-        warn "Run ${BOLD}Install${NC} from the main menu first."
+        err "平台尚未安装。"
+        warn "请先在主菜单选择${BOLD}安装${NC}。"
         return
     fi
 
@@ -1496,18 +1496,18 @@ run_platform_menu() {
 }
 
 run_update() {
-    header "Update — Platform"
+    header "更新 — 平台"
 
     if [ ! -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-        err "No existing installation found at $PLATFORM_DIR"
-        warn "Run Install first to set up the platform."
+        err "在 $PLATFORM_DIR 未找到已有安装"
+        warn "请先运行安装流程。"
         return
     fi
 
     if [ -f "$REPO_DIR/scripts/deploy-updates.sh" ]; then
-        info "Running platform update..."
+        info "正在更新平台…"
         bash "$REPO_DIR/scripts/deploy-updates.sh" --all
-        log "Platform update finished"
+        log "平台更新已完成"
     else
         die "deploy-updates.sh not found at $REPO_DIR/scripts/"
     fi
