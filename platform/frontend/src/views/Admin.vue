@@ -4657,10 +4657,10 @@ const parseApiError = (error, fallback = 'An error occurred') => {
  */
 const validatePasswordComplexity = (password) => {
   const errors = []
-  if (!password || password.length < 8) errors.push('Password must be at least 8 characters')
-  if (password && !/[A-Z]/.test(password)) errors.push('Password must contain at least one uppercase letter')
-  if (password && !/[a-z]/.test(password)) errors.push('Password must contain at least one lowercase letter')
-  if (password && !/[0-9]/.test(password)) errors.push('Password must contain at least one number')
+  if (!password || password.length < 8) errors.push(t('admin.passwordMin'))
+  if (password && !/[A-Z]/.test(password)) errors.push(t('admin.passwordUpper'))
+  if (password && !/[a-z]/.test(password)) errors.push(t('admin.passwordLower'))
+  if (password && !/[0-9]/.test(password)) errors.push(t('admin.passwordNumber'))
   return errors
 }
 
@@ -4669,12 +4669,12 @@ const createUser = async () => {
   // Frontend validation
   const errors = []
   if (!newUser.username || newUser.username.trim().length < 3) {
-    errors.push('Username must be at least 3 characters')
+    errors.push(t('admin.usernameMin'))
   } else if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(newUser.username)) {
-    errors.push('Username must start with a letter and contain only letters, numbers, underscores, and hyphens')
+    errors.push(t('admin.usernameFormat'))
   }
   if (!newUser.email || !/^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/.test(newUser.email)) {
-    errors.push('A valid email address is required')
+    errors.push(t('admin.emailRequired'))
   }
   errors.push(...validatePasswordComplexity(newUser.password))
   if (errors.length) {
@@ -4684,32 +4684,32 @@ const createUser = async () => {
 
   try {
     await axios.post('/admin/users/create', newUser)
-    showAlert('User created successfully')
+    showAlert(t('admin.userCreated'))
     Object.assign(newUser, { username: '', email: '', password: '', is_approved: false, role: 'student' })
     showCreateForm.value = false
     fetchAll()
   } catch (e) {
-    showAlert(parseApiError(e, 'Failed to create user'), 'error')
+    showAlert(parseApiError(e, t('admin.createUserFailed')), 'error')
   }
 }
 
 const approveUser = async (id) => {
   try {
     await axios.post(`/admin/users/approve?user_id=${id}&approved=true`)
-    showAlert('User approved')
+    showAlert(t('admin.userApproved'))
     fetchAll()
   } catch (e) {
-    showAlert('Failed to approve user', 'error')
+    showAlert(t('admin.approveUserFailed'), 'error')
   }
 }
 
 const unlockUser = async (id) => {
   try {
     await axios.post(`/admin/users/${id}/unlock`)
-    showAlert('User unlocked')
+    showAlert(t('admin.userUnlocked'))
     fetchAll()
   } catch (e) {
-    showAlert('Failed to unlock user', 'error')
+    showAlert(t('admin.unlockUserFailed'), 'error')
   }
 }
 
@@ -4718,27 +4718,27 @@ const toggleUserActive = async (user) => {
   try {
     const me = JSON.parse(localStorage.getItem('user') || '{}')
     if (user.id === me.id && user.is_active) {
-      showAlert('You cannot disable your own account', 'error')
+      showAlert(t('admin.cannotDisableSelf'), 'error')
       return
     }
   } catch {}
   try {
     await axios.put(`/admin/users/${user.id}`, { is_active: !user.is_active })
-    showAlert(user.is_active ? `${user.username} disabled` : `${user.username} enabled`)
+    showAlert(t(user.is_active ? 'admin.userDisabled' : 'admin.userEnabled', { username: user.username }))
     fetchAll()
   } catch (e) {
-    showAlert('Failed to toggle user status', 'error')
+    showAlert(t('admin.toggleUserFailed'), 'error')
   }
 }
 
 const deleteUser = async (id) => {
-  if (!confirm('Are you sure you want to delete this user?')) return
+  if (!confirm(t('admin.confirmDeleteUser'))) return
   try {
     await axios.delete(`/admin/users/${id}`)
-    showAlert('User deleted')
+    showAlert(t('admin.userDeleted'))
     fetchAll()
   } catch (e) {
-    showAlert('Failed to delete user', 'error')
+    showAlert(t('admin.deleteUserFailed'), 'error')
   }
 }
 
@@ -4751,7 +4751,7 @@ const openUserDetailsModal = async (userId) => {
     const { data } = await axios.get(`/admin/users/${userId}/details`)
     userDetails.value = data
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to load user details', 'error')
+    showAlert(e.response?.data?.detail || t('admin.loadUserDetailsFailed'), 'error')
     showUserDetailsModal.value = false
   } finally {
     loadingUserDetails.value = false
@@ -4759,20 +4759,20 @@ const openUserDetailsModal = async (userId) => {
 }
 
 const resetLabForUser = async (userId, labId, labName) => {
-  if (!confirm(`Are you sure you want to reset "${labName}" for this user? This will:\n\n- Delete the completion record\n- Clear all flag attempts and hint requests\n- Stop any active session for this exercise\n\nThe user will be able to replay this exercise from the beginning.`)) {
+  if (!confirm(t('admin.confirmResetUserLab', { name: labName }))) {
     return
   }
   
   resettingLab.value = true
   try {
     const { data } = await axios.post(`/admin/users/${userId}/labs/${labId}/reset`)
-    showAlert(data.message || 'Exercise reset successfully', 'success')
+    showAlert(data.message || t('admin.exerciseReset'), 'success')
     // Refresh user details
     await openUserDetailsModal(userId)
     // Refresh main user list
     fetchAll()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to reset exercise', 'error')
+    showAlert(e.response?.data?.detail || t('admin.resetExerciseFailed'), 'error')
   } finally {
     resettingLab.value = false
   }
@@ -5574,7 +5574,7 @@ const adminCourseStatus = (course) => {
 
 const createAdminCourse = async () => {
   if (!newCourseForm.value.name || !newCourseForm.value.code || !newCourseForm.value.start_date || !newCourseForm.value.end_date) {
-    showAlert('Please fill in name, code, start date, and end date', 'error')
+    showAlert(t('admin.courseRequiredFields'), 'error')
     return
   }
   creatingAdminCourse.value = true
@@ -5591,12 +5591,12 @@ const createAdminCourse = async () => {
       payload.instructor_id = Number(newCourseForm.value.instructor_id)
     }
     await axios.post('/courses/', payload)
-    showAlert('Course created successfully')
+    showAlert(t('admin.courseCreated'))
     newCourseForm.value = { name: '', code: '', semester: '', description: '', start_date: '', end_date: '', instructor_id: '' }
     showAdminCreateCourse.value = false
     fetchAdminCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to create course', 'error')
+    showAlert(e.response?.data?.detail || t('admin.createCourseFailed'), 'error')
   } finally {
     creatingAdminCourse.value = false
   }
@@ -5607,10 +5607,10 @@ const updateCourseInstructor = async (newId) => {
   try {
     await axios.put(`/courses/${managingCourse.value.id}`, { instructor_id: Number(newId) })
     managingCourse.value.instructor_id = Number(newId)
-    showAlert('Instructor updated')
+    showAlert(t('admin.instructorUpdated'))
     fetchAdminCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to update instructor', 'error')
+    showAlert(e.response?.data?.detail || t('admin.updateInstructorFailed'), 'error')
   }
 }
 
@@ -5628,7 +5628,7 @@ const fetchCourseStudents = async () => {
     const res = await axios.get(`/courses/${managingCourse.value.id}/students`)
     courseStudents.value = res.data.students
   } catch (e) {
-    showAlert('Failed to load students: ' + (e.response?.data?.detail || e.message), 'error')
+    showAlert(t('admin.loadStudentsFailed', { detail: e.response?.data?.detail || e.message }), 'error')
   }
 }
 
@@ -5637,7 +5637,7 @@ const fetchCourseLabs = async () => {
     const res = await axios.get(`/courses/${managingCourse.value.id}`)
     courseLabs.value = res.data.labs
   } catch (e) {
-    showAlert('Failed to load course exercises: ' + (e.response?.data?.detail || e.message), 'error')
+    showAlert(t('admin.loadCourseExercisesFailed', { detail: e.response?.data?.detail || e.message }), 'error')
   }
 }
 
@@ -5646,19 +5646,19 @@ const fetchAllLabsForAssign = async () => {
     const res = await axios.get('/admin/labs')
     allLabsForAssign.value = res.data
   } catch (e) {
-    showAlert('Failed to load exercises for assignment: ' + (e.response?.data?.detail || e.message), 'error')
+    showAlert(t('admin.loadExercisesForAssignmentFailed', { detail: e.response?.data?.detail || e.message }), 'error')
   }
 }
 
 const removeStudent = async (student) => {
-  if (!confirm(`Remove ${student.username} from this course?`)) return
+  if (!confirm(t('admin.confirmRemoveStudent', { username: student.username }))) return
   try {
     await axios.delete(`/courses/${managingCourse.value.id}/enroll/${student.id}`)
-    showAlert('Student removed')
+    showAlert(t('admin.studentRemoved'))
     fetchCourseStudents()
     fetchAdminCourses()
   } catch (e) {
-    showAlert('Failed to remove student', 'error')
+    showAlert(t('admin.removeStudentFailed'), 'error')
   }
 }
 
@@ -5687,24 +5687,24 @@ const toggleStudentLabs = async (student) => {
     })
     studentLabDetails.value = { ...studentLabDetails.value, [student.id]: labs }
   } catch (e) {
-    showAlert('Failed to load exercise details', 'error')
+    showAlert(t('admin.loadExerciseDetailsFailed'), 'error')
     delete studentLabDetails.value[student.id]
     studentLabDetails.value = { ...studentLabDetails.value }
   }
 }
 
 const resetStudentLab = async (student, lab) => {
-  if (!confirm(`Reset "${lab.lab_name}" for ${student.username}? They will need to resubmit.`)) return
+  if (!confirm(t('admin.confirmResetStudentExercise', { lab: lab.lab_name, username: student.username }))) return
   resettingCourseLab.value = `${student.id}-${lab.lab_id}`
   try {
     await axios.post(`/courses/${managingCourse.value.id}/labs/${lab.lab_id}/reset/${student.id}`)
-    showAlert(`Reset ${lab.lab_name} for ${student.username}`)
+    showAlert(t('admin.studentExerciseReset', { lab: lab.lab_name, username: student.username }))
     // Refresh the expanded lab details
     delete studentLabDetails.value[student.id]
     studentLabDetails.value = { ...studentLabDetails.value }
     await toggleStudentLabs(student)
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to reset exercise', 'error')
+    showAlert(e.response?.data?.detail || t('admin.resetExerciseFailed'), 'error')
   } finally {
     resettingCourseLab.value = null
   }
@@ -5714,24 +5714,24 @@ const assignSelectedLabs = async () => {
   if (selectedLabIds.value.length === 0) return
   try {
     await axios.post(`/courses/${managingCourse.value.id}/labs`, { lab_ids: selectedLabIds.value })
-    showAlert('Exercises assigned')
+    showAlert(t('admin.exercisesAssigned'))
     selectedLabIds.value = []
     fetchCourseLabs()
     fetchAdminCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to assign exercises', 'error')
+    showAlert(e.response?.data?.detail || t('admin.assignExercisesFailed'), 'error')
   }
 }
 
 const unassignLab = async (lab) => {
-  if (!confirm(`Remove "${lab.name}" from this course?`)) return
+  if (!confirm(t('admin.confirmRemoveExercise', { name: lab.name }))) return
   try {
     await axios.delete(`/courses/${managingCourse.value.id}/labs/${lab.id}`)
-    showAlert('Exercise removed from course')
+    showAlert(t('admin.exerciseRemovedFromCourse'))
     fetchCourseLabs()
     fetchAdminCourses()
   } catch (e) {
-    showAlert('Failed to remove exercise', 'error')
+    showAlert(t('admin.removeExerciseFailed'), 'error')
   }
 }
 
@@ -5739,45 +5739,45 @@ const unassignLab = async (lab) => {
 const toggleCourseActive = async (course) => {
   try {
     const res = await axios.post(`/courses/${course.id}/toggle-active`)
-    showAlert(res.data.is_active ? 'Course activated' : 'Course deactivated')
+    showAlert(res.data.is_active ? t('admin.courseActivated') : t('admin.courseDeactivated'))
     fetchAdminCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to toggle active', 'error')
+    showAlert(e.response?.data?.detail || t('admin.toggleCourseFailed'), 'error')
   }
 }
 
 const archiveCourse = async (course) => {
-  if (!confirm(`Archive "${course.name}"? It will be deactivated and hidden from students.`)) return
+  if (!confirm(t('admin.confirmArchiveCourse', { name: course.name }))) return
   try {
     await axios.post(`/courses/${course.id}/archive`)
-    showAlert('Course archived')
+    showAlert(t('admin.courseArchived'))
     fetchAdminCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to archive', 'error')
+    showAlert(e.response?.data?.detail || t('admin.archiveCourseFailed'), 'error')
   }
 }
 
 const unarchiveCourse = async (course) => {
   try {
     await axios.post(`/courses/${course.id}/unarchive`)
-    showAlert('Course unarchived (still inactive — activate manually)')
+    showAlert(t('admin.courseUnarchivedInactive'))
     fetchAdminCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to unarchive', 'error')
+    showAlert(e.response?.data?.detail || t('admin.unarchiveCourseFailed'), 'error')
   }
 }
 
 const deleteCourse = async (course) => {
-  if (!confirm(`Delete course "${course.name}"? This cannot be undone.`)) return
+  if (!confirm(t('admin.confirmDeleteCourse', { name: course.name }))) return
   try {
     await axios.delete(`/courses/${course.id}`)
-    showAlert('Course deleted')
+    showAlert(t('admin.courseDeleted'))
     if (managingCourse.value && managingCourse.value.id === course.id) {
       managingCourse.value = null
     }
     fetchAdminCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to delete course', 'error')
+    showAlert(e.response?.data?.detail || t('admin.deleteCourseFailed'), 'error')
   }
 }
 
