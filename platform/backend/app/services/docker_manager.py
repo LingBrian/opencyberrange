@@ -1576,6 +1576,28 @@ fi
         for svc_name, svc_cfg in (compose_data.get("services") or {}).items():
             labels = svc_cfg.get("labels", {})
             svc_override = {}
+            if svc_cfg.get("build"):
+                # Build args must be in Compose config; inherited environment alone
+                # does not reach Dockerfile ARG during an on-demand build.
+                build_cfg = svc_cfg["build"]
+                context = build_cfg if isinstance(build_cfg, str) else build_cfg.get("context", ".")
+                dockerfile = "Dockerfile" if isinstance(build_cfg, str) else build_cfg.get("dockerfile", "Dockerfile")
+                dockerfile_path = os.path.normpath(os.path.join(lab_dir, context, dockerfile))
+                try:
+                    with open(dockerfile_path, encoding="utf-8") as dockerfile_source:
+                        first_from = next((line.split()[1].lower() for line in dockerfile_source if line.startswith("FROM ")), "")
+                except OSError:
+                    first_from = ""
+                if first_from.startswith("ubuntu:"):
+                    apt_url = os.environ.get("APT_UBUNTU_MIRROR_URL", "")
+                elif first_from.startswith("kalilinux/"):
+                    apt_url = os.environ.get("APT_KALI_MIRROR_URL", "")
+                else:
+                    apt_url = os.environ.get("APT_DEBIAN_MIRROR_URL", "")
+                svc_override["build"] = {"args": {
+                    "APT_MIRROR_URL": apt_url,
+                    "PIP_INDEX_URL": os.environ.get("PIP_INDEX_URL", "https://pypi.org/simple"),
+                }}
 
             # Default CPU / memory caps. Skipped when the compose file sets
             # its own mem_limit / cpus / deploy limits for the service.

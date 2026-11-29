@@ -37,6 +37,9 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        APT_MIRROR_URL: ${APT_DEBIAN_MIRROR_URL:-}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
     container_name: ocr-backend
     ports:
       - "127.0.0.1:8000:8000"
@@ -55,6 +58,10 @@ services:
       WG_NETWORK_BASE: ${WG_NETWORK_BASE:-10.100}
       WG_CLIENT_BASE: ${WG_CLIENT_BASE:-10.0.0}
       LABS_HOST_PATH: ${LABS_HOST_PATH}
+      APT_UBUNTU_MIRROR_URL: ${APT_UBUNTU_MIRROR_URL:-}
+      APT_DEBIAN_MIRROR_URL: ${APT_DEBIAN_MIRROR_URL:-}
+      APT_KALI_MIRROR_URL: ${APT_KALI_MIRROR_URL:-}
+      PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${LABS_HOST_PATH}:/labs
@@ -73,6 +80,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NPM_CONFIG_REGISTRY: ${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}
     image: ocr-frontend:latest
     container_name: ocr-frontend
     ports:

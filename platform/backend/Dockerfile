@@ -1,4 +1,8 @@
 FROM python:3.11-slim
+ARG PIP_INDEX_URL=https://pypi.org/simple
+ARG APT_MIRROR_URL
+# OCR_APT_MIRROR_HOOK: handles sources.list and deb822 .sources before apt update.
+RUN if [ -n "$APT_MIRROR_URL" ]; then find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i "s@http://deb.debian.org/debian@${APT_MIRROR_URL}@g;s@https://deb.debian.org/debian@${APT_MIRROR_URL}@g" {} +; fi
 
 WORKDIR /app
 

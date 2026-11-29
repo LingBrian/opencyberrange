@@ -55,6 +55,8 @@ fi
 # scripts agree.
 PLATFORM_DIR="${OCR_PLATFORM_DIR:-$ACTUAL_HOME/opencyberrange}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$REPO_DIR/scripts/mirror-config.sh"
+ocr_mirror_defaults
 LOG_FILE="$REPO_DIR/scripts/install.log"
 
 # Installation mode
@@ -486,6 +488,12 @@ POSTGRES_DB=labdb
 
 # Deployment mode (local or internet)
 DEPLOYMENT_MODE=${OCR_DEPLOYMENT_MODE:-internet}
+MIRROR_REGION=$MIRROR_REGION
+APT_UBUNTU_MIRROR_URL=$APT_UBUNTU_MIRROR_URL
+APT_DEBIAN_MIRROR_URL=$APT_DEBIAN_MIRROR_URL
+APT_KALI_MIRROR_URL=$APT_KALI_MIRROR_URL
+PIP_INDEX_URL=$PIP_INDEX_URL
+NPM_CONFIG_REGISTRY=$NPM_CONFIG_REGISTRY
 EOF
     
     log "${GREEN}✓ .env file created (all secrets auto-generated)${NC}"
@@ -527,6 +535,9 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        APT_MIRROR_URL: ${APT_DEBIAN_MIRROR_URL:-}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
     container_name: ocr-backend
     ports:
       - "127.0.0.1:8000:8000"
@@ -546,6 +557,10 @@ services:
       WG_NETWORK_BASE: ${WG_NETWORK_BASE:-10.100}
       WG_CLIENT_BASE: ${WG_CLIENT_BASE:-10.0.0}
       LABS_HOST_PATH: ${LABS_HOST_PATH}
+      APT_UBUNTU_MIRROR_URL: ${APT_UBUNTU_MIRROR_URL:-}
+      APT_DEBIAN_MIRROR_URL: ${APT_DEBIAN_MIRROR_URL:-}
+      APT_KALI_MIRROR_URL: ${APT_KALI_MIRROR_URL:-}
+      PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
       SERVER_PUBLIC_HOST: ${SERVER_PUBLIC_HOST:-localhost}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,https://localhost}
       TZ: UTC
@@ -567,6 +582,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NPM_CONFIG_REGISTRY: ${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}
     container_name: ocr-frontend
     ports:
       - "80:80"
@@ -722,7 +739,7 @@ build_and_start() {
     
     # Build containers
     log "Building containers..."
-    docker compose build --no-cache || error_exit "Docker build failed"
+    docker compose build || error_exit "Docker build failed"
     
     # Start containers
     log "Starting containers..."
@@ -734,7 +751,7 @@ build_and_start() {
     # the build was skipped silently, leaving students a dead "Launch RangeBox".
     if [ -d "$REPO_DIR/RangeBox" ]; then
         log "Building RangeBox image (Kali desktop)..."
-        if docker build -t opencyberrange/rangebox:lite --target lite "$REPO_DIR/RangeBox/"; then
+        if docker build --build-arg "APT_MIRROR_URL=$APT_KALI_MIRROR_URL" --build-arg "PIP_INDEX_URL=$PIP_INDEX_URL" -t opencyberrange/rangebox:lite --target lite "$REPO_DIR/RangeBox/"; then
             log "${GREEN}✓ RangeBox image built${NC}"
         else
             warn "RangeBox build FAILED — the in-browser attack desktop will not start. Students without a VPN cannot reach labs until this is rebuilt."
@@ -744,7 +761,7 @@ build_and_start() {
     fi
     if [ -d "$REPO_DIR/UbuntuBox" ]; then
         log "Building UbuntuBox image (Ubuntu desktop)..."
-        docker build -t opencyberrange/ubuntubox:latest "$REPO_DIR/UbuntuBox/" || \
+        docker build --build-arg "APT_MIRROR_URL=$APT_UBUNTU_MIRROR_URL" -t opencyberrange/ubuntubox:latest "$REPO_DIR/UbuntuBox/" || \
             warn "UbuntuBox build failed — this is optional"
     fi
 

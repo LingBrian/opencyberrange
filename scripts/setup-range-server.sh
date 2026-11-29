@@ -82,6 +82,7 @@ else
 fi
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$REPO_DIR/scripts/mirror-config.sh"
 # Headless-friendly runtime dir (NOT ~/Desktop, absent on servers/cloud VMs).
 # Override with OCR_PLATFORM_DIR; exported in phase_7 so install-platform.sh agrees.
 PLATFORM_DIR="${OCR_PLATFORM_DIR:-$REAL_HOME/opencyberrange}"
@@ -119,8 +120,10 @@ while [[ $# -gt 0 ]]; do
         --platform|-p)  ACTION="platform"; shift ;;
         --fix|-f)       ACTION="fix"; shift ;;
         --status|-s)    ACTION="status"; shift ;;
+        --mirror)       MIRROR_REGION="${2:?--mirror 需要 cn 或 global}"; shift 2 ;;
+        --server-ip)    SERVER_IP="${2:?--server-ip 需要 IPv4 地址}"; shift 2 ;;
         --help|-h)
-            echo "Usage: sudo bash $0 [--install|--update|--platform|--fix|--status|--help]"
+            echo "用法: sudo bash $0 [--install|--update|--platform|--fix|--status] [--mirror cn|global] [--server-ip IPv4]"
             echo ""
             echo "  --install, -i    Full server setup (all phases)"
             echo "  --update, -u     Update platform (pull changes, rebuild containers)"
@@ -134,6 +137,10 @@ while [[ $# -gt 0 ]]; do
         *) die "Unknown option: $1. Use --help for usage." ;;
     esac
 done
+ocr_mirror_defaults
+if [ -n "${SERVER_IP:-}" ] && ! [[ "$SERVER_IP" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+    die "无效的服务器 IPv4 地址: $SERVER_IP"
+fi
 
 # ── Banner ────────────────────────────────────────────────────────────────────
 echo ""
@@ -938,9 +945,10 @@ phase_7_platform() {
     if [ "$DEPLOYMENT_MODE" = "local" ]; then
         # ── Local mode: use LAN IP as VPN endpoint ───────────────────────
         local lan_ip=""
-        lan_ip=$(ip -4 route get 1 2>/dev/null | awk '{print $7; exit}') || \
+        lan_ip="${SERVER_IP:-}"
+        if [ -z "$lan_ip" ]; then lan_ip=$(ip -4 route get 1 2>/dev/null | awk '{print $7; exit}') || \
         lan_ip=$(hostname -I 2>/dev/null | awk '{print $1}') || \
-        lan_ip=""
+        lan_ip=""; fi
 
         if [ -n "$lan_ip" ]; then
             log "Detected local IP: ${lan_ip}"

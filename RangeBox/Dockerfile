@@ -10,6 +10,10 @@
 #   Open http://localhost:6080/vnc.html
 
 FROM kalilinux/kali-rolling AS lite
+ARG PIP_INDEX_URL=https://pypi.org/simple
+ARG APT_MIRROR_URL
+# OCR_APT_MIRROR_HOOK: handles sources.list and deb822 .sources before apt update.
+RUN if [ -n "$APT_MIRROR_URL" ]; then find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i "s@http://http.kali.org/kali@${APT_MIRROR_URL}@g;s@https://http.kali.org/kali@${APT_MIRROR_URL}@g" {} +; fi
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=UTC \
@@ -28,10 +32,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     websockify \
     fonts-liberation \
     fonts-dejavu-core \
+    fonts-noto-cjk \
     supervisor \
     sudo \
     locales \
-    && sed -i 's/# en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen && locale-gen \
+    && sed -i 's/# en_US.UTF-8/en_US.UTF-8/;s/# zh_CN.UTF-8/zh_CN.UTF-8/' /etc/locale.gen && locale-gen \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # ── Layer 2: Core pentesting tools ─────────────────────────────────────

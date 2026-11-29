@@ -32,7 +32,9 @@ NC='\033[0m'
 # Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-LABS_DIR="$PROJECT_ROOT/labs"
+source "$SCRIPT_DIR/mirror-config.sh"
+ocr_mirror_defaults
+LABS_DIR="${OCR_LABS_DIR:-$PROJECT_ROOT/platform/labs}"
 LOG_DIR="$PROJECT_ROOT/scripts/.build-logs"
 
 # Defaults
@@ -251,6 +253,12 @@ build_lab() {
     echo -e "  [${index}/${total}] ${BLUE}Building:${NC} ${track_name}/${lab_slug}..."
 
     local build_args=("docker" "compose" "-f" "$lab_dir/docker-compose.yml" "-p" "prebuild-${lab_slug}" "build")
+    # Compose build args are not inherited from the host environment automatically.
+    local apt_url="$APT_UBUNTU_MIRROR_URL"
+    if grep -Rql '^FROM kalilinux/' "$lab_dir" --include=Dockerfile; then
+        apt_url="$APT_KALI_MIRROR_URL"
+    fi
+    build_args+=("--build-arg" "APT_MIRROR_URL=$apt_url" "--build-arg" "PIP_INDEX_URL=$PIP_INDEX_URL")
 
     if [ "$FORCE" = true ]; then
         build_args+=("--no-cache")

@@ -1,4 +1,7 @@
 FROM ubuntu:22.04
+ARG APT_MIRROR_URL
+# OCR_APT_MIRROR_HOOK: handles sources.list and deb822 .sources before apt update.
+RUN if [ -n "$APT_MIRROR_URL" ]; then find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i "s@http://archive.ubuntu.com/ubuntu@${APT_MIRROR_URL}@g;s@https://archive.ubuntu.com/ubuntu@${APT_MIRROR_URL}@g;s@http://security.ubuntu.com/ubuntu@${APT_MIRROR_URL}@g;s@https://security.ubuntu.com/ubuntu@${APT_MIRROR_URL}@g;s@http://ports.ubuntu.com/ubuntu-ports@${APT_MIRROR_URL}@g;s@https://ports.ubuntu.com/ubuntu-ports@${APT_MIRROR_URL}@g" {} +; fi
 
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
