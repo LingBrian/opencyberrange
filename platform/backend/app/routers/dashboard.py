@@ -7,7 +7,6 @@ import io
 import json
 import logging
 from datetime import datetime, timezone, timedelta
-from zoneinfo import ZoneInfo
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -16,6 +15,7 @@ from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, text
 
 from app.database import get_db
+from app.local_time import LOCAL_TZ as REPORT_LOCAL_TZ
 from app.models import (
     User, Lab, LabSession, LabCompletion, FlagAttempt, WireGuardConfig,
     Course, CourseEnrollment, CourseLabAssignment, ActivityEvent,
@@ -24,8 +24,6 @@ from app.models import (
 from app.auth import get_current_active_user, get_current_admin_user, get_current_instructor_user
 from app.services.activity import EVENT_LABELS
 from app.services.pdf_report import generate_dashboard_report
-
-REPORT_LOCAL_TZ = ZoneInfo("America/Chicago")
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

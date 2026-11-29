@@ -4,11 +4,10 @@ Uses fpdf2 to generate downloadable PDF reports.
 """
 
 from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
 from fpdf import FPDF
 from typing import List
 
-LOCAL_TZ = ZoneInfo("America/Chicago")
+from app.local_time import LOCAL_TZ
 
 
 def _sanitize_for_pdf(text: str) -> str:

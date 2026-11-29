@@ -37,6 +37,7 @@ import requests as http_requests
 from app.auth import get_current_admin_user, get_current_instructor_user, create_access_token
 from app.config import settings
 from app.database import get_db
+from app.local_time import LOCAL_TZ
 from app.models import Lab, LabSession, User, FlagAttempt, LabCompletion, ExerciseTestResult, Course, CourseLabAssignment
 from app.services.docker_manager import DockerManager, get_subnet_id, get_track_directory_name
 
@@ -45,14 +46,6 @@ router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)
 
 docker_manager = DockerManager()
-
-# ── Timezone helper ────────────────────────────────────────────────────────
-try:
-    from zoneinfo import ZoneInfo
-except ImportError:
-    from backports.zoneinfo import ZoneInfo
-
-LOCAL_TZ = ZoneInfo(os.environ.get("TZ", "America/Chicago"))
 
 # ── Constants ──────────────────────────────────────────────────────────────
 TESTER_IMAGE = "ocr-tester:latest"

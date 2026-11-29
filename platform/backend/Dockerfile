@@ -6,7 +6,7 @@ RUN if [ -n "$APT_MIRROR_URL" ]; then find /etc/apt -type f \( -name '*.list' -o
 
 WORKDIR /app
 
-# Enforce UTC timezone for consistent datetime handling
+# UTC fallback; Compose can provide the deployment's local time zone.
 ENV TZ=UTC
 
 # Install system dependencies including Docker CLI
@@ -16,6 +16,7 @@ RUN apt-get update && \
     postgresql-client \
     curl \
     gnupg \
+    tzdata \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Docker CLI (for managing lab containers)
