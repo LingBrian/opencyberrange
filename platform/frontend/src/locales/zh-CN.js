@@ -99,4 +99,16 @@ export default {
     changing: '正在修改密码…', submit: '修改密码',
     success: '密码修改成功，正在跳转…', failed: '密码修改失败，请重试。',
   },
+  rangebox: {
+    impersonating: '正在代入用户 {username}', reconnect: '重新连接', clipboard: '剪贴板',
+    expand: '展开', minimize: '最小化', exitFullscreen: '退出全屏',
+    fullscreen: '全屏', exitShort: '退出全屏',
+    clipboardPlaceholder: '在此粘贴文本，点击发送后传输到 RangeBox…',
+    send: '发送到 RangeBox', receive: '从 RangeBox 获取',
+    connectingTo: '正在连接 RangeBox…', startingDesktop: '正在启动 {image} 桌面环境',
+    connectionLost: '连接已断开', connecting: '连接中…', connected: '已连接',
+    disconnected: '已断开', adminView: '管理员查看 — 学员 {id}',
+    missingSession: '缺少会话或独立模式参数。',
+    openFromExercise: '请从正在运行的练习或仪表盘打开此页面。',
+  },
 }

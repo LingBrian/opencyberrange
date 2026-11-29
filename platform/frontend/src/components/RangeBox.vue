@@ -9,7 +9,7 @@
         </div>
         <span class="rangebox__label">{{ toolbarLabel }}</span>
         <span v-if="impersonation" class="rangebox__impersonate-badge">
-          IMPERSONATING {{ impersonation.username }}
+          {{ t('rangebox.impersonating', { username: impersonation.username }) }}
         </span>
         <span v-if="timeRemaining !== null" class="rangebox__timer" :class="{ 'rangebox__timer--warning': timeRemaining < 300 }">
           {{ formattedTime }}
@@ -20,23 +20,23 @@
           v-if="connectionState === 'disconnected'"
           @click="connect"
           class="rangebox__btn"
-          title="Reconnect"
+          :title="t('rangebox.reconnect')"
         >
-          Reconnect
+          {{ t('rangebox.reconnect') }}
         </button>
         <button
           @click="toggleClipboard"
           class="rangebox__btn"
           :class="{ 'rangebox__btn--active': showClipboard }"
-          title="Clipboard"
+          :title="t('rangebox.clipboard')"
         >
-          Clipboard
+          {{ t('rangebox.clipboard') }}
         </button>
-        <button @click="toggleCollapse" class="rangebox__btn" :title="isCollapsed ? 'Expand' : 'Minimize'">
-          {{ isCollapsed ? 'Expand' : 'Minimize' }}
+        <button @click="toggleCollapse" class="rangebox__btn" :title="isCollapsed ? t('rangebox.expand') : t('rangebox.minimize')">
+          {{ isCollapsed ? t('rangebox.expand') : t('rangebox.minimize') }}
         </button>
-        <button @click="toggleFullscreen" class="rangebox__btn" :title="isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'">
-          {{ isFullscreen ? 'Exit FS' : 'Fullscreen' }}
+        <button @click="toggleFullscreen" class="rangebox__btn" :title="isFullscreen ? t('rangebox.exitFullscreen') : t('rangebox.fullscreen')">
+          {{ isFullscreen ? t('rangebox.exitShort') : t('rangebox.fullscreen') }}
         </button>
       </div>
     </div>
@@ -45,15 +45,15 @@
     <div v-if="showClipboard && !isCollapsed" class="rangebox__clipboard">
       <textarea
         v-model="clipboardText"
-        placeholder="Paste text here, then press Send to transfer to RangeBox..."
+        :placeholder="t('rangebox.clipboardPlaceholder')"
         rows="3"
       ></textarea>
       <div class="rangebox__clipboard-actions">
         <button @click="sendClipboard" class="rangebox__btn rangebox__btn--primary" :disabled="!clipboardText">
-          Send to RangeBox
+          {{ t('rangebox.send') }}
         </button>
         <button @click="receiveClipboard" class="rangebox__btn">
-          Get from RangeBox
+          {{ t('rangebox.receive') }}
         </button>
       </div>
     </div>
@@ -62,12 +62,12 @@
     <div v-show="!isCollapsed" ref="vncContainer" class="rangebox__viewport">
       <div v-if="connectionState === 'connecting'" class="rangebox__connecting">
         <div class="rangebox__spinner"></div>
-        <p>Connecting to RangeBox...</p>
-        <p class="rangebox__connecting-hint">Starting {{ imageDisplayName || 'RangeBox' }} desktop environment</p>
+        <p>{{ t('rangebox.connectingTo') }}</p>
+        <p class="rangebox__connecting-hint">{{ t('rangebox.startingDesktop', { image: imageDisplayName || 'RangeBox' }) }}</p>
       </div>
       <div v-if="connectionState === 'disconnected'" class="rangebox__disconnected">
-        <p>Connection lost</p>
-        <button @click="connect" class="rangebox__btn rangebox__btn--primary">Reconnect</button>
+        <p>{{ t('rangebox.connectionLost') }}</p>
+        <button @click="connect" class="rangebox__btn rangebox__btn--primary">{{ t('rangebox.reconnect') }}</button>
       </div>
     </div>
   </div>
@@ -75,6 +75,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
 import { isAdmin } from '../utils/roles'
 import { usePoll } from '../composables/usePoll'
@@ -86,6 +87,7 @@ const props = defineProps({
   adminTargetUserId: { type: Number, default: null },
   statusData: { type: Object, default: null },
 })
+const { t } = useI18n()
 
 // State
 const vncContainer = ref(null)
@@ -108,12 +110,7 @@ let timerInterval = null
 let unmounted = false
 const MAX_RECONNECT_ATTEMPTS = 5
 
-const STATUS_LABELS = {
-  connecting: 'Connecting...',
-  connected: 'Connected',
-  disconnected: 'Disconnected',
-}
-const statusLabel = computed(() => STATUS_LABELS[connectionState.value] || connectionState.value)
+const statusLabel = computed(() => t(`rangebox.${connectionState.value}`))
 
 const imageDisplayName = computed(() => {
   if (!props.imageName) return ''
@@ -124,7 +121,7 @@ const imageDisplayName = computed(() => {
 const isAdminViewer = computed(() => !!props.adminTargetUserId)
 
 const toolbarLabel = computed(() => {
-  if (isAdminViewer.value) return `Admin View — Student ${props.adminTargetUserId}`
+  if (isAdminViewer.value) return t('rangebox.adminView', { id: props.adminTargetUserId })
   return imageDisplayName.value ? `RangeBox - ${imageDisplayName.value}` : 'RangeBox'
 })
 

@@ -8,18 +8,20 @@
       :admin-target-user-id="adminTargetUserId"
     />
     <div v-else class="rangebox-page__error">
-      <p>Missing session or standalone parameter.</p>
-      <p class="rangebox-page__hint">This page is opened from an active exercise or the dashboard.</p>
+      <p>{{ t('rangebox.missingSession') }}</p>
+      <p class="rangebox-page__hint">{{ t('rangebox.openFromExercise') }}</p>
     </div>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import RangeBox from '../components/RangeBox.vue'
 
 const route = useRoute()
+const { t } = useI18n()
 
 const sessionId = computed(() => {
   const id = route.query.session

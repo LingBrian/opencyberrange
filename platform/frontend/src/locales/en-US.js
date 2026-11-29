@@ -103,4 +103,16 @@ export default {
     changing: 'Changing Password...', submit: 'Change Password',
     success: 'Password changed successfully! Redirecting...', failed: 'Failed to change password. Please try again.',
   },
+  rangebox: {
+    impersonating: 'IMPERSONATING {username}', reconnect: 'Reconnect', clipboard: 'Clipboard',
+    expand: 'Expand', minimize: 'Minimize', exitFullscreen: 'Exit Fullscreen',
+    fullscreen: 'Fullscreen', exitShort: 'Exit FS',
+    clipboardPlaceholder: 'Paste text here, then press Send to transfer to RangeBox...',
+    send: 'Send to RangeBox', receive: 'Get from RangeBox',
+    connectingTo: 'Connecting to RangeBox...', startingDesktop: 'Starting {image} desktop environment',
+    connectionLost: 'Connection lost', connecting: 'Connecting...', connected: 'Connected',
+    disconnected: 'Disconnected', adminView: 'Admin View — Student {id}',
+    missingSession: 'Missing session or standalone parameter.',
+    openFromExercise: 'This page is opened from an active exercise or the dashboard.',
+  },
 }
