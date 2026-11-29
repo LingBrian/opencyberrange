@@ -1,5 +1,7 @@
 # OpenCyberRange
 
+简体中文部署与镜像配置说明：[README.zh-CN.md](README.zh-CN.md)。
+
 [![Labs](https://img.shields.io/badge/labs-121-blue)](platform/labs/)
 [![Tracks](https://img.shields.io/badge/tracks-4-green)](platform/labs/)
 [![Platform](https://img.shields.io/badge/platform-Docker%20%2B%20WireGuard-orange)](Manual-Lite/00_Server_Deployment/06_Architecture.md)
