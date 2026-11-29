@@ -4030,7 +4030,7 @@ const createBackup = async () => {
   creatingBackup.value = true
   try {
     const { data } = await axios.post('/admin/system/backup')
-    showAlert(data.message)
+    showAlert(t('admin.backupCreated'))
     fetchBackups()
     fetchActivityCalendar()
     // A fresh backup clears the "last backup was N days ago" warning, so refresh
@@ -4039,7 +4039,7 @@ const createBackup = async () => {
     fetchDashboardHealth()
     fetchSystemStatus()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Backup failed', 'error')
+    showAlert(e.response?.data?.detail || t('admin.backupFailed'), 'error')
   } finally {
     creatingBackup.value = false
   }
@@ -4060,13 +4060,13 @@ const downloadBackup = (filename) => {
       a.click()
       URL.revokeObjectURL(objUrl)
     })
-    .catch(() => showAlert('Failed to download backup', 'error'))
+    .catch(() => showAlert(t('admin.downloadBackupFailed'), 'error'))
 }
 
 const confirmRestore = (backup) => {
   const dateStr = formatDate(backup.created)
-  if (!confirm(`RESTORE DATABASE\n\nThis will replace ALL current data with the snapshot from ${dateStr}.\n\nFilename: ${backup.filename}\n\nThis action cannot be undone. Are you sure?`)) return
-  if (!confirm('Final confirmation: All current data will be overwritten. Continue?')) return
+  if (!confirm(t('admin.confirmRestoreSnapshot', { date: dateStr, filename: backup.filename }))) return
+  if (!confirm(t('admin.confirmRestoreFinal'))) return
   restoreBackup(backup.filename)
 }
 
@@ -4074,18 +4074,18 @@ const restoreBackup = async (filename) => {
   restoringBackup.value = true
   try {
     const { data } = await axios.post('/admin/system/restore', { filename })
-    showAlert(data.message || 'Database restored successfully')
+    showAlert(t('admin.databaseRestored'))
     fetchSystemStatus()
     fetchBackups()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Restore failed', 'error')
+    showAlert(e.response?.data?.detail || t('admin.restoreFailed'), 'error')
   } finally {
     restoringBackup.value = false
   }
 }
 
 const confirmDeleteBackup = (backup) => {
-  if (!confirm(`Delete snapshot "${backup.filename}"?\n\nThis cannot be undone.`)) return
+  if (!confirm(t('admin.confirmDeleteSnapshot', { filename: backup.filename }))) return
   deleteBackup(backup.filename)
 }
 
@@ -4093,10 +4093,10 @@ const deleteBackup = async (filename) => {
   deletingBackup.value = filename
   try {
     await axios.delete(`/admin/system/backups/${filename}`)
-    showAlert('Snapshot deleted')
+    showAlert(t('admin.snapshotDeleted'))
     fetchBackups()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Delete failed', 'error')
+    showAlert(e.response?.data?.detail || t('admin.deleteFailed'), 'error')
   } finally {
     deletingBackup.value = null
   }
@@ -4929,7 +4929,7 @@ const fetchDiskUsage = async () => {
     const { data } = await axios.get('/admin/docker/disk-usage')
     diskUsage.value = data
   } catch (e) {
-    showAlert('Failed to load disk usage: ' + (e.response?.data?.detail || e.message), 'error')
+    showAlert(t('admin.loadDiskUsageFailed', { detail: e.response?.data?.detail || e.message }), 'error')
   } finally {
     diskUsageLoading.value = false
   }
@@ -4941,41 +4941,41 @@ const openDiskManagement = () => {
 }
 
 const pruneImages = async () => {
-  if (!confirm('Remove all unused Docker images?\n\nExercises will rebuild their images on next student launch (1-3 minute delay).')) return
+  if (!confirm(t('admin.confirmPruneImages'))) return
   pruningImages.value = true
   try {
     const { data } = await axios.post('/admin/docker/prune-images')
-    showAlert(data.message)
+    showAlert(t('admin.imagesPruned', { count: data.images_removed, size: formatBytes(data.bytes_freed) }))
     fetchDiskUsage()
   } catch (e) {
-    showAlert('Failed to prune images: ' + (e.response?.data?.detail || e.message), 'error')
+    showAlert(t('admin.pruneImagesFailed', { detail: e.response?.data?.detail || e.message }), 'error')
   } finally {
     pruningImages.value = false
   }
 }
 
 const pruneBuildCache = async () => {
-  if (!confirm('Remove Docker build cache?\n\nFuture image builds will take longer as cached layers must be rebuilt from scratch.')) return
+  if (!confirm(t('admin.confirmPruneCache'))) return
   pruningBuildCache.value = true
   try {
     const { data } = await axios.post('/admin/docker/prune-build-cache')
-    showAlert(data.message)
+    showAlert(t('admin.cachePruned', { count: data.cache_entries_removed, size: formatBytes(data.bytes_freed) }))
     fetchDiskUsage()
   } catch (e) {
-    showAlert('Failed to prune build cache: ' + (e.response?.data?.detail || e.message), 'error')
+    showAlert(t('admin.pruneCacheFailed', { detail: e.response?.data?.detail || e.message }), 'error')
   } finally {
     pruningBuildCache.value = false
   }
 }
 
 const deleteLabImages = async (lab) => {
-  if (!confirm(`Delete cached Docker images for "${lab.name}"?\n\nThe exercise will rebuild on its next launch (1-3 minute delay for the first student).`)) return
+  if (!confirm(t('admin.confirmDeleteLabImages', { name: lab.name }))) return
   deletingLabImages.value = { ...deletingLabImages.value, [lab.id]: true }
   try {
     const { data } = await axios.delete(`/admin/labs/${lab.id}/images`)
     showAlert(data.message)
   } catch (e) {
-    showAlert('Failed to delete images: ' + (e.response?.data?.detail || e.message), 'error')
+    showAlert(t('admin.deleteImagesFailed', { detail: e.response?.data?.detail || e.message }), 'error')
   } finally {
     deletingLabImages.value = { ...deletingLabImages.value, [lab.id]: false }
   }
