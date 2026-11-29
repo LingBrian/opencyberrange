@@ -7,8 +7,8 @@ ocr_mirror_defaults() {
     case "$APT_MIRROR_PROVIDER" in tuna|ustc) ;; *) echo "APT 镜像站无效: $APT_MIRROR_PROVIDER" >&2; return 2 ;; esac
     if [ "$MIRROR_REGION" = cn ]; then
         case "$APT_MIRROR_PROVIDER" in
-            tuna) _ocr_mirror_host='https://mirrors.tuna.tsinghua.edu.cn' ;;
-            ustc) _ocr_mirror_host='https://mirrors.ustc.edu.cn' ;;
+            tuna) _ocr_mirror_host='http://mirrors.tuna.tsinghua.edu.cn' ;;
+            ustc) _ocr_mirror_host='http://mirrors.ustc.edu.cn' ;;
         esac
         case "$(uname -m)" in
             aarch64|arm64|armv7l|ppc64le|riscv64|s390x) _ocr_ubuntu_repo=ubuntu-ports ;;

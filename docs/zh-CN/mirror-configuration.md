@@ -1,6 +1,6 @@
 # 中国大陆镜像配置
 
-安装脚本默认使用 `MIRROR_REGION=cn`，从 `scripts/mirror-config.sh` 解析软件源。可通过 `--mirror global` 或环境变量切换官方源。APT 镜像钩子仅在 Docker 构建时修改**镜像内部**的 `sources.list` 与 deb822 `.sources`，不修改宿主机 APT，也不关闭签名校验。Ubuntu x86 和 ports 架构使用不同仓库；Debian、Kali 各保留自己的发行版仓库。Debian 安全更新源保持官方地址。
+安装脚本默认使用 `MIRROR_REGION=cn`，从 `scripts/mirror-config.sh` 解析软件源。可通过 `--mirror global` 或环境变量切换官方源。APT 镜像钩子仅在 Docker 构建时修改**镜像内部**的 `sources.list` 与 deb822 `.sources`，不修改宿主机 APT，也不关闭签名校验。最小化的 Ubuntu 基础镜像没有可用的 CA 证书，故 APT 默认采用镜像站的 HTTP 地址，并继续验证仓库 GPG 签名；已有 CA 信任链的环境可自行配置 HTTPS。Ubuntu x86 和 ports 架构使用不同仓库；Debian、Kali 各保留自己的发行版仓库。Debian 安全更新源保持官方地址。
 
 ```bash
 # 中国大陆模式（默认）
