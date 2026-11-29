@@ -360,17 +360,17 @@ EOF
 }
 
 phase_4_peer_manager() {
-    header "Phase 4 — Peer Manager API"
+    header "阶段 4 — 对等端管理 API"
 
     mkdir -p "$PEER_MANAGER_DIR"
 
     # Create Python virtual environment and install Flask
     if [ ! -d "${PEER_MANAGER_DIR}/venv" ]; then
-        info "Creating Python venv for Peer Manager..."
+        info "正在为对等端管理服务创建 Python 虚拟环境…"
         python3 -m venv "${PEER_MANAGER_DIR}/venv"
     fi
     "${PEER_MANAGER_DIR}/venv/bin/pip" install --quiet flask
-    log "Flask installed in venv"
+    log "Flask 已安装到虚拟环境"
 
     # Write the Peer Manager Flask API
     cat > "${PEER_MANAGER_DIR}/peer_manager.py" <<'PYEOF'
@@ -769,7 +769,7 @@ if __name__ == "__main__":
 PYEOF
 
     chmod 644 "${PEER_MANAGER_DIR}/peer_manager.py"
-    log "Peer Manager API written to ${PEER_MANAGER_DIR}/peer_manager.py"
+    log "对等端管理 API 已写入 ${PEER_MANAGER_DIR}/peer_manager.py"
 
     # Write env file for Peer Manager
     cat > "${PEER_MANAGER_DIR}/peer_manager.env" <<EOF
@@ -780,7 +780,7 @@ WG_INTERFACE=${VPN_INTERFACE}
 LAB_CIDR=${LAB_CIDR}
 EOF
     chmod 600 "${PEER_MANAGER_DIR}/peer_manager.env"
-    log "Peer Manager env written to ${PEER_MANAGER_DIR}/peer_manager.env"
+    log "对等端管理环境配置已写入 ${PEER_MANAGER_DIR}/peer_manager.env"
 
     # Create systemd service for Peer Manager
     cat > /etc/systemd/system/ocr-peer-manager.service <<EOF
@@ -812,7 +812,7 @@ EOF
 }
 
 phase_5_firewall_rules() {
-    header "Phase 5 — VPN Firewall Rules"
+    header "阶段 5 — VPN 防火墙规则"
 
     # Apply the firewall rules right now
     _apply_vpn_firewall() {
@@ -830,17 +830,17 @@ phase_5_firewall_rules() {
         # FORWARD inbound: VPN → lab containers
         if ! iptables -C FORWARD -i "$iface" -d "$cidr" -j ACCEPT 2>/dev/null; then
             iptables -I FORWARD 1 -i "$iface" -d "$cidr" -j ACCEPT
-            log "FORWARD ACCEPT: ${iface} → ${cidr}"
+            log "允许转发：${iface} → ${cidr}"
         else
-            info "FORWARD inbound rule already present"
+            info "入站转发规则已存在"
         fi
 
         # FORWARD outbound: lab containers → VPN (return traffic)
         if ! iptables -C FORWARD -o "$iface" -s "$cidr" -j ACCEPT 2>/dev/null; then
             iptables -I FORWARD 1 -o "$iface" -s "$cidr" -j ACCEPT
-            log "FORWARD ACCEPT: ${cidr} → ${iface}"
+            log "允许转发：${cidr} → ${iface}"
         else
-            info "FORWARD outbound rule already present"
+            info "出站转发规则已存在"
         fi
 
         # NAT POSTROUTING — prevent Docker's auto-MASQUERADE from rewriting
@@ -858,16 +858,16 @@ phase_5_firewall_rules() {
         # DROP all other VPN traffic (defense-in-depth — blocks home network access)
         if ! iptables -C FORWARD -i "$iface" -j DROP 2>/dev/null; then
             iptables -A FORWARD -i "$iface" -j DROP
-            log "FORWARD DROP: all other traffic from ${iface}"
+            log "拒绝转发：来自 ${iface} 的其他流量"
         else
-            info "FORWARD DROP rule already present"
+            info "拒绝转发规则已存在"
         fi
     }
 
     _apply_vpn_firewall "$VPN_INTERFACE" "$LAB_CIDR"
 
     # Persist via netfilter-persistent
-    netfilter-persistent save 2>/dev/null || warn "Could not save iptables rules via netfilter-persistent"
+    netfilter-persistent save 2>/dev/null || warn "无法通过 netfilter-persistent 保存 iptables 规则"
 
     # Also create a systemd oneshot service that re-applies after Docker messes with iptables
     local SYSTEMD_UNIT="/etc/systemd/system/ocr-vpn-firewall.service"
@@ -903,9 +903,9 @@ EOF
 }
 
 phase_6_firewall_ports() {
-    header "Phase 6 — Firewall"
+    header "阶段 6 — 防火墙"
 
-    info "Ensure these ports are open in your server's firewall:"
+    info "请确保服务器防火墙已开放以下端口："
     echo "  - ${VPN_LISTEN_PORT}/udp   (WireGuard VPN)"
     echo "  - 80/tcp           (HTTP — platform frontend)"
     echo "  - 443/tcp          (HTTPS — if using SSL)"
@@ -919,9 +919,9 @@ phase_6_firewall_ports() {
         ufw allow 80/tcp comment "HTTP" 2>/dev/null || true
         ufw allow 443/tcp comment "HTTPS" 2>/dev/null || true
         ufw allow 22/tcp comment "SSH" 2>/dev/null || true
-        log "UFW rules added"
+        log "UFW 规则已添加"
     else
-        info "UFW not active — skipping"
+        info "UFW 未启用，跳过"
     fi
 
     # Save iptables
