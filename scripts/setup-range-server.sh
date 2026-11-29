@@ -175,26 +175,26 @@ echo ""
 # ==============================================================================
 
 phase_1_packages() {
-    header "Phase 1 — System Packages"
+    header "阶段 1 — 系统依赖"
 
     apt-get update -qq
 
     # Docker
     if command -v docker &>/dev/null; then
-        log "Docker already installed ($(docker --version))"
+        log "Docker 已安装（$(docker --version)）"
     else
-        info "Installing Docker..."
+        info "正在安装 Docker…"
         apt-get install -y docker.io docker-compose-v2
         systemctl enable --now docker
         usermod -aG docker "$REAL_USER"
-        log "Docker installed"
+        log "Docker 安装完成"
     fi
 
     # Docker Compose (v2 plugin check)
     if docker compose version &>/dev/null; then
-        log "Docker Compose available"
+        log "Docker Compose 可用"
     else
-        warn "Docker Compose v2 not found — installing plugin"
+        warn "未找到 Docker Compose v2，正在安装插件"
         apt-get install -y docker-compose-v2 2>/dev/null || \
             apt-get install -y docker-compose-plugin 2>/dev/null || \
             die "Could not install Docker Compose v2"
@@ -202,18 +202,18 @@ phase_1_packages() {
 
     # Python3 (needed for Docker build and scripts)
     if command -v python3 &>/dev/null; then
-        log "Python3 already installed"
+        log "Python 3 已安装"
     else
         apt-get install -y python3
     fi
 
     # WireGuard (always installed — required for user isolation)
     if command -v wg &>/dev/null; then
-        log "WireGuard already installed"
+        log "WireGuard 已安装"
     else
-        info "Installing WireGuard..."
+        info "正在安装 WireGuard…"
         apt-get install -y wireguard wireguard-tools
-        log "WireGuard installed"
+        log "WireGuard 安装完成"
     fi
 
     # python3-venv (for Peer Manager API)
@@ -224,7 +224,7 @@ phase_1_packages() {
     if dpkg -l iptables-persistent &>/dev/null 2>&1; then
         log "iptables-persistent already installed"
     else
-        info "Installing iptables-persistent..."
+        info "正在安装 iptables-persistent…"
         DEBIAN_FRONTEND=noninteractive apt-get install -y iptables-persistent
         log "iptables-persistent installed"
     fi
@@ -236,25 +236,25 @@ phase_1_packages() {
         fi
     done
 
-    log "All packages ready"
+    log "系统依赖已就绪"
 }
 
 phase_2_ip_forwarding() {
-    header "Phase 2 — IP Forwarding"
+    header "阶段 2 — IP 转发"
 
     if [ "$(cat /proc/sys/net/ipv4/ip_forward)" = "1" ]; then
-        log "IP forwarding already enabled"
+        log "IP 转发已启用"
     else
         sysctl -w net.ipv4.ip_forward=1
-        log "IP forwarding enabled (runtime)"
+        log "已在当前运行环境启用 IP 转发"
     fi
 
     # Make persistent
     if grep -q "^net.ipv4.ip_forward=1" /etc/sysctl.conf 2>/dev/null; then
-        log "IP forwarding already persistent in sysctl.conf"
+        log "IP 转发已在 sysctl.conf 中持久化"
     else
         echo "net.ipv4.ip_forward=1" >> /etc/sysctl.conf
-        log "IP forwarding persisted to sysctl.conf"
+        log "已将 IP 转发设置写入 sysctl.conf"
     fi
 }
 
@@ -296,18 +296,18 @@ prompt_deployment_scenario() {
 }
 
 phase_3_wireguard() {
-    header "Phase 3 — WireGuard VPN Server"
+    header "阶段 3 — WireGuard VPN 服务器"
 
     local WG_CONF="/etc/wireguard/${VPN_INTERFACE}.conf"
     local WG_KEYDIR="/etc/wireguard"
 
     # Generate server keys if they don't exist
     if [ -f "${WG_KEYDIR}/server_private.key" ] && [ -f "${WG_KEYDIR}/server_public.key" ]; then
-        log "Server keys already exist"
+        log "服务器密钥已存在"
         SERVER_PRIVKEY=$(cat "${WG_KEYDIR}/server_private.key")
         SERVER_PUBKEY=$(cat "${WG_KEYDIR}/server_public.key")
     else
-        info "Generating server keypair..."
+        info "正在生成服务器密钥对…"
         # Contain the restrictive umask to key generation only. Left process-wide
         # it leaked into the later frontend image build, where the copied dist
         # assets (logo, JS) inherited 0600 and nginx served them 403 until an
@@ -316,12 +316,12 @@ phase_3_wireguard() {
         chmod 600 "${WG_KEYDIR}/server_private.key"
         SERVER_PRIVKEY=$(cat "${WG_KEYDIR}/server_private.key")
         SERVER_PUBKEY=$(cat "${WG_KEYDIR}/server_public.key")
-        log "Server keys generated"
+        log "服务器密钥已生成"
     fi
 
     if [ -f "$WG_CONF" ]; then
-        warn "WireGuard config already exists at $WG_CONF — skipping generation"
-        warn "To regenerate, delete $WG_CONF and re-run this script"
+        warn "WireGuard 配置已存在于 $WG_CONF，跳过生成"
+        warn "如需重新生成，请删除 $WG_CONF 后重新运行脚本"
     else
         # Build config
         cat > "$WG_CONF" <<EOF
@@ -346,16 +346,16 @@ PostDown = iptables -D FORWARD -i %i -d ${LAB_CIDR} -j ACCEPT; iptables -D FORWA
 EOF
 
         chmod 600 "$WG_CONF"
-        log "WireGuard config written to $WG_CONF"
+        log "WireGuard 配置已写入 $WG_CONF"
     fi
 
     # Enable and start WireGuard
     systemctl enable "wg-quick@${VPN_INTERFACE}" 2>/dev/null || true
     if systemctl is-active --quiet "wg-quick@${VPN_INTERFACE}"; then
-        log "WireGuard ${VPN_INTERFACE} already running"
+        log "WireGuard ${VPN_INTERFACE} 已运行"
     else
-        info "Starting WireGuard ${VPN_INTERFACE}..."
-        systemctl start "wg-quick@${VPN_INTERFACE}" || warn "Could not start WireGuard (check config)"
+        info "正在启动 WireGuard ${VPN_INTERFACE}…"
+        systemctl start "wg-quick@${VPN_INTERFACE}" || warn "无法启动 WireGuard，请检查配置"
     fi
 }
 
