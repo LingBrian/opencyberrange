@@ -524,37 +524,36 @@
               <!-- Workbook View -->
               <div v-else-if="exercisesView === 'workbook'" class="sub-tab-content">
                 <div class="panel-header">
-                  <h2 class="panel-title">Workbook Management</h2>
+                  <h2 class="panel-title">{{ t('admin.workbookManagement') }}</h2>
                   <div style="display: flex; gap: 0.5rem;">
                     <button @click="triggerWorkbookBuild" :disabled="workbookBuilding" class="btn btn--secondary btn--sm">
-                      {{ workbookBuilding ? 'Building...' : 'Rebuild Wiki' }}
+                      {{ workbookBuilding ? t('admin.building') : t('admin.rebuildWiki') }}
                     </button>
                   </div>
                 </div>
 
                 <!-- Upload Section -->
                 <div class="workbook-upload-section" style="margin-bottom: 1.5rem;">
-                  <h3 style="margin-bottom: 0.75rem; font-size: 0.95rem; font-weight: 600;">Upload Chapter Files</h3>
+                  <h3 style="margin-bottom: 0.75rem; font-size: 0.95rem; font-weight: 600;">{{ t('admin.uploadChapter') }}</h3>
                   <div class="workbook-upload-form" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
                     <div style="flex: 1; min-width: 200px;">
-                      <label style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem; opacity: 0.7;">Chapter Directory</label>
-                      <input aria-label="Chapter Directory" v-model="workbookUploadDir" type="text" placeholder="e.g. CH_COURSE01_Weekly_Challenges" class="form-input" style="width: 100%;" />
+                      <label style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem; opacity: 0.7;">{{ t('admin.chapterDirectory') }}</label>
+                      <input :aria-label="t('admin.chapterDirectory')" v-model="workbookUploadDir" type="text" :placeholder="t('admin.chapterDirectoryExample')" class="form-input" style="width: 100%;" />
                     </div>
                     <div style="flex: 1; min-width: 200px;">
-                      <label style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem; opacity: 0.7;">Nav Section</label>
-                      <input aria-label="Nav Section" v-model="workbookUploadSection" type="text" placeholder="e.g. Course Weekly Challenges" class="form-input" style="width: 100%;" />
+                      <label style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem; opacity: 0.7;">{{ t('admin.navSection') }}</label>
+                      <input :aria-label="t('admin.navSection')" v-model="workbookUploadSection" type="text" :placeholder="t('admin.navSectionExample')" class="form-input" style="width: 100%;" />
                     </div>
                     <div style="min-width: 180px;">
-                      <label style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem; opacity: 0.7;">ZIP of .md files</label>
-                      <input aria-label="ZIP of .md files" ref="workbookFileInput" type="file" accept=".zip" @change="handleWorkbookFileSelect" style="font-size: 0.85rem;" />
+                      <label style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem; opacity: 0.7;">{{ t('admin.markdownZip') }}</label>
+                      <input :aria-label="t('admin.markdownZip')" ref="workbookFileInput" type="file" accept=".zip" @change="handleWorkbookFileSelect" style="font-size: 0.85rem;" />
                     </div>
                     <button @click="uploadWorkbook" :disabled="workbookUploading || !workbookFile || !workbookUploadDir" class="btn btn--success btn--sm">
-                      {{ workbookUploading ? 'Uploading...' : 'Upload & Build' }}
+                      {{ workbookUploading ? t('admin.uploading') : t('admin.uploadBuild') }}
                     </button>
                   </div>
                   <p style="font-size: 0.78rem; opacity: 0.6; margin-top: 0.5rem;">
-                    Upload a ZIP containing numbered markdown files (e.g. 00_Introduction.md, 01_Network_Discovery.md).
-                    The wiki will auto-rebuild after upload.
+                    {{ t('admin.zipHelp') }}
                   </p>
                 </div>
 
@@ -562,47 +561,46 @@
                 <div v-if="workbookUploadResult" class="workbook-result" style="margin-bottom: 1rem; padding: 0.75rem; border-radius: 6px; font-size: 0.85rem;"
                      :style="{ background: workbookUploadResult.build?.success !== false ? 'var(--success-bg, rgba(46,160,67,0.1))' : 'var(--error-bg, rgba(248,81,73,0.1))' }">
                   <div v-if="workbookUploadResult.files_extracted">
-                    <strong>Extracted {{ workbookUploadResult.files_extracted.length }} files</strong> to {{ workbookUploadResult.chapter_dir }}/
+                    <strong>{{ t('admin.extractedFiles', { count: workbookUploadResult.files_extracted.length }) }}</strong> {{ t('admin.toDirectory') }} {{ workbookUploadResult.chapter_dir }}/
                   </div>
                   <div v-if="workbookUploadResult.nav_updated">
-                    Nav updated: {{ workbookUploadResult.nav_updated.chapter_label }} ({{ workbookUploadResult.nav_updated.pages }} pages)
+                    {{ t('admin.navUpdated', { label: workbookUploadResult.nav_updated.chapter_label, pages: workbookUploadResult.nav_updated.pages }) }}
                   </div>
                   <div v-if="workbookUploadResult.build">
-                    Build: {{ workbookUploadResult.build.success ? 'Success' : 'Failed' }}
-                    ({{ workbookUploadResult.build.duration_seconds }}s)
+                    {{ t('admin.buildResult', { result: workbookUploadResult.build.success ? t('admin.success') : t('admin.failed'), seconds: workbookUploadResult.build.duration_seconds }) }}
                   </div>
                   <div v-if="workbookUploadResult.warnings?.length">
-                    <span style="color: var(--warning-color, #d29922);">Warnings: {{ workbookUploadResult.warnings.join(', ') }}</span>
+                    <span style="color: var(--warning-color, #d29922);">{{ t('admin.warnings') }} {{ workbookUploadResult.warnings.join(', ') }}</span>
                   </div>
                 </div>
 
                 <!-- Build Result -->
                 <div v-if="workbookBuildResult && !workbookUploadResult" class="workbook-result" style="margin-bottom: 1rem; padding: 0.75rem; border-radius: 6px; font-size: 0.85rem;"
                      :style="{ background: workbookBuildResult.success ? 'var(--success-bg, rgba(46,160,67,0.1))' : 'var(--error-bg, rgba(248,81,73,0.1))' }">
-                  Wiki build {{ workbookBuildResult.success ? 'succeeded' : 'failed' }} ({{ workbookBuildResult.duration_seconds }}s)
+                  {{ t('admin.wikiBuildResult', { result: workbookBuildResult.success ? t('admin.succeeded') : t('admin.failedLower'), seconds: workbookBuildResult.duration_seconds }) }}
                   <div v-if="!workbookBuildResult.success" style="margin-top: 0.25rem; white-space: pre-wrap; font-family: monospace; font-size: 0.8rem;">{{ workbookBuildResult.output }}</div>
                 </div>
 
                 <!-- Chapters List -->
-                <div v-if="workbookChaptersLoading" class="empty-state">Loading chapters...</div>
+                <div v-if="workbookChaptersLoading" class="empty-state">{{ t('admin.loadingChapters') }}</div>
                 <div v-else-if="workbookChapters.length === 0" class="empty-state">
-                  No workbook chapters found. Upload a ZIP to get started.
+                  {{ t('admin.noChapters') }}
                 </div>
                 <div v-else>
-                  <h3 style="margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 600;">Chapters ({{ workbookChapters.length }})</h3>
+                  <h3 style="margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 600;">{{ t('admin.chaptersCount', { count: workbookChapters.length }) }}</h3>
                   <div class="workbook-chapters-list">
                     <div v-for="ch in workbookChapters" :key="ch.directory" class="lab-row" style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.75rem;">
                       <div>
                         <strong style="font-size: 0.9rem;">{{ ch.label }}</strong>
                         <span style="font-size: 0.8rem; opacity: 0.6; margin-left: 0.5rem;">{{ ch.directory }}/</span>
-                        <span style="font-size: 0.8rem; opacity: 0.5; margin-left: 0.5rem;">{{ ch.page_count }} pages</span>
+                        <span style="font-size: 0.8rem; opacity: 0.5; margin-left: 0.5rem;">{{ t('admin.pagesCount', { count: ch.page_count }) }}</span>
                       </div>
                       <div style="display: flex; gap: 0.25rem;">
                         <button @click="toggleChapterExpand(ch.directory)" class="btn btn--secondary btn--sm" style="font-size: 0.75rem; padding: 0.15rem 0.4rem;">
-                          {{ expandedChapter === ch.directory ? 'Hide' : 'Files' }}
+                          {{ expandedChapter === ch.directory ? t('admin.hide') : t('admin.files') }}
                         </button>
                         <button @click="deleteWorkbookChapter(ch.directory)" class="btn btn--sm" style="font-size: 0.75rem; padding: 0.15rem 0.4rem; background: var(--danger-color, #da3633); color: white;">
-                          Delete
+                          {{ t('admin.delete') }}
                         </button>
                       </div>
                     </div>
@@ -624,30 +622,30 @@
         <!-- Monitoring Tab (consolidated Sessions + VPN + Activity) -->
         <div v-if="activeTab === 'monitoring'" class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">Monitoring</h2>
+            <h2 class="panel-title">{{ t('admin.monitoring') }}</h2>
           </div>
           <div class="sub-tabs">
-            <button @click="monitoringSubTab = 'sessions'" :class="['sub-tab', { active: monitoringSubTab === 'sessions' }]">Sessions</button>
-            <button @click="monitoringSubTab = 'vpn'" :class="['sub-tab', { active: monitoringSubTab === 'vpn' }]">VPN Peers</button>
-            <button @click="monitoringSubTab = 'activity'" :class="['sub-tab', { active: monitoringSubTab === 'activity' }]">Activity Log</button>
+            <button @click="monitoringSubTab = 'sessions'" :class="['sub-tab', { active: monitoringSubTab === 'sessions' }]">{{ t('admin.sessions') }}</button>
+            <button @click="monitoringSubTab = 'vpn'" :class="['sub-tab', { active: monitoringSubTab === 'vpn' }]">{{ t('admin.vpnPeers') }}</button>
+            <button @click="monitoringSubTab = 'activity'" :class="['sub-tab', { active: monitoringSubTab === 'activity' }]">{{ t('admin.activityLog') }}</button>
           </div>
 
           <!-- Sessions sub-tab -->
           <div v-if="monitoringSubTab === 'sessions'" class="sub-tab-content">
             <div class="panel-header">
-              <h2 class="panel-title">Active Sessions ({{ sessionsHealth.total_sessions || 0 }})</h2>
+              <h2 class="panel-title">{{ t('admin.activeSessions', { count: sessionsHealth.total_sessions || 0 }) }}</h2>
               <div class="panel-actions">
                 <button @click="refreshSessionsHealth" class="btn btn--secondary" :disabled="loadingHealth">
                   <svg v-if="loadingHealth" class="spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10"/>
                   </svg>
-                  {{ loadingHealth ? 'Refreshing...' : 'Refresh' }}
+                  {{ loadingHealth ? t('admin.refreshing') : t('admin.refresh') }}
                 </button>
                 <button @click="showLaunchAsModal = true" class="btn btn--outline impersonate-btn">
-                  Launch As Student
+                  {{ t('admin.launchAsStudent') }}
                 </button>
                 <button @click="terminateAll" class="btn btn--danger" :disabled="!sessionsHealth.sessions?.length">
-                  Terminate All
+                  {{ t('admin.terminateAll') }}
                 </button>
               </div>
             </div>
@@ -658,7 +656,7 @@
                 <line x1="12" y1="8" x2="12" y2="12"/>
                 <line x1="12" y1="16" x2="12.01" y2="16"/>
               </svg>
-              <p>No active sessions</p>
+              <p>{{ t('admin.noActiveSessions') }}</p>
             </div>
 
             <div v-else class="sessions-health-grid">
@@ -671,8 +669,8 @@
                 <div class="session-health-header">
                   <div class="session-user-info">
                     <span class="session-username">{{ maskUsername(session.username) }}</span>
-                    <span v-if="session.impersonated_by" class="admin-session-tag">Admin ({{ session.impersonated_by.admin_username }})</span>
-                    <span v-if="session.is_diagnostic" class="diagnostic-tag">Diagnostics</span>
+                    <span v-if="session.impersonated_by" class="admin-session-tag">{{ t('admin.adminSession', { username: session.impersonated_by.admin_username }) }}</span>
+                    <span v-if="session.is_diagnostic" class="diagnostic-tag">{{ t('admin.diagnostics') }}</span>
                     <span class="session-lab">{{ session.lab_name }}</span>
                   </div>
                   <div class="session-time" :class="{ 'session-time--warning': session.time_remaining_seconds < 900 }">
@@ -683,16 +681,16 @@
                 <div class="session-connectivity-status">
                   <div class="session-vpn-status">
                     <span class="vpn-status-label">VPN:</span>
-                    <span v-if="!session.vpn?.has_config" class="vpn-badge vpn-badge--none">No Config</span>
+                    <span v-if="!session.vpn?.has_config" class="vpn-badge vpn-badge--none">{{ t('admin.noConfig') }}</span>
                     <span v-else-if="session.vpn?.connected" class="vpn-badge vpn-badge--connected">
-                      Connected
+                      {{ t('rangebox.connected') }}
                       <span v-if="session.vpn.last_handshake" class="vpn-handshake">({{ session.vpn.last_handshake }})</span>
                     </span>
                     <span v-else-if="session.vpn?.registered" class="vpn-badge vpn-badge--disconnected">
-                      Disconnected
+                      {{ t('rangebox.disconnected') }}
                       <span v-if="session.vpn.last_handshake" class="vpn-handshake">({{ session.vpn.last_handshake }})</span>
                     </span>
-                    <span v-else class="vpn-badge vpn-badge--unregistered">Not Registered</span>
+                    <span v-else class="vpn-badge vpn-badge--unregistered">{{ t('vpn.notRegistered') }}</span>
                   </div>
                   <div class="session-rangebox-status">
                     <span class="vpn-status-label">RangeBox:</span>
@@ -701,18 +699,18 @@
                       class="vpn-badge vpn-badge--connected rangebox-view-link"
                       :href="`/rangebox?session=${session.session_id}&userId=${session.user_id}`"
                       target="_blank"
-                      title="View student's RangeBox screen in new tab"
+                      :title="t('admin.viewStudentRangebox')"
                     >
-                      Active ↗
-                      <span v-if="session.rangebox?.mode === 'standalone'" class="vpn-handshake">(standalone)</span>
+                      {{ t('profile.active') }} ↗
+                      <span v-if="session.rangebox?.mode === 'standalone'" class="vpn-handshake">{{ t('admin.standalone') }}</span>
                     </a>
-                    <span v-else-if="session.rangebox?.enabled" class="vpn-badge vpn-badge--disconnected">Stopped</span>
-                    <span v-else class="vpn-badge vpn-badge--none">None</span>
+                    <span v-else-if="session.rangebox?.enabled" class="vpn-badge vpn-badge--disconnected">{{ t('admin.stopped') }}</span>
+                    <span v-else class="vpn-badge vpn-badge--none">{{ t('admin.none') }}</span>
                   </div>
                 </div>
 
                 <div class="session-network">
-                  <span class="network-label">Network:</span>
+                  <span class="network-label">{{ t('admin.network') }}</span>
                   <span class="network-value">{{ session.network_subnet }}</span>
                 </div>
 
@@ -722,11 +720,11 @@
                     <line x1="12" y1="9" x2="12" y2="13"/>
                     <line x1="12" y1="17" x2="12.01" y2="17"/>
                   </svg>
-                  <span>Stale session — DB shows running but no containers exist</span>
+                  <span>{{ t('admin.staleSession') }}</span>
                 </div>
 
                 <div class="containers-section">
-                  <h4 class="containers-title">Containers</h4>
+                  <h4 class="containers-title">{{ t('admin.containers') }}</h4>
                   <div v-if="session.containers && session.containers.length > 0" class="containers-list">
                     <div v-for="container in session.containers" :key="container.name" class="container-row">
                       <span class="container-name">{{ container.name }}</span>
@@ -738,7 +736,7 @@
                         {{ container.health }}
                       </span>
                       <span v-if="container.ports && container.ports.length > 0" class="container-ports">
-                        Port{{ container.ports.length > 1 ? 's' : '' }}: {{ container.ports.join(', ') }}
+                        {{ t('admin.ports') }}：{{ container.ports.join(', ') }}
                       </span>
                       <span class="container-resources">
                         CPU: {{ container.cpu_percent }}% | RAM: {{ container.memory_mb }}MB
@@ -746,23 +744,23 @@
                     </div>
                   </div>
                   <div v-else class="no-containers">
-                    No containers found
+                    {{ t('admin.noContainers') }}
                   </div>
                 </div>
 
                 <div class="session-actions">
-                  <button @click="viewSessionLogs(session.session_id)" class="btn btn--secondary btn--sm">Logs</button>
-                  <button @click="impersonateSession(session.session_id, session.username)" class="btn btn--outline btn--sm impersonate-btn" title="Connect your RangeBox to this student's lab network">
-                    {{ impersonatingSessionId === session.session_id ? 'Connected' : 'Impersonate' }}
+                  <button @click="viewSessionLogs(session.session_id)" class="btn btn--secondary btn--sm">{{ t('admin.logs') }}</button>
+                  <button @click="impersonateSession(session.session_id, session.username)" class="btn btn--outline btn--sm impersonate-btn" :title="t('admin.impersonateHint')">
+                    {{ impersonatingSessionId === session.session_id ? t('rangebox.connected') : t('admin.impersonate') }}
                   </button>
                   <button v-if="session.is_stale" @click="resetStaleSession(session.session_id, session.username)" class="btn btn--warning btn--sm">
-                    Reset Stale
+                    {{ t('admin.resetStale') }}
                   </button>
                   <button v-if="session.vpn && !session.vpn.connected && session.vpn.has_config" @click="resyncSessionVpn(session.session_id, session.username)" class="btn btn--primary btn--sm">
-                    Re-sync VPN
+                    {{ t('admin.resyncVpn') }}
                   </button>
                   <button @click="terminateSession(session.session_id)" class="btn btn--danger btn--sm">
-                    Force Stop
+                    {{ t('admin.forceStop') }}
                   </button>
                 </div>
               </div>
@@ -772,10 +770,10 @@
             <div v-if="viewingLogsSessionId" class="modal-overlay" @click.self="closeSessionLogs">
               <div class="modal" style="max-width: 900px; max-height: 80vh; overflow: auto;">
                 <div class="modal-header">
-                  <h3 class="modal-title">Container Logs — Session #{{ viewingLogsSessionId }}</h3>
+                  <h3 class="modal-title">{{ t('admin.containerLogs', { id: viewingLogsSessionId }) }}</h3>
                   <button @click="closeSessionLogs" class="modal-close">&times;</button>
                 </div>
-                <div v-if="sessionLogsLoading" class="empty-state">Loading logs...</div>
+                <div v-if="sessionLogsLoading" class="empty-state">{{ t('admin.loadingLogs') }}</div>
                 <div v-else>
                   <div v-for="(info, name) in sessionLogs" :key="name" style="margin-bottom: 1.5rem;">
                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
@@ -790,9 +788,9 @@
 
             <div class="session-history">
               <div class="history-header">
-                <h3 class="section-title">Recent History</h3>
+                <h3 class="section-title">{{ t('admin.recentHistory') }}</h3>
                 <button @click="clearSessionHistory" class="btn btn--secondary btn--sm" :disabled="!sessionHistory.length">
-                  Clear History
+                  {{ t('admin.clearHistory') }}
                 </button>
               </div>
               <div class="vpn-filter-bar">
@@ -803,8 +801,8 @@
                       { key: '6h', label: '6h' },
                       { key: '24h', label: '24h' },
                       { key: '7d', label: '7d' },
-                      { key: '', label: 'All' },
-                      { key: 'custom', label: 'Custom' },
+                      { key: '', label: t('admin.all') },
+                      { key: 'custom', label: t('admin.custom') },
                     ]"
                     :key="preset.key"
                     class="vpn-filter-pill"
@@ -814,25 +812,25 @@
                 </div>
                 <div v-if="sessionsTimeRange === 'custom'" class="vpn-filter-custom">
                   <input type="datetime-local" v-model="sessionsCustomStart" class="form-input form-input--sm" @change="fetchSessionHistory(1)" />
-                  <span style="color: var(--text-muted); font-size: 0.75rem;">to</span>
+                  <span style="color: var(--text-muted); font-size: 0.75rem;">{{ t('admin.to') }}</span>
                   <input type="datetime-local" v-model="sessionsCustomEnd" class="form-input form-input--sm" @change="fetchSessionHistory(1)" />
                 </div>
               </div>
-              <div v-if="sessionHistoryLoading" class="empty-state" style="padding: 1.5rem;">Loading sessions...</div>
+              <div v-if="sessionHistoryLoading" class="empty-state" style="padding: 1.5rem;">{{ t('admin.loadingSessions') }}</div>
               <div v-else>
                 <div class="table-container">
                   <table class="data-table data-table--compact">
                     <thead>
                       <tr>
-                        <th>User</th>
-                        <th>Exercise</th>
-                        <th>Status</th>
-                        <th>Started</th>
+                        <th>{{ t('common.user') }}</th>
+                        <th>{{ t('admin.exercise') }}</th>
+                        <th>{{ t('vpn.status') }}</th>
+                        <th>{{ t('admin.started') }}</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr v-if="sessionHistory.length === 0">
-                        <td colspan="4" class="empty-row">No sessions in selected time range</td>
+                        <td colspan="4" class="empty-row">{{ t('admin.noSessionsRange') }}</td>
                       </tr>
                       <tr v-for="session in sessionHistory" :key="session.id" :class="{ 'activity-row--diagnostic': session.is_diagnostic }">
                         <td>{{ maskUsername(session.username) }}</td>
@@ -841,7 +839,7 @@
                           <span class="event-badge" :class="session.is_diagnostic ? 'event-badge--diagnostic' : `event-badge--session-${session.status}`">
                             {{ session.status }}
                           </span>
-                          <span v-if="session.is_diagnostic" class="diagnostic-tag">Diagnostics</span>
+                          <span v-if="session.is_diagnostic" class="diagnostic-tag">{{ t('admin.diagnostics') }}</span>
                         </td>
                         <td class="cell-muted">{{ formatDate(session.started_at) }}</td>
                       </tr>
@@ -849,9 +847,9 @@
                   </table>
                 </div>
                 <div v-if="sessionHistoryPages > 1" class="pagination" style="display: flex; gap: 0.5rem; margin-top: 1rem; justify-content: center; align-items: center;">
-                  <button @click="fetchSessionHistory(sessionHistoryPage - 1)" :disabled="sessionHistoryPage <= 1" class="btn btn--secondary btn--sm">Prev</button>
-                  <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">Page {{ sessionHistoryPage }} of {{ sessionHistoryPages }} ({{ sessionHistoryTotal }} total)</span>
-                  <button @click="fetchSessionHistory(sessionHistoryPage + 1)" :disabled="sessionHistoryPage >= sessionHistoryPages" class="btn btn--secondary btn--sm">Next</button>
+                  <button @click="fetchSessionHistory(sessionHistoryPage - 1)" :disabled="sessionHistoryPage <= 1" class="btn btn--secondary btn--sm">{{ t('admin.prev') }}</button>
+                  <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">{{ t('admin.pageTotal', { page: sessionHistoryPage, pages: sessionHistoryPages, total: sessionHistoryTotal }) }}</span>
+                  <button @click="fetchSessionHistory(sessionHistoryPage + 1)" :disabled="sessionHistoryPage >= sessionHistoryPages" class="btn btn--secondary btn--sm">{{ t('common.next') }}</button>
                 </div>
               </div>
             </div>
@@ -860,12 +858,12 @@
           <!-- VPN Peers sub-tab -->
           <div v-if="monitoringSubTab === 'vpn'" class="sub-tab-content">
             <div class="panel-header">
-              <h2 class="panel-title">VPN Peer Management</h2>
+              <h2 class="panel-title">{{ t('admin.vpnPeerManagement') }}</h2>
               <button @click="syncVpnPeers" :disabled="syncing" class="btn btn--primary">
                 <svg v-if="syncing" class="spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"/>
                 </svg>
-                {{ syncing ? 'Syncing...' : 'Sync All Peers' }}
+                {{ syncing ? t('admin.syncing') : t('admin.syncAllPeers') }}
               </button>
             </div>
 
@@ -878,8 +876,8 @@
                     { key: '6h', label: '6h' },
                     { key: '24h', label: '24h' },
                     { key: '7d', label: '7d' },
-                    { key: '', label: 'All' },
-                    { key: 'custom', label: 'Custom' },
+                    { key: '', label: t('admin.all') },
+                    { key: 'custom', label: t('admin.custom') },
                   ]"
                   :key="preset.key"
                   class="vpn-filter-pill"
@@ -889,7 +887,7 @@
               </div>
               <div v-if="vpnTimeRange === 'custom'" class="vpn-filter-custom">
                 <input type="datetime-local" v-model="vpnCustomStart" class="form-input form-input--sm" />
-                <span style="color: var(--text-muted); font-size: 0.75rem;">to</span>
+                <span style="color: var(--text-muted); font-size: 0.75rem;">{{ t('admin.to') }}</span>
                 <input type="datetime-local" v-model="vpnCustomEnd" class="form-input form-input--sm" />
               </div>
             </div>
@@ -898,49 +896,49 @@
             <div class="vpn-stats">
               <div class="vpn-stat-card vpn-stat-card--registered">
                 <span class="vpn-stat-value">{{ vpnStatus.registered_count || 0 }}</span>
-                <span class="vpn-stat-label">Registered on VPN Server</span>
+                <span class="vpn-stat-label">{{ t('admin.registeredOnVpn') }}</span>
               </div>
               <div class="vpn-stat-card vpn-stat-card--unregistered">
                 <span class="vpn-stat-value">{{ vpnStatus.unregistered_count || 0 }}</span>
-                <span class="vpn-stat-label">Not Registered</span>
+                <span class="vpn-stat-label">{{ t('vpn.notRegistered') }}</span>
               </div>
             </div>
 
             <!-- Unregistered Users -->
             <div v-if="vpnStatus.unregistered && vpnStatus.unregistered.length > 0" class="unregistered-section">
-              <h3 class="section-title section-title--warning">Unregistered Users</h3>
+              <h3 class="section-title section-title--warning">{{ t('admin.unregisteredUsers') }}</h3>
               <div class="unregistered-list">
                 <div v-for="user in vpnStatus.unregistered" :key="user.user_id" class="unregistered-item">
                   <div class="unregistered-info">
                     <span class="unregistered-name">{{ maskUsername(user.username) }}</span>
                     <span class="unregistered-ip">{{ user.client_ip }}</span>
                   </div>
-                  <button @click="registerPeer(user.user_id)" class="btn btn--success btn--sm">Register</button>
+                  <button @click="registerPeer(user.user_id)" class="btn btn--success btn--sm">{{ t('admin.register') }}</button>
                 </div>
               </div>
             </div>
 
             <!-- Active Peers Table -->
             <div class="peers-section">
-              <h3 class="section-title">Active VPN Peers</h3>
+              <h3 class="section-title">{{ t('admin.activeVpnPeers') }}</h3>
               <div class="table-container">
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>User</th>
+                      <th>{{ t('common.user') }}</th>
                       <th>IP</th>
-                      <th>Status</th>
-                      <th>Last Handshake</th>
-                      <th>Transfer</th>
-                      <th>Actions</th>
+                      <th>{{ t('vpn.status') }}</th>
+                      <th>{{ t('admin.lastHandshake') }}</th>
+                      <th>{{ t('admin.transfer') }}</th>
+                      <th>{{ t('admin.actions') }}</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="peer in paginatedVpnPeers" :key="peer.public_key">
                       <td class="cell-primary">
-                        <span v-if="peer.is_labs_server" class="server-badge">Labs Server</span>
+                        <span v-if="peer.is_labs_server" class="server-badge">{{ t('admin.labsServer') }}</span>
                         <span v-else-if="peer.user">{{ maskUsername(peer.user.username) }}</span>
-                        <span v-else class="cell-muted">Unknown</span>
+                        <span v-else class="cell-muted">{{ t('preview.unknown') }}</span>
                       </td>
                       <td class="cell-mono">{{ peer.allowed_ips }}</td>
                       <td>
@@ -952,21 +950,21 @@
                           v-else-if="peer.health === 'no_allowed_ips'"
                           class="health-badge health-badge--bad"
                           :title="peer.health_detail || ''"
-                        >No allowed_ips</span>
+                        >{{ t('admin.noAllowedIps') }}</span>
                         <span
                           v-else-if="peer.health === 'duplicate_for_ip'"
                           class="health-badge health-badge--bad"
                           :title="peer.health_detail || ''"
-                        >Duplicate</span>
+                        >{{ t('admin.duplicate') }}</span>
                         <span
                           v-else-if="peer.health === 'orphan_no_db'"
                           class="health-badge health-badge--warn"
                           :title="peer.health_detail || ''"
-                        >Orphan</span>
+                        >{{ t('admin.orphan') }}</span>
                       </td>
                       <td>
                         <span v-if="peer.latest_handshake" class="handshake-active">{{ peer.latest_handshake }}</span>
-                        <span v-else class="cell-muted">Never</span>
+                        <span v-else class="cell-muted">{{ t('admin.never') }}</span>
                       </td>
                       <td class="cell-muted cell-mono">
                         <template v-if="peer.transfer_rx || peer.transfer_tx">
