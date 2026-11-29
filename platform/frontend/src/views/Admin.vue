@@ -5288,7 +5288,7 @@ watch(labs, () => {
 const terminateSession = async (id) => {
   try {
     await axios.post(`/admin/sessions/terminate/${id}`)
-    showAlert('Session terminated')
+    showAlert(t('admin.sessionTerminated'))
     // Remove from local UI immediately so user doesn't double-click
     if (sessionsHealth.value.sessions) {
       sessionsHealth.value.sessions = sessionsHealth.value.sessions.filter(s => s.session_id !== id)
@@ -5298,47 +5298,47 @@ const terminateSession = async (id) => {
   } catch (e) {
     // If 400, session was already stopped — just remove it from UI
     if (e.response?.status === 400) {
-      showAlert('Session already stopped')
+      showAlert(t('admin.sessionAlreadyStopped'))
       if (sessionsHealth.value.sessions) {
         sessionsHealth.value.sessions = sessionsHealth.value.sessions.filter(s => s.session_id !== id)
         sessionsHealth.value.total_sessions = sessionsHealth.value.sessions.length
       }
     } else {
-      showAlert('Failed to terminate session', 'error')
+      showAlert(t('admin.terminateSessionFailed'), 'error')
     }
   }
 }
 
 const resetStaleSession = async (sessionId, username) => {
-  if (!confirm(`Reset stale session for ${username}? This marks the session as stopped so they can start a new lab.`)) return
+  if (!confirm(t('admin.confirmResetStaleSession', { username }))) return
   try {
     const res = await axios.post(`/admin/sessions/${sessionId}/reset-stale`)
-    showAlert(res.data.message)
+    showAlert(t('admin.staleSessionReset'))
     refreshSessionsHealth()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to reset stale session', 'error')
+    showAlert(e.response?.data?.detail || t('admin.resetStaleSessionFailed'), 'error')
   }
 }
 
 const resyncSessionVpn = async (sessionId, username) => {
-  if (!confirm(`Re-sync VPN for ${username}? This removes and re-adds their WireGuard peer and refreshes firewall rules.`)) return
+  if (!confirm(t('admin.confirmResyncVpn', { username }))) return
   try {
     const res = await axios.post(`/admin/sessions/${sessionId}/resync-vpn`)
-    showAlert(res.data.message)
+    showAlert(t('admin.vpnResynced'))
     refreshSessionsHealth()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to re-sync VPN', 'error')
+    showAlert(e.response?.data?.detail || t('admin.resyncVpnFailed'), 'error')
   }
 }
 
 const terminateAll = async () => {
-  if (!confirm('Are you sure you want to terminate ALL active sessions?')) return
+  if (!confirm(t('admin.confirmTerminateAll'))) return
   try {
     const res = await axios.post('/admin/sessions/terminate-all')
-    showAlert(res.data.message)
+    showAlert(t('admin.allSessionsTerminated'))
     fetchAll()
   } catch (e) {
-    showAlert('Failed to terminate sessions', 'error')
+    showAlert(t('admin.terminateSessionsFailed'), 'error')
   }
 }
 
@@ -5356,23 +5356,23 @@ const fetchSessionHistory = async (page = 1) => {
     sessionHistoryPages.value = data.pages
     sessionHistoryPage.value = data.page
   } catch (e) {
-    showAlert('Failed to load session history', 'error')
+    showAlert(t('admin.loadSessionHistoryFailed'), 'error')
   } finally {
     sessionHistoryLoading.value = false
   }
 }
 
 const clearSessionHistory = async () => {
-  if (!confirm('Are you sure you want to clear all session history? This cannot be undone.')) return
+  if (!confirm(t('admin.confirmClearHistory'))) return
   try {
     const res = await axios.delete('/admin/sessions/history')
-    showAlert(res.data.message)
+    showAlert(t('admin.sessionHistoryCleared'))
     sessionHistory.value = []
     sessionHistoryTotal.value = 0
     sessionHistoryPages.value = 0
     sessionHistoryPage.value = 1
   } catch (e) {
-    showAlert('Failed to clear history', 'error')
+    showAlert(t('admin.clearHistoryFailed'), 'error')
   }
 }
 
@@ -5384,7 +5384,7 @@ const syncVpnPeers = async () => {
     showAlert(res.data.message)
     fetchAll()
   } catch (e) {
-    showAlert('Failed to sync peers', 'error')
+    showAlert(t('admin.syncPeersFailed'), 'error')
   } finally {
     syncing.value = false
   }
@@ -5393,46 +5393,46 @@ const syncVpnPeers = async () => {
 const registerPeer = async (userId) => {
   try {
     await axios.post(`/admin/vpn/register/${userId}`)
-    showAlert('Peer registered successfully')
+    showAlert(t('admin.peerRegistered'))
     fetchAll()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to register peer', 'error')
+    showAlert(e.response?.data?.detail || t('admin.registerPeerFailed'), 'error')
   }
 }
 
 const removePeer = async (userId) => {
-  if (!confirm('Are you sure you want to remove this VPN peer?')) return
+  if (!confirm(t('admin.confirmRemovePeer'))) return
   try {
     await axios.delete(`/admin/vpn/peer/${userId}`)
-    showAlert('Peer removed')
+    showAlert(t('admin.peerRemoved'))
     fetchAll()
   } catch (e) {
-    showAlert('Failed to remove peer', 'error')
+    showAlert(t('admin.removePeerFailed'), 'error')
   }
 }
 
 const removePeerByKey = async (publicKey) => {
-  if (!confirm('Are you sure you want to remove this unknown VPN peer?')) return
+  if (!confirm(t('admin.confirmRemoveUnknownPeer'))) return
   try {
     // URL encode the public key for the path
     const encodedKey = encodeURIComponent(publicKey)
     await axios.delete(`/admin/vpn/peer-by-key/${encodedKey}`)
-    showAlert('Peer removed')
+    showAlert(t('admin.peerRemoved'))
     fetchAll()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to remove peer', 'error')
+    showAlert(e.response?.data?.detail || t('admin.removePeerFailed'), 'error')
   }
 }
 
 const repairPeer = async (userId) => {
-  if (!confirm('Repair this peer? Any conflicting peer registrations will be removed and the DB peer will be re-added.')) return
+  if (!confirm(t('admin.confirmRepairPeer'))) return
   try {
     const res = await axios.post(`/admin/vpn/peers/${userId}/repair`)
     const removedCount = (res.data?.removed_peers || []).length
-    showAlert(`${res.data?.message || 'Peer repaired'} (cleared ${removedCount} stale peer${removedCount === 1 ? '' : 's'})`)
+    showAlert(t('admin.peerRepaired', { count: removedCount }))
     fetchAll()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to repair peer', 'error')
+    showAlert(e.response?.data?.detail || t('admin.repairPeerFailed'), 'error')
   }
 }
 
