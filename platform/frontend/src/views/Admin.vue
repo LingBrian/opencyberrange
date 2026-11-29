@@ -3,8 +3,8 @@
     <div class="admin-container">
       <!-- Header -->
       <div class="admin-header">
-        <h1 class="page-title">Admin Panel</h1>
-        <p class="page-subtitle">Manage users, exercises, sessions, VPN peers, curriculum, and settings</p>
+        <h1 class="page-title">{{ t('admin.title') }}</h1>
+        <p class="page-subtitle">{{ t('admin.subtitle') }}</p>
       </div>
 
       <!-- Alert messages render through the shared global toast -->
@@ -22,16 +22,16 @@
             <div class="health-card-indicators">
               <div class="health-card-row">
                 <span class="health-dot" :class="`health-dot--${dashboardHealthStatus === 'ok' ? 'green' : dashboardHealthStatus === 'warning' ? 'amber' : 'red'}`"></span>
-                <span class="health-card-label">System<InfoTip :text="dashboardHealthTip" /></span>
+                <span class="health-card-label">{{ t('admin.system') }}<InfoTip :text="dashboardHealthTip" /></span>
               </div>
             </div>
           </div>
           <div class="stat-card__content" v-else>
-            <span class="stat-card__label">Checking...</span>
+            <span class="stat-card__label">{{ t('admin.checking') }}</span>
           </div>
         </div>
 
-        <div class="stat-card" :class="{ 'stat-card--alert': stats.pending_users > 0 }" @click="activeTab = 'pending'" style="cursor: pointer;" title="View pending approvals">
+        <div class="stat-card" :class="{ 'stat-card--alert': stats.pending_users > 0 }" @click="activeTab = 'pending'" style="cursor: pointer;" :title="t('admin.viewPending')">
           <div class="stat-card__icon stat-card__icon--pending">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"/>
@@ -40,7 +40,7 @@
           </div>
           <div class="stat-card__content">
             <span class="stat-card__value">{{ stats.pending_users }}</span>
-            <span class="stat-card__label">Pending<InfoTip text="Users awaiting admin approval before they can sign in." /></span>
+            <span class="stat-card__label">{{ t('admin.pending') }}<InfoTip :text="t('admin.pendingTip')" /></span>
           </div>
           <span v-if="stats.pending_users > 0" class="stat-card__badge">{{ stats.pending_users }}</span>
         </div>
@@ -54,7 +54,7 @@
           </div>
           <div class="stat-card__content">
             <span class="stat-card__value">{{ stats.locked_users }}</span>
-            <span class="stat-card__label">Locked<InfoTip text="Accounts locked out from too many failed logins or a manual lock. Unlock them from the Users tab." /></span>
+            <span class="stat-card__label">{{ t('admin.locked') }}<InfoTip :text="t('admin.lockedTip')" /></span>
           </div>
         </div>
 
@@ -66,7 +66,7 @@
           </div>
           <div class="stat-card__content">
             <span class="stat-card__value">{{ stats.active_labs }}</span>
-            <span class="stat-card__label">Active Exercises<InfoTip text="Lab sessions currently running across all users right now." /></span>
+            <span class="stat-card__label">{{ t('admin.activeExercises') }}<InfoTip :text="t('admin.activeExercisesTip')" /></span>
           </div>
         </div>
 
@@ -78,7 +78,7 @@
           </div>
           <div class="stat-card__content">
             <span class="stat-card__value">{{ stats.vpn_registered }}</span>
-            <span class="stat-card__label">VPN Peers<InfoTip text="Configured WireGuard peers — students with VPN access to the lab network." /></span>
+            <span class="stat-card__label">{{ t('admin.vpnPeers') }}<InfoTip :text="t('admin.vpnPeersTip')" /></span>
           </div>
         </div>
       </div>
@@ -95,30 +95,30 @@
                    class="expand-icon" :class="{ 'expand-icon--open': showCreateForm }">
                 <polyline points="9 18 15 12 9 6"/>
               </svg>
-              Create New User
+              {{ t('admin.createNewUser') }}
             </button>
 
             <transition name="slide">
               <div v-if="showCreateForm" class="create-form">
                 <div class="form-grid">
-                  <input v-model="newUser.username" placeholder="Username" class="form-input">
-                  <input v-model="newUser.email" type="email" placeholder="Email" class="form-input">
-                  <input v-model="newUser.password" type="password" placeholder="Password" class="form-input">
+                  <input v-model="newUser.username" :placeholder="t('common.username')" class="form-input">
+                  <input v-model="newUser.email" type="email" :placeholder="t('common.email')" class="form-input">
+                  <input v-model="newUser.password" type="password" :placeholder="t('common.password')" class="form-input">
                 </div>
                 <div class="form-actions">
                   <label class="checkbox-label">
                     <input type="checkbox" v-model="newUser.is_approved">
-                    <span>Pre-approved</span>
+                    <span>{{ t('admin.preApproved') }}</span>
                   </label>
                   <label class="select-label">
-                    <span>Role</span>
+                    <span>{{ t('profile.role') }}</span>
                     <select v-model="newUser.role" class="form-select form-select--inline">
-                      <option value="student">Student</option>
-                      <option value="instructor">Instructor</option>
-                      <option value="admin">Admin</option>
+                      <option value="student">{{ t('profile.student') }}</option>
+                      <option value="instructor">{{ t('profile.instructor') }}</option>
+                      <option value="admin">{{ t('profile.admin') }}</option>
                     </select>
                   </label>
-                  <button @click="createUser" class="btn btn--success">Create User</button>
+                  <button @click="createUser" class="btn btn--success">{{ t('admin.createUser') }}</button>
                 </div>
               </div>
             </transition>
@@ -126,24 +126,24 @@
 
           <!-- Users Search & Filter Bar -->
           <div class="filter-bar">
-            <input v-model="userSearch" type="text" placeholder="Search by username or email..." class="search-input" style="flex: 2;" />
+            <input v-model="userSearch" type="text" :placeholder="t('admin.searchUser')" class="search-input" style="flex: 2;" />
             <select v-model="userStatusFilter" class="filter-select">
-              <option value="">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="pending">Pending</option>
-              <option value="locked">Locked</option>
-              <option value="disabled">Disabled</option>
+              <option value="">{{ t('admin.allStatuses') }}</option>
+              <option value="active">{{ t('profile.active') }}</option>
+              <option value="pending">{{ t('admin.pending') }}</option>
+              <option value="locked">{{ t('admin.locked') }}</option>
+              <option value="disabled">{{ t('common.disabled') }}</option>
             </select>
             <select v-model="userRoleFilter" class="filter-select">
-              <option value="">All Roles</option>
-              <option value="admin">Admin</option>
-              <option value="instructor">Instructor</option>
-              <option value="student">Student</option>
+              <option value="">{{ t('admin.allRoles') }}</option>
+              <option value="admin">{{ t('profile.admin') }}</option>
+              <option value="instructor">{{ t('profile.instructor') }}</option>
+              <option value="student">{{ t('profile.student') }}</option>
             </select>
           </div>
           <div class="results-count" style="margin-bottom: 0.5rem;">
-            {{ filteredUsers.length }} user{{ filteredUsers.length !== 1 ? 's' : '' }}
-            <span v-if="userSearch || userStatusFilter || userRoleFilter"> (filtered)</span>
+            {{ t('admin.userCount', { count: filteredUsers.length }) }}
+            <span v-if="userSearch || userStatusFilter || userRoleFilter"> {{ t('admin.filtered') }}</span>
           </div>
 
           <!-- Users Table -->
@@ -151,11 +151,11 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th style="width: 20%">Username</th>
-                  <th style="width: 25%">Email</th>
-                  <th style="width: 10%">Status</th>
+                  <th style="width: 20%">{{ t('common.username') }}</th>
+                  <th style="width: 25%">{{ t('common.email') }}</th>
+                  <th style="width: 10%">{{ t('vpn.status') }}</th>
                   <th style="width: 5%">VPN</th>
-                  <th style="width: 40%">Actions</th>
+                  <th style="width: 40%">{{ t('admin.actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -163,15 +163,15 @@
                   <td class="cell-primary">
                     <span class="exercise-status-dot" :class="user.is_active ? 'exercise-status-dot--active' : 'exercise-status-dot--inactive'" style="display: inline-block; margin-right: 0.4rem;"></span>
                     <span class="masked-email">{{ maskUsername(user.username) }}</span>
-                    <span v-if="user.must_change_password" class="password-change-badge" title="Password change required">🔒</span>
+                    <span v-if="user.must_change_password" class="password-change-badge" :title="t('admin.passwordChangeRequired')">🔒</span>
                   </td>
-                  <td class="masked-email" :title="'Click user profile to view full email'">{{ maskEmail(user.email) }}</td>
+                  <td class="masked-email" :title="t('admin.viewEmailHint')">{{ maskEmail(user.email) }}</td>
                   <td>
-                    <span v-if="user.is_locked" class="status-badge status-badge--locked">Locked</span>
-                    <span v-else-if="!user.is_approved" class="status-badge status-badge--pending">Pending</span>
-                    <span v-else-if="user.role === 'admin'" class="status-badge status-badge--admin">Admin</span>
-                    <span v-else-if="user.role === 'instructor'" class="status-badge status-badge--instructor">Instructor</span>
-                    <span v-else class="status-badge status-badge--approved">Student</span>
+                    <span v-if="user.is_locked" class="status-badge status-badge--locked">{{ t('admin.locked') }}</span>
+                    <span v-else-if="!user.is_approved" class="status-badge status-badge--pending">{{ t('admin.pending') }}</span>
+                    <span v-else-if="user.role === 'admin'" class="status-badge status-badge--admin">{{ t('profile.admin') }}</span>
+                    <span v-else-if="user.role === 'instructor'" class="status-badge status-badge--instructor">{{ t('profile.instructor') }}</span>
+                    <span v-else class="status-badge status-badge--approved">{{ t('profile.student') }}</span>
                   </td>
                   <td>
                     <span v-if="user.vpn_registered" class="vpn-status vpn-status--yes">
@@ -182,24 +182,24 @@
                     <span v-else class="vpn-status vpn-status--no">-</span>
                   </td>
                   <td class="cell-actions">
-                    <button @click="openUserDetailsModal(user.id)" class="action-btn action-btn--view" title="View Details">
+                    <button @click="openUserDetailsModal(user.id)" class="action-btn action-btn--view" :title="t('admin.viewDetails')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M1 12S5 4 12 4S23 12 23 12S19 20 12 20S1 12 1 12Z"/>
                         <circle cx="12" cy="12" r="3"/>
                       </svg>
                     </button>
-                    <button v-if="user.is_locked" @click="unlockUser(user.id)" class="action-btn action-btn--unlock" title="Unlock">
+                    <button v-if="user.is_locked" @click="unlockUser(user.id)" class="action-btn action-btn--unlock" :title="t('admin.unlock')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                         <path d="M7 11V7C7 4.2 9.2 2 12 2C13.5 2 14.8 2.6 15.8 3.6"/>
                       </svg>
                     </button>
-                    <button v-if="!user.is_approved" @click="approveUser(user.id)" class="action-btn action-btn--approve" title="Approve">
+                    <button v-if="!user.is_approved" @click="approveUser(user.id)" class="action-btn action-btn--approve" :title="t('pending.approve')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="20 6 9 17 4 12"/>
                       </svg>
                     </button>
-                    <button @click="openEditUserModal(user)" class="action-btn action-btn--reset" title="Edit User">
+                    <button @click="openEditUserModal(user)" class="action-btn action-btn--reset" :title="t('admin.editUser')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 2L19 4M19 4L15.5 7.5L16.5 8.5L20 5L19 4Z"/>
                         <path d="M11 6C7.7 6 5 8.7 5 12S7.7 18 11 18C12.7 18 14.2 17.3 15.2 16.2"/>
@@ -209,7 +209,7 @@
                     <button
                       @click="toggleUserActive(user)"
                       :class="['action-btn', user.is_active ? 'action-btn--archive' : 'action-btn--approve']"
-                      :title="user.is_active ? 'Disable' : 'Enable'"
+                      :title="user.is_active ? t('admin.disable') : t('admin.enable')"
                     >
                       <svg v-if="!user.is_active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="20 6 9 17 4 12"/>
@@ -218,7 +218,7 @@
                         <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
                       </svg>
                     </button>
-                    <button @click="deleteUser(user.id)" class="action-btn action-btn--delete" title="Delete">
+                    <button @click="deleteUser(user.id)" class="action-btn action-btn--delete" :title="t('admin.delete')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="3 6 5 6 21 6"/>
                         <path d="M19 6V20C19 21.1 18.1 22 17 22H7C5.9 22 5 21.1 5 20V6M8 6V4C8 2.9 8.9 2 10 2H14C15.1 2 16 2.9 16 4V6"/>
@@ -230,9 +230,9 @@
             </table>
           </div>
           <div v-if="userTotalPages > 1" class="pagination" style="display: flex; gap: 0.5rem; margin-top: 1rem; justify-content: center; align-items: center;">
-            <button @click="userPage = userPage - 1" :disabled="userPage <= 1" class="btn btn--secondary btn--sm">Prev</button>
-            <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">Page {{ userPage }} of {{ userTotalPages }}</span>
-            <button @click="userPage = userPage + 1" :disabled="userPage >= userTotalPages" class="btn btn--secondary btn--sm">Next</button>
+            <button @click="userPage = userPage - 1" :disabled="userPage <= 1" class="btn btn--secondary btn--sm">{{ t('admin.prev') }}</button>
+            <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">{{ t('admin.pageOf', { page: userPage, total: userTotalPages }) }}</span>
+            <button @click="userPage = userPage + 1" :disabled="userPage >= userTotalPages" class="btn btn--secondary btn--sm">{{ t('common.next') }}</button>
           </div>
         </div>
 
@@ -247,22 +247,22 @@
         <!-- Exercises Tab (consolidated Labs + Curriculum) -->
         <div v-if="activeTab === 'exercises'" class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">Exercises</h2>
+            <h2 class="panel-title">{{ t('admin.exercises') }}</h2>
             <div style="display: flex; gap: 0.5rem;">
-              <button @click="openDiskManagement" class="btn btn--secondary btn--sm" title="Manage Docker images and build cache">
-                Disk Management
+              <button @click="openDiskManagement" class="btn btn--secondary btn--sm" :title="t('admin.diskHint')">
+                {{ t('admin.diskManagement') }}
               </button>
               <button v-if="devTools" @click="scanLabs" :disabled="scanningLabs" class="btn btn--secondary btn--sm">
-                {{ scanningLabs ? 'Scanning...' : 'Scan for Exercises' }}
+                {{ scanningLabs ? t('admin.scanning') : t('admin.scanExercises') }}
               </button>
-              <button @click="openCreateLabModal" class="btn btn--success btn--sm">+ Create Exercise</button>
+              <button @click="openCreateLabModal" class="btn btn--success btn--sm">{{ t('admin.createExercise') }}</button>
             </div>
           </div>
 
           <!-- Scan Warnings -->
           <div v-if="scanWarnings.length" class="scan-warnings">
             <div class="scan-warnings__header" @click="scanWarnings = []">
-              <span>Scan Warnings ({{ scanWarnings.length }})</span>
+              <span>{{ t('admin.scanWarnings', { count: scanWarnings.length }) }}</span>
               <span class="scan-warnings__dismiss">&times;</span>
             </div>
             <ul class="scan-warnings__list">
@@ -273,9 +273,9 @@
           <div class="catalog-layout">
             <!-- LEFT: Topic Sidebar -->
             <aside class="topic-sidebar">
-              <div class="sidebar-title">Topics</div>
+              <div class="sidebar-title">{{ t('admin.topics') }}</div>
               <button class="topic-item" :class="{ 'topic-item--active': !selectedTrack && exercisesView === 'manage' }" @click="selectedTrack = null; exercisesView = 'manage'">
-                <span class="topic-item__name">All Exercises</span>
+                <span class="topic-item__name">{{ t('admin.allExercises') }}</span>
                 <span class="topic-item__count">{{ labs.length }}</span>
               </button>
               <button
@@ -291,29 +291,29 @@
               </button>
 
               <div class="sidebar-divider"></div>
-              <div class="sidebar-title">Status</div>
+              <div class="sidebar-title">{{ t('vpn.status') }}</div>
               <button class="topic-item" :class="{ 'topic-item--active': activeLabStatus === 'all' && exercisesView === 'manage' }" @click="activeLabStatus = 'all'; exercisesView = 'manage'">
-                <span class="topic-item__name">All</span>
+                <span class="topic-item__name">{{ t('admin.all') }}</span>
                 <span class="topic-item__count">{{ labs.length }}</span>
               </button>
               <button class="topic-item" :class="{ 'topic-item--active': activeLabStatus === 'enabled' && exercisesView === 'manage' }" @click="activeLabStatus = 'enabled'; exercisesView = 'manage'">
                 <span class="topic-item__dot" style="background: #22c55e;"></span>
-                <span class="topic-item__name">Enabled</span>
+                <span class="topic-item__name">{{ t('common.enabled') }}</span>
                 <span class="topic-item__count">{{ enabledLabsCount }}</span>
               </button>
               <button class="topic-item" :class="{ 'topic-item--active': activeLabStatus === 'disabled' && exercisesView === 'manage' }" @click="activeLabStatus = 'disabled'; exercisesView = 'manage'">
                 <span class="topic-item__dot" style="background: #6b7280;"></span>
-                <span class="topic-item__name">Disabled</span>
+                <span class="topic-item__name">{{ t('common.disabled') }}</span>
                 <span class="topic-item__count">{{ disabledLabsCount }}</span>
               </button>
 
               <div class="sidebar-divider"></div>
-              <div class="sidebar-title">Management</div>
+              <div class="sidebar-title">{{ t('admin.management') }}</div>
               <button class="topic-item" :class="{ 'topic-item--active': exercisesView === 'tracks' }" @click="exercisesView = 'tracks'">
-                <span class="topic-item__name">Tracks &amp; Levels</span>
+                <span class="topic-item__name">{{ t('admin.tracksLevels') }}</span>
               </button>
               <button class="topic-item" :class="{ 'topic-item--active': exercisesView === 'workbook' }" @click="exercisesView = 'workbook'; loadWorkbookChapters()">
-                <span class="topic-item__name">Workbook</span>
+                <span class="topic-item__name">{{ t('admin.workbook') }}</span>
               </button>
             </aside>
 
@@ -323,47 +323,47 @@
               <!-- Manage Exercises View -->
               <template v-if="exercisesView === 'manage'">
                 <div class="filter-bar">
-                  <input v-model="labSearch" type="text" placeholder="Search exercises..." class="search-input" />
+                  <input v-model="labSearch" type="text" :placeholder="t('admin.searchExercises')" class="search-input" />
                   <select v-model="difficultyFilter" class="filter-select">
-                    <option value="">All difficulties</option>
-                    <option value="beginner">Beginner</option>
-                    <option value="intermediate">Intermediate</option>
-                    <option value="advanced">Advanced</option>
+                    <option value="">{{ t('admin.allDifficulties') }}</option>
+                    <option value="beginner">{{ t('admin.beginner') }}</option>
+                    <option value="intermediate">{{ t('admin.intermediate') }}</option>
+                    <option value="advanced">{{ t('admin.advanced') }}</option>
                   </select>
                   <select v-model="labInstructorFilter" class="filter-select">
-                    <option value="">All Instructors</option>
+                    <option value="">{{ t('admin.allInstructors') }}</option>
                     <option v-for="[id, name] in labCreators" :key="id" :value="id">{{ name }}</option>
                   </select>
                   <select v-model="labVisibilityFilter" class="filter-select">
-                    <option value="">All Visibility</option>
-                    <option value="public">Public</option>
-                    <option value="course">Course</option>
-                    <option value="draft">Draft</option>
-                    <option value="pending_public">Pending Review</option>
+                    <option value="">{{ t('admin.allVisibility') }}</option>
+                    <option value="public">{{ t('admin.public') }}</option>
+                    <option value="course">{{ t('courseList.title') }}</option>
+                    <option value="draft">{{ t('admin.draft') }}</option>
+                    <option value="pending_public">{{ t('admin.pendingReview') }}</option>
                   </select>
                 </div>
 
                 <div class="results-count">
-                  {{ adminFilteredLabs.length }} exercise{{ adminFilteredLabs.length !== 1 ? 's' : '' }}
-                  <span v-if="selectedTrack"> in {{ adminTrackSummaries.find(t => t.slug === selectedTrack)?.name }}</span>
-                  <span v-if="activeLabStatus !== 'all'"> &mdash; {{ activeLabStatus }}</span>
+                  {{ t('admin.exerciseCount', { count: adminFilteredLabs.length }) }}
+                  <span v-if="selectedTrack"> {{ t('admin.inTrack', { name: adminTrackSummaries.find(item => item.slug === selectedTrack)?.name }) }}</span>
+                  <span v-if="activeLabStatus !== 'all'"> &mdash; {{ activeLabStatus === 'enabled' ? t('common.enabled') : t('common.disabled') }}</span>
                 </div>
 
                 <div class="table-wrapper">
                   <table class="data-table">
                     <thead>
                       <tr>
-                        <th>Exercise</th>
-                        <th>Track / Level</th>
-                        <th>Difficulty</th>
-                        <th>Duration</th>
-                        <th>Visibility</th>
-                        <th>Actions</th>
+                        <th>{{ t('admin.exercise') }}</th>
+                        <th>{{ t('admin.trackLevel') }}</th>
+                        <th>{{ t('admin.difficulty') }}</th>
+                        <th>{{ t('admin.duration') }}</th>
+                        <th>{{ t('admin.visibility') }}</th>
+                        <th>{{ t('admin.actions') }}</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr v-if="adminFilteredLabs.length === 0">
-                        <td colspan="6" class="empty-row">No exercises match your filters</td>
+                        <td colspan="6" class="empty-row">{{ t('admin.noExercises') }}</td>
                       </tr>
                       <template v-for="lab in paginatedAdminLabs" :key="lab.id">
                       <tr :class="{ 'row--inactive': !lab.is_active }">
@@ -379,10 +379,10 @@
                           <div v-if="lab.level_name" class="lab-desc">{{ lab.level_name }}</div>
                         </td>
                         <td>
-                          <span v-if="lab.difficulty" :class="['difficulty-badge', 'difficulty-' + lab.difficulty]">{{ lab.difficulty }}</span>
+                          <span v-if="lab.difficulty" :class="['difficulty-badge', 'difficulty-' + lab.difficulty]">{{ t(`admin.${lab.difficulty}`) }}</span>
                           <span v-else class="lab-desc">&mdash;</span>
                         </td>
-                        <td>{{ lab.duration_minutes ? lab.duration_minutes + ' min' : '—' }}</td>
+                        <td>{{ lab.duration_minutes ? t('admin.minutes', { count: lab.duration_minutes }) : '—' }}</td>
                         <td>
                           <select
                             class="exercise-vis-select"
@@ -391,22 +391,22 @@
                             @change="setLabVisibility(lab, $event.target.value)"
                             @click.stop
                           >
-                            <option value="public">Public</option>
-                            <option value="course">Course</option>
-                            <option value="pending_public">Pending</option>
-                            <option value="draft">Draft</option>
+                            <option value="public">{{ t('admin.public') }}</option>
+                            <option value="course">{{ t('courseList.title') }}</option>
+                            <option value="pending_public">{{ t('admin.pending') }}</option>
+                            <option value="draft">{{ t('admin.draft') }}</option>
                           </select>
                         </td>
                         <td>
                           <div class="exercise-actions">
-                            <button @click="openLabEditModal(lab)" class="action-btn action-btn--view" title="Edit exercise">
+                            <button @click="openLabEditModal(lab)" class="action-btn action-btn--view" :title="t('admin.editExercise')">
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                             </button>
                             <button
                               @click="runQuickTest(lab)"
                               class="action-btn action-btn--test"
                               :disabled="testerRunning"
-                              title="Run exercise tester"
+                              :title="t('admin.runTester')"
                             >
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v5l3 9H6l3-9V3z"/><path d="M8 3h8"/></svg>
                             </button>
@@ -414,7 +414,7 @@
                               @click="deleteLabImages(lab)"
                               class="action-btn action-btn--cache"
                               :disabled="deletingLabImages[lab.id]"
-                              title="Delete cached Docker images"
+                              :title="t('admin.deleteCachedImages')"
                             >
                               <svg v-if="deletingLabImages[lab.id]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
@@ -422,7 +422,7 @@
                             <button
                               @click="toggleLab(lab.id)"
                               :class="['action-btn', lab.is_active ? 'action-btn--delete' : 'action-btn--available']"
-                              :title="lab.is_active ? 'Disable' : 'Enable'"
+                              :title="lab.is_active ? t('admin.disable') : t('admin.enable')"
                             >
                               <svg v-if="lab.is_active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -436,15 +436,15 @@
                           <div class="diagnostics-terminal" style="margin: 0; border-radius: 0;">
                             <div class="diagnostics-terminal-header">
                               <span class="diagnostics-terminal-dot" :class="{ 'diagnostics-terminal-dot--active': testerRunning }"></span>
-                              <span class="diagnostics-terminal-label">Testing: {{ lab.name }}</span>
+                              <span class="diagnostics-terminal-label">{{ t('admin.testingLab', { name: lab.name }) }}</span>
                               <template v-if="testerRunning && testerProgress.total > 0">
                                 <span class="tester-progress-text">{{ testerProgress.current }}/{{ testerProgress.total }}</span>
                               </template>
                               <span style="flex:1"></span>
                               <button v-if="testerRunning" class="btn btn--xs btn--danger" @click="cancelExerciseTest" :disabled="testerCancelling" style="font-size:0.625rem;padding:0.125rem 0.4rem;">
-                                {{ testerCancelling ? 'Cancelling...' : 'Cancel' }}
+                                {{ testerCancelling ? t('admin.cancelling') : t('admin.cancel') }}
                               </button>
-                              <button v-else class="btn btn--xs btn--secondary" @click="quickTestSlug = null" style="font-size:0.625rem;padding:0.125rem 0.4rem;">Close</button>
+                              <button v-else class="btn btn--xs btn--secondary" @click="quickTestSlug = null" style="font-size:0.625rem;padding:0.125rem 0.4rem;">{{ t('admin.close') }}</button>
                             </div>
                             <div ref="quickTestTerminalRef" class="diagnostics-terminal-body" style="max-height: 300px;">
                               <template v-for="(section, sIdx) in testerSections" :key="section.test_key">
@@ -452,7 +452,7 @@
                                 <div v-for="(line, lIdx) in section.lines" :key="sIdx + '-' + lIdx" class="diagnostics-line">
                                   <span class="diagnostics-line-time">{{ line.timestamp }}</span>
                                   <span class="diagnostics-line-level" :class="'diagnostics-level--' + line.level">
-                                    [{{ line.level === 'ok' ? 'PASS' : line.level === 'error' ? 'FAIL' : line.level === 'warning' ? 'WARN' : 'INFO' }}]
+                                    [{{ line.level === 'ok' ? t('admin.pass') : line.level === 'error' ? t('admin.fail') : line.level === 'warning' ? t('admin.warn') : t('admin.info') }}]
                                   </span>
                                   <span class="diagnostics-line-msg">{{ line.message }}</span>
                                 </div>
@@ -466,9 +466,9 @@
                     </tbody>
                   </table>
                   <div v-if="labTotalPages > 1" class="pagination" style="display: flex; gap: 0.5rem; margin-top: 1rem; justify-content: center; align-items: center;">
-                    <button @click="labPage = labPage - 1" :disabled="labPage <= 1" class="btn btn--secondary btn--sm">Prev</button>
-                    <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">Page {{ labPage }} of {{ labTotalPages }}</span>
-                    <button @click="labPage = labPage + 1" :disabled="labPage >= labTotalPages" class="btn btn--secondary btn--sm">Next</button>
+                    <button @click="labPage = labPage - 1" :disabled="labPage <= 1" class="btn btn--secondary btn--sm">{{ t('admin.prev') }}</button>
+                    <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">{{ t('admin.pageOf', { page: labPage, total: labTotalPages }) }}</span>
+                    <button @click="labPage = labPage + 1" :disabled="labPage >= labTotalPages" class="btn btn--secondary btn--sm">{{ t('common.next') }}</button>
                   </div>
                 </div>
               </template>
@@ -476,13 +476,13 @@
               <!-- Tracks & Levels View -->
               <div v-else-if="exercisesView === 'tracks'" class="sub-tab-content">
                 <div class="panel-header">
-                  <h2 class="panel-title">Curriculum Management</h2>
-                  <button @click="showCreateTrackModal = true" class="btn btn--success btn--sm">+ Create Track</button>
+                  <h2 class="panel-title">{{ t('admin.curriculumManagement') }}</h2>
+                  <button @click="showCreateTrackModal = true" class="btn btn--success btn--sm">{{ t('admin.createTrack') }}</button>
                 </div>
 
-                <div v-if="curriculumLoading" class="empty-state">Loading curriculum...</div>
+                <div v-if="curriculumLoading" class="empty-state">{{ t('admin.loadingCurriculum') }}</div>
                 <div v-else-if="curriculumTracks.length === 0" class="empty-state">
-                  No tracks yet. Click "+ Create Track" to get started.
+                  {{ t('admin.noTracks') }}
                 </div>
                 <div v-else class="curriculum-list">
                   <div v-for="track in curriculumTracks" :key="track.id" class="lab-category-section">
@@ -490,32 +490,32 @@
                       <span class="lab-category-name">
                         <div class="exercise-status-dot" :class="track.is_active ? 'exercise-status-dot--active' : 'exercise-status-dot--inactive'"></div>
                         <span class="lab-track-name">{{ track.name }}</span>
-                        <span v-if="!track.is_active" class="exercise-badge exercise-badge--creator">Inactive</span>
+                        <span v-if="!track.is_active" class="exercise-badge exercise-badge--creator">{{ t('profile.inactive') }}</span>
                       </span>
-                      <span class="lab-category-count">({{ track.level_count }} levels, {{ track.lab_count }} exercises)</span>
+                      <span class="lab-category-count">({{ t('admin.levelsExercises', { levels: track.level_count, exercises: track.lab_count }) }})</span>
                       <span class="lab-category-toggle">{{ expandedCurriculumTracks[track.id] ? '−' : '+' }}</span>
                     </button>
 
                     <div v-if="expandedCurriculumTracks[track.id]">
                       <div class="curriculum-track-actions" style="display: flex; gap: 0.5rem; padding: 0.5rem 0.75rem;">
-                        <button @click="editTrack(track)" class="exercise-action-btn" title="Edit track">Edit Track</button>
-                        <button @click="deleteTrack(track)" class="exercise-action-btn exercise-action-btn--danger" title="Delete track">Delete</button>
-                        <button @click="openCreateLevelModal(track)" class="exercise-action-btn exercise-action-btn--success" title="Add level">+ Add Level</button>
+                        <button @click="editTrack(track)" class="exercise-action-btn" :title="t('admin.editTrack')">{{ t('admin.editTrack') }}</button>
+                        <button @click="deleteTrack(track)" class="exercise-action-btn exercise-action-btn--danger" :title="t('admin.deleteTrack')">{{ t('admin.delete') }}</button>
+                        <button @click="openCreateLevelModal(track)" class="exercise-action-btn exercise-action-btn--success" :title="t('admin.addLevel')">{{ t('admin.addLevel') }}</button>
                       </div>
 
                       <div v-if="track.levels && track.levels.length > 0" class="exercise-list" style="margin: 0 0.5rem 0.5rem;">
                         <div v-for="level in track.levels" :key="level.id" class="exercise-item">
                           <div class="exercise-status-dot exercise-status-dot--active"></div>
-                          <span class="exercise-name">Level {{ level.level_number }}: {{ level.name }}</span>
-                          <span class="exercise-badge exercise-badge--difficulty">{{ level.lab_count }} exercises</span>
+                          <span class="exercise-name">{{ t('admin.levelName', { number: level.level_number, name: level.name }) }}</span>
+                          <span class="exercise-badge exercise-badge--difficulty">{{ t('admin.exerciseCount', { count: level.lab_count }) }}</span>
                           <span v-if="level.description" class="exercise-badge exercise-badge--creator">{{ level.description }}</span>
                           <div class="exercise-actions">
-                            <button @click="editLevel(level)" class="exercise-action-btn" title="Edit level">Edit</button>
-                            <button @click="deleteLevel(level)" class="exercise-action-btn exercise-action-btn--danger" :disabled="level.lab_count > 0" title="Delete level">Delete</button>
+                            <button @click="editLevel(level)" class="exercise-action-btn" :title="t('admin.editLevel')">{{ t('admin.edit') }}</button>
+                            <button @click="deleteLevel(level)" class="exercise-action-btn exercise-action-btn--danger" :disabled="level.lab_count > 0" :title="t('admin.deleteLevel')">{{ t('admin.delete') }}</button>
                           </div>
                         </div>
                       </div>
-                      <p v-else class="empty-state" style="padding: 0.5rem;">No levels in this track.</p>
+                      <p v-else class="empty-state" style="padding: 0.5rem;">{{ t('admin.noLevels') }}</p>
                     </div>
                   </div>
                 </div>
@@ -2584,12 +2584,14 @@ import InfoTip from '../components/InfoTip.vue'
 import Toast, { showToast } from '../components/Toast.vue'
 import AdminPendingTab from '../components/AdminPendingTab.vue'
 import { ref, reactive, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'
 import { useModules } from '../composables/useModules'
 import { usePrivacy } from '../composables/usePrivacy'
 
 const route = useRoute()
+const { t } = useI18n()
 const router = useRouter()
 const { privacyMode, maskUsername, maskEmail } = usePrivacy()
 
@@ -3494,11 +3496,11 @@ const dashboardHealthClass = computed(() =>
 // exact item and its plain-language detail, so the dot never alarms without
 // saying why. Newlines render because the InfoTip bubble uses pre-line.
 const dashboardHealthTip = computed(() => {
-  if (!dashboardHealthLoaded.value) return 'Checking platform health...'
+  if (!dashboardHealthLoaded.value) return t('admin.healthChecking')
   const items = dashboardHealthItems.value
-  if (!items.length) return 'The status check did not respond. The backend may be down or unreachable.'
+  if (!items.length) return t('admin.healthNoResponse')
   const bad = items.filter(i => i.status !== 'ok')
-  if (!bad.length) return 'All checks passing: platform and database, disk space, active sessions, backups, and core secrets.'
+  if (!bad.length) return t('admin.healthPassing')
   return bad.map(i => `${i.name}: ${i.detail}`).join('\n')
 })
 
