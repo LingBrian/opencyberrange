@@ -1,8 +1,8 @@
 <template>
   <div class="instructor-panel">
     <header class="panel-header">
-      <h1>Instructor Panel</h1>
-      <p class="panel-subtitle">Manage your courses and browse available exercises</p>
+      <h1>{{ t('instructor.title') }}</h1>
+      <p class="panel-subtitle">{{ t('instructor.subtitle') }}</p>
     </header>
 
     <!-- Tab Navigation -->
@@ -11,42 +11,42 @@
         class="tab-btn"
         :class="{ 'tab-btn--active': activeTab === 'courses' }"
         @click="switchTab('courses')"
-      >My Courses</button>
+      >{{ t('profile.myCourses') }}</button>
       <button
         class="tab-btn"
         :class="{ 'tab-btn--active': activeTab === 'labs' }"
         @click="switchTab('labs')"
-      >Exercises</button>
+      >{{ t('admin.exercises') }}</button>
     </div>
 
     <!-- MY COURSES TAB -->
     <div v-if="activeTab === 'courses'" class="tab-content">
       <div class="panel">
         <div class="section-header">
-          <h2>Course Management</h2>
+          <h2>{{ t('instructor.courseManagement') }}</h2>
         </div>
 
-        <div v-if="coursesLoading" class="loading">Loading courses...</div>
+        <div v-if="coursesLoading" class="loading">{{ t('courseList.loading') }}</div>
         <div v-else-if="courses.length === 0" class="empty-state">
-          <p>No courses assigned yet. Contact your administrator to create a course.</p>
+          <p>{{ t('instructor.noCourses') }}</p>
         </div>
         <template v-else-if="courses.length > 0">
           <!-- Course Filter & Sort Controls -->
           <div class="course-controls" style="margin-top: 0.75rem">
           <div class="course-filters">
-            <button @click="courseFilter = 'all'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'all' }]">All</button>
-            <button @click="courseFilter = 'active'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'active' }]">Active</button>
-            <button @click="courseFilter = 'archived'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'archived' }]">Archived</button>
+            <button @click="courseFilter = 'all'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'all' }]">{{ t('admin.all') }}</button>
+            <button @click="courseFilter = 'active'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'active' }]">{{ t('profile.active') }}</button>
+            <button @click="courseFilter = 'archived'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'archived' }]">{{ t('instructor.archived') }}</button>
           </div>
           <div class="course-sort">
             <select v-model="courseSortKey" class="form-input form-input--sm">
-              <option value="created_at">Date Created</option>
-              <option value="name">Name</option>
-              <option value="code">Code</option>
-              <option value="semester">Semester</option>
-              <option value="status">Status</option>
+              <option value="created_at">{{ t('instructor.dateCreated') }}</option>
+              <option value="name">{{ t('instructor.name') }}</option>
+              <option value="code">{{ t('instructor.code') }}</option>
+              <option value="semester">{{ t('instructor.semester') }}</option>
+              <option value="status">{{ t('vpn.status') }}</option>
             </select>
-            <button @click="courseSortDir = courseSortDir === 'asc' ? 'desc' : 'asc'" class="sort-dir-btn" :title="courseSortDir === 'asc' ? 'Ascending' : 'Descending'">
+            <button @click="courseSortDir = courseSortDir === 'asc' ? 'desc' : 'asc'" class="sort-dir-btn" :title="courseSortDir === 'asc' ? t('instructor.ascending') : t('instructor.descending')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                 <path v-if="courseSortDir === 'asc'" d="M12 5v14M5 12l7-7 7 7"/>
                 <path v-else d="M12 19V5M5 12l7 7 7-7"/>
@@ -74,45 +74,45 @@
             <p class="course-card__semester">{{ course.semester }}</p>
             <p v-if="course.description" class="course-card__desc">{{ course.description }}</p>
             <div class="course-card__stats">
-              <span class="stat">{{ course.student_count }} students</span>
-              <span class="stat">{{ course.lab_count }} exercises</span>
+              <span class="stat">{{ t('courseList.students', { count: course.student_count }) }}</span>
+              <span class="stat">{{ t('admin.exerciseCount', { count: course.lab_count }) }}</span>
             </div>
             <div class="course-card__footer">
-              <code class="invite-chip" @click.stop="copyToClipboard(course.invite_code)" title="Click to copy invite code">
+              <code class="invite-chip" @click.stop="copyToClipboard(course.invite_code)" :title="t('instructor.copyInvite')">
                 {{ course.invite_code }}
               </code>
               <div class="course-card__actions" @click.stop>
-                <button @click="openCourseManagerTab(course, 'students')" class="action-btn action-btn--view" title="Students">
+                <button @click="openCourseManagerTab(course, 'students')" class="action-btn action-btn--view" :title="t('instructor.students')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                   </svg>
                 </button>
-                <button @click="openCourseManagerTab(course, 'exercises')" class="action-btn action-btn--view" title="Exercises">
+                <button @click="openCourseManagerTab(course, 'exercises')" class="action-btn action-btn--view" :title="t('admin.exercises')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
                   </svg>
                 </button>
-                <button @click="openCourseManagerTab(course, 'assignments')" class="action-btn action-btn--view" title="Assignments">
+                <button @click="openCourseManagerTab(course, 'assignments')" class="action-btn action-btn--view" :title="t('instructor.assignments')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/>
                   </svg>
                 </button>
-                <button v-if="!course.is_archived" @click="archiveCourse(course)" class="action-btn action-btn--archive" title="Archive">
+                <button v-if="!course.is_archived" @click="archiveCourse(course)" class="action-btn action-btn--archive" :title="t('instructor.archive')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>
                   </svg>
                 </button>
-                <button v-if="course.is_archived" @click="unarchiveCourse(course)" class="action-btn action-btn--available" title="Unarchive">
+                <button v-if="course.is_archived" @click="unarchiveCourse(course)" class="action-btn action-btn--available" :title="t('instructor.unarchive')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><polyline points="12 12 12 8 16 12 12 16 12 12"/>
                   </svg>
                 </button>
-                <button @click="deleteCourse(course)" class="action-btn action-btn--delete" title="Delete">
+                <button @click="deleteCourse(course)" class="action-btn action-btn--delete" :title="t('admin.delete')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="3 6 5 6 21 6"/><path d="M19 6V20C19 21.1 18.1 22 17 22H7C5.9 22 5 21.1 5 20V6M8 6V4C8 2.9 8.9 2 10 2H14C15.1 2 16 2.9 16 4V6"/>
                   </svg>
                 </button>
-                <button @click="viewAsCourseStudent(course)" class="action-btn action-btn--impersonate" title="Student Preview">
+                <button @click="viewAsCourseStudent(course)" class="action-btn action-btn--impersonate" :title="t('instructor.studentPreview')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M1 12S5 4 12 4S23 12 23 12S19 20 12 20S1 12 1 12Z"/>
                     <circle cx="12" cy="12" r="3"/>
@@ -123,48 +123,48 @@
           </div>
         </div>
         <div v-else-if="courses.length > 0 && sortedFilteredCourses.length === 0" class="empty-state">
-          No courses match the current filter.
+          {{ t('instructor.noMatchingCourses') }}
         </div>
 
         <!-- Inline Course Management Panel -->
         <div v-if="managingCourse" class="course-manage-section">
           <div class="manage-header">
-            <h3 class="manage-title">Managing: {{ managingCourse.name }} ({{ managingCourse.code }})</h3>
-            <button @click="managingCourse = null" class="btn btn--secondary btn--sm">Close</button>
+            <h3 class="manage-title">{{ t('instructor.managing', { name: managingCourse.name, code: managingCourse.code }) }}</h3>
+            <button @click="managingCourse = null" class="btn btn--secondary btn--sm">{{ t('admin.close') }}</button>
           </div>
 
           <div class="sub-tabs">
-            <button @click="courseManageTab = 'students'" :class="['sub-tab', { active: courseManageTab === 'students' }]">Students</button>
-            <button @click="courseManageTab = 'exercises'" :class="['sub-tab', { active: courseManageTab === 'exercises' }]">Exercises</button>
-            <button @click="switchToAssignments" :class="['sub-tab', { active: courseManageTab === 'assignments' }]">Assignments ({{ courseAssignments.length }})</button>
-            <button @click="courseManageTab = 'reports'" :class="['sub-tab', { active: courseManageTab === 'reports' }]">Reports</button>
-            <button @click="courseManageTab = 'settings'" :class="['sub-tab', { active: courseManageTab === 'settings' }]">Settings</button>
+            <button @click="courseManageTab = 'students'" :class="['sub-tab', { active: courseManageTab === 'students' }]">{{ t('instructor.students') }}</button>
+            <button @click="courseManageTab = 'exercises'" :class="['sub-tab', { active: courseManageTab === 'exercises' }]">{{ t('admin.exercises') }}</button>
+            <button @click="switchToAssignments" :class="['sub-tab', { active: courseManageTab === 'assignments' }]">{{ t('instructor.assignmentsCount', { count: courseAssignments.length }) }}</button>
+            <button @click="courseManageTab = 'reports'" :class="['sub-tab', { active: courseManageTab === 'reports' }]">{{ t('instructor.reports') }}</button>
+            <button @click="courseManageTab = 'settings'" :class="['sub-tab', { active: courseManageTab === 'settings' }]">{{ t('instructor.settings') }}</button>
           </div>
 
           <!-- Students sub-tab -->
           <div v-if="courseManageTab === 'students'" class="sub-tab-content">
             <div v-if="isAdmin" class="enroll-section">
-              <h4 class="settings-section-title">Enroll Students</h4>
+              <h4 class="settings-section-title">{{ t('instructor.enrollStudents') }}</h4>
               <div class="enroll-search-row">
                 <input
                   v-model="enrollSearch"
                   type="text"
                   class="enroll-search-input"
-                  placeholder="Search by username, email, or student ID..."
+                  :placeholder="t('instructor.searchStudents')"
                 />
                 <span class="enroll-count-badge" v-if="selectedEnrollIds.size > 0">
-                  {{ selectedEnrollIds.size }} selected
+                  {{ t('instructor.selectedCount', { count: selectedEnrollIds.size }) }}
                 </span>
               </div>
               <div class="enroll-actions-row">
-                <button @click="selectAllFiltered" class="btn btn--outline btn--xs">Select All{{ enrollSearch ? ' Filtered' : '' }}</button>
-                <button @click="clearSelection" class="btn btn--outline btn--xs" :disabled="selectedEnrollIds.size === 0">Clear</button>
+                <button @click="selectAllFiltered" class="btn btn--outline btn--xs">{{ enrollSearch ? t('instructor.selectFiltered') : t('instructor.selectAll') }}</button>
+                <button @click="clearSelection" class="btn btn--outline btn--xs" :disabled="selectedEnrollIds.size === 0">{{ t('instructor.clear') }}</button>
                 <button
                   @click="enrollSelectedStudents"
                   :disabled="selectedEnrollIds.size === 0 || enrolling"
                   class="btn btn--primary btn--sm enroll-submit-btn"
                 >
-                  {{ enrolling ? 'Enrolling...' : `Enroll (${selectedEnrollIds.size})` }}
+                  {{ enrolling ? t('instructor.enrolling') : t('instructor.enrollCount', { count: selectedEnrollIds.size }) }}
                 </button>
               </div>
               <div class="enroll-list" v-if="enrollableUsers.length > 0">
@@ -184,22 +184,22 @@
                   <span class="enroll-user-detail">{{ u.student_id || u.email || '' }}</span>
                 </label>
                 <div v-if="filteredEnrollableUsers.length === 0" class="empty-state">
-                  No users match "{{ enrollSearch }}"
+                  {{ t('instructor.noMatchingUsers', { search: enrollSearch }) }}
                 </div>
               </div>
-              <p v-else class="empty-state">All users are already enrolled.</p>
+              <p v-else class="empty-state">{{ t('instructor.allEnrolled') }}</p>
             </div>
             <div v-else class="students-note">
-              Students are enrolled by an administrator. You can view progress, download reports, and remove students.
+              {{ t('instructor.enrollAdminOnly') }}
             </div>
             <div class="table-container" v-if="courseStudents.length > 0">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Username</th>
-                    <th>Email</th>
-                    <th>Enrolled</th>
-                    <th>Actions</th>
+                    <th>{{ t('common.username') }}</th>
+                    <th>{{ t('common.email') }}</th>
+                    <th>{{ t('instructor.enrolled') }}</th>
+                    <th>{{ t('admin.actions') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -209,17 +209,17 @@
                       <td>{{ maskEmail(s.email) }}</td>
                       <td class="cell-muted">{{ formatDateShort(s.enrolled_at) }}</td>
                       <td class="cell-actions">
-                        <button @click="toggleStudentLabs(s)" class="action-btn action-btn--view" title="View Exercises">
+                        <button @click="toggleStudentLabs(s)" class="action-btn action-btn--view" :title="t('instructor.viewExercises')">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
                           </svg>
                         </button>
-                        <button @click="downloadStudentReport(s)" :disabled="downloadingReportUserId === s.id" class="action-btn action-btn--archive" title="Download PDF">
+                        <button @click="downloadStudentReport(s)" :disabled="downloadingReportUserId === s.id" class="action-btn action-btn--archive" :title="t('instructor.downloadPdf')">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
                           </svg>
                         </button>
-                        <button @click="removeStudent(s)" class="action-btn action-btn--delete" title="Remove">
+                        <button @click="removeStudent(s)" class="action-btn action-btn--delete" :title="t('profile.remove')">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="3 6 5 6 21 6"/><path d="M19 6V20C19 21.1 18.1 22 17 22H7C5.9 22 5 21.1 5 20V6M8 6V4C8 2.9 8.9 2 10 2H14C15.1 2 16 2.9 16 4V6"/>
                           </svg>
@@ -229,17 +229,17 @@
                     <tr v-if="studentLabDetails[s.id]" class="student-labs-row">
                       <td colspan="4">
                         <div class="student-labs-detail">
-                          <div v-if="studentLabDetails[s.id] === 'loading'" class="loading-text">Loading exercise details...</div>
-                          <div v-else-if="studentLabDetails[s.id].length === 0" class="empty-state">No exercises assigned.</div>
+                          <div v-if="studentLabDetails[s.id] === 'loading'" class="loading-text">{{ t('instructor.loadingDetails') }}</div>
+                          <div v-else-if="studentLabDetails[s.id].length === 0" class="empty-state">{{ t('instructor.noAssigned') }}</div>
                           <table v-else class="data-table data-table--nested">
                             <thead>
                               <tr>
-                                <th>Exercise</th>
-                                <th>Status</th>
-                                <th>Score</th>
-                                <th>Attempts</th>
-                                <th>Hints</th>
-                                <th>Action</th>
+                                <th>{{ t('admin.exercise') }}</th>
+                                <th>{{ t('vpn.status') }}</th>
+                                <th>{{ t('course.score') }}</th>
+                                <th>{{ t('instructor.attempts') }}</th>
+                                <th>{{ t('track.hints') }}</th>
+                                <th>{{ t('instructor.action') }}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -249,14 +249,14 @@
                                   <button
                                     v-if="lab.attempts > 0"
                                     class="attempts-toggle"
-                                    :title="attemptsKey(s.id, lab.lab_id) in studentAttempts ? 'Hide attempts' : 'Show every attempt'"
+                                    :title="attemptsKey(s.id, lab.lab_id) in studentAttempts ? t('instructor.hideAttempts') : t('instructor.showAttempts')"
                                     @click.stop="toggleAttempts(s, lab)"
                                   >{{ attemptsKey(s.id, lab.lab_id) in studentAttempts ? '&#9662;' : '&#9656;' }}</button>
                                   {{ lab.lab_name }}
                                 </td>
                                 <td>
                                   <span :class="['status-badge', lab.completed ? 'status-badge--done' : 'status-badge--pending']">
-                                    {{ lab.completed ? 'Completed' : 'Incomplete' }}
+                                    {{ lab.completed ? t('track.completed') : t('instructor.incomplete') }}
                                   </span>
                                 </td>
                                 <td>{{ lab.score }}</td>
@@ -269,28 +269,28 @@
                                     :disabled="resettingCourseLab === `${s.id}-${lab.lab_id}`"
                                     class="btn btn--danger btn--xs"
                                   >
-                                    {{ resettingCourseLab === `${s.id}-${lab.lab_id}` ? 'Resetting...' : 'Reset' }}
+                                    {{ resettingCourseLab === `${s.id}-${lab.lab_id}` ? t('instructor.resetting') : t('instructor.reset') }}
                                   </button>
                                   <span v-else class="cell-muted">—</span>
                                 </td>
                               </tr>
                               <tr v-if="attemptsKey(s.id, lab.lab_id) in studentAttempts" class="attempts-row">
                                 <td colspan="6">
-                                  <div v-if="studentAttempts[attemptsKey(s.id, lab.lab_id)] === 'loading'" class="loading-text">Loading attempts...</div>
-                                  <div v-else-if="!studentAttempts[attemptsKey(s.id, lab.lab_id)].length" class="empty-state">No attempts recorded.</div>
+                                  <div v-if="studentAttempts[attemptsKey(s.id, lab.lab_id)] === 'loading'" class="loading-text">{{ t('instructor.loadingAttempts') }}</div>
+                                  <div v-else-if="!studentAttempts[attemptsKey(s.id, lab.lab_id)].length" class="empty-state">{{ t('instructor.noAttempts') }}</div>
                                   <table v-else class="data-table data-table--nested attempts-table">
                                     <thead>
-                                      <tr><th>#</th><th>When</th><th>Gap</th><th>Submitted</th><th>Result</th></tr>
+                                      <tr><th>#</th><th>{{ t('instructor.when') }}</th><th>{{ t('instructor.gap') }}</th><th>{{ t('instructor.submitted') }}</th><th>{{ t('instructor.result') }}</th></tr>
                                     </thead>
                                     <tbody>
                                       <tr v-for="(a, i) in studentAttempts[attemptsKey(s.id, lab.lab_id)]" :key="i">
                                         <td class="cell-muted">{{ i + 1 }}</td>
-                                        <td>{{ new Date(a.attempted_at).toLocaleString() }}</td>
+                                        <td>{{ new Date(a.attempted_at).toLocaleString(locale) }}</td>
                                         <td class="cell-muted">{{ formatGap(a.seconds_since_previous) }}</td>
-                                        <td><code class="attempt-value">{{ a.submitted || '(empty)' }}</code></td>
+                                        <td><code class="attempt-value">{{ a.submitted || t('instructor.empty') }}</code></td>
                                         <td>
                                           <span :class="['status-badge', a.is_correct ? 'status-badge--done' : 'status-badge--pending']">
-                                            {{ a.is_correct ? 'Correct' : 'Incorrect' }}
+                                            {{ a.is_correct ? t('instructor.correct') : t('instructor.incorrect') }}
                                           </span>
                                         </td>
                                       </tr>
@@ -308,23 +308,23 @@
                 </tbody>
               </table>
             </div>
-            <p v-else class="empty-state">No students enrolled yet.</p>
+            <p v-else class="empty-state">{{ t('instructor.noStudents') }}</p>
           </div>
 
           <!-- Exercises sub-tab -->
           <div v-if="courseManageTab === 'exercises'" class="sub-tab-content">
             <!-- Door A: Add exercises on-ramp (Exercise Studio) -->
             <div class="addex-bar">
-              <button class="btn btn--primary btn--sm" @click="onAddExercisesClick">+ Add exercises</button>
-              <span class="addex-hint">{{ exerciseAuthoring ? 'Pull a template, generate with AI, pick an existing lab, or fork.' : 'Pick an existing exercise to add it to this course.' }}</span>
+              <button class="btn btn--primary btn--sm" @click="onAddExercisesClick">{{ t('instructor.addExercises') }}</button>
+              <span class="addex-hint">{{ exerciseAuthoring ? t('instructor.addMethods') : t('instructor.pickExisting') }}</span>
             </div>
 
             <!-- Assigned Exercises (grouped accordion) -->
             <div class="assigned-exercises-section">
               <div class="assign-header-row">
-                <h4>Assigned Exercises ({{ courseLabs.length }})</h4>
+                <h4>{{ t('instructor.assignedExercises', { count: courseLabs.length }) }}</h4>
                 <button v-if="assignedLevelKeys.length > 0" @click="toggleAllAssignedCategories" class="btn btn--outline btn--xs">
-                  {{ allAssignedExpanded ? 'Collapse All' : 'Expand All' }}
+                  {{ allAssignedExpanded ? t('instructor.collapseAll') : t('instructor.expandAll') }}
                 </button>
               </div>
               <div v-if="assignedLevelKeys.length > 0" class="assign-accordion">
@@ -339,20 +339,20 @@
                       <span class="assign-group__level">{{ assignedLabsByTrackLevel[levelKey].level_name }}</span>
                       <span class="assign-group__count">({{ assignedLabsByTrackLevel[levelKey].labs.length }})</span>
                     </button>
-                    <button class="btn btn--outline btn--xs assign-group__remove-all" @click.stop="removeAllInGroup(levelKey)" title="Remove all exercises in this group">Remove All</button>
+                    <button class="btn btn--outline btn--xs assign-group__remove-all" @click.stop="removeAllInGroup(levelKey)" :title="t('instructor.removeAllHint')">{{ t('instructor.removeAll') }}</button>
                   </div>
                   <div v-show="expandedAssignedCategories[levelKey]" class="assign-group__body">
                     <div v-for="lab in assignedLabsByTrackLevel[levelKey].labs" :key="lab.id" class="assigned-lab-row">
                       <template v-if="renamingLabId === lab.id">
-                        <input v-model="renameLabValue" type="text" class="form-input form-input--inline" placeholder="Display name (blank = default)" @keyup.enter="saveRenameLab(lab)" @keyup.escape="cancelRenameLab" />
-                        <button @click="saveRenameLab(lab)" class="btn btn--success btn--xs">Save</button>
-                        <button @click="cancelRenameLab" class="btn btn--secondary btn--xs">Cancel</button>
+                        <input v-model="renameLabValue" type="text" class="form-input form-input--inline" :placeholder="t('instructor.displayNameHint')" @keyup.enter="saveRenameLab(lab)" @keyup.escape="cancelRenameLab" />
+                        <button @click="saveRenameLab(lab)" class="btn btn--success btn--xs">{{ t('instructor.save') }}</button>
+                        <button @click="cancelRenameLab" class="btn btn--secondary btn--xs">{{ t('admin.cancel') }}</button>
                       </template>
                       <template v-else>
-                        <span class="lab-checkbox-name" :class="{ 'lab-name--custom': lab.display_name }" :title="lab.display_name ? 'Custom name (click pencil to edit)' : ''">{{ lab.name }}</span>
-                        <span class="lab-checkbox-diff">{{ lab.difficulty }}</span>
-                        <button @click.stop="openLab(lab)" class="btn btn--outline btn--xs" title="Launch / Test">&#9654;</button>
-                        <button @click.stop="startRenameLab(lab)" class="btn btn--outline btn--xs" title="Rename">&#9998;</button>
+                        <span class="lab-checkbox-name" :class="{ 'lab-name--custom': lab.display_name }" :title="lab.display_name ? t('instructor.customNameHint') : ''">{{ lab.name }}</span>
+                        <span class="lab-checkbox-diff">{{ difficultyLabel(lab.difficulty) }}</span>
+                        <button @click.stop="openLab(lab)" class="btn btn--outline btn--xs" :title="t('instructor.launchTest')">&#9654;</button>
+                        <button @click.stop="startRenameLab(lab)" class="btn btn--outline btn--xs" :title="t('instructor.rename')">&#9998;</button>
                         <!-- Answer key, masked until asked for so it is not on
                              screen while the panel is projected to the room. -->
                         <button
@@ -360,19 +360,19 @@
                           @click.stop="revealFlag(lab.id)"
                           class="btn btn--outline btn--xs"
                           :disabled="flagLoadingId === lab.id"
-                          title="Show the flag students submit"
+                          :title="t('instructor.showFlagHint')"
                         >{{ flagLoadingId === lab.id ? '...' : 'Flag' }}</button>
                         <template v-else>
-                          <code class="lab-flag-value" :title="revealedFlags[lab.id].message">{{ revealedFlags[lab.id].flag || 'not set in lab.yaml' }}</code>
-                          <button @click.stop="hideFlag(lab.id)" class="btn btn--outline btn--xs" title="Hide flag">Hide</button>
+                          <code class="lab-flag-value" :title="revealedFlags[lab.id].message">{{ revealedFlags[lab.id].flag || t('instructor.flagNotSet') }}</code>
+                          <button @click.stop="hideFlag(lab.id)" class="btn btn--outline btn--xs" :title="t('instructor.hideFlag')">{{ t('admin.hide') }}</button>
                         </template>
-                        <button @click="unassignLab(lab)" class="btn btn--danger btn--xs">Remove</button>
+                        <button @click="unassignLab(lab)" class="btn btn--danger btn--xs">{{ t('profile.remove') }}</button>
                       </template>
                     </div>
                   </div>
                 </div>
               </div>
-              <p v-else class="empty-state" style="margin-top: 0.5rem;">No exercises assigned yet.</p>
+              <p v-else class="empty-state" style="margin-top: 0.5rem;">{{ t('instructor.noExercisesAssigned') }}</p>
             </div>
 
             <div class="section-divider"></div>
@@ -380,9 +380,9 @@
             <!-- Assign Exercises -->
             <div class="assign-exercises-form" id="assign-exercises" ref="assignExercisesRef">
               <div class="assign-header-row">
-                <h4>Assign Exercises</h4>
+                <h4>{{ t('instructor.assignExercises') }}</h4>
                 <button v-if="assignLevelKeys.length > 0" @click="toggleAllAssignCategories" class="btn btn--outline btn--xs">
-                  {{ allAssignExpanded ? 'Collapse All' : 'Expand All' }}
+                  {{ allAssignExpanded ? t('instructor.collapseAll') : t('instructor.expandAll') }}
                 </button>
               </div>
               <div class="assign-accordion">
@@ -397,20 +397,20 @@
                       <span class="assign-group__level">{{ assignLabsByTrackLevel[levelKey].level_name }}</span>
                       <span class="assign-group__count">({{ assignLabsByTrackLevel[levelKey].labs.length }})</span>
                     </button>
-                    <button class="btn btn--outline btn--xs assign-group__add-all" @click.stop="selectAllInGroup(levelKey)" title="Select all exercises in this group">Add All</button>
+                    <button class="btn btn--outline btn--xs assign-group__add-all" @click.stop="selectAllInGroup(levelKey)" :title="t('instructor.addAllHint')">{{ t('instructor.addAll') }}</button>
                   </div>
                   <div v-show="expandedAssignCategories[levelKey]" class="assign-group__body">
                     <label v-for="lab in assignLabsByTrackLevel[levelKey].labs" :key="lab.id" class="lab-checkbox-label">
                       <input type="checkbox" :value="lab.id" v-model="selectedLabIds" />
                       <span class="lab-checkbox-name">{{ lab.name }}</span>
-                      <span class="lab-checkbox-diff">{{ lab.difficulty }}</span>
+                      <span class="lab-checkbox-diff">{{ difficultyLabel(lab.difficulty) }}</span>
                     </label>
                   </div>
                 </div>
               </div>
-              <p v-if="assignLevelKeys.length === 0" class="empty-state" style="margin-top: 0.5rem;">All exercises have been assigned to this course.</p>
+              <p v-if="assignLevelKeys.length === 0" class="empty-state" style="margin-top: 0.5rem;">{{ t('instructor.allExercisesAssigned') }}</p>
               <button v-else @click="assignSelectedLabs" :disabled="selectedLabIds.length === 0" class="btn btn--success assign-selected-btn">
-                Assign Selected ({{ selectedLabIds.length }})
+                {{ t('instructor.assignSelected', { count: selectedLabIds.length }) }}
               </button>
             </div>
 
@@ -418,24 +418,24 @@
             <div v-if="showAddPicker" class="addex-overlay" @click.self="showAddPicker = false">
               <div class="addex-modal">
                 <div class="addex-modal__head">
-                  <strong>Add exercises to {{ managingCourse.name }}</strong>
+                  <strong>{{ t('instructor.addToCourse', { name: managingCourse.name }) }}</strong>
                   <button class="addex-close" @click="showAddPicker = false">&times;</button>
                 </div>
                 <button v-if="exerciseAuthoring" class="addex-door" @click="goStudio('templates')">
-                  <span class="addex-door__title">From a template</span>
-                  <span class="addex-door__desc">Browse vetted environments and reskin to this course.</span>
+                  <span class="addex-door__title">{{ t('instructor.fromTemplate') }}</span>
+                  <span class="addex-door__desc">{{ t('instructor.fromTemplateDesc') }}</span>
                 </button>
                 <button v-if="exerciseAuthoring" class="addex-door" @click="goStudio('generate')">
-                  <span class="addex-door__title">Generate with AI</span>
-                  <span class="addex-door__desc">Describe, paste, or upload requirements; the agent drafts exercises.</span>
+                  <span class="addex-door__title">{{ t('instructor.generateAi') }}</span>
+                  <span class="addex-door__desc">{{ t('instructor.generateAiDesc') }}</span>
                 </button>
                 <button class="addex-door" @click="showAddPicker = false; scrollToAssignExercises()">
-                  <span class="addex-door__title">From an existing lab</span>
-                  <span class="addex-door__desc">Pick from labs already in the platform, in the list below.</span>
+                  <span class="addex-door__title">{{ t('instructor.fromExisting') }}</span>
+                  <span class="addex-door__desc">{{ t('instructor.fromExistingDesc') }}</span>
                 </button>
                 <button v-if="exerciseAuthoring" class="addex-door" @click="goStudio('templates', true)">
-                  <span class="addex-door__title">Fork a template</span>
-                  <span class="addex-door__desc">Clone a template and edit its structure (advanced).</span>
+                  <span class="addex-door__title">{{ t('instructor.forkTemplate') }}</span>
+                  <span class="addex-door__desc">{{ t('instructor.forkTemplateDesc') }}</span>
                 </button>
               </div>
             </div>
@@ -1040,6 +1040,7 @@ services:
 
 <script setup>
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'
 import { usePrivacy } from '../composables/usePrivacy'
@@ -1055,6 +1056,8 @@ const currentUser = (() => { try { return JSON.parse(localStorage.getItem('user'
 
 const route = useRoute()
 const router = useRouter()
+const { t, locale } = useI18n()
+const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
 
 const activeTab = ref(route.query.tab || 'courses')
 const courses = ref([])
