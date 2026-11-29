@@ -437,5 +437,69 @@ export default {
     generateAi: 'Generate with AI', generateAiDesc: 'Describe, paste, or upload requirements; the agent drafts exercises.',
     fromExisting: 'From an existing lab', fromExistingDesc: 'Pick from labs already in the platform, in the list below.',
     forkTemplate: 'Fork a template', forkTemplateDesc: 'Clone a template and edit its structure (advanced).',
+    newAssignment: '+ New Assignment', assignmentName: 'Assignment name',
+    start: 'Start', due: 'Due', create: 'Create', descriptionOptional: 'Description (optional)',
+    noAssignments: 'No assignments yet. Create one to group exercises with due dates.',
+    makeAvailable: 'Make Available Now', lockAssignment: 'Lock Assignment',
+    assignmentReport: 'Assignment Report (PDF)', description: 'Description',
+    noAssignmentExercises: 'No exercises in this assignment yet.',
+    addExerciseCount: 'Add {count} exercise(s)',
+    allInAssignment: 'All course exercises are already in this assignment. Use the Exercises tab to add more exercises to the course.',
+    downloadClassReport: 'Download Full Class Report (PDF)',
+    classReportDesc: 'Generates a PDF with one page per student, including scores, attempt counts, hints used, time spent, and achievements.',
+    courseDetails: 'Course Details', courseName: 'Course Name', courseCode: 'Course Code',
+    semesterExample: 'Spring 2026', courseDescriptionHint: 'Course description (visible to students)',
+    startDate: 'Start Date', endDate: 'End Date', saveChanges: 'Save Changes',
+    loadingExercises: 'Loading exercises...', noExercisesAvailable: 'No exercises available. Contact an administrator to add exercises to the platform.',
+    courses: 'Courses', filterByAssignment: 'Filter by assignment', assigned: 'Assigned', unassigned: 'Unassigned',
+    studioHint: 'Browse templates, generate with AI, and review staged exercises', uploadExerciseButton: '+ Upload Exercise',
+    track: 'Track', assignedTo: 'Assigned To', mine: 'Mine', courseVisibility: 'Course', pendingPublic: 'Pending Public',
+    removeFromCourse: 'Click to remove from {name}', assigning: 'Assigning...', assignMenu: 'Assign...',
+    changeTrackLevel: 'Change track / level', deleteExercise: 'Delete exercise', categorizeExercise: 'Categorize Exercise',
+    courseAssessments: 'Course Assessments (no track)', level: 'Level', selectLevel: 'Select a level...',
+    levelNumber: 'Level {number}', exerciseTester: 'Exercise Tester',
+    noTestOutput: 'No test output yet. Click “Test” on one of your exercises to begin.',
+    testRunning: '...', testPassed: 'PASSED', testFailed: 'FAILED', testSkipped: 'SKIPPED',
+    uploadExercise: 'Upload Exercise', zipGuide: 'ZIP Structure Guide', zipFile: 'ZIP File',
+    selectedFile: 'Selected: {name} ({size})', selectTrack: 'Select track...', upload: 'Upload',
+    zipGuideContent: `Your ZIP should contain:
+
+my-exercise/
+  lab.yaml              (REQUIRED) Exercise metadata, flag, hints
+  docker-compose.yml    (REQUIRED) Container definitions
+  containers/
+    target/             One folder per service
+      Dockerfile        How to build the container
+      (scripts, configs, flag files, etc.)
+
+--- lab.yaml fields ---
+name: "My Exercise Name"         # REQUIRED
+description: "One-line summary"
+difficulty: beginner             # beginner | intermediate | advanced
+category: reconnaissance         # e.g. web, network, forensics
+duration_minutes: 60
+scenario: |
+  Narrative backstory shown to students...
+flag: "OCR_example_flag"         # Flag students submit
+objectives:
+  - "Learn to enumerate services"
+hints:
+  - text: "Try scanning common ports"
+    unlock_after_minutes: 5
+test:
+  steps:
+    - name: "Verify target is reachable"
+      command: "ping -c 1 10.10.10.10"
+      expect: "1 received"
+
+--- docker-compose.yml ---
+services:
+  target:
+    build:
+      context: ./containers/target
+      dockerfile: Dockerfile
+    labels:
+      ip_offset: "10"           # Assigns container IP
+    restart: unless-stopped`,
   },
 }

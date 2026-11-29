@@ -433,5 +433,69 @@ export default {
     generateAi: '使用 AI 生成', generateAiDesc: '描述、粘贴或上传需求，由助手起草练习。',
     fromExisting: '使用现有靶场', fromExistingDesc: '从下方列表中选择平台已有的靶场。',
     forkTemplate: '复制模板', forkTemplateDesc: '复制模板并编辑其结构（高级）。',
+    newAssignment: '+ 新建作业', assignmentName: '作业名称',
+    start: '开始', due: '截止', create: '创建', descriptionOptional: '说明（可选）',
+    noAssignments: '尚无作业。可创建作业，将练习按截止时间分组。',
+    makeAvailable: '立即开放', lockAssignment: '锁定作业',
+    assignmentReport: '作业报告（PDF）', description: '说明',
+    noAssignmentExercises: '此作业尚无练习。',
+    addExerciseCount: '添加 {count} 个练习',
+    allInAssignment: '本课程的练习均已加入该作业。可在“练习”标签中为课程添加更多练习。',
+    downloadClassReport: '下载全班报告（PDF）',
+    classReportDesc: '生成 PDF 报告，每名学员一页，包含得分、尝试次数、提示使用情况、耗时和成就。',
+    courseDetails: '课程详情', courseName: '课程名称', courseCode: '课程代码',
+    semesterExample: '2026 年春季学期', courseDescriptionHint: '课程说明（学员可见）',
+    startDate: '开始日期', endDate: '结束日期', saveChanges: '保存修改',
+    loadingExercises: '正在加载练习…', noExercisesAvailable: '暂无可用练习，请联系管理员添加练习。',
+    courses: '课程', filterByAssignment: '按作业筛选', assigned: '已分配', unassigned: '未分配',
+    studioHint: '浏览模板、使用 AI 生成并审核暂存练习', uploadExerciseButton: '+ 上传练习',
+    track: '方向', assignedTo: '分配至', mine: '我创建的', courseVisibility: '课程可见', pendingPublic: '待公开审核',
+    removeFromCourse: '点击从 {name} 移除', assigning: '正在分配…', assignMenu: '分配到…',
+    changeTrackLevel: '修改方向和关卡', deleteExercise: '删除练习', categorizeExercise: '设置练习分类',
+    courseAssessments: '课程考核（不属于方向）', level: '关卡', selectLevel: '选择关卡…',
+    levelNumber: '第 {number} 关', exerciseTester: '练习测试器',
+    noTestOutput: '暂无测试输出。点击某个练习的“测试”按钮开始。',
+    testRunning: '…', testPassed: '通过', testFailed: '失败', testSkipped: '已跳过',
+    uploadExercise: '上传练习', zipGuide: 'ZIP 结构说明', zipFile: 'ZIP 文件',
+    selectedFile: '已选择：{name}（{size}）', selectTrack: '选择方向…', upload: '上传',
+    zipGuideContent: `ZIP 文件应包含：
+
+my-exercise/
+  lab.yaml              （必需）练习信息、Flag 和提示
+  docker-compose.yml    （必需）容器定义
+  containers/
+    target/             每项服务一个目录
+      Dockerfile        容器构建说明
+      （脚本、配置、Flag 文件等）
+
+--- lab.yaml 字段 ---
+name: "练习名称"                  # 必需
+description: "一句话简介"
+difficulty: beginner             # beginner | intermediate | advanced
+category: reconnaissance         # 例如 web、network、forensics
+duration_minutes: 60
+scenario: |
+  向学员展示的场景背景…
+flag: "OCR_example_flag"         # 学员提交的 Flag
+objectives:
+  - "学习枚举服务"
+hints:
+  - text: "尝试扫描常见端口"
+    unlock_after_minutes: 5
+test:
+  steps:
+    - name: "验证目标可访问"
+      command: "ping -c 1 10.10.10.10"
+      expect: "1 received"
+
+--- docker-compose.yml ---
+services:
+  target:
+    build:
+      context: ./containers/target
+      dockerfile: Dockerfile
+    labels:
+      ip_offset: "10"           # 分配容器 IP
+    restart: unless-stopped`,
   },
 }
