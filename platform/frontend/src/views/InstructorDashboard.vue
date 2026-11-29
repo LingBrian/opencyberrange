@@ -3,8 +3,8 @@
     <div class="dashboard-header">
       <img src="/ocr-logo-dark.png" alt="OpenCyberRange" class="dashboard-logo" />
       <div class="dashboard-header__text">
-        <h1 class="page-title">Ops Center</h1>
-        <p class="page-subtitle">Real-time platform overview</p>
+        <h1 class="page-title">{{ t('ops.title') }}</h1>
+        <p class="page-subtitle">{{ t('ops.subtitle') }}</p>
       </div>
     </div>
 
@@ -12,9 +12,9 @@
     <div v-if="showHealthCard" class="health-bar" :class="dashboardHealthClass ? `health-bar--${dashboardHealthClass}` : ''" @click="goToSystemHealth">
       <template v-if="dashboardHealthLoaded">
         <span class="health-dot" :class="`health-dot--${dashboardHealthStatus === 'ok' ? 'green' : dashboardHealthStatus === 'warning' ? 'amber' : 'red'}`"></span>
-        <span class="health-bar__label">System</span>
+        <span class="health-bar__label">{{ t('admin.system') }}</span>
       </template>
-      <span v-else class="health-bar__label">Checking...</span>
+      <span v-else class="health-bar__label">{{ t('admin.checking') }}</span>
     </div>
 
     <!-- Stat Cards -->
@@ -26,7 +26,7 @@
             <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
             <line x1="4" y1="22" x2="4" y2="15"/>
           </svg>
-          <span class="rich-card__label">Flags Today</span>
+          <span class="rich-card__label">{{ t('ops.flagsToday') }}</span>
         </div>
         <div class="rich-card__body">
           <span class="rich-card__value">{{ stats.flags_today }}</span>
@@ -41,7 +41,7 @@
         </div>
         <div class="rich-card__footer">
           <span v-if="stats.flag_students_today" class="rich-card__detail">
-            {{ stats.flag_students_today }} student{{ stats.flag_students_today !== 1 ? 's' : '' }}
+            {{ t('ops.studentsCount', { count: stats.flag_students_today }) }}
           </span>
         </div>
       </div>
@@ -52,13 +52,13 @@
           <svg class="rich-card__icon rich-card__icon--active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="5 3 19 12 5 21 5 3"/>
           </svg>
-          <span class="rich-card__label">Active Now</span>
+          <span class="rich-card__label">{{ t('ops.activeNow') }}</span>
         </div>
         <div class="rich-card__body">
           <span class="rich-card__value">{{ stats.active_count || 0 }}</span>
         </div>
         <div class="rich-card__footer">
-          <span v-if="!stats.active_count" class="rich-card__detail rich-card__detail--muted">No active sessions</span>
+          <span v-if="!stats.active_count" class="rich-card__detail rich-card__detail--muted">{{ t('admin.noActiveSessions') }}</span>
         </div>
       </div>
 
@@ -69,18 +69,18 @@
             <circle cx="12" cy="12" r="10"/>
             <polyline points="12 6 12 12 16 14"/>
           </svg>
-          <span class="rich-card__label">Avg Completion</span>
+          <span class="rich-card__label">{{ t('ops.avgCompletion') }}</span>
         </div>
         <div class="rich-card__body">
           <span class="rich-card__value" :class="avgTimeColor">
-            {{ stats.avg_completion_min != null ? stats.avg_completion_min + 'm' : '-' }}
+            {{ stats.avg_completion_min != null ? t('ops.minutesShort', { count: stats.avg_completion_min }) : '-' }}
           </span>
         </div>
         <div class="rich-card__footer">
           <span v-if="stats.avg_completion_typical != null" class="rich-card__detail">
-            typical: {{ stats.avg_completion_typical }}m
+            {{ t('ops.typicalMinutes', { count: stats.avg_completion_typical }) }}
           </span>
-          <span v-else class="rich-card__detail rich-card__detail--muted">no data yet</span>
+          <span v-else class="rich-card__detail rich-card__detail--muted">{{ t('ops.noData') }}</span>
         </div>
       </div>
     </div>
@@ -94,7 +94,7 @@
             { key: '6h', label: '6h' },
             { key: '24h', label: '24h' },
             { key: '7d', label: '7d' },
-            { key: 'custom', label: 'Custom' },
+            { key: 'custom', label: t('admin.custom') },
           ]"
           :key="preset.key"
           class="filter-pill"
@@ -110,7 +110,7 @@
           class="filter-select"
           @change="onCourseChange"
         >
-          <option :value="null">All Courses</option>
+          <option :value="null">{{ t('course.allCourses') }}</option>
           <option v-for="c in filterCourses" :key="c.id" :value="c.id">
             {{ c.code }}
           </option>
@@ -120,7 +120,7 @@
           class="filter-select"
           @change="onUserChange"
         >
-          <option :value="null">All Students</option>
+          <option :value="null">{{ t('ops.allStudents') }}</option>
           <option v-for="s in filterStudents" :key="s.id" :value="s.id">
             {{ s.username }}
           </option>
@@ -132,7 +132,7 @@
           v-model="customStart"
           class="filter-datetime"
         />
-        <span class="filter-separator">to</span>
+        <span class="filter-separator">{{ t('admin.to') }}</span>
         <input
           type="datetime-local"
           v-model="customEnd"
@@ -140,7 +140,7 @@
         />
       </div>
       <div class="filter-bar__export">
-        <select v-model="exportFormat" class="filter-select filter-select--compact" title="Report format">
+        <select v-model="exportFormat" class="filter-select filter-select--compact" :title="t('ops.reportFormat')">
           <option value="pdf">PDF</option>
           <option value="csv">CSV</option>
         </select>
@@ -148,14 +148,14 @@
           class="export-btn"
           :disabled="exportLoading"
           @click="downloadReport"
-          :title="`Download filtered view as ${exportFormat.toUpperCase()}`"
+          :title="t('ops.downloadAs', { format: exportFormat.toUpperCase() })"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          {{ exportLoading ? 'Generating...' : 'Download Report' }}
+          {{ exportLoading ? t('ops.generating') : t('ops.downloadReport') }}
         </button>
       </div>
     </div>
@@ -163,21 +163,21 @@
     <!-- The Pulse Chart -->
     <div class="panel">
       <div class="panel__header">
-        <h2 class="panel__title">The Pulse</h2>
+        <h2 class="panel__title">{{ t('ops.pulse') }}</h2>
         <span class="panel__subtitle">{{ filterSubtitle }}</span>
       </div>
       <div class="chart-container">
         <Line v-if="pulseData.labels.length" :data="pulseData" :options="chartOptions" />
-        <div v-else class="chart-empty">No activity data yet</div>
+        <div v-else class="chart-empty">{{ t('ops.noActivity') }}</div>
       </div>
     </div>
 
     <!-- Live Operations Feed -->
     <div class="panel">
       <div class="panel__header">
-        <h2 class="panel__title">Live Operations Feed</h2>
-        <span class="panel__subtitle feed-count">{{ studentFeed.length }} events</span>
-        <button @click="fetchFeed('refresh')" class="refresh-btn" title="Refresh">
+        <h2 class="panel__title">{{ t('ops.liveFeed') }}</h2>
+        <span class="panel__subtitle feed-count">{{ t('ops.eventsCount', { count: studentFeed.length }) }}</span>
+        <button @click="fetchFeed('refresh')" class="refresh-btn" :title="t('admin.refresh')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" :class="{ 'spin': feedLoading }">
             <polyline points="23 4 23 10 17 10"/>
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
@@ -188,18 +188,18 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>User</th>
-              <th>Event</th>
-              <th>Target</th>
-              <th>Time</th>
+              <th>{{ t('common.user') }}</th>
+              <th>{{ t('ops.event') }}</th>
+              <th>{{ t('ops.target') }}</th>
+              <th>{{ t('ops.time') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="studentFeed.length === 0 && !feedLoading">
-              <td colspan="4" class="empty-row">No activity events yet</td>
+              <td colspan="4" class="empty-row">{{ t('ops.noEvents') }}</td>
             </tr>
             <tr v-for="event in studentFeed" :key="event.id">
-              <td class="user-cell">{{ event.actor_username ? maskUsername(event.actor_username) : 'System' }}</td>
+              <td class="user-cell">{{ event.actor_username ? maskUsername(event.actor_username) : t('admin.system') }}</td>
               <td>
                 <span class="event-badge" :class="'event-badge--' + event.event_type">
                   {{ event.event_label }}
@@ -213,7 +213,7 @@
       </div>
       <div v-if="feedHasMore" class="feed-load-more">
         <button @click="loadMoreFeed" class="load-more-btn" :disabled="feedLoadingMore">
-          {{ feedLoadingMore ? 'Loading...' : 'Load More' }}
+          {{ feedLoadingMore ? t('ics.loadingShort') : t('ops.loadMore') }}
         </button>
       </div>
     </div>
@@ -222,24 +222,24 @@
     <div v-if="diagnosticFeed.length && showHealthCard" class="panel panel--diagnostic">
       <div class="panel__header">
         <h2 class="panel__title" @click="showDiagnosticLog = !showDiagnosticLog" style="cursor: pointer;">
-          Diagnostic Log
+          {{ t('ops.diagnosticLog') }}
           <span class="diagnostic-chevron" :class="{ 'diagnostic-chevron--open': showDiagnosticLog }">&#9662;</span>
         </h2>
-        <span class="panel__subtitle feed-count">{{ diagnosticFeed.length }} events</span>
+        <span class="panel__subtitle feed-count">{{ t('ops.eventsCount', { count: diagnosticFeed.length }) }}</span>
       </div>
       <div v-if="showDiagnosticLog" class="feed-table-wrapper">
         <table class="data-table">
           <thead>
             <tr>
-              <th>User</th>
-              <th>Event</th>
-              <th>Target</th>
-              <th>Time</th>
+              <th>{{ t('common.user') }}</th>
+              <th>{{ t('ops.event') }}</th>
+              <th>{{ t('ops.target') }}</th>
+              <th>{{ t('ops.time') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="event in diagnosticFeed" :key="event.id" class="activity-row--diagnostic">
-              <td class="user-cell">{{ event.actor_username || 'System' }}</td>
+              <td class="user-cell">{{ event.actor_username || t('admin.system') }}</td>
               <td>
                 <span class="event-badge event-badge--diagnostic">{{ event.event_label }}</span>
               </td>
@@ -255,6 +255,7 @@
 
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { Line } from 'vue-chartjs'
 import {
@@ -273,6 +274,7 @@ import { usePoll } from '../composables/usePoll'
 import { isAdmin } from '../utils/roles'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend)
+const { t, locale } = useI18n()
 
 const router = useRouter()
 const { maskUsername } = usePrivacy()
@@ -291,9 +293,9 @@ const flagsTrend = computed(() => {
     return { text: '', cls: '' }
   }
   const diff = today - yesterday
-  if (diff > 0) return { text: `+${diff} vs yesterday`, cls: 'trend--up' }
-  if (diff < 0) return { text: `${diff} vs yesterday`, cls: 'trend--down' }
-  return { text: 'same as yesterday', cls: 'trend--flat' }
+  if (diff > 0) return { text: t('ops.vsYesterday', { change: `+${diff}` }), cls: 'trend--up' }
+  if (diff < 0) return { text: t('ops.vsYesterday', { change: diff }), cls: 'trend--down' }
+  return { text: t('ops.sameAsYesterday'), cls: 'trend--flat' }
 })
 
 const avgTimeColor = computed(() => {
@@ -384,17 +386,17 @@ const filterRange = computed(() => {
 const filterSubtitle = computed(() => {
   let base
   switch (activePreset.value) {
-    case '1h': base = 'Last 1 hour'; break
-    case '6h': base = 'Last 6 hours'; break
-    case '24h': base = 'Last 24 hours'; break
-    case '7d': base = 'Last 7 days'; break
+    case '1h': base = t('ops.lastHour'); break
+    case '6h': base = t('ops.lastSixHours'); break
+    case '24h': base = t('ops.lastDay'); break
+    case '7d': base = t('ops.lastWeek'); break
     case 'custom': {
-      const s = customStart.value ? new Date(customStart.value).toLocaleDateString() : '...'
-      const e = customEnd.value ? new Date(customEnd.value).toLocaleDateString() : 'now'
+      const s = customStart.value ? new Date(customStart.value).toLocaleDateString(locale.value) : '...'
+      const e = customEnd.value ? new Date(customEnd.value).toLocaleDateString(locale.value) : t('ops.now')
       base = `${s} - ${e}`
       break
     }
-    default: base = 'Last 24 hours'
+    default: base = t('ops.lastDay')
   }
   const parts = [base]
   if (selectedCourse.value) {
@@ -640,16 +642,16 @@ const isDiagnosticEvent = (event) => {
 
 const rangeLabelText = () => {
   switch (activePreset.value) {
-    case '1h': return 'Last 1 hour'
-    case '6h': return 'Last 6 hours'
-    case '24h': return 'Last 24 hours'
-    case '7d': return 'Last 7 days'
+    case '1h': return t('ops.lastHour')
+    case '6h': return t('ops.lastSixHours')
+    case '24h': return t('ops.lastDay')
+    case '7d': return t('ops.lastWeek')
     case 'custom': {
-      const s = customStart.value ? new Date(customStart.value).toLocaleString() : '...'
-      const e = customEnd.value ? new Date(customEnd.value).toLocaleString() : 'now'
-      return `${s} to ${e}`
+      const s = customStart.value ? new Date(customStart.value).toLocaleString(locale.value) : '...'
+      const e = customEnd.value ? new Date(customEnd.value).toLocaleString(locale.value) : t('ops.now')
+      return `${s} ${t('admin.to')} ${e}`
     }
-    default: return 'Last 24 hours'
+    default: return t('ops.lastDay')
   }
 }
 
@@ -692,7 +694,7 @@ const downloadReport = async () => {
     window.URL.revokeObjectURL(url)
   } catch (e) {
     console.error('Failed to download report:', e)
-    alert('Failed to generate report. Please try again.')
+    alert(t('ops.reportFailed'))
   } finally {
     exportLoading.value = false
   }
@@ -704,11 +706,11 @@ const formatTime = (isoStr) => {
   const now = new Date()
   const diffMs = now - d
   const diffMin = Math.floor(diffMs / 60000)
-  if (diffMin < 1) return 'just now'
-  if (diffMin < 60) return `${diffMin}m ago`
+  if (diffMin < 1) return t('ops.justNow')
+  if (diffMin < 60) return t('ops.minutesAgo', { count: diffMin })
   const diffHr = Math.floor(diffMin / 60)
-  if (diffHr < 24) return `${diffHr}h ago`
-  return d.toLocaleDateString()
+  if (diffHr < 24) return t('ops.hoursAgo', { count: diffHr })
+  return d.toLocaleDateString(locale.value)
 }
 
 // Refresh the dashboard every 15 seconds; paused while the tab is hidden,

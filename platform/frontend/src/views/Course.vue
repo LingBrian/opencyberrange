@@ -4,7 +4,7 @@
       <!-- Course Header -->
       <div class="course-header">
         <router-link :to="isInstructor ? '/instructor?tab=courses' : '/courses'" class="back-link">
-          &larr; {{ isInstructor ? 'My Courses' : 'All Courses' }}
+          &larr; {{ isInstructor ? t('profile.myCourses') : t('course.allCourses') }}
         </router-link>
         <div class="header-row">
           <div>
@@ -27,25 +27,25 @@
           @click="setTab('assignments')"
           :class="['tab', { active: activeTab === 'assignments' }]"
         >
-          Exercises ({{ courseAssignments.length }})
+          {{ t('course.exercisesCount', { count: courseAssignments.length }) }}
         </button>
         <button
           @click="setTab('scoreboard')"
           :class="['tab', { active: activeTab === 'scoreboard' }]"
         >
-          Scoreboard
+          {{ t('course.scoreboard') }}
         </button>
         <button
           @click="setTab('achievements')"
           :class="['tab', { active: activeTab === 'achievements' }]"
         >
-          Achievements
+          {{ t('course.achievements') }}
         </button>
       </div>
 
       <!-- Labs Tab -->
       <div v-if="activeTab === 'labs'" class="tab-content">
-        <div v-if="labs.length === 0" class="empty-tab">No exercises assigned to this course yet.</div>
+        <div v-if="labs.length === 0" class="empty-tab">{{ t('course.noAssignedExercises') }}</div>
         <div v-else class="labs-list">
           <div v-for="lab in labs" :key="lab.id"
             :class="['lab-row', lab.locked ? 'lab-row--locked' : 'lab-row--clickable']"
@@ -58,13 +58,13 @@
             <div class="lab-info">
               <div :class="['lab-name', { 'lab-name--locked': lab.locked }]">{{ lab.name }}</div>
               <div class="lab-meta">
-                <span v-if="lab.slug && lab.slug.match(/^pentest-D\d/)" class="drill-badge">Drill</span>
+                <span v-if="lab.slug && lab.slug.match(/^pentest-D\d/)" class="drill-badge">{{ t('track.drill') }}</span>
                 <span :class="['difficulty-badge', `difficulty-${lab.difficulty}`]">
-                  {{ lab.difficulty }}
+                  {{ difficultyLabel(lab.difficulty) }}
                 </span>
-                <span class="lab-duration">{{ lab.duration_minutes }} min</span>
-                <span v-if="lab.locked" class="locked-badge">Locked</span>
-                <span v-else-if="lab.is_course_exclusive" class="exclusive-badge">Course Only</span>
+                <span class="lab-duration">{{ t('admin.minutes', { count: lab.duration_minutes }) }}</span>
+                <span v-if="lab.locked" class="locked-badge">{{ t('admin.locked') }}</span>
+                <span v-else-if="lab.is_course_exclusive" class="exclusive-badge">{{ t('course.courseOnly') }}</span>
               </div>
             </div>
             <svg v-if="!lab.locked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lab-row-arrow">
@@ -76,7 +76,7 @@
 
       <!-- Assignments Tab -->
       <div v-if="activeTab === 'assignments'" class="tab-content">
-        <div v-if="courseAssignments.length === 0" class="empty-tab">No assignments for this course yet.</div>
+        <div v-if="courseAssignments.length === 0" class="empty-tab">{{ t('course.noAssignments') }}</div>
         <div v-else class="assignment-grid">
           <template v-for="asn in courseAssignments" :key="asn.id">
             <div
@@ -87,24 +87,24 @@
               <div class="asn-card__header">
                 <span class="asn-card__name">{{ asn.name }}</span>
                 <span v-if="asn.not_yet_open" class="asn-due asn-due--locked">{{ asnStartText(asn.start_date) }}</span>
-                <span v-else-if="asn.locked" class="asn-due asn-due--locked">Locked</span>
+                <span v-else-if="asn.locked" class="asn-due asn-due--locked">{{ t('admin.locked') }}</span>
                 <span v-else :class="['asn-due', asnDueClass(asn.due_date)]">{{ asnDueText(asn.due_date) }}</span>
               </div>
               <p v-if="asn.description" class="asn-card__desc">{{ asn.description }}</p>
               <div class="asn-card__stats">
-                <span class="asn-stat">{{ asn.lab_count }} exercises</span>
+                <span class="asn-stat">{{ t('admin.exerciseCount', { count: asn.lab_count }) }}</span>
               </div>
               <template v-if="asn.locked || asn.not_yet_open">
                 <div class="asn-card__locked-msg">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  <span v-if="asn.not_yet_open">Available {{ asnStartText(asn.start_date).toLowerCase() }}</span>
-                  <span v-else>This assignment is locked by your instructor</span>
+                  <span v-if="asn.not_yet_open">{{ asnStartText(asn.start_date) }}</span>
+                  <span v-else>{{ t('course.lockedByInstructor') }}</span>
                 </div>
               </template>
               <template v-else>
                 <div class="asn-card__stats">
-                  <span class="asn-stat">{{ asn.completed_count }}/{{ asn.lab_count }} completed</span>
-                  <span class="asn-stat">{{ asn.lab_count }} exercises</span>
+                  <span class="asn-stat">{{ t('course.completedCount', { done: asn.completed_count, total: asn.lab_count }) }}</span>
+                  <span class="asn-stat">{{ t('admin.exerciseCount', { count: asn.lab_count }) }}</span>
                 </div>
                 <div class="asn-card__progress">
                   <div class="asn-progress-bar">
@@ -130,9 +130,9 @@
                   <div class="lab-info">
                     <div class="lab-name">{{ lab.name }}</div>
                     <div class="lab-meta">
-                      <span v-if="lab.slug && lab.slug.match(/^pentest-D\d/)" class="drill-badge">Drill</span>
-                      <span :class="['difficulty-badge', `difficulty-${lab.difficulty}`]">{{ lab.difficulty }}</span>
-                      <span class="lab-duration">{{ lab.duration_minutes }} min</span>
+                      <span v-if="lab.slug && lab.slug.match(/^pentest-D\d/)" class="drill-badge">{{ t('track.drill') }}</span>
+                      <span :class="['difficulty-badge', `difficulty-${lab.difficulty}`]">{{ difficultyLabel(lab.difficulty) }}</span>
+                      <span class="lab-duration">{{ t('admin.minutes', { count: lab.duration_minutes }) }}</span>
                     </div>
                   </div>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lab-row-arrow">
@@ -151,32 +151,32 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
             <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
-          {{ showScoringGuide ? 'Hide' : 'Show' }} Scoring Guide
+          {{ showScoringGuide ? t('course.hideGuide') : t('course.showGuide') }}
         </button>
         <transition name="slide">
           <div v-if="showScoringGuide" class="scoring-guide">
             <div class="guide-section">
-              <h4>Scoring Breakdown</h4>
+              <h4>{{ t('course.scoringBreakdown') }}</h4>
               <div class="guide-grid">
-                <div class="guide-item"><span class="guide-pts">100</span> Base score for completing an exercise</div>
-                <div class="guide-item"><span class="guide-pts">+25</span> No hints used</div>
-                <div class="guide-item"><span class="guide-pts">+25</span> Completed on first attempt</div>
-                <div class="guide-item"><span class="guide-pts">+50</span> First student to complete (First Blood)</div>
-                <div class="guide-item"><span class="guide-pts">+10</span> Completed under 75% of estimated time</div>
-                <div class="guide-item"><span class="guide-pts">+30</span> Completed under 50% of estimated time</div>
-                <div class="guide-item"><span class="guide-pts">+50</span> Completed under 25% of estimated time</div>
+                <div class="guide-item"><span class="guide-pts">100</span> {{ t('course.baseScore') }}</div>
+                <div class="guide-item"><span class="guide-pts">+25</span> {{ t('course.noHints') }}</div>
+                <div class="guide-item"><span class="guide-pts">+25</span> {{ t('course.firstAttempt') }}</div>
+                <div class="guide-item"><span class="guide-pts">+50</span> {{ t('course.firstBloodScore') }}</div>
+                <div class="guide-item"><span class="guide-pts">+10</span> {{ t('course.under75') }}</div>
+                <div class="guide-item"><span class="guide-pts">+30</span> {{ t('course.under50') }}</div>
+                <div class="guide-item"><span class="guide-pts">+50</span> {{ t('course.under25') }}</div>
               </div>
-              <div class="guide-note">Max possible per exercise: 250 points</div>
+              <div class="guide-note">{{ t('course.maxScore') }}</div>
             </div>
             <div class="guide-section">
-              <h4>Achievements</h4>
+              <h4>{{ t('course.achievements') }}</h4>
               <div class="guide-grid guide-grid--achievements">
-                <div class="guide-ach"><span class="guide-ach-icon">&#x1F3AF;</span><strong>First Blood</strong><br>First to complete an exercise in this course</div>
-                <div class="guide-ach"><span class="guide-ach-icon">&#x1F9E0;</span><strong>Self-Reliant</strong><br>Completed an exercise without using any hints</div>
-                <div class="guide-ach"><span class="guide-ach-icon">&#x2B50;</span><strong>Perfectionist</strong><br>Completed an exercise on the first flag attempt</div>
-                <div class="guide-ach"><span class="guide-ach-icon">&#x26A1;</span><strong>Speed Demon</strong><br>Completed in under half the estimated time</div>
-                <div class="guide-ach"><span class="guide-ach-icon">&#x1F3C6;</span><strong>Clean Sweep</strong><br>Completed all assigned exercises in the course</div>
-                <div class="guide-ach"><span class="guide-ach-icon">&#x1F525;</span><strong>On a Roll</strong><br>3+ exercises in a row with no hints &amp; first attempt</div>
+                <div class="guide-ach"><span class="guide-ach-icon">&#x1F3AF;</span><strong>{{ t('course.firstBlood') }}</strong><br>{{ t('course.firstBloodDesc') }}</div>
+                <div class="guide-ach"><span class="guide-ach-icon">&#x1F9E0;</span><strong>{{ t('course.selfReliant') }}</strong><br>{{ t('course.selfReliantDesc') }}</div>
+                <div class="guide-ach"><span class="guide-ach-icon">&#x2B50;</span><strong>{{ t('course.perfectionist') }}</strong><br>{{ t('course.perfectionistDesc') }}</div>
+                <div class="guide-ach"><span class="guide-ach-icon">&#x26A1;</span><strong>{{ t('course.speedDemon') }}</strong><br>{{ t('course.speedDemonDesc') }}</div>
+                <div class="guide-ach"><span class="guide-ach-icon">&#x1F3C6;</span><strong>{{ t('course.cleanSweep') }}</strong><br>{{ t('course.cleanSweepDesc') }}</div>
+                <div class="guide-ach"><span class="guide-ach-icon">&#x1F525;</span><strong>{{ t('course.onARoll') }}</strong><br>{{ t('course.onARollDesc') }}</div>
               </div>
             </div>
           </div>
@@ -185,19 +185,19 @@
 
       <!-- Scoreboard Tab (compact expandable rows) -->
       <div v-if="activeTab === 'scoreboard'" class="tab-content">
-        <div v-if="loadingScoreboard" class="empty-tab">Loading scoreboard...</div>
+        <div v-if="loadingScoreboard" class="empty-tab">{{ t('course.loadingScoreboard') }}</div>
         <div v-else-if="scoreboard.length === 0" class="empty-tab">
-          No completions yet. Be the first!
+          {{ t('course.noCompletions') }}
         </div>
         <div v-else class="scoreboard-compact">
           <table class="scoreboard-table">
             <thead>
               <tr>
                 <th class="col-rank">#</th>
-                <th class="col-student">Student</th>
-                <th class="col-progress">Progress</th>
-                <th class="col-total">Score</th>
-                <th class="col-badges">Badges</th>
+                <th class="col-student">{{ t('profile.student') }}</th>
+                <th class="col-progress">{{ t('track.progress') }}</th>
+                <th class="col-total">{{ t('course.score') }}</th>
+                <th class="col-badges">{{ t('course.badges') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -224,7 +224,7 @@
                         :style="{ width: (scoreboardLabs.length ? (entry.labs_completed / scoreboardLabs.length * 100) : 0) + '%' }"
                       ></div>
                     </div>
-                    <span class="progress-text">{{ entry.labs_completed }} of {{ scoreboardLabs.length }}</span>
+                    <span class="progress-text">{{ t('course.progressOf', { done: entry.labs_completed, total: scoreboardLabs.length }) }}</span>
                   </td>
                   <td class="col-total">
                     <strong>{{ entry.total_score }}</strong>
@@ -280,15 +280,15 @@
 
       <!-- Achievements Tab -->
       <div v-if="activeTab === 'achievements'" class="tab-content">
-        <div v-if="loadingAchievements" class="empty-tab">Loading achievements...</div>
+        <div v-if="loadingAchievements" class="empty-tab">{{ t('course.loadingAchievements') }}</div>
         <div v-else-if="achievements.length === 0" class="empty-tab">
-          No achievements earned yet in this course.
+          {{ t('course.noAchievements') }}
         </div>
         <div v-else class="achievements-list">
           <div v-for="ach in achievements" :key="ach.id" class="achievement-row">
             <span class="ach-icon">{{ achievementIcon(ach.achievement_type) }}</span>
             <div class="ach-info">
-              <span class="ach-label">{{ ach.label }}</span>
+              <span class="ach-label">{{ achievementLabel(ach.achievement_type) }}</span>
               <span class="ach-detail">
                 {{ maskUsername(ach.username) }}
                 <span v-if="ach.lab_name"> &mdash; {{ ach.lab_name }}</span>
@@ -303,18 +303,21 @@
 
     <!-- Loading -->
     <div v-else-if="loading" class="course-page">
-      <div class="course-container loading-text">Loading course...</div>
+      <div class="course-container loading-text">{{ t('course.loadingCourse') }}</div>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'
 import { usePrivacy } from '../composables/usePrivacy'
 
 const route = useRoute()
+const { t, locale } = useI18n()
+const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
 const { maskUsername, maskEmail } = usePrivacy()
 const router = useRouter()
 const courseId = computed(() => route.params.id)
@@ -427,15 +430,15 @@ const statusText = computed(() => {
   const now = new Date()
   const end = new Date(course.value.end_date)
   const start = new Date(course.value.start_date)
-  if (now > end) return 'Ended'
-  if (now < start) return 'Upcoming'
-  return 'Active'
+  if (now > end) return t('courseList.ended')
+  if (now < start) return t('courseList.upcoming')
+  return t('profile.active')
 })
 
 function formatDate(dt) {
   if (!dt) return ''
   const d = new Date(dt)
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  return d.toLocaleDateString(locale.value, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 function truncate(str, len) {
@@ -444,16 +447,16 @@ function truncate(str, len) {
 }
 
 const ACHIEVEMENT_MAP = {
-  first_blood: { label: 'First Blood', icon: '\u{1F3AF}' },
-  no_hints: { label: 'Self-Reliant', icon: '\u{1F9E0}' },
-  perfectionist: { label: 'Perfectionist', icon: '\u{2B50}' },
-  speed_demon: { label: 'Speed Demon', icon: '\u{26A1}' },
-  clean_sweep: { label: 'Clean Sweep', icon: '\u{1F3C6}' },
-  streak: { label: 'On a Roll', icon: '\u{1F525}' },
+  first_blood: { label: 'firstBlood', icon: '\u{1F3AF}' },
+  no_hints: { label: 'selfReliant', icon: '\u{1F9E0}' },
+  perfectionist: { label: 'perfectionist', icon: '\u{2B50}' },
+  speed_demon: { label: 'speedDemon', icon: '\u{26A1}' },
+  clean_sweep: { label: 'cleanSweep', icon: '\u{1F3C6}' },
+  streak: { label: 'onARoll', icon: '\u{1F525}' },
 }
 
 function achievementLabel(type) {
-  return ACHIEVEMENT_MAP[type]?.label || type
+  return ACHIEVEMENT_MAP[type] ? t(`course.${ACHIEVEMENT_MAP[type].label}`) : type
 }
 
 function achievementIcon(type) {
@@ -644,7 +647,7 @@ async function saveLabOrder() {
 function formatDateShort(dt) {
   if (!dt) return '—'
   const d = new Date(dt.endsWith('Z') || dt.includes('+') ? dt : dt + 'Z')
-  return d.toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' })
+  return d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 function copyInviteCode() {
@@ -709,7 +712,7 @@ async function enrollSelectedStudents() {
 }
 
 async function removeStudent(student) {
-  if (!confirm(`Remove ${student.username} from this course?`)) return
+  if (!confirm(t('course.confirmRemoveStudent', { username: student.username }))) return
   try {
     await axios.delete(`/courses/${courseId.value}/enroll/${student.id}`)
     await fetchCourseStudents()
@@ -756,7 +759,7 @@ async function toggleStudentLabs(student) {
 }
 
 async function resetStudentLab(student, lab) {
-  if (!confirm(`Reset "${lab.lab_name}" for ${student.username}? They will need to resubmit.`)) return
+  if (!confirm(t('course.confirmResetLab', { lab: lab.lab_name, username: student.username }))) return
   resettingCourseLab.value = `${student.id}-${lab.lab_id}`
   try {
     await axios.post(`/courses/${courseId.value}/labs/${lab.lab_id}/reset/${student.id}`)
@@ -841,7 +844,7 @@ async function toggleCourseActive() {
 }
 
 async function archiveCourse() {
-  if (!confirm(`Archive "${course.value?.name}"? It will be deactivated and hidden from students.`)) return
+  if (!confirm(t('course.confirmArchive', { name: course.value?.name }))) return
   try {
     await axios.post(`/courses/${courseId.value}/archive`)
     await fetchCourse()
@@ -860,7 +863,7 @@ async function unarchiveCourse() {
 }
 
 async function deleteCourse() {
-  if (!confirm(`Delete course "${course.value?.name}"? This cannot be undone.`)) return
+  if (!confirm(t('course.confirmDelete', { name: course.value?.name }))) return
   try {
     await axios.delete(`/courses/${courseId.value}`)
     router.push('/courses')
@@ -914,17 +917,17 @@ function asnDueClass(dueDate) {
 }
 
 function asnDueText(dueDate) {
-  if (!dueDate) return 'No due date'
+  if (!dueDate) return t('course.noDueDate')
   const due = new Date(dueDate)
   const now = new Date()
   const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate())
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const diffDays = Math.round((dueDay - today) / (1000 * 60 * 60 * 24))
-  if (diffDays < 0) return `Ended`
-  if (diffDays === 0) return 'Due today'
-  if (diffDays === 1) return 'Due tomorrow'
-  if (diffDays <= 7) return `Due in ${diffDays} days`
-  return `Due ${due.toLocaleDateString()}`
+  if (diffDays < 0) return t('courseList.ended')
+  if (diffDays === 0) return t('course.dueToday')
+  if (diffDays === 1) return t('course.dueTomorrow')
+  if (diffDays <= 7) return t('course.dueInDays', { days: diffDays })
+  return t('course.dueDate', { date: due.toLocaleDateString(locale.value) })
 }
 
 function asnStartText(startDate) {
@@ -934,10 +937,10 @@ function asnStartText(startDate) {
   const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate())
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const diffDays = Math.round((startDay - today) / (1000 * 60 * 60 * 24))
-  if (diffDays <= 0) return 'Available now'
-  if (diffDays === 1) return 'Opens tomorrow'
-  if (diffDays <= 7) return `Opens in ${diffDays} days`
-  return `Opens ${start.toLocaleDateString()}`
+  if (diffDays <= 0) return t('course.availableNow')
+  if (diffDays === 1) return t('course.opensTomorrow')
+  if (diffDays <= 7) return t('course.opensInDays', { days: diffDays })
+  return t('course.opensDate', { date: start.toLocaleDateString(locale.value) })
 }
 
 async function fetchScoreboard() {
