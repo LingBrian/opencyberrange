@@ -1,26 +1,25 @@
 <template>
   <div class="grading-report">
     <div class="report-header">
-      <h2 class="report-title">Incident Review</h2>
+      <h2 class="report-title">{{ t('grading.title') }}</h2>
       <p class="report-meta">
-        Reviewed by: <strong>{{ report?.manager_name || 'Alex Rivera' }}, SOC Manager</strong>
+        {{ t('grading.reviewedBy') }} <strong>{{ report?.manager_name || 'Alex Rivera' }}{{ t('grading.managerRole') }}</strong>
       </p>
     </div>
 
     <!-- Overall -->
     <div class="report-overall" :class="'band--' + (report?.overall_band || '').toLowerCase().replace(' ', '-')">
-      <div class="overall-band">{{ report?.overall_band || 'Pending' }}</div>
+      <div class="overall-band">{{ report?.overall_band || t('admin.pending') }}</div>
       <div class="overall-label">{{ report?.overall_label || '' }}</div>
       <div class="overall-score">{{ report?.overall_percentage || 0 }}%</div>
       <div class="overall-detail">
-        {{ report?.adjusted_total || 0 }}/{{ report?.effective_max || 0 }} points
-        ({{ report?.milestone_points || 0 }} milestones + {{ report?.documentation_score || 0 }} documentation - {{ report?.hint_penalties || 0 }} hints)
+        {{ t('grading.overallDetail', { earned: report?.adjusted_total || 0, max: report?.effective_max || 0, milestones: report?.milestone_points || 0, documentation: report?.documentation_score || 0, hints: report?.hint_penalties || 0 }) }}
       </div>
     </div>
 
     <!-- Milestones -->
     <div class="report-section">
-      <h3 class="section-title">Investigation Milestones</h3>
+      <h3 class="section-title">{{ t('grading.milestones') }}</h3>
       <div v-for="ms in (report?.milestone_results || [])" :key="ms.milestone_id" class="milestone-row">
         <div class="milestone-icon">
           <span v-if="ms.status === 'met'" class="ms-check">&#10003;</span>
@@ -30,14 +29,14 @@
         <div class="milestone-body">
           <div class="milestone-desc">
             {{ ms.description }}
-            <span v-if="ms.is_optional" class="ms-optional">(optional)</span>
+            <span v-if="ms.is_optional" class="ms-optional">{{ t('profile.optional') }}</span>
           </div>
           <div class="milestone-detail">
-            <span class="ms-score">{{ ms.points_awarded }}/{{ ms.points_possible }} pts</span>
-            <span v-if="ms.met_at" class="ms-time">met at {{ ms.met_at }}</span>
-            <span v-if="ms.hints_received === 1" class="ms-hint">nudge received</span>
-            <span v-if="ms.hints_received === 2" class="ms-hint ms-hint--warn">guidance received (-1 pt)</span>
-            <span v-if="ms.hints_received >= 3" class="ms-hint ms-hint--danger">answer provided (-3 pts)</span>
+            <span class="ms-score">{{ t('grading.pointsEarned', { earned: ms.points_awarded, max: ms.points_possible }) }}</span>
+            <span v-if="ms.met_at" class="ms-time">{{ t('grading.metAt', { time: ms.met_at }) }}</span>
+            <span v-if="ms.hints_received === 1" class="ms-hint">{{ t('grading.nudge') }}</span>
+            <span v-if="ms.hints_received === 2" class="ms-hint ms-hint--warn">{{ t('grading.guidance') }}</span>
+            <span v-if="ms.hints_received >= 3" class="ms-hint ms-hint--danger">{{ t('grading.answerProvided') }}</span>
           </div>
         </div>
       </div>
@@ -45,30 +44,30 @@
 
     <!-- Documentation -->
     <div class="report-section">
-      <h3 class="section-title">Documentation Quality</h3>
+      <h3 class="section-title">{{ t('grading.documentationQuality') }}</h3>
       <div class="doc-score">
         <span class="doc-score__value">{{ report?.documentation_score || 0 }}/{{ report?.documentation_max || 5 }}</span>
-        <span class="doc-score__label">bonus points</span>
+        <span class="doc-score__label">{{ t('grading.bonusPoints') }}</span>
       </div>
       <p class="doc-notes">{{ report?.documentation_notes || '' }}</p>
-      <p class="doc-detail">{{ report?.update_count || 0 }} ticket updates submitted.</p>
+      <p class="doc-detail">{{ t('grading.updatesSubmitted', { count: report?.update_count || 0 }) }}</p>
     </div>
 
     <!-- Expert Comparison (toggle) -->
     <div class="report-section">
       <details class="expert-toggle">
-        <summary class="expert-summary">View Expert Investigation (for learning, not scoring)</summary>
+        <summary class="expert-summary">{{ t('grading.viewExpert') }}</summary>
         <div class="expert-body">
-          <p>The expert investigation for this scenario would include:</p>
+          <p>{{ t('grading.expertIncludes') }}</p>
           <ul>
-            <li>Immediate triage with alert count and severity breakdown</li>
-            <li>Source IP identification using Suricata alert grouping</li>
-            <li>Attack classification supported by Zeek conn_state analysis</li>
-            <li>Complete IOC list with all attacker and target indicators</li>
-            <li>Detection rule submission to prevent recurrence</li>
-            <li>Response recommendation including host isolation and credential rotation</li>
+            <li>{{ t('grading.expertTriage') }}</li>
+            <li>{{ t('grading.expertSourceIp') }}</li>
+            <li>{{ t('grading.expertClassification') }}</li>
+            <li>{{ t('grading.expertIoc') }}</li>
+            <li>{{ t('grading.expertRules') }}</li>
+            <li>{{ t('grading.expertResponse') }}</li>
           </ul>
-          <p>Compare your ticket updates against this checklist. Which steps did you complete thoroughly? Which ones could you improve?</p>
+          <p>{{ t('grading.compareChecklist') }}</p>
         </div>
       </details>
     </div>
@@ -76,6 +75,8 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 defineProps({
   report: { type: Object, default: null },
   exercise: { type: Object, default: null },

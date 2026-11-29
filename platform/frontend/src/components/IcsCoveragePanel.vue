@@ -2,21 +2,21 @@
   <div class="ics-coverage">
     <div class="panel">
       <div class="section-header">
-        <h2>ICS ATT&amp;CK Coverage</h2>
+        <h2>{{ t('ics.title') }}</h2>
         <button class="btn btn--secondary btn--sm" @click="fetchCoverage" :disabled="loading">
-          {{ loading ? 'Loading...' : 'Refresh' }}
+          {{ loading ? t('ics.loadingShort') : t('admin.refresh') }}
         </button>
       </div>
 
-      <div v-if="loading" class="loading">Loading coverage...</div>
+      <div v-if="loading" class="loading">{{ t('ics.loading') }}</div>
 
       <div v-else-if="error" class="empty-state">
-        <p>Could not load ICS coverage.</p>
+        <p>{{ t('ics.loadFailed') }}</p>
         <p class="cov-error-detail">{{ error }}</p>
       </div>
 
       <div v-else-if="tracks.length === 0" class="empty-state">
-        <p>No tagged OT tracks yet.</p>
+        <p>{{ t('ics.noOtTracks') }}</p>
       </div>
 
       <template v-else>
@@ -36,28 +36,28 @@
           <div class="cov-summary">
             <div class="cov-summary-item">
               <span class="cov-summary-num">{{ selectedTrack.labs_tagged }} / {{ selectedTrack.labs_total }}</span>
-              <span class="cov-summary-label">Labs tagged</span>
+              <span class="cov-summary-label">{{ t('ics.labsTagged') }}</span>
             </div>
             <div class="cov-summary-item">
               <span class="cov-summary-num">{{ selectedTrack.techniques_covered }} / {{ selectedTrack.techniques_total }}</span>
-              <span class="cov-summary-label">Techniques covered</span>
+              <span class="cov-summary-label">{{ t('ics.techniquesCovered') }}</span>
             </div>
             <div class="cov-summary-item">
               <span class="cov-summary-num">{{ selectedTrack.tactics_touched }} / {{ selectedTrack.tactics_total }}</span>
-              <span class="cov-summary-label">Tactics touched</span>
+              <span class="cov-summary-label">{{ t('ics.tacticsTouched') }}</span>
             </div>
           </div>
 
           <!-- b) Tactic heatmap -->
-          <h3 class="cov-h3">Tactic heatmap</h3>
+          <h3 class="cov-h3">{{ t('ics.heatmap') }}</h3>
           <div class="table-container">
             <table class="data-table cov-heatmap">
               <thead>
                 <tr>
-                  <th>Tactic</th>
-                  <th>Covered</th>
-                  <th>Labs</th>
-                  <th class="cov-bar-col">Coverage</th>
+                  <th>{{ t('ics.tactic') }}</th>
+                  <th>{{ t('ics.covered') }}</th>
+                  <th>{{ t('ics.labs') }}</th>
+                  <th class="cov-bar-col">{{ t('ics.coverage') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -81,9 +81,9 @@
           </div>
 
           <!-- c) Covered techniques grouped by tactic -->
-          <h3 class="cov-h3">Covered techniques</h3>
+          <h3 class="cov-h3">{{ t('ics.coveredTechniques') }}</h3>
           <div v-if="coveredTactics.length === 0" class="empty-state">
-            <p>No techniques covered yet.</p>
+            <p>{{ t('ics.noTechniques') }}</p>
           </div>
           <div v-else class="cov-tech-groups">
             <div v-for="tac in coveredTactics" :key="tac.key" class="cov-tech-group">
@@ -110,9 +110,9 @@
           </div>
 
           <!-- d) Gaps -->
-          <h3 class="cov-h3">Gaps</h3>
+          <h3 class="cov-h3">{{ t('ics.gaps') }}</h3>
           <div v-if="!selectedTrack.gaps || selectedTrack.gaps.length === 0" class="empty-state">
-            <p>No gaps. Every technique in scope is covered.</p>
+            <p>{{ t('ics.noGaps') }}</p>
           </div>
           <div v-else class="cov-gaps">
             <div v-for="gap in selectedTrack.gaps" :key="gap.tactic" class="cov-gap-group">
@@ -128,9 +128,9 @@
           </div>
 
           <!-- e) Untagged labs -->
-          <h3 class="cov-h3">Untagged labs</h3>
+          <h3 class="cov-h3">{{ t('ics.untaggedLabs') }}</h3>
           <div v-if="!selectedTrack.untagged_labs || selectedTrack.untagged_labs.length === 0" class="empty-state">
-            <p>All labs in this track are tagged.</p>
+            <p>{{ t('ics.allTagged') }}</p>
           </div>
           <div v-else class="cov-untagged">
             <span
@@ -147,7 +147,10 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
+
+const { t } = useI18n()
 
 const loading = ref(false)
 const error = ref('')

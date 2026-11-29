@@ -4,24 +4,24 @@
     <div class="ticket-header">
       <span class="ticket-number">{{ ticket.ticket_number || 'INC-PENDING' }}</span>
       <span class="ticket-status-badge" :class="'status--' + ticket.ticket_status">
-        {{ ticket.ticket_status }}
+        {{ te(`ticket.status_${ticket.ticket_status}`) ? t(`ticket.status_${ticket.ticket_status}`) : ticket.ticket_status }}
       </span>
     </div>
     <div class="ticket-meta">
-      Assigned to: <strong>{{ userName }}</strong>
+      {{ t('ticket.assignedTo') }} <strong>{{ userName }}</strong>
     </div>
 
     <!-- Description (briefing) - collapsible -->
     <details class="ticket-description" open>
-      <summary>Incident Description</summary>
+      <summary>{{ t('ticket.incidentDescription') }}</summary>
       <div class="ticket-description-body" v-html="renderedDescription"></div>
     </details>
 
     <!-- Milestone Progress Bar -->
     <div class="milestone-bar">
       <div class="milestone-bar__label">
-        {{ milestonesMetCount }}/{{ milestonesTotalCount }} milestones
-        <span class="milestone-bar__score">{{ score.total }} pts</span>
+        {{ t('ticket.milestones', { met: milestonesMetCount, total: milestonesTotalCount }) }}
+        <span class="milestone-bar__score">{{ t('ticket.points', { count: score.total }) }}</span>
       </div>
       <div class="milestone-bar__track">
         <div class="milestone-bar__fill" :style="{ width: milestonePercent + '%' }"></div>
@@ -30,36 +30,36 @@
 
     <!-- Updates -->
     <div class="ticket-updates">
-      <h4 class="ticket-section-title">Ticket Updates</h4>
+      <h4 class="ticket-section-title">{{ t('ticket.updates') }}</h4>
       <div class="ticket-updates-list">
         <div v-for="u in updates" :key="u.id" class="ticket-update">
           <div class="update-header">
-            <span class="update-category" :class="'cat--' + u.category">{{ u.category }}</span>
+            <span class="update-category" :class="'cat--' + u.category">{{ te(`ticket.${u.category}`) ? t(`ticket.${u.category}`) : u.category }}</span>
             <span class="update-time">{{ formatTime(u.created_at) }}</span>
           </div>
           <div class="update-content">{{ u.content }}</div>
         </div>
-        <p v-if="!updates.length" class="empty-text">No updates yet. Start your investigation and document your findings here.</p>
+        <p v-if="!updates.length" class="empty-text">{{ t('ticket.noUpdates') }}</p>
       </div>
     </div>
 
     <!-- Add Update Form -->
     <div v-if="exerciseStatus === 'running' || exerciseStatus === 'paused'" class="ticket-add-update">
       <select v-model="newCategory" class="update-category-select">
-        <option value="triage">Triage</option>
-        <option value="finding">Finding</option>
-        <option value="analysis">Analysis</option>
-        <option value="action">Action Taken</option>
-        <option value="escalation">Escalation</option>
-        <option value="status">Status Update</option>
+        <option value="triage">{{ t('ticket.triage') }}</option>
+        <option value="finding">{{ t('ticket.finding') }}</option>
+        <option value="analysis">{{ t('ticket.analysis') }}</option>
+        <option value="action">{{ t('ticket.action') }}</option>
+        <option value="escalation">{{ t('ticket.escalation') }}</option>
+        <option value="status">{{ t('ticket.status') }}</option>
       </select>
-      <textarea v-model="newContent" class="update-textarea" placeholder="Document your investigation action. What did you do? What did you find? What is your next step?" rows="4" @keydown.ctrl.enter="submitUpdate"></textarea>
-      <button class="btn btn--accent" @click="submitUpdate" :disabled="!newContent.trim()">Add Update</button>
+      <textarea v-model="newContent" class="update-textarea" :placeholder="t('ticket.updatePlaceholder')" rows="4" @keydown.ctrl.enter="submitUpdate"></textarea>
+      <button class="btn btn--accent" @click="submitUpdate" :disabled="!newContent.trim()">{{ t('ticket.addUpdate') }}</button>
     </div>
 
     <!-- Attachments -->
     <div v-if="showAttachments" class="ticket-attachments">
-      <h4 class="ticket-section-title">Attachments</h4>
+      <h4 class="ticket-section-title">{{ t('ticket.attachments') }}</h4>
       <div class="attachment-tabs">
         <button v-for="tab in attachmentTabs" :key="tab.key"
           class="attachment-tab" :class="{ 'attachment-tab--active': activeAttachment === tab.key }"
@@ -71,7 +71,7 @@
       <textarea v-model="attachmentContent[activeAttachment]" class="attachment-textarea"
         :placeholder="attachmentPlaceholder" rows="6"></textarea>
       <button class="btn btn--accent btn--sm" @click="submitAttachment" :disabled="!attachmentContent[activeAttachment]?.trim()">
-        Submit {{ activeAttachmentLabel }}
+        {{ t('ticket.submitAttachment', { name: activeAttachmentLabel }) }}
       </button>
     </div>
   </div>
@@ -79,6 +79,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 
@@ -94,6 +95,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['submit-update', 'submit-attachment'])
+const { t, te } = useI18n()
 
 const newCategory = ref('triage')
 const newContent = ref('')
@@ -105,12 +107,12 @@ const attachmentContent = ref({
   executive_summary: '',
 })
 
-const allAttachmentTabs = [
-  { key: 'rules', label: 'Detection Rules' },
-  { key: 'timeline', label: 'Attack Timeline' },
-  { key: 'ioc_list', label: 'IOC List' },
-  { key: 'executive_summary', label: 'Executive Summary' },
-]
+const allAttachmentTabs = computed(() => [
+  { key: 'rules', label: t('ticket.rules') },
+  { key: 'timeline', label: t('ticket.timeline') },
+  { key: 'ioc_list', label: t('ticket.iocList') },
+  { key: 'executive_summary', label: t('ticket.executiveSummary') },
+])
 
 // Computed
 
@@ -131,23 +133,23 @@ const showAttachments = computed(() => props.phase >= 2)
 
 const attachmentTabs = computed(() => {
   if (props.phase < 3) {
-    return allAttachmentTabs.filter(t => t.key === 'rules')
+    return allAttachmentTabs.value.filter(tab => tab.key === 'rules')
   }
-  return allAttachmentTabs
+  return allAttachmentTabs.value
 })
 
 const attachmentPlaceholder = computed(() => {
   const placeholders = {
-    rules: 'Paste your Suricata/Snort rules or YARA signatures here.',
-    timeline: 'Describe the attack timeline: initial access, lateral movement, exfiltration, etc.',
-    ioc_list: 'List indicators of compromise: IPs, domains, file hashes, URLs.',
-    executive_summary: 'Write a brief executive summary of the incident and response.',
+    rules: t('ticket.rulesPlaceholder'),
+    timeline: t('ticket.timelinePlaceholder'),
+    ioc_list: t('ticket.iocPlaceholder'),
+    executive_summary: t('ticket.summaryPlaceholder'),
   }
   return placeholders[activeAttachment.value] || ''
 })
 
 const activeAttachmentLabel = computed(() => {
-  const tab = allAttachmentTabs.find(t => t.key === activeAttachment.value)
+  const tab = allAttachmentTabs.value.find(tab => tab.key === activeAttachment.value)
   return tab ? tab.label : ''
 })
 
