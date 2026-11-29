@@ -30,3 +30,10 @@ def test_common_admin_error_keeps_protocol_fields():
         "error_code": "USER_NOT_FOUND",
         "status": "error",
     }
+
+
+def test_parameterized_error_keeps_identifiers():
+    assert translate_payload({"detail": "Level 42 not found"}) == {"detail": "未找到关卡 42"}
+    assert translate_payload({"detail": "Invalid lab.yaml: bad key 'flag'"}) == {
+        "detail": "lab.yaml 无效：bad key 'flag'"
+    }

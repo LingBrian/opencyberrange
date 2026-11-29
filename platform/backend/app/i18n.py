@@ -1,5 +1,7 @@
 """Localized user-facing API messages; wire fields, codes and statuses stay intact."""
 
+import re
+
 MESSAGES_ZH = {
     "Could not validate credentials": "无法验证身份凭据",
     "Inactive user": "用户账号未启用",
@@ -39,6 +41,62 @@ MESSAGES_ZH = {
     "Level must be 1, 2, 3, or 4": "测试等级必须为 1、2、3 或 4",
     "Users must be between 1 and 200": "用户数必须在 1 到 200 之间",
     "Stress reporting is not available in this edition": "当前版本不支持压力测试报告",
+    "Not your course": "无权访问此课程",
+    "User not in scope": "用户不在权限范围内",
+    "Invalid start datetime format": "开始时间格式无效",
+    "Invalid end datetime format": "结束时间格式无效",
+    "Invalid datetime format": "日期时间格式无效",
+    "format must be 'pdf' or 'csv'": "格式必须为 'pdf' 或 'csv'",
+    "Track slug already exists": "方向标识符已存在",
+    "Track not found": "未找到方向",
+    "Level not found": "未找到关卡",
+    "This workbook opens when its assignment does.": "此学习手册将在作业开放时开放。",
+    "Course enrollment required": "需要先加入课程",
+    "Course is not active": "课程尚未启用",
+    "Course not found": "未找到课程",
+    "Admin access required": "需要管理员权限",
+    "MFA is already enabled. Disable it first to re-enroll.": "多因素认证已启用，请先关闭后再重新绑定。",
+    "No MFA enrollment in progress. Call /mfa/enroll first.": "尚未开始多因素认证绑定，请先调用 /mfa/enroll。",
+    "MFA is not enabled": "多因素认证尚未启用",
+    "Password is incorrect": "密码错误",
+    "Cannot impersonate while already impersonating": "正在以其他用户身份操作，无法再次切换身份",
+    "Impersonation requires admin or instructor role": "切换身份需要管理员或教师角色",
+    "Only admins can impersonate specific users": "只有管理员可以切换为指定用户",
+    "Target user not found": "未找到目标用户",
+    "Cannot impersonate admin users": "无法切换为管理员用户",
+    "You can only preview your own courses": "只能预览自己管理的课程",
+    "Instructors can only view as student": "教师只能以学员身份预览",
+    "Only admins can impersonate a global role": "只有管理员可以切换为全局角色",
+    "Must specify target_user_id or target_role": "必须指定 target_user_id 或 target_role",
+    "Not currently impersonating": "当前未切换身份",
+    "Invalid impersonation token": "身份切换令牌无效",
+    "Original user not found": "未找到原用户",
+    "Original user no longer has impersonation privileges": "原用户已无身份切换权限",
+    "Not authorized to manage this course": "无权管理此课程",
+    "Could not allocate unique scope token after 100 attempts": "尝试 100 次后仍无法分配唯一的范围令牌",
+    "End date must be after start date": "结束日期必须晚于开始日期",
+    "Selected instructor not found or does not have instructor/admin role": "未找到所选教师，或其角色不是教师或管理员",
+    "Not enrolled in this course": "尚未加入此课程",
+    "Cannot toggle active status of an archived course. Unarchive first.": "归档课程不能切换启用状态，请先取消归档。",
+    "Invalid invite code or course is not active": "邀请码无效或课程尚未启用",
+    "This course has ended": "此课程已结束",
+    "Already enrolled in this course": "已经加入此课程",
+    "No user IDs provided": "未提供用户 ID",
+    "Student not enrolled": "学员尚未加入课程",
+    "Lab not assigned to this course": "此靶场未分配给该课程",
+    "Student not enrolled in this course": "学员尚未加入此课程",
+    "Lab not assigned in this course": "此靶场未分配给该课程",
+    "Not authorized": "无权执行此操作",
+    "Due date cannot be before the availability date": "截止日期不能早于开放日期",
+    "Assignment not found": "未找到作业",
+    "Assignment not found in this course": "此课程中未找到该作业",
+    "Lab not in this assignment": "此靶场不在该作业中",
+    "Only this course's instructor can view a student's attempts": "只有本课程教师可以查看学员的提交记录",
+    "Exercise is not assigned to this course": "此练习未分配给该课程",
+    "Student is not enrolled in this course": "该学员尚未加入此课程",
+    "Too many attempts. Please wait 60 seconds.": "提交次数过多，请等待 60 秒。",
+    "Flag is required": "必须填写 Flag",
+    "Failed to retrieve hint. Please try again or contact an administrator.": "获取提示失败，请重试或联系管理员。",
     "Incorrect username or password": "用户名或密码错误",
     "User account not approved. Please wait for admin approval.": "账号尚未通过审核，请等待管理员批准。",
     "User account is locked. Contact an administrator.": "账号已锁定，请联系管理员。",
@@ -69,6 +127,25 @@ MESSAGES_ZH = {
     "Password changed successfully": "密码修改成功",
 }
 
+PREFIXES_ZH = {
+    "Failed to reset lab: ": "重置靶场失败：",
+    "Failed to start lab: ": "启动靶场失败：",
+    "Failed to bridge RangeBox: ": "连接 RangeBox 失败：",
+    "Invalid Lab YAML: ": "靶场 YAML 无效：",
+    "Invalid lab.yaml: ": "lab.yaml 无效：",
+    "Invalid compose YAML: ": "Compose YAML 无效：",
+    "Invalid YAML: ": "YAML 无效：",
+    "Failed to get logs: ": "获取日志失败：",
+    "Backup failed: ": "备份失败：",
+    "Restore failed: ": "恢复失败：",
+    "Report generation failed: ": "生成报告失败：",
+    "Cleanup failed: ": "清理失败：",
+    "Extraction failed: ": "解压失败：",
+    "Chapter not found: ": "未找到章节：",
+    "Invalid category. Must be one of: ": "分类无效，必须是以下选项之一：",
+    "Invalid visibility: ": "可见范围无效：",
+}
+
 
 def wants_chinese(request) -> bool:
     language = request.headers.get("accept-language", "").strip().lower()
@@ -77,7 +154,13 @@ def wants_chinese(request) -> bool:
 
 def _translate_message(message: str) -> str:
     if message.startswith("Value error, "):
-        return "值错误：" + MESSAGES_ZH.get(message[13:], message[13:])
+        return "值错误：" + _translate_message(message[13:])
+    level_match = re.fullmatch(r"Level (\d+) not found", message)
+    if level_match:
+        return f"未找到关卡 {level_match.group(1)}"
+    for prefix, translated in PREFIXES_ZH.items():
+        if message.startswith(prefix):
+            return translated + message[len(prefix):]
     return MESSAGES_ZH.get(message, message)
 
 
