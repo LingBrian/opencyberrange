@@ -4330,7 +4330,7 @@ const fetchCurriculum = async () => {
     const { data } = await axios.get('/admin/curriculum/tracks')
     curriculumTracks.value = data
   } catch (e) {
-    showAlert('Failed to load curriculum', 'error')
+    showAlert(t('admin.loadCurriculumFailed'), 'error')
   } finally {
     curriculumLoading.value = false
   }
@@ -4342,9 +4342,9 @@ const createTrack = async () => {
     showCreateTrackModal.value = false
     Object.assign(trackForm, { name: '', slug: '', description: '', icon: '', color: '#3b82f6', is_active: true })
     fetchCurriculum()
-    showAlert('Track created')
+    showAlert(t('admin.trackCreated'))
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to create track', 'error')
+    showAlert(e.response?.data?.detail || t('admin.createTrackFailed'), 'error')
   }
 }
 
@@ -4359,23 +4359,23 @@ const updateTrack = async () => {
     await axios.put(`/admin/curriculum/tracks/${editingTrackId.value}`, trackForm)
     showEditTrackModal.value = false
     fetchCurriculum()
-    showAlert('Track updated')
+    showAlert(t('admin.trackUpdated'))
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to update track', 'error')
+    showAlert(e.response?.data?.detail || t('admin.updateTrackFailed'), 'error')
   }
 }
 
 const deleteTrack = async (track) => {
   const msg = track.lab_count > 0
-    ? `Delete track "${track.name}"?\n\nThis will remove ${track.level_count} levels and unassign ${track.lab_count} labs. Labs will not be deleted but will no longer belong to this track.`
-    : `Delete track "${track.name}" and its ${track.level_count} levels?\n\nThis cannot be undone.`
+    ? t('admin.confirmDeletePopulatedTrack', { name: track.name, levels: track.level_count, labs: track.lab_count })
+    : t('admin.confirmDeleteTrack', { name: track.name, levels: track.level_count })
   if (!confirm(msg)) return
   try {
     const { data } = await axios.delete(`/admin/curriculum/tracks/${track.id}`)
     fetchCurriculum()
-    showAlert(data.message || 'Track deleted')
+    showAlert(t('admin.trackDeleted'))
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to delete track', 'error')
+    showAlert(e.response?.data?.detail || t('admin.deleteTrackFailed'), 'error')
   }
 }
 
@@ -4390,9 +4390,9 @@ const createLevel = async () => {
     await axios.post(`/admin/curriculum/tracks/${levelFormTrack.value.id}/levels`, levelForm)
     showCreateLevelModal.value = false
     fetchCurriculum()
-    showAlert('Level created')
+    showAlert(t('admin.levelCreated'))
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to create level', 'error')
+    showAlert(e.response?.data?.detail || t('admin.createLevelFailed'), 'error')
   }
 }
 
@@ -4407,20 +4407,20 @@ const updateLevel = async () => {
     await axios.put(`/admin/curriculum/levels/${editingLevelId.value}`, levelForm)
     showEditLevelModal.value = false
     fetchCurriculum()
-    showAlert('Level updated')
+    showAlert(t('admin.levelUpdated'))
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to update level', 'error')
+    showAlert(e.response?.data?.detail || t('admin.updateLevelFailed'), 'error')
   }
 }
 
 const deleteLevel = async (level) => {
-  if (!confirm(`Delete level "${level.name}"?`)) return
+  if (!confirm(t('admin.confirmDeleteLevel', { name: level.name }))) return
   try {
     await axios.delete(`/admin/curriculum/levels/${level.id}`)
     fetchCurriculum()
-    showAlert('Level deleted')
+    showAlert(t('admin.levelDeleted'))
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to delete level', 'error')
+    showAlert(e.response?.data?.detail || t('admin.deleteLevelFailed'), 'error')
   }
 }
 
@@ -4493,7 +4493,7 @@ const parseLabYaml = () => {
     if (parsed.visibility) createLabForm.visibility = parsed.visibility
     if (parsed.description) createLabForm.description = parsed.description
   } catch (e) {
-    yamlParseError.value = 'Failed to parse YAML: ' + e.message
+    yamlParseError.value = t('admin.parseYamlFailed', { detail: e.message })
   }
 }
 
@@ -4507,10 +4507,10 @@ const createNewLab = async () => {
     }
     await axios.post('/admin/labs', payload)
     showCreateLabModal.value = false
-    showAlert('Exercise created')
+    showAlert(t('admin.exerciseCreated'))
     fetchAll()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to create exercise', 'error')
+    showAlert(e.response?.data?.detail || t('admin.createExerciseFailed'), 'error')
   }
 }
 
