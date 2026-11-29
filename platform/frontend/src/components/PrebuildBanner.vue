@@ -2,8 +2,8 @@
   <transition name="fade">
     <div v-if="prebuild.active && !dismissed" class="prebuild-banner">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-      <span>Lab environments are finishing setup<template v-if="prebuild.total"> ({{ prebuild.done }}/{{ prebuild.total }} ready)</template>. Exercises not yet built will show &ldquo;preparing&rdquo; for a few minutes.</span>
-      <button @click="dismissed = true" class="prebuild-banner__x" aria-label="Dismiss">&times;</button>
+      <span>{{ t('prebuild.preparing') }}<template v-if="prebuild.total"> {{ t('prebuild.ready', { done: prebuild.done, total: prebuild.total }) }}</template>{{ t('prebuild.notice') }}</span>
+      <button @click="dismissed = true" class="prebuild-banner__x" :aria-label="t('prebuild.dismiss')">&times;</button>
     </div>
   </transition>
 </template>
@@ -11,6 +11,9 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import axios from '../api/axios'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n({ useScope: 'global' })
 
 // Self-contained so any view can drop it in with <PrebuildBanner />. Polls the
 // same endpoint the dashboard banner uses, and stops polling once the pre-build

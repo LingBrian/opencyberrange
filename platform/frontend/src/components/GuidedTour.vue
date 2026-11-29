@@ -1,5 +1,5 @@
 <template>
-  <div v-if="open" class="gt" role="dialog" aria-modal="true" :aria-label="'Orientation tour'">
+  <div v-if="open" class="gt" role="dialog" aria-modal="true" :aria-label="t('tour.aria')">
     <!-- catches clicks over the spotlight hole so the page behind stays inert -->
     <div class="gt__blocker"></div>
     <!-- Dim + spotlight. Four panels around the target leave a clear hole; a full
@@ -15,17 +15,17 @@
 
     <!-- Tooltip card -->
     <div class="gt__card" :class="'gt__card--' + placement" :style="cardStyle" ref="cardRef">
-      <div class="gt__step">Step {{ idx + 1 }} of {{ steps.length }}</div>
+      <div class="gt__step">{{ t('tour.step', { current: idx + 1, total: steps.length }) }}</div>
       <h3 class="gt__title">{{ step.title }}</h3>
       <p class="gt__body">{{ step.body }}</p>
       <div class="gt__dots">
         <span v-for="(s, i) in steps" :key="i" class="gt__dot" :class="{ 'gt__dot--on': i === idx }"></span>
       </div>
       <div class="gt__actions">
-        <button class="gt__skip" @click="finish(false)">Skip</button>
+        <button class="gt__skip" @click="finish(false)">{{ t('tour.skip') }}</button>
         <div class="gt__nav">
-          <button v-if="idx > 0" class="gt__btn gt__btn--ghost" @click="prev">Back</button>
-          <button class="gt__btn gt__btn--primary" @click="next">{{ idx === steps.length - 1 ? 'Finish' : 'Next' }}</button>
+          <button v-if="idx > 0" class="gt__btn gt__btn--ghost" @click="prev">{{ t('common.back') }}</button>
+          <button class="gt__btn gt__btn--primary" @click="next">{{ idx === steps.length - 1 ? t('tour.finish') : t('common.next') }}</button>
         </div>
       </div>
     </div>
@@ -35,6 +35,9 @@
 <script setup>
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n({ useScope: 'global' })
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },

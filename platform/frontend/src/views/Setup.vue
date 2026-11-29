@@ -7,14 +7,14 @@
         <div class="brand-section">
           <h1 class="brand-title">OpenCyberRange</h1>
         </div>
-        <p class="setup-subtitle">First-Run Setup</p>
+        <p class="setup-subtitle">{{ t('setup.title') }}</p>
       </div>
 
       <!-- Progress Steps -->
       <div class="steps-indicator">
         <div v-for="s in 4" :key="s" class="step" :class="{ 'step--active': step === s, 'step--done': step > s }">
           <div class="step-circle">{{ step > s ? '✓' : s }}</div>
-          <span class="step-label">{{ stepLabels[s - 1] }}</span>
+          <span class="step-label">{{ t(stepLabels[s - 1]) }}</span>
         </div>
       </div>
 
@@ -23,62 +23,62 @@
 
       <!-- Step 1: Admin Account -->
       <div v-if="step === 1" class="setup-card">
-        <h2 class="card-title">Admin Account</h2>
-        <p class="card-desc">Create the initial administrator account.</p>
+        <h2 class="card-title">{{ t('setup.adminAccount') }}</h2>
+        <p class="card-desc">{{ t('setup.adminAccountDesc') }}</p>
         <div class="form-group">
-          <label class="form-label" for="setup-admin_username">Username</label>
+          <label class="form-label" for="setup-admin_username">{{ t('common.username') }}</label>
           <input v-model="form.admin_username" type="text" id="setup-admin_username" class="form-input" placeholder="admin" autocomplete="username" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="setup-admin_email">Email</label>
+          <label class="form-label" for="setup-admin_email">{{ t('common.email') }}</label>
           <input v-model="form.admin_email" type="email" id="setup-admin_email" class="form-input" placeholder="admin@example.com" autocomplete="email" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="setup-admin_password">Password</label>
-          <input v-model="form.admin_password" type="password" id="setup-admin_password" class="form-input" placeholder="Min 8 characters" autocomplete="new-password" />
+          <label class="form-label" for="setup-admin_password">{{ t('common.password') }}</label>
+          <input v-model="form.admin_password" type="password" id="setup-admin_password" class="form-input" :placeholder="t('setup.minEight')" autocomplete="new-password" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="setup-confirm_password">Confirm Password</label>
-          <input v-model="confirmPassword" type="password" id="setup-confirm_password" class="form-input" placeholder="Repeat password" autocomplete="new-password" />
+          <label class="form-label" for="setup-confirm_password">{{ t('common.confirmPassword') }}</label>
+          <input v-model="confirmPassword" type="password" id="setup-confirm_password" class="form-input" :placeholder="t('setup.repeatPassword')" autocomplete="new-password" />
         </div>
         <div class="form-group" v-if="tokenRequired">
-          <label class="form-label" for="setup-setup_token">Setup token</label>
-          <input v-model="form.setup_token" type="text" id="setup-setup_token" class="form-input" placeholder="From the server install output" autocomplete="off" />
-          <p class="form-hint">This install requires the one-time setup token the installer generated (in the server's .env / install output).</p>
+          <label class="form-label" for="setup-setup_token">{{ t('setup.setupToken') }}</label>
+          <input v-model="form.setup_token" type="text" id="setup-setup_token" class="form-input" :placeholder="t('setup.tokenPlaceholder')" autocomplete="off" />
+          <p class="form-hint">{{ t('setup.tokenHint') }}</p>
         </div>
         <div class="card-actions">
-          <button @click="validateStep2" class="btn btn--primary">Next</button>
+          <button @click="validateStep2" class="btn btn--primary">{{ t('common.next') }}</button>
         </div>
       </div>
 
       <!-- Step 2: Security -->
       <div v-if="step === 2" class="setup-card">
-        <h2 class="card-title">Security Settings</h2>
-        <p class="card-desc">Configure initial security preferences.</p>
+        <h2 class="card-title">{{ t('setup.securitySettings') }}</h2>
+        <p class="card-desc">{{ t('setup.securityDesc') }}</p>
         <div class="toggle-row">
           <div class="toggle-info">
-            <span class="toggle-label">Require Admin Approval</span>
-            <span class="toggle-desc">New users must be approved by an admin before accessing the platform.</span>
+            <span class="toggle-label">{{ t('setup.requireApproval') }}</span>
+            <span class="toggle-desc">{{ t('setup.approvalDesc') }}</span>
           </div>
           <button
             class="toggle-btn"
             :class="form.require_approval ? 'toggle-btn--on' : 'toggle-btn--off'"
             @click="form.require_approval = !form.require_approval"
           >
-            {{ form.require_approval ? 'ON' : 'OFF' }}
+            {{ form.require_approval ? t('common.on') : t('common.off') }}
           </button>
         </div>
         <div class="card-actions">
-          <button @click="step = 1" class="btn btn--secondary">Back</button>
-          <button @click="step = 3" class="btn btn--primary">Next</button>
+          <button @click="step = 1" class="btn btn--secondary">{{ t('common.back') }}</button>
+          <button @click="step = 3" class="btn btn--primary">{{ t('common.next') }}</button>
         </div>
       </div>
 
       <!-- Step 3: Modules -->
       <div v-if="step === 3" class="setup-card">
-        <h2 class="card-title">Optional Modules</h2>
-        <p v-if="availableModules.length" class="card-desc">Enable optional modules for your deployment. These can be changed later from Admin Settings.</p>
-        <p v-else class="card-desc">This edition ships no optional modules, so there is nothing to configure here.</p>
+        <h2 class="card-title">{{ t('setup.optionalModules') }}</h2>
+        <p v-if="availableModules.length" class="card-desc">{{ t('setup.modulesDesc') }}</p>
+        <p v-else class="card-desc">{{ t('setup.noModules') }}</p>
         <div
           v-for="(m, i) in availableModules"
           :key="m.id"
@@ -86,7 +86,7 @@
           :style="i < availableModules.length - 1 ? 'margin-bottom: 0.75rem;' : ''"
         >
           <div class="toggle-info">
-            <span class="toggle-label">{{ m.label }} Module</span>
+            <span class="toggle-label">{{ m.label }} {{ t('common.module') }}</span>
             <span class="toggle-desc">{{ m.description }}</span>
           </div>
           <button
@@ -94,41 +94,41 @@
             :class="form['module_' + m.id] ? 'toggle-btn--on' : 'toggle-btn--off'"
             @click="form['module_' + m.id] = !form['module_' + m.id]"
           >
-            {{ form['module_' + m.id] ? 'ON' : 'OFF' }}
+            {{ form['module_' + m.id] ? t('common.on') : t('common.off') }}
           </button>
         </div>
         <div class="card-actions">
-          <button @click="step = 2" class="btn btn--secondary">Back</button>
-          <button @click="step = 4" class="btn btn--primary">Next</button>
+          <button @click="step = 2" class="btn btn--secondary">{{ t('common.back') }}</button>
+          <button @click="step = 4" class="btn btn--primary">{{ t('common.next') }}</button>
         </div>
       </div>
 
       <!-- Step 4: Review -->
       <div v-if="step === 4" class="setup-card">
-        <h2 class="card-title">Review & Complete</h2>
-        <p class="card-desc">Confirm your setup configuration.</p>
+        <h2 class="card-title">{{ t('setup.reviewComplete') }}</h2>
+        <p class="card-desc">{{ t('setup.reviewDesc') }}</p>
         <div class="review-grid">
           <div class="review-item">
-            <span class="review-label">Admin Username</span>
+            <span class="review-label">{{ t('setup.adminUsername') }}</span>
             <span class="review-value">{{ form.admin_username }}</span>
           </div>
           <div class="review-item">
-            <span class="review-label">Admin Email</span>
+            <span class="review-label">{{ t('setup.adminEmail') }}</span>
             <span class="review-value">{{ form.admin_email }}</span>
           </div>
           <div class="review-item">
-            <span class="review-label">Require Approval</span>
-            <span class="review-value">{{ form.require_approval ? 'Yes' : 'No' }}</span>
+            <span class="review-label">{{ t('setup.requireApprovalShort') }}</span>
+            <span class="review-value">{{ form.require_approval ? t('common.yes') : t('common.no') }}</span>
           </div>
           <div v-for="m in availableModules" :key="m.id" class="review-item">
-            <span class="review-label">{{ m.label }} Module</span>
-            <span class="review-value">{{ form['module_' + m.id] ? 'Enabled' : 'Disabled' }}</span>
+            <span class="review-label">{{ m.label }} {{ t('common.module') }}</span>
+            <span class="review-value">{{ form['module_' + m.id] ? t('common.enabled') : t('common.disabled') }}</span>
           </div>
         </div>
         <div class="card-actions">
-          <button @click="step = 3" class="btn btn--secondary">Back</button>
+          <button @click="step = 3" class="btn btn--secondary">{{ t('common.back') }}</button>
           <button @click="completeSetup" class="btn btn--primary" :disabled="loading">
-            {{ loading ? 'Setting up...' : 'Complete Setup' }}
+            {{ loading ? t('setup.settingUp') : t('setup.completeSetup') }}
           </button>
         </div>
       </div>
@@ -140,14 +140,16 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
+import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
+const { t } = useI18n({ useScope: 'global' })
 
 const step = ref(1)
 const loading = ref(false)
 const errorMessage = ref('')
 const confirmPassword = ref('')
-const stepLabels = ['Account', 'Security', 'Modules', 'Review']
+const stepLabels = ['setup.account', 'setup.security', 'setup.modules', 'setup.review']
 const availableModules = ref([])
 const tokenRequired = ref(false)
 
@@ -190,7 +192,7 @@ onMounted(async () => {
 const validateStep2 = () => {
   errorMessage.value = ''
   if (!form.admin_username || form.admin_username.length < 3) {
-    errorMessage.value = 'Username must be at least 3 characters'
+    errorMessage.value = t('validation.usernameMin')
     return
   }
   // Mirror the backend's email rule (pydantic EmailStr) so a bad address is
@@ -201,33 +203,33 @@ const validateStep2 = () => {
   const emailShape = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
   const reservedTld = /\.(local|localhost|example|invalid|test)$/i
   if (!email || !emailShape.test(email)) {
-    errorMessage.value = 'Please enter a valid email address (name@domain.tld)'
+    errorMessage.value = t('validation.emailValid')
     return
   }
   if (reservedTld.test(email)) {
-    errorMessage.value = 'That email uses a reserved domain (.local, .example, .invalid, .test). Use a real, deliverable address.'
+    errorMessage.value = t('validation.emailReserved')
     return
   }
   // Password complexity validation
   const pw = form.admin_password || ''
   if (pw.length < 8) {
-    errorMessage.value = 'Password must be at least 8 characters'
+    errorMessage.value = t('validation.passwordLength')
     return
   }
   if (!/[A-Z]/.test(pw)) {
-    errorMessage.value = 'Password must contain at least one uppercase letter'
+    errorMessage.value = t('validation.passwordUpper')
     return
   }
   if (!/[a-z]/.test(pw)) {
-    errorMessage.value = 'Password must contain at least one lowercase letter'
+    errorMessage.value = t('validation.passwordLower')
     return
   }
   if (!/[0-9]/.test(pw)) {
-    errorMessage.value = 'Password must contain at least one number'
+    errorMessage.value = t('validation.passwordNumber')
     return
   }
   if (form.admin_password !== confirmPassword.value) {
-    errorMessage.value = 'Passwords do not match'
+    errorMessage.value = t('validation.passwordsMismatch')
     return
   }
   step.value = 3
@@ -236,12 +238,12 @@ const validateStep2 = () => {
 /** Extract readable error from API response (handles Pydantic 422 array details) */
 const parseSetupError = (error) => {
   const detail = error.response?.data?.detail
-  if (!detail) return 'Setup failed. Please try again.'
+  if (!detail) return t('setup.failed')
   if (typeof detail === 'string') return detail
   if (Array.isArray(detail)) {
     return detail.map(err => err.msg || JSON.stringify(err)).join('. ')
   }
-  return 'Setup failed. Please try again.'
+  return t('setup.failed')
 }
 
 const completeSetup = async () => {

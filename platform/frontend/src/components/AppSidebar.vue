@@ -2,7 +2,7 @@
   <aside class="sidebar" :class="{ 'sidebar--collapsed': collapsed }">
     <!-- Brand -->
     <div class="sidebar__brand">
-      <button @click="$emit('toggle')" class="collapse-btn" :title="collapsed ? 'Expand' : 'Collapse'">
+      <button @click="$emit('toggle')" class="collapse-btn" :title="collapsed ? t('nav.expand') : t('nav.collapse')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline v-if="collapsed" points="9 18 15 12 9 6"/>
           <polyline v-else points="15 18 9 12 15 6"/>
@@ -18,7 +18,7 @@
     <nav class="sidebar__nav">
       <!-- OPS CENTER -->
       <div class="nav-section">
-        <span v-show="!collapsed" class="nav-section__label">Ops Center</span>
+        <span v-show="!collapsed" class="nav-section__label">{{ t('nav.opsCenter') }}</span>
         <router-link to="/dashboard" class="nav-item" :class="{ 'nav-item--active': isActive('/dashboard') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <rect x="3" y="3" width="7" height="7"/>
@@ -26,110 +26,110 @@
             <rect x="14" y="14" width="7" height="7"/>
             <rect x="3" y="14" width="7" height="7"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Dashboard</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.dashboard') }}</span>
         </router-link>
         <router-link to="/vpn-setup" data-tour="nav-vpn" class="nav-item" :class="{ 'nav-item--active': isActive('/vpn-setup') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M12 2L3 7V12C3 16.97 7.02 21.45 12 22C16.98 21.45 21 16.97 21 12V7L12 2Z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">VPN Setup</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.vpnSetup') }}</span>
         </router-link>
       </div>
 
       <!-- ACADEMY -->
       <div class="nav-section">
-        <span v-show="!collapsed" class="nav-section__label">Academy</span>
+        <span v-show="!collapsed" class="nav-section__label">{{ t('nav.academy') }}</span>
         <router-link to="/courses" class="nav-item" :class="{ 'nav-item--active': isActive('/courses') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Courses</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.courses') }}</span>
         </router-link>
         <router-link to="/exercises" data-tour="nav-exercises" class="nav-item" :class="{ 'nav-item--active': isActive('/exercises') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
             <path d="M6.5 2H20V22H6.5A2.5 2.5 0 0 1 4 19.5V4.5A2.5 2.5 0 0 1 6.5 2Z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Exercises</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.exercises') }}</span>
         </router-link>
       </div>
 
 
       <!-- INSTRUCTOR (instructor + admin) -->
       <div v-if="showInstructor" class="nav-section">
-        <span v-show="!collapsed" class="nav-section__label">Instructor</span>
+        <span v-show="!collapsed" class="nav-section__label">{{ t('nav.instructor') }}</span>
         <router-link to="/instructor?tab=courses" class="nav-item" :class="{ 'nav-item--active': isInstructorTab('courses') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">My Courses</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.myCourses') }}</span>
         </router-link>
         <router-link to="/instructor?tab=labs" class="nav-item" :class="{ 'nav-item--active': isInstructorTab('labs') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Exercises</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.exercises') }}</span>
         </router-link>
       </div>
 
       <!-- ADMIN (admin only) -->
       <div v-if="showAdmin" class="nav-section">
-        <span v-show="!collapsed" class="nav-section__label">Admin</span>
+        <span v-show="!collapsed" class="nav-section__label">{{ t('nav.admin') }}</span>
         <router-link to="/admin?tab=users" class="nav-item" :class="{ 'nav-item--active': isAdminTab('users') || isAdminTab('pending') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M17 21V19C17 17.9 16.1 17 15 17H9C7.9 17 7 17.9 7 19V21"/>
             <circle cx="12" cy="11" r="4"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Users</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.users') }}</span>
         </router-link>
         <router-link to="/admin?tab=courses" class="nav-item" :class="{ 'nav-item--active': isAdminTab('courses') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Courses</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.courses') }}</span>
         </router-link>
         <router-link to="/admin?tab=exercises" class="nav-item" :class="{ 'nav-item--active': isAdminTab('exercises') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Exercises</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.exercises') }}</span>
         </router-link>
         <router-link to="/admin?tab=monitoring" class="nav-item" :class="{ 'nav-item--active': isAdminTab('monitoring') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Monitoring</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.monitoring') }}</span>
         </router-link>
         <router-link to="/admin?tab=system" class="nav-item" :class="{ 'nav-item--active': isAdminTab('system') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <rect x="2" y="3" width="20" height="14" rx="2"/>
             <path d="M8 21h8M12 17v4"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">System</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.system') }}</span>
         </router-link>
         <router-link to="/admin?tab=settings" class="nav-item" :class="{ 'nav-item--active': isAdminTab('settings') }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Settings</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.settings') }}</span>
         </router-link>
         <router-link to="/workbooks" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">Workbooks</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.workbooks') }}</span>
         </router-link>
         <a href="/wiki/reference/manual/" target="_blank" class="nav-item" @click="setWikiAuthCookie">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-item__icon">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
           </svg>
-          <span v-show="!collapsed" class="nav-item__label">User Manual</span>
+          <span v-show="!collapsed" class="nav-item__label">{{ t('nav.userManual') }}</span>
         </a>
       </div>
 
@@ -138,7 +138,7 @@
     <!-- User Section -->
     <div class="sidebar__footer">
       <div v-if="showInstructor" class="privacy-row" :class="{ 'privacy-row--collapsed': collapsed }">
-        <button @click="togglePrivacy" class="privacy-btn" :title="privacyMode ? 'Show names (Privacy OFF)' : 'Mask names (Privacy ON)'">
+        <button @click="togglePrivacy" class="privacy-btn" :title="privacyMode ? t('nav.showNames') : t('nav.maskNames')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="privacy-btn__icon">
             <template v-if="privacyMode">
               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
@@ -150,23 +150,23 @@
               <circle cx="12" cy="12" r="3"/>
             </template>
           </svg>
-          <span v-show="!collapsed" class="privacy-btn__label">Privacy Mode</span>
+          <span v-show="!collapsed" class="privacy-btn__label">{{ t('nav.privacyMode') }}</span>
           <span v-show="!collapsed" class="privacy-btn__track" :class="{ 'privacy-btn__track--on': privacyMode }">
             <span class="privacy-btn__thumb"></span>
           </span>
         </button>
       </div>
-      <button v-show="!collapsed && startTour" @click="replayTour" class="tour-btn" title="Replay the orientation tour">
+      <button v-show="!collapsed && startTour" @click="replayTour" class="tour-btn" :title="t('nav.replayTour')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tour-btn__icon">
           <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
-        <span class="tour-btn__label">Take the tour</span>
+        <span class="tour-btn__label">{{ t('nav.takeTour') }}</span>
       </button>
       <router-link to="/profile" class="nav-item nav-item--user" :class="{ 'nav-item--active': isActive('/profile') }">
         <div class="user-avatar">{{ userInitial }}</div>
         <span v-show="!collapsed" class="nav-item__label">{{ formattedUsername }}</span>
       </router-link>
-      <button v-show="!collapsed" @click="$emit('logout')" class="logout-btn">Logout</button>
+      <button v-show="!collapsed" @click="$emit('logout')" class="logout-btn">{{ t('nav.logout') }}</button>
     </div>
   </aside>
 </template>
@@ -177,6 +177,7 @@ import { useRoute } from 'vue-router'
 import { usePrivacy } from '../composables/usePrivacy'
 import { useModules } from '../composables/useModules'
 import { setWikiAuthCookie } from '../utils/wikiAuth'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
   collapsed: Boolean,
@@ -190,6 +191,7 @@ const props = defineProps({
 defineEmits(['toggle', 'logout'])
 
 const route = useRoute()
+const { t } = useI18n({ useScope: 'global' })
 const { privacyMode, togglePrivacy } = usePrivacy()
 const startTour = inject('startTour', null)
 const replayTour = () => { if (startTour) startTour() }
@@ -224,7 +226,7 @@ const isInstructorTab = (tab) => {
 }
 
 const formattedUsername = computed(() => {
-  if (!props.username) return 'User'
+  if (!props.username) return t('common.user')
   return props.username.charAt(0).toUpperCase() + props.username.slice(1).toLowerCase()
 })
 

@@ -9,11 +9,11 @@
             <img src="/ocr-logo-dark.png" alt="OpenCyberRange" class="brand-icon" />
             <div class="brand-text">
               <h1 class="brand-title">OpenCyberRange</h1>
-              <p class="brand-subtitle">Create Account</p>
+              <p class="brand-subtitle">{{ t('auth.createAccount') }}</p>
             </div>
           </div>
 
-          <p class="form-subtext">Join the cybersecurity training platform</p>
+          <p class="form-subtext">{{ t('auth.registerSubtitle') }}</p>
 
           <!-- Error Message -->
           <div v-if="errorMessage" class="error-message">
@@ -27,33 +27,33 @@
 
           <form @submit.prevent="handleRegister" class="register-form">
             <div class="form-group">
-              <label for="username" class="form-label">Username</label>
+              <label for="username" class="form-label">{{ t('common.username') }}</label>
               <input
                 id="username"
                 v-model="form.username"
                 type="text"
                 class="form-input"
                 :class="{ 'form-input--error': errors.username }"
-                placeholder="Enter your username"
+                :placeholder="t('auth.enterUsername')"
                 required
                 autocomplete="username"
                 @blur="validateUsername"
               />
               <p v-if="errors.username" class="error-text">{{ errors.username }}</p>
               <p v-else-if="form.username && !errors.username" class="help-text">
-                Must start with a letter and contain only letters, numbers, underscores, and hyphens (3-50 characters)
+                {{ t('auth.usernameHint') }}
               </p>
             </div>
 
             <div class="form-group">
-              <label for="email" class="form-label">Email</label>
+              <label for="email" class="form-label">{{ t('common.email') }}</label>
               <input
                 id="email"
                 v-model="form.email"
                 type="email"
                 class="form-input"
                 :class="{ 'form-input--error': errors.email }"
-                placeholder="Enter your email"
+                :placeholder="t('auth.enterEmail')"
                 required
                 autocomplete="email"
                 @blur="validateEmail"
@@ -62,7 +62,7 @@
             </div>
 
             <div class="form-group">
-              <label for="password" class="form-label">Password</label>
+              <label for="password" class="form-label">{{ t('common.password') }}</label>
               <div class="input-wrapper">
                 <input
                   id="password"
@@ -70,7 +70,7 @@
                   :type="showPassword ? 'text' : 'password'"
                   class="form-input"
                   :class="{ 'form-input--error': errors.password }"
-                  placeholder="Enter your password"
+                  :placeholder="t('auth.enterPassword')"
                   required
                   autocomplete="new-password"
                   @blur="validatePassword"
@@ -92,12 +92,12 @@
               </div>
               <p v-if="errors.password" class="error-text">{{ errors.password }}</p>
               <p v-else-if="form.password && !errors.password" class="help-text">
-                Must be at least 8 characters and contain uppercase, lowercase, and a number
+                {{ t('auth.passwordHint') }}
               </p>
             </div>
 
             <div class="form-group">
-              <label for="confirmPassword" class="form-label">Confirm Password</label>
+              <label for="confirmPassword" class="form-label">{{ t('common.confirmPassword') }}</label>
               <div class="input-wrapper">
                 <input
                   id="confirmPassword"
@@ -105,7 +105,7 @@
                   :type="showConfirmPassword ? 'text' : 'password'"
                   class="form-input"
                   :class="{ 'form-input--error': errors.confirmPassword }"
-                  placeholder="Confirm your password"
+                  :placeholder="t('auth.confirmYourPassword')"
                   required
                   autocomplete="new-password"
                   @blur="validateConfirmPassword"
@@ -129,20 +129,20 @@
             </div>
 
             <div v-if="inviteRequired" class="form-group">
-              <label for="inviteCode" class="form-label">Invite Code</label>
+              <label for="inviteCode" class="form-label">{{ t('auth.inviteCode') }}</label>
               <input
                 id="inviteCode"
                 v-model="form.inviteCode"
                 type="text"
                 class="form-input"
                 :class="{ 'form-input--error': errors.inviteCode }"
-                placeholder="Enter the code you were given"
+                :placeholder="t('auth.invitePlaceholder')"
                 autocomplete="one-time-code"
                 @blur="validateInviteCode"
               />
               <p v-if="errors.inviteCode" class="error-text">{{ errors.inviteCode }}</p>
               <p v-else class="help-text">
-                Registration on this site is limited to people who were given a code. Your instructor issues it.
+                {{ t('auth.inviteHint') }}
               </p>
             </div>
 
@@ -151,15 +151,15 @@
               class="register-button"
               :disabled="loading"
             >
-              <span v-if="!loading">Create Account</span>
-              <span v-else>Creating Account...</span>
+              <span v-if="!loading">{{ t('auth.createAccount') }}</span>
+              <span v-else>{{ t('auth.creatingAccount') }}</span>
             </button>
           </form>
 
           <div class="login-section">
             <p class="login-text">
-              Already have an account?
-              <router-link to="/login" class="login-link">Sign in here</router-link>
+              {{ t('auth.hasAccount') }}
+              <router-link to="/login" class="login-link">{{ t('auth.signInHere') }}</router-link>
             </p>
           </div>
         </div>
@@ -182,19 +182,19 @@
                 <span class="terminal__cmd">ocr init --user new</span>
               </div>
               <div class="terminal__line terminal__line--output">
-                Initializing training environment...
+                {{ t('auth.registerInit') }}
               </div>
               <div class="terminal__line terminal__line--success">
-                VPN profile generated
+                {{ t('auth.vpnGenerated') }}
               </div>
               <div class="terminal__line terminal__line--success">
-                Lab networks configured
+                {{ t('auth.networksConfigured') }}
               </div>
               <div class="terminal__line terminal__line--success">
-                Practice targets deployed
+                {{ t('auth.targetsDeployed') }}
               </div>
               <div class="terminal__line terminal__line--output terminal__line--highlight">
-                Ready. 4 learning paths available.
+                {{ t('auth.pathsReady') }}
               </div>
               <div class="terminal__line">
                 <span class="terminal__prompt">$</span>
@@ -204,9 +204,9 @@
           </div>
 
           <div class="hero-text">
-            <h2 class="hero-title">Start Your Journey</h2>
+            <h2 class="hero-title">{{ t('auth.registerHero') }}</h2>
             <p class="hero-subtitle">
-              Network security, pen testing, web exploitation, and more.
+              {{ t('auth.registerHeroSubtitle') }}
             </p>
           </div>
         </div>
@@ -219,8 +219,10 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios' // Use plain axios for registration (no token needed)
+import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
+const { t } = useI18n({ useScope: 'global' })
 
 const form = reactive({
   username: '',
@@ -258,15 +260,15 @@ const validateUsername = () => {
   if (!form.username) return
 
   if (form.username.length < 3 || form.username.length > 50) {
-    errors.username = 'Username must be between 3 and 50 characters'
+    errors.username = t('validation.usernameLength')
     return
   }
   if (/\s/.test(form.username)) {
-    errors.username = 'Username cannot contain spaces'
+    errors.username = t('validation.usernameSpaces')
     return
   }
   if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(form.username)) {
-    errors.username = 'Username must start with a letter and contain only letters, numbers, underscores, and hyphens'
+    errors.username = t('validation.usernameFormat')
   }
 }
 
@@ -276,7 +278,7 @@ const validateEmail = () => {
 
   const emailRegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/
   if (!emailRegex.test(form.email)) {
-    errors.email = 'Invalid email format'
+    errors.email = t('validation.emailFormat')
   }
 }
 
@@ -285,19 +287,19 @@ const validatePassword = () => {
   if (!form.password) return
 
   if (form.password.length < 8) {
-    errors.password = 'Password must be at least 8 characters'
+    errors.password = t('validation.passwordLength')
     return
   }
   if (!/[A-Z]/.test(form.password)) {
-    errors.password = 'Password must contain at least one uppercase letter'
+    errors.password = t('validation.passwordUpper')
     return
   }
   if (!/[a-z]/.test(form.password)) {
-    errors.password = 'Password must contain at least one lowercase letter'
+    errors.password = t('validation.passwordLower')
     return
   }
   if (!/[0-9]/.test(form.password)) {
-    errors.password = 'Password must contain at least one number'
+    errors.password = t('validation.passwordNumber')
   }
 }
 
@@ -306,7 +308,7 @@ const validateConfirmPassword = () => {
   if (!form.confirmPassword) return
 
   if (form.password !== form.confirmPassword) {
-    errors.confirmPassword = 'Passwords do not match'
+    errors.confirmPassword = t('validation.passwordsMismatch')
   }
 }
 
@@ -319,7 +321,7 @@ const validateInviteCode = () => {
   const code = form.inviteCode.trim()
   if (!code) return
   if (code.length < 4 || code.length > 64) {
-    errors.inviteCode = 'Invite code must be between 4 and 64 characters'
+    errors.inviteCode = t('validation.inviteLength')
   }
 }
 
@@ -335,12 +337,12 @@ const handleRegister = async () => {
   validateInviteCode()
 
   if (errors.username || errors.email || errors.password || errors.confirmPassword || errors.inviteCode) {
-    errorMessage.value = 'Please fix the highlighted fields before creating your account.'
+    errorMessage.value = t('auth.fixFields')
     return
   }
 
   if (form.password !== form.confirmPassword) {
-    errors.confirmPassword = 'Passwords do not match'
+    errors.confirmPassword = t('validation.passwordsMismatch')
     return
   }
 
@@ -359,7 +361,7 @@ const handleRegister = async () => {
 
     await axios.post('/api/auth/register', payload)
 
-    successMessage.value = 'Account created successfully! Your account is pending administrator approval. You will be able to log in once approved.'
+    successMessage.value = t('auth.accountPending')
 
     // Clear form
     form.username = ''
@@ -376,7 +378,7 @@ const handleRegister = async () => {
     const detail = error.response?.data?.detail
     if (typeof detail === 'string' && /invite code is required/i.test(detail)) {
       inviteRequired.value = true
-      errorMessage.value = 'Registration here needs an invite code. Enter the code you were given and submit again.'
+      errorMessage.value = t('auth.inviteRequired')
       return
     }
     if (Array.isArray(detail)) {
@@ -384,7 +386,7 @@ const handleRegister = async () => {
     } else if (detail) {
       errorMessage.value = detail
     } else {
-      errorMessage.value = 'Registration failed. Please check your information and try again.'
+      errorMessage.value = t('auth.registerFailed')
     }
   } finally {
     loading.value = false

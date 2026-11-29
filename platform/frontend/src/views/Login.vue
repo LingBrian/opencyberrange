@@ -9,11 +9,11 @@
             <img src="/ocr-logo-dark.png" alt="OpenCyberRange" class="brand-icon" />
             <div class="brand-text">
               <h1 class="brand-title">OpenCyberRange</h1>
-              <p class="brand-subtitle">Welcome back</p>
+              <p class="brand-subtitle">{{ t('auth.welcomeBack') }}</p>
             </div>
           </div>
 
-          <p class="form-subtext">Sign in to continue your training</p>
+          <p class="form-subtext">{{ t('auth.signInSubtitle') }}</p>
 
           <!-- Error Message -->
           <div v-if="errorMessage" class="error-message">
@@ -22,28 +22,28 @@
 
           <form @submit.prevent="handleLogin" class="login-form">
             <div class="form-group">
-              <label for="username" class="form-label">Username</label>
+              <label for="username" class="form-label">{{ t('common.username') }}</label>
               <input
                 id="username"
                 v-model="username"
                 type="text"
                 class="form-input"
                 :class="{ 'form-input--error': errorMessage }"
-                placeholder="Enter your username"
+                :placeholder="t('auth.enterUsername')"
                 required
                 autocomplete="username"
               />
             </div>
 
             <div class="form-group">
-              <label for="password" class="form-label">Password</label>
+              <label for="password" class="form-label">{{ t('common.password') }}</label>
               <input
                 id="password"
                 v-model="password"
                 type="password"
                 class="form-input"
                 :class="{ 'form-input--error': errorMessage }"
-                placeholder="Enter your password"
+                :placeholder="t('auth.enterPassword')"
                 required
                 autocomplete="current-password"
               />
@@ -54,15 +54,15 @@
               class="login-button"
               :disabled="loading"
             >
-              <span v-if="!loading">Sign In</span>
-              <span v-else>Signing In...</span>
+              <span v-if="!loading">{{ t('auth.signIn') }}</span>
+              <span v-else>{{ t('auth.signingIn') }}</span>
             </button>
           </form>
 
           <div class="register-section">
             <p class="register-text">
-              Don't have an account?
-              <router-link to="/register" class="register-link">Register here</router-link>
+              {{ t('auth.noAccount') }}
+              <router-link to="/register" class="register-link">{{ t('auth.registerHere') }}</router-link>
             </p>
           </div>
         </div>
@@ -85,10 +85,10 @@
                 <span class="terminal__cmd">nmap -sV 10.10.14.0/24</span>
               </div>
               <div class="terminal__line terminal__line--output">
-                Starting Nmap scan...
+                {{ t('auth.scanStarting') }}
               </div>
               <div class="terminal__line terminal__line--output">
-                Discovered 3 hosts on network
+                {{ t('auth.hostsFound') }}
               </div>
               <div class="terminal__line terminal__line--output terminal__line--highlight">
                 PORT &nbsp;&nbsp;STATE &nbsp;SERVICE
@@ -107,7 +107,7 @@
                 <span class="terminal__cmd">ssh admin@10.10.14.12</span>
               </div>
               <div class="terminal__line terminal__line--success">
-                Connection established.
+                {{ t('auth.connected') }}
               </div>
               <div class="terminal__line">
                 <span class="terminal__prompt">$</span>
@@ -117,9 +117,9 @@
           </div>
 
           <div class="hero-text">
-            <h2 class="hero-title">Hands-on Cybersecurity Training</h2>
+            <h2 class="hero-title">{{ t('auth.loginHero') }}</h2>
             <p class="hero-subtitle">
-              Real labs. Real tools. Real skills.
+              {{ t('auth.loginHeroSubtitle') }}
             </p>
           </div>
         </div>
@@ -133,8 +133,10 @@ import { ref, nextTick, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios' // Use plain axios for login (no token needed)
 import { setWikiAuthCookie } from '../utils/wikiAuth'
+import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
+const { t } = useI18n({ useScope: 'global' })
 
 const username = ref('')
 const password = ref('')
@@ -188,7 +190,7 @@ const handleLogin = async () => {
     if (error.response?.data?.detail) {
       errorMessage.value = error.response.data.detail
     } else {
-      errorMessage.value = 'Login failed. Please check your credentials and try again.'
+      errorMessage.value = t('auth.loginFailed')
     }
   } finally {
     loading.value = false

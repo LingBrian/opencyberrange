@@ -3,8 +3,8 @@
     <div class="dashboard-header">
       <img src="/ocr-logo-dark.png" alt="OpenCyberRange" class="dashboard-logo" />
       <div class="dashboard-header__text">
-        <h1 class="page-title">Welcome, {{ username }}</h1>
-        <p class="page-subtitle">Your training dashboard</p>
+        <h1 class="page-title">{{ t('dashboard.welcome', { name: username }) }}</h1>
+        <p class="page-subtitle">{{ t('dashboard.subtitle') }}</p>
       </div>
     </div>
 
@@ -16,13 +16,13 @@
             <circle cx="12" cy="12" r="10"/>
             <polygon points="10 8 16 12 10 16 10 8"/>
           </svg>
-          <h2 class="card__title">Next Objective</h2>
+          <h2 class="card__title">{{ t('dashboard.nextObjective') }}</h2>
         </div>
         <div v-if="data.next_objective" class="objective-info">
           <span class="objective-track">{{ data.next_objective.track_name }} - {{ data.next_objective.level_name }}</span>
           <h3 class="objective-name">{{ data.next_objective.lab_name }}</h3>
           <router-link :to="resumeLink" class="btn btn--primary">
-            Resume Training
+            {{ t('dashboard.resume') }}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
               <line x1="5" y1="12" x2="19" y2="12"/>
               <polyline points="12 5 19 12 12 19"/>
@@ -31,7 +31,7 @@
         </div>
         <div v-else class="objective-complete">
           <span class="complete-bar"></span>
-          <p>All labs completed!</p>
+          <p>{{ t('dashboard.allCompleted') }}</p>
         </div>
       </div>
 
@@ -43,7 +43,7 @@
             <line x1="18" y1="20" x2="18" y2="4"/>
             <line x1="6" y1="20" x2="6" y2="16"/>
           </svg>
-          <h2 class="card__title">My Progress</h2>
+          <h2 class="card__title">{{ t('dashboard.progress') }}</h2>
         </div>
         <div class="progress-info">
           <div class="progress-bar-wrapper">
@@ -52,7 +52,7 @@
             </div>
             <span class="progress-percent">{{ data.progress_percent }}%</span>
           </div>
-          <span class="progress-count">{{ data.completed_labs }} / {{ data.total_labs }} labs completed</span>
+          <span class="progress-count">{{ t('dashboard.labsCompleted', { done: data.completed_labs, total: data.total_labs }) }}</span>
         </div>
       </div>
 
@@ -62,16 +62,16 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card__icon card__icon--cyan">
             <path d="M12 2L3 7V12C3 16.97 7.02 21.45 12 22C16.98 21.45 21 16.97 21 12V7L12 2Z"/>
           </svg>
-          <h2 class="card__title">VPN Status</h2>
+          <h2 class="card__title">{{ t('dashboard.vpnStatus') }}</h2>
         </div>
         <div class="vpn-info">
           <div class="vpn-row">
             <span class="vpn-dot" :class="data.vpn_status?.vpn_registered ? 'vpn-dot--on' : 'vpn-dot--off'"></span>
-            <span class="vpn-text">{{ data.vpn_status?.vpn_registered ? 'Registered' : 'Not Configured' }}</span>
+            <span class="vpn-text">{{ data.vpn_status?.vpn_registered ? t('dashboard.registered') : t('dashboard.notConfigured') }}</span>
           </div>
           <span v-if="data.vpn_status?.client_ip" class="vpn-ip">{{ data.vpn_status.client_ip }}</span>
           <router-link to="/vpn-setup" class="btn btn--outline btn--sm">
-            {{ data.vpn_status?.has_config ? 'Download Config' : 'Setup VPN' }}
+            {{ data.vpn_status?.has_config ? t('dashboard.downloadConfig') : t('dashboard.setupVpn') }}
           </router-link>
         </div>
       </div>
@@ -82,11 +82,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card__icon card__icon--amber">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
           </svg>
-          <h2 class="card__title">Your Rank</h2>
+          <h2 class="card__title">{{ t('dashboard.rank') }}</h2>
         </div>
         <div class="rank-info">
           <span class="rank-number">#{{ data.scoreboard_rank }}</span>
-          <span class="rank-course" v-if="data.course_name">in {{ data.course_name }}</span>
+          <span class="rank-course" v-if="data.course_name">{{ t('dashboard.inCourse', { course: data.course_name }) }}</span>
         </div>
       </div>
     </div>
@@ -96,6 +96,9 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import axios from '../api/axios'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n({ useScope: 'global' })
 
 const data = ref({
   next_objective: null,
@@ -110,10 +113,10 @@ const data = ref({
 const username = computed(() => {
   try {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
-    if (!user.username) return 'Student'
+    if (!user.username) return t('dashboard.student')
     return user.username.charAt(0).toUpperCase() + user.username.slice(1).toLowerCase()
   } catch {
-    return 'Student'
+    return t('dashboard.student')
   }
 })
 

@@ -1,14 +1,14 @@
 <template>
   <div class="wb-page">
     <header class="wb-head">
-      <h1 class="wb-title">Workbooks</h1>
-      <p class="wb-sub">Step-by-step guides for every track on this range. Open one to read the full walkthrough, or reach an individual exercise's workbook from its page.</p>
+      <h1 class="wb-title">{{ t('nav.workbooks') }}</h1>
+      <p class="wb-sub">{{ t('workbooks.subtitle') }}</p>
     </header>
 
-    <div v-if="loading" class="wb-state">Loading workbooks...</div>
+    <div v-if="loading" class="wb-state">{{ t('workbooks.loading') }}</div>
 
     <div v-else-if="!workbooks.length" class="wb-state">
-      No workbooks are available yet.
+      {{ t('workbooks.empty') }}
     </div>
 
     <div v-else ref="gridRef" class="wb-grid">
@@ -25,16 +25,16 @@
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
           </svg>
           <div class="wb-card__top-right">
-            <span class="wb-card__badge" :class="'wb-card__badge--' + wb.type">{{ wb.type === 'course' ? 'Course' : 'Range' }}</span>
-            <span v-if="canReorder" class="wb-card__drag" title="Drag to reorder" @click.stop>
+            <span class="wb-card__badge" :class="'wb-card__badge--' + wb.type">{{ wb.type === 'course' ? t('workbooks.course') : t('workbooks.range') }}</span>
+            <span v-if="canReorder" class="wb-card__drag" :title="t('exercises.drag')" @click.stop>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/></svg>
             </span>
           </div>
         </div>
         <div class="wb-card__name">{{ wb.name }}</div>
-        <div class="wb-card__meta">{{ wb.exercises }} {{ wb.exercises === 1 ? 'exercise' : 'exercises' }}</div>
+        <div class="wb-card__meta">{{ t('workbooks.count', { count: wb.exercises }) }}</div>
         <div class="wb-card__open">
-          Open workbook
+          {{ t('workbooks.open') }}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="wb-card__arrow">
             <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
           </svg>
@@ -49,6 +49,9 @@ import { ref, onMounted, nextTick, onUnmounted } from 'vue'
 import api from '../api/axios'
 import Sortable from 'sortablejs'
 import { setWikiAuthCookie } from '../utils/wikiAuth'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n({ useScope: 'global' })
 
 const workbooks = ref([])
 const loading = ref(true)

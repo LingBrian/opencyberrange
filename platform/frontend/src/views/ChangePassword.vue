@@ -3,19 +3,19 @@
     <div class="change-password-container">
       <div class="header">
         <h1 class="title">OpenCyberRange</h1>
-        <p class="subtitle">Change Your Password</p>
-        <p class="message">Your password must be changed before you can continue.</p>
+        <p class="subtitle">{{ t('passwordChange.title') }}</p>
+        <p class="message">{{ t('passwordChange.required') }}</p>
       </div>
 
       <form @submit.prevent="changePassword" class="form">
         <div class="form-group">
-          <label for="currentPassword">Current Password</label>
+          <label for="currentPassword">{{ t('passwordChange.current') }}</label>
           <div class="input-wrapper">
             <input
               id="currentPassword"
               v-model="form.currentPassword"
               :type="showCurrentPassword ? 'text' : 'password'"
-              placeholder="Enter current password"
+              :placeholder="t('passwordChange.currentPlaceholder')"
               class="form-input"
               required
             />
@@ -37,13 +37,13 @@
         </div>
 
         <div class="form-group">
-          <label for="newPassword">New Password</label>
+          <label for="newPassword">{{ t('passwordChange.new') }}</label>
           <div class="input-wrapper">
             <input
               id="newPassword"
               v-model="form.newPassword"
               :type="showNewPassword ? 'text' : 'password'"
-              placeholder="Enter new password"
+              :placeholder="t('passwordChange.newPlaceholder')"
               class="form-input"
               :class="{ 'error': errors.newPassword }"
               required
@@ -66,18 +66,18 @@
           </div>
           <p v-if="errors.newPassword" class="error-message">{{ errors.newPassword }}</p>
           <p v-else-if="form.newPassword && !errors.newPassword" class="help-text">
-            Password must be at least 8 characters and contain uppercase, lowercase, and a number.
+            {{ t('passwordChange.hint') }}
           </p>
         </div>
 
         <div class="form-group">
-          <label for="confirmPassword">Confirm New Password</label>
+          <label for="confirmPassword">{{ t('passwordChange.confirmNew') }}</label>
           <div class="input-wrapper">
             <input
               id="confirmPassword"
               v-model="form.confirmPassword"
               :type="showConfirmPassword ? 'text' : 'password'"
-              placeholder="Confirm new password"
+              :placeholder="t('passwordChange.confirmPlaceholder')"
               class="form-input"
               :class="{ 'error': errors.confirmPassword }"
               required
@@ -105,8 +105,8 @@
         <p v-if="successMessage" class="success-message">{{ successMessage }}</p>
 
         <button type="submit" :disabled="loading" class="btn btn--primary">
-          <span v-if="loading">Changing Password...</span>
-          <span v-else>Change Password</span>
+          <span v-if="loading">{{ t('passwordChange.changing') }}</span>
+          <span v-else>{{ t('passwordChange.submit') }}</span>
         </button>
       </form>
     </div>
@@ -117,8 +117,10 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/axios'
+import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
+const { t } = useI18n({ useScope: 'global' })
 
 const form = reactive({
   currentPassword: '',
@@ -143,19 +145,19 @@ const validateNewPassword = () => {
   if (!form.newPassword) return
   
   if (form.newPassword.length < 8) {
-    errors.newPassword = 'Password must be at least 8 characters'
+    errors.newPassword = t('validation.passwordLength')
     return
   }
   if (!/[A-Z]/.test(form.newPassword)) {
-    errors.newPassword = 'Password must contain at least one uppercase letter'
+    errors.newPassword = t('validation.passwordUpper')
     return
   }
   if (!/[a-z]/.test(form.newPassword)) {
-    errors.newPassword = 'Password must contain at least one lowercase letter'
+    errors.newPassword = t('validation.passwordLower')
     return
   }
   if (!/[0-9]/.test(form.newPassword)) {
-    errors.newPassword = 'Password must contain at least one number'
+    errors.newPassword = t('validation.passwordNumber')
     return
   }
 }
@@ -165,7 +167,7 @@ const validateConfirmPassword = () => {
   if (!form.confirmPassword) return
   
   if (form.newPassword !== form.confirmPassword) {
-    errors.confirmPassword = 'Passwords do not match'
+    errors.confirmPassword = t('validation.passwordsMismatch')
   }
 }
 
@@ -182,7 +184,7 @@ const changePassword = async () => {
   }
   
   if (form.newPassword !== form.confirmPassword) {
-    errorMessage.value = 'Passwords do not match'
+    errorMessage.value = t('validation.passwordsMismatch')
     return
   }
   
@@ -195,7 +197,7 @@ const changePassword = async () => {
       confirm_password: form.confirmPassword
     })
     
-    successMessage.value = 'Password changed successfully! Redirecting...'
+    successMessage.value = t('passwordChange.success')
     
     // Update localStorage user object to clear must_change_password flag
     const user = JSON.parse(localStorage.getItem('user') || '{}')
@@ -218,7 +220,7 @@ const changePassword = async () => {
     } else if (detail) {
       errorMessage.value = detail
     } else {
-      errorMessage.value = 'Failed to change password. Please try again.'
+      errorMessage.value = t('passwordChange.failed')
     }
   } finally {
     loading.value = false

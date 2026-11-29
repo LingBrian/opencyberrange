@@ -5,23 +5,23 @@
 
     <!-- Hub Header -->
     <div class="hub-header">
-      <h1 class="page-title">Exercises</h1>
-      <p class="page-subtitle">Master cybersecurity through structured, hands-on exercises</p>
+      <h1 class="page-title">{{ t('nav.exercises') }}</h1>
+      <p class="page-subtitle">{{ t('exercises.subtitle') }}</p>
     </div>
 
     <!-- Overall Progress Summary -->
     <div v-if="tracks.length > 0" class="progress-summary">
       <div class="progress-summary__stat">
         <span class="progress-summary__value">{{ totalCompleted }}</span>
-        <span class="progress-summary__label">Completed</span>
+        <span class="progress-summary__label">{{ t('exercises.completed') }}</span>
       </div>
       <div class="progress-summary__stat">
         <span class="progress-summary__value">{{ totalLabs }}</span>
-        <span class="progress-summary__label">Total Exercises</span>
+        <span class="progress-summary__label">{{ t('exercises.total') }}</span>
       </div>
       <div class="progress-summary__stat">
         <span class="progress-summary__value">{{ overallPercent }}%</span>
-        <span class="progress-summary__label">Overall Progress</span>
+        <span class="progress-summary__label">{{ t('exercises.overall') }}</span>
       </div>
     </div>
 
@@ -35,7 +35,7 @@
         :data-id="track.id"
       >
         <!-- Drag handle (admin/instructor only) -->
-        <div v-if="canReorder" class="track-card__drag-handle drag-handle" title="Drag to reorder">
+        <div v-if="canReorder" class="track-card__drag-handle drag-handle" :title="t('exercises.drag')">
           <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3" r="1.25"/><circle cx="11" cy="3" r="1.25"/><circle cx="5" cy="8" r="1.25"/><circle cx="11" cy="8" r="1.25"/><circle cx="5" cy="13" r="1.25"/><circle cx="11" cy="13" r="1.25"/></svg>
         </div>
         <router-link
@@ -51,12 +51,12 @@
             <p class="track-card__description">{{ track.description }}</p>
             <div class="track-card__stats-row">
               <span class="track-card__stat">
-                {{ track.completed_labs }}/{{ track.total_labs }} exercises
+                {{ t('exercises.count', { count: `${track.completed_labs}/${track.total_labs}` }) }}
               </span>
               <span v-if="track.current_level" class="track-card__level">
-                Level {{ track.current_level }}
+                {{ t('exercises.level', { number: track.current_level }) }}
               </span>
-              <span v-if="track.is_complete" class="track-card__complete-badge">Complete</span>
+              <span v-if="track.is_complete" class="track-card__complete-badge">{{ t('exercises.complete') }}</span>
             </div>
             <div class="track-card__progress">
               <div
@@ -74,7 +74,7 @@
 
     <!-- Empty State -->
     <div v-if="!loading && tracks.length === 0" class="empty-state">
-      <p>No learning paths available yet. Check back soon.</p>
+      <p>{{ t('exercises.empty') }}</p>
     </div>
 
     <!-- Loading -->
@@ -94,8 +94,10 @@ import Sortable from 'sortablejs'
 import { getTrackIcon } from '../components/icons/trackIcons.js'
 import ChevronRightIcon from '../components/icons/ChevronIcon.vue'
 import PrebuildBanner from '../components/PrebuildBanner.vue'
+import { useI18n } from 'vue-i18n'
 
 const route = useRoute()
+const { t } = useI18n({ useScope: 'global' })
 const router = useRouter()
 
 const tracks = ref([])

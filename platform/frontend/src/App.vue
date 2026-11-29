@@ -4,7 +4,11 @@
     <ImpersonationBanner />
 
     <!-- Theme Toggle (global) -->
-    <button @click="toggleTheme" class="theme-toggle" :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+    <select class="language-select" :value="locale" :aria-label="t('common.language')" @change="setLocale($event.target.value)">
+      <option value="zh-CN">简体中文</option>
+      <option value="en-US">English</option>
+    </select>
+    <button @click="toggleTheme" class="theme-toggle" :title="isDark ? t('nav.lightMode') : t('nav.darkMode')">
       <svg v-if="isDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
       </svg>
@@ -45,8 +49,11 @@ import { useTheme } from './composables/useTheme'
 import { useModules } from './composables/useModules'
 import { setWikiAuthCookie } from './utils/wikiAuth'
 import { useImpersonation } from './composables/useImpersonation'
+import { useI18n } from 'vue-i18n'
+import { setLocale } from './i18n'
 
 const router = useRouter()
+const { t, locale } = useI18n({ useScope: 'global' })
 const { isDark, toggleTheme } = useTheme()
 const { fetchModules, isModuleEnabled, resetModules } = useModules()
 const { isImpersonating } = useImpersonation()
@@ -126,14 +133,14 @@ const currentUserId = computed(() => {
   try { const u = JSON.parse(authState.value.user || '{}'); return u.id ?? null } catch { return null }
 })
 const tourKey = computed(() => 'ocr_orientation_seen_v1_' + (currentUserId.value ?? 'anon'))
-const tourSteps = [
-  { title: 'Welcome to the range', body: 'Here is a quick tour to get you from zero to your first running lab. It takes under a minute.', placement: 'center' },
-  { title: '1. Connect over the VPN', body: 'Most labs run on an isolated network you reach over a VPN. Open VPN Setup to download your config and connect. You only do this once.', selector: '[data-tour="nav-vpn"]' },
-  { title: '2. Or skip the VPN with RangeBox', body: 'No local setup? When you start a lab you can launch it with RangeBox instead, a full Kali attack box right in your browser, with nothing to install.', placement: 'center' },
-  { title: '3. Find your exercises', body: 'Your labs live under Exercises, grouped into tracks by skill. Courses holds any work an instructor has assigned you.', selector: '[data-tour="nav-exercises"]' },
-  { title: '4. Start your first lab', body: 'Open a track, pick an exercise, and click Launch or Start Exercise. Choose the VPN or a RangeBox when it starts, and your step-by-step workbook opens right alongside.', route: '/exercises', selector: '.track-grid .track-card' },
-  { title: 'You are set', body: 'That is the whole loop: connect, launch, follow the workbook. You can replay this tour anytime from the sidebar menu. Have fun.', placement: 'center', route: '/exercises' },
-]
+const tourSteps = computed(() => [
+  { title: t('tour.welcomeTitle'), body: t('tour.welcomeBody'), placement: 'center' },
+  { title: t('tour.vpnTitle'), body: t('tour.vpnBody'), selector: '[data-tour="nav-vpn"]' },
+  { title: t('tour.boxTitle'), body: t('tour.boxBody'), placement: 'center' },
+  { title: t('tour.findTitle'), body: t('tour.findBody'), selector: '[data-tour="nav-exercises"]' },
+  { title: t('tour.startTitle'), body: t('tour.startBody'), route: '/exercises', selector: '.track-grid .track-card' },
+  { title: t('tour.doneTitle'), body: t('tour.doneBody'), placement: 'center', route: '/exercises' },
+])
 function maybeStartTour() {
   if (!authState.value.token || userRole.value === 'admin') return
   if (localStorage.getItem(tourKey.value)) return
@@ -287,6 +294,18 @@ body {
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s;
+}
+
+.language-select {
+  position: fixed;
+  top: 1rem;
+  right: 4.5rem;
+  z-index: 200;
+  padding: 0.45rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
 }
 
 .theme-toggle svg {
