@@ -1,10 +1,11 @@
 // Inventory remaining English text in Vue templates. Review results manually:
 // command examples, protocol fields and product names should not be translated.
 import { readFileSync, readdirSync } from 'node:fs'
-import { resolve, relative } from 'node:path'
+import { resolve, relative, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parse } from '@vue/compiler-sfc'
 
-const root = resolve(import.meta.dirname, '../src')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
 const findings = []
 function walkFiles(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

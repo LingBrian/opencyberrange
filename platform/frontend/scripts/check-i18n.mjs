@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = resolve(import.meta.dirname, '..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 async function load(name) {
   const source = readFileSync(resolve(root, 'src/locales', name), 'utf8')
   return (await import(`data:text/javascript,${encodeURIComponent(source)}`)).default

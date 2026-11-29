@@ -1,4 +1,4 @@
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 ARG NPM_CONFIG_REGISTRY=https://registry.npmjs.org
 
 WORKDIR /app
