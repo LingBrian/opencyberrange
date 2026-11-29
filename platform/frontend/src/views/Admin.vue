@@ -3373,7 +3373,7 @@ const fetchSettings = async () => {
       settingsEdits[item.key] = item.value
     }
   } catch (e) {
-    showAlert('Failed to load settings', 'error')
+    showAlert(t('admin.loadSettingsFailed'), 'error')
   } finally {
     settingsLoading.value = false
   }
@@ -3395,7 +3395,7 @@ const toggleSetting = async (key) => {
     if (allSettings.value[key]) allSettings.value[key].value = next
   } catch (e) {
     settingsEdits[key] = previous
-    showAlert(e.response?.data?.detail || 'Failed to save setting', 'error')
+    showAlert(e.response?.data?.detail || t('admin.saveSettingFailed'), 'error')
   } finally {
     togglesSaving[key] = false
   }
@@ -3409,9 +3409,9 @@ const saveSettings = async () => {
       if (val !== '••••••••') payload[key] = val
     }
     await axios.put('/settings/', { settings: payload })
-    showAlert('Settings saved')
+    showAlert(t('admin.settingsSaved'))
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to save settings', 'error')
+    showAlert(e.response?.data?.detail || t('admin.saveSettingsFailed'), 'error')
   } finally {
     savingSettings.value = false
   }
@@ -3429,7 +3429,7 @@ const scanLabs = async () => {
     }
     fetchAll()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Exercise scan failed', 'error')
+    showAlert(e.response?.data?.detail || t('admin.exerciseScanFailed'), 'error')
   } finally {
     scanningLabs.value = false
   }
@@ -3451,7 +3451,7 @@ const fetchActivity = async (page = 1) => {
     activityPage.value = data.page
     activityEventTypes.value = data.event_types
   } catch (e) {
-    showAlert('Failed to load activity log', 'error')
+    showAlert(t('admin.loadActivityFailed'), 'error')
   } finally {
     activityLoading.value = false
   }
@@ -3467,7 +3467,7 @@ const fetchSystemStatus = async () => {
     // the summary card to match, not lag until the next poll.
     fetchDashboardHealth()
   } catch (e) {
-    showAlert('Failed to load status', 'error')
+    showAlert(t('admin.loadStatusFailed'), 'error')
   } finally {
     systemStatusLoading.value = false
   }

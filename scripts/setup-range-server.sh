@@ -1325,31 +1325,31 @@ show_summary() {
     echo -e "${GREEN}${BOLD}     ╚═════╝  ╚═════╝╚═╝  ╚═╝${NC}"
     echo ""
     echo -e "${BOLD}${GREEN}    ╔═══════════════════════════════════════╗${NC}"
-    echo -e "${BOLD}${GREEN}    ║${NC}${BOLD}   Setup Complete                       ${GREEN}${BOLD}║${NC}"
+    echo -e "${BOLD}${GREEN}    ║${NC}${BOLD}   安装完成                             ${GREEN}${BOLD}║${NC}"
     echo -e "${BOLD}${GREEN}    ╚═══════════════════════════════════════╝${NC}"
     echo ""
 
-    SERVER_PUBKEY=$(cat /etc/wireguard/server_public.key 2>/dev/null || echo "<not generated yet>")
+    SERVER_PUBKEY=$(cat /etc/wireguard/server_public.key 2>/dev/null || echo "<尚未生成>")
     echo -e "  ${DIM}──────────────────────────────────────────${NC}"
     if [ "$DEPLOYMENT_MODE" = "local" ]; then
-        echo -e "  ${BOLD}Mode${NC}               : ${CYAN}Local network (VPN + self-signed HTTPS)${NC}"
+        echo -e "  ${BOLD}部署模式${NC}           : ${CYAN}局域网（VPN + 自签名 HTTPS）${NC}"
     else
-        echo -e "  ${BOLD}Mode${NC}               : ${CYAN}Internet / Cloud (VPN + public endpoint)${NC}"
+        echo -e "  ${BOLD}部署模式${NC}           : ${CYAN}互联网 / 云端（VPN + 公网入口）${NC}"
     fi
-    echo -e "  ${BOLD}Server Public Key${NC}  : ${CYAN}${SERVER_PUBKEY}${NC}"
-    echo -e "  ${BOLD}Peer Manager Key${NC}   : ${DIM}(stored in ${PEER_MANAGER_DIR}/peer_manager.env)${NC}"
-    echo -e "  ${BOLD}Peer Manager URL${NC}   : ${CYAN}http://${PEER_MANAGER_BIND}:${PEER_MANAGER_PORT}${NC}"
+    echo -e "  ${BOLD}服务器公钥${NC}         : ${CYAN}${SERVER_PUBKEY}${NC}"
+    echo -e "  ${BOLD}对等端管理密钥${NC}     : ${DIM}（保存在 ${PEER_MANAGER_DIR}/peer_manager.env）${NC}"
+    echo -e "  ${BOLD}对等端管理地址${NC}     : ${CYAN}http://${PEER_MANAGER_BIND}:${PEER_MANAGER_PORT}${NC}"
     echo -e "  ${DIM}──────────────────────────────────────────${NC}"
     echo ""
-    echo -e "  ${BOLD}${MAGENTA}Next steps:${NC}"
-    echo -e "    ${CYAN}1.${NC} Verify VPN: ${DIM}sudo wg show${NC}"
-    echo -e "    ${CYAN}2.${NC} Access platform: ${BOLD}https://localhost${NC}"
-    echo -e "    ${CYAN}3.${NC} Share the server's IP with students"
+    echo -e "  ${BOLD}${MAGENTA}后续步骤：${NC}"
+    echo -e "    ${CYAN}1.${NC} 检查 VPN：${DIM}sudo wg show${NC}"
+    echo -e "    ${CYAN}2.${NC} 访问平台：${BOLD}https://localhost${NC}"
+    echo -e "    ${CYAN}3.${NC} 将服务器 IP 告知学员"
     echo ""
-    echo -e "  ${DIM}WireGuard config : /etc/wireguard/${VPN_INTERFACE}.conf${NC}"
-    echo -e "  ${DIM}Firewall service : ocr-vpn-firewall.service${NC}"
+    echo -e "  ${DIM}WireGuard 配置：/etc/wireguard/${VPN_INTERFACE}.conf${NC}"
+    echo -e "  ${DIM}防火墙服务：ocr-vpn-firewall.service${NC}"
 
-    echo -e "  ${DIM}Platform dir     : $PLATFORM_DIR${NC}"
+    echo -e "  ${DIM}平台目录：$PLATFORM_DIR${NC}"
     echo ""
 }
 

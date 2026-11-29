@@ -201,6 +201,9 @@ export default {
     goExercises: 'Go to Exercises',
   },
   admin: {
+    loadSettingsFailed: 'Failed to load settings', saveSettingFailed: 'Failed to save setting',
+    settingsSaved: 'Settings saved', saveSettingsFailed: 'Failed to save settings',
+    exerciseScanFailed: 'Exercise scan failed', loadActivityFailed: 'Failed to load activity log', loadStatusFailed: 'Failed to load status',
     usernameMin: 'Username must be at least 3 characters', usernameFormat: 'Username must start with a letter and contain only letters, numbers, underscores, and hyphens',
     emailRequired: 'A valid email address is required', passwordMin: 'Password must be at least 8 characters', passwordUpper: 'Password must contain at least one uppercase letter',
     passwordLower: 'Password must contain at least one lowercase letter', passwordNumber: 'Password must contain at least one number',

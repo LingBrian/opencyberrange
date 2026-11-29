@@ -197,6 +197,9 @@ export default {
     goExercises: '前往练习',
   },
   admin: {
+    loadSettingsFailed: '加载设置失败', saveSettingFailed: '保存设置项失败',
+    settingsSaved: '设置已保存', saveSettingsFailed: '保存设置失败',
+    exerciseScanFailed: '扫描练习失败', loadActivityFailed: '加载活动日志失败', loadStatusFailed: '加载状态失败',
     usernameMin: '用户名至少需要 3 个字符', usernameFormat: '用户名须以字母开头，只能包含字母、数字、下划线和连字符',
     emailRequired: '请输入有效的电子邮箱地址', passwordMin: '密码至少需要 8 个字符', passwordUpper: '密码至少需要一个大写字母',
     passwordLower: '密码至少需要一个小写字母', passwordNumber: '密码至少需要一个数字',
