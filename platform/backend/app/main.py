@@ -3,11 +3,16 @@ OpenCyberRange Platform - Main Application
 """
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import logging
 import os
+import json
+from app.i18n import translate_payload, wants_chinese
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -368,6 +373,25 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+
+@app.exception_handler(StarletteHTTPException)
+async def localized_http_error(request: Request, exc: StarletteHTTPException):
+    response = await http_exception_handler(request, exc)
+    if not wants_chinese(request):
+        return response
+    body = translate_payload(json.loads(response.body))
+    return JSONResponse(status_code=response.status_code, content=body,
+                        headers={k: v for k, v in response.headers.items() if k.lower() != 'content-length'})
+
+
+@app.exception_handler(RequestValidationError)
+async def localized_validation_error(request: Request, exc: RequestValidationError):
+    response = await request_validation_exception_handler(request, exc)
+    if not wants_chinese(request):
+        return response
+    body = translate_payload(json.loads(response.body))
+    return JSONResponse(status_code=response.status_code, content=body)
+
 # CORS middleware - configurable via CORS_ORIGINS environment variable
 # In production, set CORS_ORIGINS to your domain(s)
 cors_origins = [origin.strip() for origin in settings.CORS_ORIGINS.split(",") if origin.strip()]
@@ -376,7 +400,7 @@ app.add_middleware(
     allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "Accept-Language"],
 )
 
 # Default off: enable_api_docs has no DB row on a fresh install and

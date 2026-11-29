@@ -21,6 +21,7 @@ from app.models import User
 from app.schemas import SetupRequest
 from app.auth import get_password_hash, create_access_token
 from app.services.settings_service import seed_defaults, get_setting, set_setting
+from app.i18n import localized_message
 
 router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)
@@ -140,7 +141,7 @@ async def complete_setup(
     )
 
     return {
-        "message": "Setup complete",
+        "message": localized_message("Setup complete", request),
         "access_token": token,
         "token_type": "bearer",
         "user": {

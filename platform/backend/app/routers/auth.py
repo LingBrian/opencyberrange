@@ -34,6 +34,7 @@ from app.auth import (
 )
 from app.services import totp as totp_service
 from app.config import settings
+from app.i18n import localized_message
 from app.schemas import ChangePasswordRequest, ImpersonateRequest, ImpersonateResponse, _validate_password
 from app.services.wireguard_manager import WireGuardManager
 from app.services.activity import log_activity, EventTypes
@@ -780,7 +781,7 @@ async def change_password(
     
     logger.info(f"User {current_user.username} changed their password")
 
-    return {"message": "Password changed successfully"}
+    return {"message": localized_message("Password changed successfully", request)}
 
 
 @router.post("/logout")
