@@ -980,21 +980,21 @@
                             @click="repairPeer(peer.repair_user_id)"
                             class="btn btn--primary btn--sm"
                             style="margin-right: 0.25rem;"
-                            title="Remove conflicting peers and re-register from DB"
-                          >Repair</button>
+                            :title="t('admin.repairPeerHint')"
+                          >{{ t('admin.repair') }}</button>
                           <button
                             @click="peer.user ? removePeer(peer.user.id) : removePeerByKey(peer.public_key)"
                             class="btn btn--danger btn--sm"
-                          >Remove</button>
+                          >{{ t('admin.remove') }}</button>
                         </template>
                       </td>
                     </tr>
                   </tbody>
                 </table>
                 <div v-if="vpnTotalPages > 1" class="pagination" style="display: flex; gap: 0.5rem; margin-top: 1rem; justify-content: center; align-items: center;">
-                  <button @click="vpnPage = vpnPage - 1" :disabled="vpnPage <= 1" class="btn btn--secondary btn--sm">Prev</button>
-                  <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">Page {{ vpnPage }} of {{ vpnTotalPages }}</span>
-                  <button @click="vpnPage = vpnPage + 1" :disabled="vpnPage >= vpnTotalPages" class="btn btn--secondary btn--sm">Next</button>
+                  <button @click="vpnPage = vpnPage - 1" :disabled="vpnPage <= 1" class="btn btn--secondary btn--sm">{{ t('admin.prev') }}</button>
+                  <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">{{ t('admin.pageOf', { page: vpnPage, total: vpnTotalPages }) }}</span>
+                  <button @click="vpnPage = vpnPage + 1" :disabled="vpnPage >= vpnTotalPages" class="btn btn--secondary btn--sm">{{ t('common.next') }}</button>
                 </div>
               </div>
             </div>
@@ -1003,9 +1003,9 @@
           <!-- Activity Log sub-tab -->
           <div v-if="monitoringSubTab === 'activity'" class="sub-tab-content">
             <div class="panel-header">
-              <h2 class="panel-title">Activity Log</h2>
+              <h2 class="panel-title">{{ t('admin.activityLog') }}</h2>
               <select v-model="activityFilter" @change="fetchActivity(1)" class="form-input form-input--sm" style="width: auto;">
-                <option value="">All Events</option>
+                <option value="">{{ t('admin.allEvents') }}</option>
                 <option v-for="et in activityEventTypes" :key="et" :value="et">{{ eventTypeLabel(et) }}</option>
               </select>
             </div>
@@ -1032,18 +1032,18 @@
                 <input type="datetime-local" v-model="activityCustomEnd" class="form-input form-input--sm" @change="fetchActivity(1)" />
               </div>
             </div>
-            <div v-if="activityLoading" class="empty-state">Loading activity...</div>
-            <div v-else-if="activityEvents.length === 0" class="empty-state">No activity events found.</div>
+            <div v-if="activityLoading" class="empty-state">{{ t('admin.loadingActivity') }}</div>
+            <div v-else-if="activityEvents.length === 0" class="empty-state">{{ t('admin.noActivityEvents') }}</div>
             <div v-else>
               <div class="table-container">
                 <table class="data-table data-table--compact">
                   <thead>
                     <tr>
-                      <th>Time</th>
-                      <th>Event</th>
-                      <th>User</th>
-                      <th>Target</th>
-                      <th>Details</th>
+                      <th>{{ t('ops.time') }}</th>
+                      <th>{{ t('ops.event') }}</th>
+                      <th>{{ t('common.user') }}</th>
+                      <th>{{ t('ops.target') }}</th>
+                      <th>{{ t('admin.details') }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1051,7 +1051,7 @@
                       <td class="cell-muted" style="white-space: nowrap;">{{ formatDate(event.created_at) }}</td>
                       <td>
                         <span class="event-badge" :class="isDiagnosticEvent(event) ? 'event-badge--diagnostic' : 'event-badge--' + event.event_type">{{ event.label }}</span>
-                        <span v-if="isDiagnosticEvent(event)" class="diagnostic-tag">Diagnostics</span>
+                        <span v-if="isDiagnosticEvent(event)" class="diagnostic-tag">{{ t('admin.diagnostics') }}</span>
                       </td>
                       <td>{{ event.actor_name || '—' }}</td>
                       <td>{{ event.target_label || '—' }}</td>
@@ -1061,9 +1061,9 @@
                 </table>
               </div>
               <div v-if="activityPages > 1" class="pagination" style="display: flex; gap: 0.5rem; margin-top: 1rem; justify-content: center;">
-                <button @click="fetchActivity(activityPage - 1)" :disabled="activityPage <= 1" class="btn btn--secondary btn--sm">Prev</button>
-                <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">Page {{ activityPage }} of {{ activityPages }}</span>
-                <button @click="fetchActivity(activityPage + 1)" :disabled="activityPage >= activityPages" class="btn btn--secondary btn--sm">Next</button>
+                <button @click="fetchActivity(activityPage - 1)" :disabled="activityPage <= 1" class="btn btn--secondary btn--sm">{{ t('admin.prev') }}</button>
+                <span style="padding: 0.4rem 0.75rem; color: #94a3b8;">{{ t('admin.pageOf', { page: activityPage, total: activityPages }) }}</span>
+                <button @click="fetchActivity(activityPage + 1)" :disabled="activityPage >= activityPages" class="btn btn--secondary btn--sm">{{ t('common.next') }}</button>
               </div>
             </div>
           </div>
@@ -1073,42 +1073,42 @@
         <!-- Courses Tab -->
         <div v-if="activeTab === 'courses'" class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">Course Management</h2>
-            <button v-if="!showAdminCreateCourse" @click="showAdminCreateCourse = true" class="btn btn--success btn--sm">+ Create Course</button>
+            <h2 class="panel-title">{{ t('instructor.courseManagement') }}</h2>
+            <button v-if="!showAdminCreateCourse" @click="showAdminCreateCourse = true" class="btn btn--success btn--sm">{{ t('admin.createCourseButton') }}</button>
           </div>
 
           <!-- Create Course Form -->
           <div v-if="showAdminCreateCourse" class="create-course-form" style="margin-bottom: 1.5rem;">
-            <h3 style="color: #f8fafc; margin-bottom: 1rem;">Create New Course</h3>
+            <h3 style="color: #f8fafc; margin-bottom: 1rem;">{{ t('admin.createNewCourse') }}</h3>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
               <div class="form-group">
-                <label>Course Name</label>
-                <input aria-label="Course Name" v-model="newCourseForm.name" type="text" placeholder="e.g. Network Security Exercise" class="form-input" />
+                <label>{{ t('instructor.courseName') }}</label>
+                <input :aria-label="t('instructor.courseName')" v-model="newCourseForm.name" type="text" :placeholder="t('admin.courseNameExample')" class="form-input" />
               </div>
               <div class="form-group">
-                <label>Course Code</label>
-                <input aria-label="Course Code" v-model="newCourseForm.code" type="text" placeholder="e.g. CYB301" class="form-input" />
+                <label>{{ t('instructor.courseCode') }}</label>
+                <input :aria-label="t('instructor.courseCode')" v-model="newCourseForm.code" type="text" :placeholder="t('admin.courseCodeExample')" class="form-input" />
               </div>
               <div class="form-group">
-                <label>Semester</label>
-                <input aria-label="Semester" v-model="newCourseForm.semester" type="text" placeholder="e.g. Spring 2026" class="form-input" />
+                <label>{{ t('instructor.semester') }}</label>
+                <input :aria-label="t('instructor.semester')" v-model="newCourseForm.semester" type="text" :placeholder="t('admin.semesterExample')" class="form-input" />
               </div>
               <div class="form-group">
-                <label>Description (optional)</label>
-                <input aria-label="Description (optional)" v-model="newCourseForm.description" type="text" placeholder="Brief description" class="form-input" />
+                <label>{{ t('instructor.descriptionOptional') }}</label>
+                <input :aria-label="t('instructor.descriptionOptional')" v-model="newCourseForm.description" type="text" :placeholder="t('admin.briefDescription')" class="form-input" />
               </div>
               <div class="form-group">
-                <label>Start Date</label>
-                <input aria-label="Start Date" v-model="newCourseForm.start_date" type="date" class="form-input" />
+                <label>{{ t('instructor.startDate') }}</label>
+                <input :aria-label="t('instructor.startDate')" v-model="newCourseForm.start_date" type="date" class="form-input" />
               </div>
               <div class="form-group">
-                <label>End Date</label>
-                <input aria-label="End Date" v-model="newCourseForm.end_date" type="date" class="form-input" />
+                <label>{{ t('instructor.endDate') }}</label>
+                <input :aria-label="t('instructor.endDate')" v-model="newCourseForm.end_date" type="date" class="form-input" />
               </div>
               <div class="form-group" style="grid-column: 1 / -1;">
-                <label>Assign Instructor</label>
-                <select aria-label="Assign Instructor" v-model="newCourseForm.instructor_id" class="form-input">
-                  <option value="">Me (current admin)</option>
+                <label>{{ t('admin.assignInstructor') }}</label>
+                <select :aria-label="t('admin.assignInstructor')" v-model="newCourseForm.instructor_id" class="form-input">
+                  <option value="">{{ t('admin.currentAdmin') }}</option>
                   <option v-for="u in instructorUsers" :key="u.id" :value="u.id">
                     {{ u.username }} ({{ u.role }})
                   </option>
@@ -1117,29 +1117,29 @@
             </div>
             <div style="margin-top: 1rem; display: flex; gap: 0.75rem;">
               <button @click="createAdminCourse" :disabled="creatingAdminCourse" class="btn btn--success btn--sm">
-                {{ creatingAdminCourse ? 'Creating...' : 'Create Course' }}
+                {{ creatingAdminCourse ? t('admin.creating') : t('admin.createCourse') }}
               </button>
-              <button @click="showAdminCreateCourse = false" class="btn btn--secondary btn--sm">Cancel</button>
+              <button @click="showAdminCreateCourse = false" class="btn btn--secondary btn--sm">{{ t('admin.cancel') }}</button>
             </div>
           </div>
 
           <!-- Course Filter & Sort Controls -->
           <div v-if="adminCourses.length > 0" class="course-controls">
             <div class="course-filters">
-              <button @click="courseFilter = 'all'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'all' }]">All</button>
-              <button @click="courseFilter = 'active'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'active' }]">Active</button>
-              <button @click="courseFilter = 'pending'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'pending' }]">Pending Review</button>
-              <button @click="courseFilter = 'archived'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'archived' }]">Archived</button>
+              <button @click="courseFilter = 'all'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'all' }]">{{ t('admin.all') }}</button>
+              <button @click="courseFilter = 'active'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'active' }]">{{ t('profile.active') }}</button>
+              <button @click="courseFilter = 'pending'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'pending' }]">{{ t('admin.pendingReview') }}</button>
+              <button @click="courseFilter = 'archived'" :class="['filter-btn', { 'filter-btn--active': courseFilter === 'archived' }]">{{ t('instructor.archived') }}</button>
             </div>
             <div class="course-sort">
               <select v-model="courseSortKey" class="form-input form-input--sm">
-                <option value="created_at">Date Created</option>
-                <option value="name">Name</option>
-                <option value="code">Code</option>
-                <option value="semester">Semester</option>
-                <option value="status">Status</option>
+                <option value="created_at">{{ t('instructor.dateCreated') }}</option>
+                <option value="name">{{ t('instructor.name') }}</option>
+                <option value="code">{{ t('instructor.code') }}</option>
+                <option value="semester">{{ t('instructor.semester') }}</option>
+                <option value="status">{{ t('vpn.status') }}</option>
               </select>
-              <button @click="courseSortDir = courseSortDir === 'asc' ? 'desc' : 'asc'" class="sort-dir-btn" :title="courseSortDir === 'asc' ? 'Ascending' : 'Descending'">
+              <button @click="courseSortDir = courseSortDir === 'asc' ? 'desc' : 'asc'" class="sort-dir-btn" :title="courseSortDir === 'asc' ? t('instructor.ascending') : t('instructor.descending')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                   <path v-if="courseSortDir === 'asc'" d="M12 5v14M5 12l7-7 7 7"/>
                   <path v-else d="M12 19V5M5 12l7 7 7-7"/>
@@ -1150,22 +1150,22 @@
 
           <!-- Course List -->
           <div v-if="adminCourses.length === 0 && !showAdminCreateCourse" class="empty-state">
-            No courses yet. Click "+ Create Course" above to get started.
+            {{ t('admin.noCourses') }}
           </div>
 
           <div class="table-container" v-if="sortedFilteredCourses.length > 0">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Code</th>
-                  <th>Semester</th>
-                  <th>Instructor</th>
-                  <th>Students</th>
-                  <th>Exercises</th>
-                  <th>Invite Code</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{{ t('instructor.name') }}</th>
+                  <th>{{ t('instructor.code') }}</th>
+                  <th>{{ t('instructor.semester') }}</th>
+                  <th>{{ t('profile.instructor') }}</th>
+                  <th>{{ t('instructor.students') }}</th>
+                  <th>{{ t('admin.exercises') }}</th>
+                  <th>{{ t('admin.inviteCode') }}</th>
+                  <th>{{ t('vpn.status') }}</th>
+                  <th>{{ t('admin.actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1187,32 +1187,32 @@
                     </span>
                   </td>
                   <td class="cell-actions">
-                    <button @click="openCourseManager(course)" class="action-btn action-btn--view" title="Manage">
+                    <button @click="openCourseManager(course)" class="action-btn action-btn--view" :title="t('admin.manage')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                       </svg>
                     </button>
-                    <button v-if="!course.is_archived && !course.is_active" @click="toggleCourseActive(course)" class="action-btn action-btn--approve" title="Approve & Activate">
+                    <button v-if="!course.is_archived && !course.is_active" @click="toggleCourseActive(course)" class="action-btn action-btn--approve" :title="t('admin.approveActivate')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"/><polyline points="9 12 12 15 16 9"/>
                       </svg>
                     </button>
-                    <button v-if="!course.is_archived && course.is_active" @click="toggleCourseActive(course)" class="action-btn action-btn--reset" title="Deactivate">
+                    <button v-if="!course.is_archived && course.is_active" @click="toggleCourseActive(course)" class="action-btn action-btn--reset" :title="t('admin.deactivate')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/>
                       </svg>
                     </button>
-                    <button v-if="!course.is_archived" @click="archiveCourse(course)" class="action-btn action-btn--archive" title="Archive">
+                    <button v-if="!course.is_archived" @click="archiveCourse(course)" class="action-btn action-btn--archive" :title="t('instructor.archive')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>
                       </svg>
                     </button>
-                    <button v-if="course.is_archived" @click="unarchiveCourse(course)" class="action-btn action-btn--unlock" title="Unarchive">
+                    <button v-if="course.is_archived" @click="unarchiveCourse(course)" class="action-btn action-btn--unlock" :title="t('instructor.unarchive')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><polyline points="12 12 12 8 16 12 12 16 12 12"/>
                       </svg>
                     </button>
-                    <button @click="deleteCourse(course)" class="action-btn action-btn--delete" title="Delete">
+                    <button @click="deleteCourse(course)" class="action-btn action-btn--delete" :title="t('admin.delete')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="3 6 5 6 21 6"/><path d="M19 6V20C19 21.1 18.1 22 17 22H7C5.9 22 5 21.1 5 20V6M8 6V4C8 2.9 8.9 2 10 2H14C15.1 2 16 2.9 16 4V6"/>
                       </svg>
@@ -1223,7 +1223,7 @@
             </table>
           </div>
           <div v-else-if="adminCourses.length > 0 && sortedFilteredCourses.length === 0" class="empty-state">
-            No courses match the current filter.
+            {{ t('instructor.noMatchingCourses') }}
           </div>
 
           <!-- Manage Course Panel (slim - platform oversight only) -->
@@ -1232,33 +1232,33 @@
               <h3 class="panel-title">{{ managingCourse.name }} ({{ managingCourse.code }})</h3>
               <div style="display: flex; gap: 0.5rem;">
                 <router-link :to="`/courses/${managingCourse.id}`" class="btn btn--primary btn--sm">
-                  Open Course &rarr;
+                  {{ t('admin.openCourse') }} &rarr;
                 </router-link>
-                <button @click="managingCourse = null" class="btn btn--secondary btn--sm">Close</button>
+                <button @click="managingCourse = null" class="btn btn--secondary btn--sm">{{ t('admin.close') }}</button>
               </div>
             </div>
             <div class="assign-instructor-row">
-              <label class="assign-instructor-label">Assigned instructor:</label>
-              <select aria-label="Assigned instructor:" class="form-input assign-instructor-select" :value="managingCourse.instructor_id" @change="updateCourseInstructor($event.target.value)">
+              <label class="assign-instructor-label">{{ t('admin.assignedInstructor') }}</label>
+              <select :aria-label="t('admin.assignedInstructor')" class="form-input assign-instructor-select" :value="managingCourse.instructor_id" @change="updateCourseInstructor($event.target.value)">
                 <option v-for="u in instructorUsers" :key="u.id" :value="u.id">
                   {{ u.username }} ({{ u.role }})
                 </option>
               </select>
             </div>
             <div class="course-overview-stats" style="display: flex; gap: 1.5rem; padding: 0.75rem 0; color: #94a3b8; font-size: 0.875rem;">
-              <span><strong style="color: #f8fafc;">{{ managingCourse.student_count }}</strong> students</span>
-              <span><strong style="color: #f8fafc;">{{ managingCourse.lab_count }}</strong> exercises</span>
-              <span>Invite: <code class="invite-code-admin" @click="copyToClipboard(managingCourse.invite_code)" style="cursor: pointer;">{{ managingCourse.invite_code }}</code></span>
+              <span>{{ t('admin.studentCount', { count: managingCourse.student_count }) }}</span>
+              <span>{{ t('admin.exerciseCount', { count: managingCourse.lab_count }) }}</span>
+              <span>{{ t('admin.invite') }} <code class="invite-code-admin" @click="copyToClipboard(managingCourse.invite_code)" style="cursor: pointer;">{{ managingCourse.invite_code }}</code></span>
             </div>
             <p style="color: #64748b; font-size: 0.8125rem; margin: 0;">
-              Use <strong>Open Course</strong> to manage students, exercises, assignments, and reports.
+              {{ t('admin.openCourseHint') }}
             </p>
           </div>
         </div>
 
         <!-- Settings Tab -->
         <div v-if="activeTab === 'settings'" class="panel">
-          <h2 class="panel-title">Platform Settings</h2>
+          <h2 class="panel-title">{{ t('admin.platformSettings') }}</h2>
           <div class="settings-categories">
             <button
               v-for="cat in settingsCategories"
@@ -1272,7 +1272,7 @@
           </div>
           <!-- Custom Modules panel with save buttons -->
           <div v-if="activeSettingsCategory === 'modules'" class="settings-form">
-            <div v-if="settingsLoading" class="empty-state">Loading settings...</div>
+            <div v-if="settingsLoading" class="empty-state">{{ t('admin.loadingSettings') }}</div>
             <template v-else>
               <div v-for="mod in moduleCards" :key="mod.key" class="module-card" :class="{ 'module-card--enabled': mod.staged }">
                 <div class="module-card__header">
@@ -1290,7 +1290,7 @@
                       :disabled="moduleToggling === mod.key"
                       @click="stageModuleToggle(mod.key)"
                     >
-                      {{ mod.staged ? 'Enabled' : 'Disabled' }}
+                      {{ mod.staged ? t('common.enabled') : t('common.disabled') }}
                     </button>
                     <button
                       v-if="mod.dirty"
@@ -1299,7 +1299,7 @@
                       @click="saveModule(mod.key)"
                     >
                       <span v-if="moduleToggling === mod.key" class="module-toggle-spinner"></span>
-                      {{ moduleToggling === mod.key ? 'Saving...' : (mod.staged ? 'Enable Module' : 'Disable Module') }}
+                      {{ moduleToggling === mod.key ? t('profile.saving') : (mod.staged ? t('admin.enableModule') : t('admin.disableModule')) }}
                     </button>
                   </div>
                 </div>
@@ -1322,7 +1322,7 @@
 
           <!-- Generic settings form for other categories -->
           <div v-else class="settings-form">
-            <div v-if="settingsLoading" class="empty-state">Loading settings...</div>
+            <div v-if="settingsLoading" class="empty-state">{{ t('admin.loadingSettings') }}</div>
             <template v-else>
               <div v-for="(value, key) in filteredSettings" :key="key" class="setting-row">
                 <div class="setting-info">
@@ -1342,7 +1342,7 @@
                       :disabled="togglesSaving[key]"
                       @click="toggleSetting(key)"
                     >
-                      {{ togglesSaving[key] ? 'Saving...' : (settingsEdits[key] === 'true' ? 'Enabled' : 'Disabled') }}
+                      {{ togglesSaving[key] ? t('profile.saving') : (settingsEdits[key] === 'true' ? t('common.enabled') : t('common.disabled')) }}
                     </button>
                   </template>
                   <template v-else-if="key.includes('color')">
@@ -1362,12 +1362,12 @@
                 </div>
               </div>
               <div v-if="Object.keys(filteredSettings).length === 0" class="empty-state">
-                No settings in this category.
+                {{ t('admin.noCategorySettings') }}
               </div>
             </template>
             <div class="form-actions" style="margin-top: 1rem;">
               <button @click="saveSettings" class="btn btn--success" :disabled="savingSettings">
-                {{ savingSettings ? 'Saving...' : 'Save Settings' }}
+                {{ savingSettings ? t('profile.saving') : t('admin.saveSettings') }}
               </button>
             </div>
           </div>
@@ -1375,31 +1375,31 @@
 
         <!-- System Tab -->
         <div v-if="activeTab === 'system'" class="panel">
-          <h2 class="panel-title" style="margin-bottom: 1rem;">System</h2>
+          <h2 class="panel-title" style="margin-bottom: 1rem;">{{ t('admin.system') }}</h2>
           <div class="sub-tabs">
-            <button @click="systemSubTab = 'health'" :class="['sub-tab', { active: systemSubTab === 'health' }]">Health</button>
-            <button @click="systemSubTab = 'backups'" :class="['sub-tab', { active: systemSubTab === 'backups' }]">Backups</button>
-            <button v-if="exerciseTester" @click="systemSubTab = 'tester'" :class="['sub-tab', { active: systemSubTab === 'tester' }]">Exercise Tester</button>
-            <button v-if="stressTester" @click="systemSubTab = 'stress'; checkActiveStressTest()" :class="['sub-tab', { active: systemSubTab === 'stress' }]">Stress Tester</button>
+            <button @click="systemSubTab = 'health'" :class="['sub-tab', { active: systemSubTab === 'health' }]">{{ t('admin.health') }}</button>
+            <button @click="systemSubTab = 'backups'" :class="['sub-tab', { active: systemSubTab === 'backups' }]">{{ t('admin.backups') }}</button>
+            <button v-if="exerciseTester" @click="systemSubTab = 'tester'" :class="['sub-tab', { active: systemSubTab === 'tester' }]">{{ t('instructor.exerciseTester') }}</button>
+            <button v-if="stressTester" @click="systemSubTab = 'stress'; checkActiveStressTest()" :class="['sub-tab', { active: systemSubTab === 'stress' }]">{{ t('admin.stressTester') }}</button>
           </div>
 
           <!-- Health Sub-tab -->
           <div v-if="systemSubTab === 'health'">
             <!-- Minimal status (default; plain-language, install-aware, this-install only) -->
             <div class="panel-header">
-              <h3 class="section-title">Status</h3>
+              <h3 class="section-title">{{ t('vpn.status') }}</h3>
               <button @click="fetchSystemStatus" :disabled="systemStatusLoading" class="btn btn--secondary btn--sm">
-                {{ systemStatusLoading ? 'Checking...' : 'Refresh' }}
+                {{ systemStatusLoading ? t('admin.checking') : t('admin.refresh') }}
               </button>
             </div>
-            <div v-if="systemStatusLoading && !systemStatus.items" class="empty-state">Checking status...</div>
+            <div v-if="systemStatusLoading && !systemStatus.items" class="empty-state">{{ t('admin.checkingStatus') }}</div>
             <div v-else-if="systemStatus.items">
               <div v-if="systemStatus.overall === 'ok'" class="health-inline">
                 <span class="health-dot health-dot--green"></span>
-                <span class="health-inline__text">All good</span>
+                <span class="health-inline__text">{{ t('admin.allGood') }}</span>
               </div>
               <div v-else class="security-overall" :class="`security-overall--${systemStatus.overall}`">
-                {{ systemStatus.overall === 'warning' ? 'Some items need attention' : 'Action needed' }}
+                {{ systemStatus.overall === 'warning' ? t('admin.someAttention') : t('admin.actionNeeded') }}
               </div>
               <div class="security-checks-grid">
                 <div v-for="item in systemStatus.items" :key="item.name" class="security-check-card" :class="`security-check-card--${item.status}`">
@@ -1420,35 +1420,35 @@
           <!-- Backups Sub-tab -->
           <div v-if="systemSubTab === 'backups'">
             <div class="panel-header">
-              <h3 class="section-title">Database Snapshots</h3>
+              <h3 class="section-title">{{ t('admin.databaseSnapshots') }}</h3>
               <button @click="createBackup" :disabled="creatingBackup" class="btn btn--success btn--sm">
-                {{ creatingBackup ? 'Creating...' : 'Create Snapshot' }}
+                {{ creatingBackup ? t('admin.creating') : t('admin.createSnapshot') }}
               </button>
             </div>
-            <p class="section-desc">Snapshots capture all users, courses, enrollments, exercise assignments, scores, achievements, and activity logs. Use restore to roll back to a previous point in time.</p>
+            <p class="section-desc">{{ t('admin.snapshotDescription') }}</p>
 
             <!-- Backup Activity Heatmap -->
             <div class="backup-heatmap-card">
               <div class="backup-heatmap-header">
-                <span class="backup-heatmap-title">{{ backupHeatmapData.totalBackups }} snapshot{{ backupHeatmapData.totalBackups === 1 ? '' : 's' }} in the last year</span>
+                <span class="backup-heatmap-title">{{ t('admin.snapshotsLastYear', { count: backupHeatmapData.totalBackups }) }}</span>
                 <div class="backup-heatmap-legend">
                   <span class="heatmap-swatch heatmap-swatch--green"></span>
-                  <span class="cell-muted" style="margin-right:8px;">Backed up</span>
+                  <span class="cell-muted" style="margin-right:8px;">{{ t('admin.backedUp') }}</span>
                   <span class="heatmap-swatch heatmap-swatch--split"></span>
-                  <span class="cell-muted" style="margin-right:8px;">Changes after backup</span>
+                  <span class="cell-muted" style="margin-right:8px;">{{ t('admin.changesAfterBackup') }}</span>
                   <span class="heatmap-swatch heatmap-swatch--yellow"></span>
-                  <span class="cell-muted">Unbacked changes</span>
+                  <span class="cell-muted">{{ t('admin.unbackedChanges') }}</span>
                 </div>
               </div>
               <div class="backup-heatmap-scroll">
                 <div class="backup-heatmap-grid">
                   <div class="heatmap-day-labels">
                     <span></span>
-                    <span>Mon</span>
+                    <span>{{ t('admin.mondayShort') }}</span>
                     <span></span>
-                    <span>Wed</span>
+                    <span>{{ t('admin.wednesdayShort') }}</span>
                     <span></span>
-                    <span>Fri</span>
+                    <span>{{ t('admin.fridayShort') }}</span>
                     <span></span>
                   </div>
                   <div class="heatmap-columns">
@@ -1471,21 +1471,21 @@
             <div v-if="restoringBackup" class="restore-overlay">
               <div class="restore-overlay-content">
                 <div class="spinner"></div>
-                <p>Restoring database from snapshot...</p>
-                <p class="cell-muted">Do not close this page.</p>
+                <p>{{ t('admin.restoringSnapshot') }}</p>
+                <p class="cell-muted">{{ t('admin.doNotClose') }}</p>
               </div>
             </div>
 
-            <div v-if="backupsLoading" class="empty-state">Loading snapshots...</div>
-            <div v-else-if="backups.length === 0" class="empty-state">No snapshots available. Click "Create Snapshot" to create your first backup.</div>
+            <div v-if="backupsLoading" class="empty-state">{{ t('admin.loadingSnapshots') }}</div>
+            <div v-else-if="backups.length === 0" class="empty-state">{{ t('admin.noSnapshots') }}</div>
             <div v-else class="table-container">
               <table class="data-table data-table--compact">
                 <thead>
                   <tr>
-                    <th>Filename</th>
-                    <th>Size</th>
-                    <th>Created</th>
-                    <th style="text-align:right;">Actions</th>
+                    <th>{{ t('admin.filename') }}</th>
+                    <th>{{ t('admin.size') }}</th>
+                    <th>{{ t('admin.created') }}</th>
+                    <th style="text-align:right;">{{ t('admin.actions') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1495,28 +1495,28 @@
                     <td class="cell-muted">{{ formatDate(backup.created) }}</td>
                     <td style="text-align:right;">
                       <div class="backup-actions">
-                        <button @click="downloadBackup(backup.filename)" class="btn btn--secondary btn--xs" title="Download">
+                        <button @click="downloadBackup(backup.filename)" class="btn btn--secondary btn--xs" :title="t('admin.download')">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                             <polyline points="7 10 12 15 17 10"/>
                             <line x1="12" y1="15" x2="12" y2="3"/>
                           </svg>
-                          Download
+                          {{ t('admin.download') }}
                         </button>
-                        <button @click="confirmRestore(backup)" class="btn btn--warning btn--xs" :disabled="restoringBackup" title="Restore">
+                        <button @click="confirmRestore(backup)" class="btn btn--warning btn--xs" :disabled="restoringBackup" :title="t('admin.restore')">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;">
                             <polyline points="1 4 1 10 7 10"/>
                             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
                           </svg>
-                          Restore
+                          {{ t('admin.restore') }}
                         </button>
-                        <button @click="confirmDeleteBackup(backup)" class="btn btn--danger btn--xs" :disabled="deletingBackup === backup.filename" title="Delete">
+                        <button @click="confirmDeleteBackup(backup)" class="btn btn--danger btn--xs" :disabled="deletingBackup === backup.filename" :title="t('admin.delete')">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;">
                             <polyline points="3 6 5 6 21 6"/>
                             <path d="M19 6l-2 14H7L5 6"/>
                             <path d="M10 11v6M14 11v6M9 6V4h6v2"/>
                           </svg>
-                          {{ deletingBackup === backup.filename ? 'Deleting...' : 'Delete' }}
+                          {{ deletingBackup === backup.filename ? t('admin.deleting') : t('admin.delete') }}
                         </button>
                       </div>
                     </td>
@@ -1529,7 +1529,7 @@
           <!-- ===================== TESTER SUB-TAB ===================== -->
           <div v-if="systemSubTab === 'tester'">
             <div class="panel-header">
-              <h3 class="section-title">Exercise Tester</h3>
+              <h3 class="section-title">{{ t('instructor.exerciseTester') }}</h3>
             </div>
 
           <!-- Controls row: filters + actions -->
@@ -1537,45 +1537,45 @@
             <div class="tester-filters">
               <div class="tester-filter-row">
                 <select v-model="testerTrackFilter" class="form-select tester-track-select">
-                  <option value="">All Tracks</option>
+                  <option value="">{{ t('admin.allTracks') }}</option>
                   <option v-for="track in testerTracks" :key="track" :value="track">{{ track }}</option>
                 </select>
                 <select v-model="testerCategoryFilter" class="form-select tester-category-select">
-                  <option value="">All Categories</option>
+                  <option value="">{{ t('admin.allCategories') }}</option>
                   <option v-for="cat in testerCategories" :key="cat" :value="cat">{{ cat }}</option>
                 </select>
                 <select v-model="testerCourseFilter" class="form-select tester-course-select">
-                  <option value="">All Courses</option>
+                  <option value="">{{ t('course.allCourses') }}</option>
                   <option v-for="course in testerCourses" :key="course.id" :value="course.id">{{ course.code }} - {{ course.name }}</option>
                 </select>
                 <select v-model="testerStatusFilter" class="form-select tester-status-select">
-                  <option value="">All Results</option>
-                  <option value="ok">Passed</option>
-                  <option value="warning">Warning</option>
-                  <option value="failed">Failed</option>
-                  <option value="untested">Untested</option>
+                  <option value="">{{ t('admin.allResults') }}</option>
+                  <option value="ok">{{ t('admin.passed') }}</option>
+                  <option value="warning">{{ t('admin.warning') }}</option>
+                  <option value="failed">{{ t('admin.failed') }}</option>
+                  <option value="untested">{{ t('admin.untested') }}</option>
                 </select>
                 <input
                   v-model="testerSearchQuery"
                   type="text"
                   class="form-input tester-search"
-                  placeholder="Search labs..."
+                  :placeholder="t('admin.searchLabs')"
                 />
-                <span class="tester-selection-count">{{ testerLabSelection.filter(s => searchedTesterLabs.some(l => l.slug === s)).length }} selected</span>
+                <span class="tester-selection-count">{{ t('admin.selectedCount', { count: testerLabSelection.filter(s => searchedTesterLabs.some(l => l.slug === s)).length }) }}</span>
               </div>
 
               <!-- Results summary bar -->
               <div v-if="Object.keys(testerResults).length" class="tester-results-summary">
-                <span class="tester-summary-item tester-summary-item--ok" :title="testerSummaryPassed + ' passed'">
-                  <span class="tester-status-dot tester-status-dot--ok"></span> {{ testerSummaryPassed }} passed
+                <span class="tester-summary-item tester-summary-item--ok" :title="t('admin.passedCount', { count: testerSummaryPassed })">
+                  <span class="tester-status-dot tester-status-dot--ok"></span> {{ t('admin.passedCount', { count: testerSummaryPassed }) }}
                 </span>
-                <span v-if="testerSummaryWarned" class="tester-summary-item tester-summary-item--warning" :title="testerSummaryWarned + ' warnings'">
-                  <span class="tester-status-dot tester-status-dot--warning"></span> {{ testerSummaryWarned }} warning{{ testerSummaryWarned !== 1 ? 's' : '' }}
+                <span v-if="testerSummaryWarned" class="tester-summary-item tester-summary-item--warning" :title="t('admin.warningCount', { count: testerSummaryWarned })">
+                  <span class="tester-status-dot tester-status-dot--warning"></span> {{ t('admin.warningCount', { count: testerSummaryWarned }) }}
                 </span>
-                <span v-if="testerSummaryFailed" class="tester-summary-item tester-summary-item--error" :title="testerSummaryFailed + ' failed'">
-                  <span class="tester-status-dot tester-status-dot--error"></span> {{ testerSummaryFailed }} failed
+                <span v-if="testerSummaryFailed" class="tester-summary-item tester-summary-item--error" :title="t('admin.failedCount', { count: testerSummaryFailed })">
+                  <span class="tester-status-dot tester-status-dot--error"></span> {{ t('admin.failedCount', { count: testerSummaryFailed }) }}
                 </span>
-                <span class="tester-summary-item tester-summary-item--total">{{ Object.keys(testerResults).length }}/{{ testerLabList.length }} tested</span>
+                <span class="tester-summary-item tester-summary-item--total">{{ t('admin.testedCount', { tested: Object.keys(testerResults).length, total: testerLabList.length }) }}</span>
               </div>
 
               <!-- Checkbox lab picker -->
@@ -1584,7 +1584,7 @@
                   <div
                     v-if="testerCourseFilter && lab.week != null && (idx === 0 || searchedTesterLabs[idx - 1].week !== lab.week)"
                     class="tester-week-divider"
-                  >Week {{ lab.week }}</div>
+                  >{{ t('admin.weekNumber', { number: lab.week }) }}</div>
                   <label
                     class="tester-lab-item"
                     :class="[
@@ -1609,35 +1609,35 @@
                       v-if="testerResults[lab.slug]"
                       class="tester-badge tester-badge--report"
                       :class="'tester-badge--report-' + testerResults[lab.slug].status"
-                      :title="'View report (' + testerResults[lab.slug].status + ')'"
+                      :title="t('admin.viewTestReport', { status: testResultLabel(testerResults[lab.slug].status) })"
                       @click.prevent.stop="generateTestReport(lab.slug)"
-                    >Report</span>
-                    <span v-if="lab.has_test_steps" class="tester-badge tester-badge--test" title="Has test steps">T</span>
-                    <span v-if="lab.has_flag" class="tester-badge tester-badge--flag" title="Has flag hash">F</span>
+                    >{{ t('admin.report') }}</span>
+                    <span v-if="lab.has_test_steps" class="tester-badge tester-badge--test" :title="t('admin.hasTestSteps')">T</span>
+                    <span v-if="lab.has_flag" class="tester-badge tester-badge--flag" :title="t('admin.hasFlagHash')">F</span>
                     <span class="tester-lab-track">{{ lab.track }}</span>
                   </label>
                 </template>
                 <div v-if="!searchedTesterLabs.length" class="tester-lab-empty">
-                  No labs match your filters
+                  {{ t('admin.noLabsMatch') }}
                 </div>
               </div>
             </div>
 
             <div class="tester-actions">
               <button @click="runExerciseTest" class="btn btn--primary btn--sm" :disabled="testerRunning || testerLabSelection.length === 0">
-                {{ testerRunning ? 'Testing...' : 'Run Selected' }}
+                {{ testerRunning ? t('admin.testing') : t('admin.runSelected') }}
               </button>
               <button v-if="testerRunning" @click="cancelExerciseTest" class="btn btn--danger btn--sm" :disabled="testerCancelling">
-                {{ testerCancelling ? 'Cancelling...' : 'Cancel' }}
+                {{ testerCancelling ? t('admin.cancelling') : t('admin.cancel') }}
               </button>
               <button @click="testerLabSelection = searchedTesterLabs.map(l => l.slug)" class="btn btn--secondary btn--sm" :disabled="testerRunning">
-                Select All
+                {{ t('instructor.selectAll') }}
               </button>
               <button @click="testerLabSelection = []" class="btn btn--secondary btn--sm" :disabled="testerRunning">
-                Deselect
+                {{ t('admin.deselect') }}
               </button>
               <button @click="clearTesterResults" class="btn btn--secondary btn--sm" :disabled="testerRunning">
-                Clear Output
+                {{ t('admin.clearOutput') }}
               </button>
             </div>
           </div>
@@ -1660,7 +1660,7 @@
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.5">
                   <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
                 </svg>
-                <p>Select labs and click <strong>Run Tests</strong> to validate exercises end-to-end.</p>
+                <p>{{ t('admin.selectLabsToTest') }}</p>
               </div>
 
               <template v-for="(section, sIdx) in testerSections" :key="section.test_key">
@@ -1682,49 +1682,49 @@
           <!-- ===================== STRESS TESTER SUB-TAB ===================== -->
           <div v-if="systemSubTab === 'stress'">
             <div class="panel-header">
-              <h3 class="section-title">Stress Tester</h3>
+              <h3 class="section-title">{{ t('admin.stressTester') }}</h3>
             </div>
 
             <!-- Controls -->
             <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1rem;">
               <div class="form-group" style="margin-bottom: 0;">
-                <label style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 0.25rem;">Level</label>
-                <select aria-label="Level" v-model.number="stressLevel" class="form-input form-input--sm" style="width: 180px;" :disabled="stressRunning">
-                  <option :value="1">1 - API Only</option>
-                  <option :value="2">2 - Auth + API</option>
-                  <option :value="3">3 - Full Load (Docker)</option>
-                  <option :value="4">4 - RangeBox VNC Load</option>
+                <label style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 0.25rem;">{{ t('instructor.level') }}</label>
+                <select :aria-label="t('instructor.level')" v-model.number="stressLevel" class="form-input form-input--sm" style="width: 180px;" :disabled="stressRunning">
+                  <option :value="1">{{ t('admin.stressLevel1') }}</option>
+                  <option :value="2">{{ t('admin.stressLevel2') }}</option>
+                  <option :value="3">{{ t('admin.stressLevel3') }}</option>
+                  <option :value="4">{{ t('admin.stressLevel4') }}</option>
                 </select>
               </div>
               <div class="form-group" style="margin-bottom: 0;">
-                <label style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 0.25rem;">Users</label>
-                <input aria-label="Users" v-model.number="stressUsers" type="number" min="1" max="200" class="form-input form-input--sm" style="width: 80px;" :disabled="stressRunning" />
+                <label style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 0.25rem;">{{ t('admin.users') }}</label>
+                <input :aria-label="t('admin.users')" v-model.number="stressUsers" type="number" min="1" max="200" class="form-input form-input--sm" style="width: 80px;" :disabled="stressRunning" />
               </div>
               <div v-if="stressLevel === 3 || stressLevel === 4" class="form-group" style="margin-bottom: 0;">
-                <label style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 0.25rem;">Concurrent Spawns</label>
-                <input aria-label="Concurrent Spawns" v-model.number="stressConcurrentSpawns" type="number" min="1" max="20" class="form-input form-input--sm" style="width: 80px;" :disabled="stressRunning" />
+                <label style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 0.25rem;">{{ t('admin.concurrentSpawns') }}</label>
+                <input :aria-label="t('admin.concurrentSpawns')" v-model.number="stressConcurrentSpawns" type="number" min="1" max="20" class="form-input form-input--sm" style="width: 80px;" :disabled="stressRunning" />
               </div>
               <div style="display: flex; gap: 0.5rem;">
                 <button @click="runStressTest" class="btn btn--primary btn--sm" :disabled="stressRunning">
-                  {{ stressRunning ? 'Running...' : 'Run Test' }}
+                  {{ stressRunning ? t('admin.running') : t('admin.runTest') }}
                 </button>
                 <button v-if="stressRunning" @click="cancelStressTest" class="btn btn--danger btn--sm">
-                  Cancel
+                  {{ t('admin.cancel') }}
                 </button>
-                <button @click="downloadStressReport" class="btn btn--secondary btn--sm" :disabled="stressRunning || !stressResults" title="Download PDF report">
-                  PDF Report
+                <button @click="downloadStressReport" class="btn btn--secondary btn--sm" :disabled="stressRunning || !stressResults" :title="t('admin.downloadPdfReport')">
+                  {{ t('admin.pdfReport') }}
                 </button>
-                <button @click="stressCleanup" class="btn btn--secondary btn--sm" :disabled="stressRunning" title="Remove test users from database">
-                  Cleanup
+                <button @click="stressCleanup" class="btn btn--secondary btn--sm" :disabled="stressRunning" :title="t('admin.cleanupHint')">
+                  {{ t('admin.cleanup') }}
                 </button>
               </div>
             </div>
 
             <div v-if="stressLevel === 3" style="background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 0.5rem; padding: 0.5rem 0.75rem; margin-bottom: 1rem; font-size: 0.8rem; color: #eab308;">
-              <strong>Warning:</strong> Level 3 pre-spawns Docker containers for all users before the timed test. Only run on an idle system. The pre-spawn and cleanup phases are not timed.
+              <strong>{{ t('admin.warning') }}:</strong> {{ t('admin.stressLevel3Warning') }}
             </div>
             <div v-if="stressLevel === 4" style="background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 0.5rem; padding: 0.5rem 0.75rem; margin-bottom: 1rem; font-size: 0.8rem; color: #eab308;">
-              <strong>Warning:</strong> Level 4 spawns standalone RangeBoxes and opens VNC WebSocket connections to each one. Measures VNC frame latency, throughput, and host resource usage. Only run on an idle system.
+              <strong>{{ t('admin.warning') }}:</strong> {{ t('admin.stressLevel4Warning') }}
             </div>
 
             <!-- Results Table -->
@@ -1733,13 +1733,13 @@
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Endpoint</th>
-                      <th style="text-align: right;">Calls</th>
-                      <th style="text-align: right;">Typical</th>
-                      <th style="text-align: right;">Slow</th>
-                      <th style="text-align: right;">Worst</th>
-                      <th style="text-align: right;">Errors</th>
-                      <th style="text-align: center;">Status</th>
+                      <th>{{ t('admin.endpoint') }}</th>
+                      <th style="text-align: right;">{{ t('admin.calls') }}</th>
+                      <th style="text-align: right;">{{ t('admin.typical') }}</th>
+                      <th style="text-align: right;">{{ t('admin.slow') }}</th>
+                      <th style="text-align: right;">{{ t('admin.worst') }}</th>
+                      <th style="text-align: right;">{{ t('admin.errors') }}</th>
+                      <th style="text-align: center;">{{ t('vpn.status') }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1751,7 +1751,7 @@
                       <td style="text-align: right; font-family: monospace;" :style="ep.p99 > 2 ? 'color: #ef4444' : ''">{{ ep.p99.toFixed(3) }}s</td>
                       <td style="text-align: right;" :style="ep.errors > 0 ? 'color: #ef4444' : ''">{{ ep.errors }}</td>
                       <td style="text-align: center;">
-                        <span :style="{ color: ep.passed ? '#22c55e' : '#ef4444', fontWeight: 600 }">{{ ep.passed ? 'PASS' : 'FAIL' }}</span>
+                        <span :style="{ color: ep.passed ? '#22c55e' : '#ef4444', fontWeight: 600 }">{{ ep.passed ? t('admin.pass') : t('admin.fail') }}</span>
                       </td>
                     </tr>
                   </tbody>
@@ -1761,20 +1761,20 @@
               <!-- Summary -->
               <div style="margin-top: 0.75rem; display: flex; gap: 1rem; flex-wrap: wrap;">
                 <div style="background: rgba(30,41,59,0.5); border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.8rem;">
-                  Total: <strong>{{ stressResults.total_calls }}</strong> calls in <strong>{{ stressResults.duration_seconds }}s</strong>
+                  {{ t('admin.totalCalls', { count: stressResults.total_calls, seconds: stressResults.duration_seconds }) }}
                 </div>
                 <div :style="{ background: stressResults.error_rate_passed ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', border: '1px solid ' + (stressResults.error_rate_passed ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'), borderRadius: '0.5rem', padding: '0.5rem 0.75rem', fontSize: '0.8rem' }">
-                  {{ stressResults.error_rate_passed ? 'PASS' : 'FAIL' }} — Error rate: <strong>{{ stressResults.error_rate }}%</strong> (threshold: 5%)
+                  {{ stressResults.error_rate_passed ? t('admin.pass') : t('admin.fail') }} — {{ t('admin.errorRate', { rate: stressResults.error_rate }) }}
                 </div>
                 <div :style="{ background: stressResults.all_thresholds_passed ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', border: '1px solid ' + (stressResults.all_thresholds_passed ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'), borderRadius: '0.5rem', padding: '0.5rem 0.75rem', fontSize: '0.8rem' }">
-                  {{ stressResults.all_thresholds_passed ? 'PASS' : 'FAIL' }} — {{ stressResults.all_thresholds_passed ? 'All endpoints within thresholds' : 'Some endpoints exceeded thresholds' }}
+                  {{ stressResults.all_thresholds_passed ? t('admin.pass') : t('admin.fail') }} — {{ stressResults.all_thresholds_passed ? t('admin.endpointsWithinThresholds') : t('admin.endpointsExceededThresholds') }}
                 </div>
                 <div v-if="stressResults.prespawn_total" :style="{ background: stressResults.prespawn_pass ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', border: '1px solid ' + (stressResults.prespawn_pass ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'), borderRadius: '0.5rem', padding: '0.5rem 0.75rem', fontSize: '0.8rem' }">
-                  {{ stressResults.prespawn_pass ? 'PASS' : 'FAIL' }} — Pre-spawn: <strong>{{ stressResults.prespawn_succeeded }}/{{ stressResults.prespawn_total }}</strong> {{ stressResults.level === 4 ? 'RangeBoxes' : 'labs' }}
-                  <span v-if="stressResults.prespawn_failed > 0" style="color: #eab308;"> ({{ stressResults.prespawn_failed }} failed)</span>
+                  {{ stressResults.prespawn_pass ? t('admin.pass') : t('admin.fail') }} — {{ t('admin.preSpawn') }} <strong>{{ stressResults.prespawn_succeeded }}/{{ stressResults.prespawn_total }}</strong> {{ stressResults.level === 4 ? 'RangeBox' : t('admin.labs') }}
+                  <span v-if="stressResults.prespawn_failed > 0" style="color: #eab308;"> {{ t('admin.failedCount', { count: stressResults.prespawn_failed }) }}</span>
                 </div>
                 <div v-if="stressResults.host_cpu_pct != null" style="background: rgba(30,41,59,0.5); border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.8rem;">
-                  Host CPU: <strong :style="stressResults.host_cpu_pct > 85 ? 'color: #ef4444' : ''">{{ stressResults.host_cpu_pct }}%</strong> &nbsp; Memory: <strong>{{ stressResults.host_mem_pct }}%</strong>
+                  {{ t('admin.hostCpu') }} <strong :style="stressResults.host_cpu_pct > 85 ? 'color: #ef4444' : ''">{{ stressResults.host_cpu_pct }}%</strong> &nbsp; {{ t('admin.memory') }} <strong>{{ stressResults.host_mem_pct }}%</strong>
                 </div>
               </div>
             </div>
@@ -1786,7 +1786,7 @@
                 <span class="diagnostics-terminal-label">ocr-stress-tester</span>
                 <template v-if="stressRunning">
                   <span v-if="stressPhase" class="tester-phase-label" style="margin-left: 0.5rem; font-size: 0.7rem; color: #38bdf8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
-                    {{ stressPhase === 'prespawn' ? 'Pre-spawning' : stressPhase === 'timed' ? 'Testing' : stressPhase === 'cleanup' ? 'Cleaning up' : '' }}
+                    {{ stressPhase === 'prespawn' ? t('admin.preSpawning') : stressPhase === 'timed' ? t('admin.testing') : stressPhase === 'cleanup' ? t('admin.cleaningUp') : '' }}
                   </span>
                   <template v-if="stressProgressTotal > 0">
                     <span class="tester-progress-text">{{ stressProgressCompleted }}/{{ stressProgressTotal }}</span>
@@ -1802,7 +1802,7 @@
                   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.5">
                     <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
                   </svg>
-                  <p>Configure options and click <strong>Run Test</strong> to stress test the platform.</p>
+                  <p>{{ t('admin.configureStressTest') }}</p>
                 </div>
 
                 <div v-for="(line, idx) in stressSections" :key="idx" class="diagnostics-line">
@@ -2590,6 +2590,7 @@ import { usePrivacy } from '../composables/usePrivacy'
 
 const route = useRoute()
 const { t } = useI18n()
+const testResultLabel = value => ({ ok: t('admin.passed'), warning: t('admin.warning'), failed: t('admin.failed'), untested: t('admin.untested') })[value] || value
 const router = useRouter()
 const { privacyMode, maskUsername, maskEmail } = usePrivacy()
 

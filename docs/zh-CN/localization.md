@@ -14,6 +14,6 @@ npm run audit:i18n
 npm run build
 ```
 
-`audit:i18n` 仅列出 Vue 模板中的英文候选文本，需人工辨别命令、协议字段及品牌名称。当前仍有约 440 处候选项，主要集中在 `Admin.vue`。教师面板的静态模板文案已接入多语言资源；工单、ICS 覆盖面板与评分报告的静态文案也已接入多语言资源。交互提示及后端返回的动态内容仍需核对，其余后端 API 提示及 Shell 进度/错误信息也未全部翻译。第二阶段尚未完成，不能将当前版本称作完整汉化。
+`audit:i18n` 仅列出 Vue 模板中的英文候选文本，需人工辨别命令、协议字段及品牌名称。当前仍有约 263 处候选项，主要集中在 `Admin.vue` 的管理表单。教师面板的静态模板文案已接入多语言资源；工单、ICS 覆盖面板与评分报告的静态文案也已接入多语言资源。交互提示及后端返回的动态内容仍需核对，其余后端 API 提示及 Shell 进度/错误信息也未全部翻译。第二阶段尚未完成，不能将当前版本称作完整汉化。
 
 前端 Docker 构建阶段使用 Node 22，以满足当前 Vue I18n 与 `marked` 的运行时要求。本机已实际执行 `docker build --build-arg NPM_CONFIG_REGISTRY=https://registry.npmmirror.com -t ocr-i18n-test:frontend platform/frontend` 并成功完成 Vite 编译。加入 `.dockerignore` 后，Docker 发送的前端构建上下文约为 421 kB；这是本机观测值，不代表其他环境的耗时或带宽。
