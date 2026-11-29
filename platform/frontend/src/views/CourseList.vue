@@ -4,26 +4,26 @@
       <!-- Header -->
       <div class="courses-header">
         <div>
-          <h1>Courses</h1>
-          <p class="header-subtitle">Your enrolled courses and classrooms</p>
+          <h1>{{ t('courseList.title') }}</h1>
+          <p class="header-subtitle">{{ t('courseList.subtitle') }}</p>
         </div>
       </div>
 
       <!-- Join Course -->
       <div class="join-section">
         <div class="join-card">
-          <h3>Join a Course</h3>
-          <p>Enter the invite code provided by your instructor</p>
+          <h3>{{ t('profile.joinCourse') }}</h3>
+          <p>{{ t('courseList.inviteHint') }}</p>
           <div class="join-form">
             <input
               v-model="inviteCode"
               type="text"
-              placeholder="Enter invite code"
+              :placeholder="t('profile.inviteCode')"
               class="join-input"
               @keyup.enter="joinCourse"
             />
             <button @click="joinCourse" :disabled="!inviteCode || joining" class="join-btn">
-              {{ joining ? 'Joining...' : 'Join' }}
+              {{ joining ? t('profile.joining') : t('profile.join') }}
             </button>
           </div>
           <p v-if="joinMessage" :class="['join-message', joinError ? 'error' : 'success']">
@@ -33,11 +33,11 @@
       </div>
 
       <!-- Loading -->
-      <div v-if="loading" class="loading">Loading courses...</div>
+      <div v-if="loading" class="loading">{{ t('courseList.loading') }}</div>
 
       <!-- Empty state -->
       <div v-else-if="courses.length === 0" class="empty-state">
-        <p>You are not enrolled in any courses. Enter an invite code above to join.</p>
+        <p>{{ t('courseList.empty') }}</p>
       </div>
 
       <!-- Course Cards -->
@@ -58,8 +58,8 @@
           <p class="course-semester">{{ course.semester }}</p>
           <p v-if="course.description" class="course-description">{{ course.description }}</p>
           <div class="course-card__stats">
-            <span class="stat">{{ course.student_count }} students</span>
-            <span class="stat">{{ course.lab_count }} exercises</span>
+            <span class="stat">{{ t('courseList.students', { count: course.student_count }) }}</span>
+            <span class="stat">{{ t('courseList.exercises', { count: course.lab_count }) }}</span>
           </div>
         </div>
       </div>
@@ -69,7 +69,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
+
+const { t } = useI18n()
 
 const courses = ref([])
 const loading = ref(true)
@@ -83,10 +86,10 @@ function courseStatus(course) {
   const end = new Date(course.end_date)
   const start = new Date(course.start_date)
 
-  if (!course.is_active) return { text: 'Inactive', class: 'status-inactive' }
-  if (now > end) return { text: 'Ended', class: 'status-ended' }
-  if (now < start) return { text: 'Upcoming', class: 'status-upcoming' }
-  return { text: 'Active', class: 'status-active' }
+  if (!course.is_active) return { text: t('courseList.inactive'), class: 'status-inactive' }
+  if (now > end) return { text: t('courseList.ended'), class: 'status-ended' }
+  if (now < start) return { text: t('courseList.upcoming'), class: 'status-upcoming' }
+  return { text: t('profile.active'), class: 'status-active' }
 }
 
 async function fetchCourses() {
@@ -106,13 +109,13 @@ async function joinCourse() {
   joining.value = true
   joinMessage.value = ''
   try {
-    const res = await axios.post('/courses/join', { invite_code: inviteCode.value })
-    joinMessage.value = res.data.message
+    await axios.post('/courses/join', { invite_code: inviteCode.value })
+    joinMessage.value = t('profile.enrolled')
     joinError.value = false
     inviteCode.value = ''
     fetchCourses()
   } catch (e) {
-    joinMessage.value = e.response?.data?.detail || 'Failed to join course'
+    joinMessage.value = e.response?.data?.detail || t('profile.joinFailed')
     joinError.value = true
   } finally {
     joining.value = false

@@ -1,11 +1,11 @@
 <template>
   <div class="panel">
-    <h2 class="panel-title">Pending Approvals</h2>
+    <h2 class="panel-title">{{ t('pending.title') }}</h2>
     <div v-if="users.length === 0" class="empty-state">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="empty-icon">
         <polyline points="20 6 9 17 4 12"/>
       </svg>
-      <p>No pending users</p>
+      <p>{{ t('pending.empty') }}</p>
     </div>
     <div v-else class="pending-list">
       <div v-for="user in users" :key="user.id" class="pending-item">
@@ -14,8 +14,8 @@
           <p class="pending-details">{{ maskEmail(user.email) }}</p>
         </div>
         <div class="pending-actions">
-          <button @click="$emit('approve', user.id)" class="btn btn--success btn--sm">Approve</button>
-          <button @click="$emit('reject', user.id)" class="btn btn--danger btn--sm">Reject</button>
+          <button @click="$emit('approve', user.id)" class="btn btn--success btn--sm">{{ t('pending.approve') }}</button>
+          <button @click="$emit('reject', user.id)" class="btn btn--danger btn--sm">{{ t('pending.reject') }}</button>
         </div>
       </div>
     </div>
@@ -29,6 +29,7 @@
 // reject handlers), the tab receives data via props and asks for actions via
 // emits, and cross-cutting helpers (privacy masking) come from composables.
 import { usePrivacy } from '../composables/usePrivacy'
+import { useI18n } from 'vue-i18n'
 
 defineProps({
   users: { type: Array, required: true }
@@ -37,6 +38,7 @@ defineProps({
 defineEmits(['approve', 'reject'])
 
 const { maskUsername, maskEmail } = usePrivacy()
+const { t } = useI18n()
 </script>
 
 <style scoped>

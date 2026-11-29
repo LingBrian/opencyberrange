@@ -1,62 +1,62 @@
 <template>
   <div class="profile-page">
     <div class="profile-container">
-      <h1 class="page-title">My Profile</h1>
+      <h1 class="page-title">{{ t('profile.title') }}</h1>
 
-      <div v-if="loading" class="loading-message">Loading profile information...</div>
+      <div v-if="loading" class="loading-message">{{ t('profile.loading') }}</div>
 
       <div v-else-if="user" class="profile-content">
         <!-- Account Information Section -->
         <div class="profile-section">
-          <h2 class="section-title">Account Information</h2>
+          <h2 class="section-title">{{ t('profile.accountInfo') }}</h2>
           
           <div class="info-grid">
             <div class="info-item">
-              <label class="info-label">Username</label>
+              <label class="info-label">{{ t('common.username') }}</label>
               <div class="info-value">{{ user.username }}</div>
             </div>
 
             <div class="info-item">
-              <label class="info-label">Email</label>
+              <label class="info-label">{{ t('common.email') }}</label>
               <div class="info-value">{{ user.email }}</div>
             </div>
 
             <div class="info-item">
-              <label class="info-label">Account Status</label>
+              <label class="info-label">{{ t('profile.accountStatus') }}</label>
               <div class="info-value">
-                <span v-if="user.is_approved" class="status-badge status-badge--approved">Approved</span>
-                <span v-else class="status-badge status-badge--pending">Pending Approval</span>
+                <span v-if="user.is_approved" class="status-badge status-badge--approved">{{ t('profile.approved') }}</span>
+                <span v-else class="status-badge status-badge--pending">{{ t('profile.pendingApproval') }}</span>
               </div>
             </div>
 
             <div class="info-item">
-              <label class="info-label">Account Active</label>
+              <label class="info-label">{{ t('profile.accountActive') }}</label>
               <div class="info-value">
-                <span v-if="user.is_active !== false" class="status-badge status-badge--active">Active</span>
-                <span v-else class="status-badge status-badge--inactive">Inactive</span>
+                <span v-if="user.is_active !== false" class="status-badge status-badge--active">{{ t('profile.active') }}</span>
+                <span v-else class="status-badge status-badge--inactive">{{ t('profile.inactive') }}</span>
               </div>
             </div>
 
             <div class="info-item" v-if="user.created_at">
-              <label class="info-label">Registration Date</label>
+              <label class="info-label">{{ t('profile.registrationDate') }}</label>
               <div class="info-value">{{ formatDate(user.created_at) }}</div>
             </div>
 
             <div class="info-item">
-              <label class="info-label">VPN Registered</label>
+              <label class="info-label">{{ t('profile.vpnRegistered') }}</label>
               <div class="info-value">
                 <!-- Use shared composable logic - same as Dashboard -->
-                <span v-if="isVpnRegistered()" class="status-badge status-badge--vpn">Yes</span>
-                <span v-else class="status-badge status-badge--no-vpn">No</span>
+                <span v-if="isVpnRegistered()" class="status-badge status-badge--vpn">{{ t('common.yes') }}</span>
+                <span v-else class="status-badge status-badge--no-vpn">{{ t('common.no') }}</span>
               </div>
             </div>
 
             <div class="info-item">
-              <label class="info-label">Role</label>
+              <label class="info-label">{{ t('profile.role') }}</label>
               <div class="info-value">
-                <span v-if="user.role === 'admin'" class="status-badge status-badge--admin">Admin</span>
-                <span v-else-if="user.role === 'instructor'" class="status-badge status-badge--instructor">Instructor</span>
-                <span v-else class="status-badge status-badge--user">Student</span>
+                <span v-if="user.role === 'admin'" class="status-badge status-badge--admin">{{ t('profile.admin') }}</span>
+                <span v-else-if="user.role === 'instructor'" class="status-badge status-badge--instructor">{{ t('profile.instructor') }}</span>
+                <span v-else class="status-badge status-badge--user">{{ t('profile.student') }}</span>
               </div>
             </div>
           </div>
@@ -64,10 +64,10 @@
 
         <!-- Exercise Studio LLM connections (instructor/admin, editions that ship Studio) -->
         <div class="profile-section" v-if="isInstructor && exerciseAuthoring">
-          <h2 class="section-title">Exercise Studio</h2>
-          <label class="info-label">LLM provider connections</label>
+          <h2 class="section-title">{{ t('profile.exerciseStudio') }}</h2>
+          <label class="info-label">{{ t('profile.llmConnections') }}</label>
           <p class="help-text" style="margin: 0.35rem 0 0.85rem;">
-            Connect a model to generate exercises. Add more than one and pick a default; the one marked Default is used unless you choose another at generation time. Keys are stored encrypted and never shown again.
+            {{ t('profile.llmHelp') }}
           </p>
 
           <!-- Saved profiles -->
@@ -75,51 +75,51 @@
             <div v-for="p in llm.profiles" :key="p.id" class="llm-row">
               <div class="llm-row__main">
                 <span class="llm-row__label">{{ p.label }}</span>
-                <span class="llm-row__meta">{{ providerLabel(p.provider) }} : {{ p.model || 'default model' }}</span>
+                <span class="llm-row__meta">{{ providerLabel(p.provider) }} : {{ p.model || t('profile.defaultModel') }}</span>
                 <span v-if="p.base_url" class="llm-row__meta llm-row__url">{{ p.base_url }}</span>
               </div>
               <div class="llm-row__actions">
-                <span v-if="p.is_default" class="status-badge status-badge--approved">Default</span>
-                <button v-else class="btn btn--secondary btn--sm" @click="makeDefault(p.id)">Make default</button>
-                <button class="btn btn--ghost-danger btn--sm" @click="removeProfile(p.id)">Remove</button>
+                <span v-if="p.is_default" class="status-badge status-badge--approved">{{ t('profile.default') }}</span>
+                <button v-else class="btn btn--secondary btn--sm" @click="makeDefault(p.id)">{{ t('profile.makeDefault') }}</button>
+                <button class="btn btn--ghost-danger btn--sm" @click="removeProfile(p.id)">{{ t('profile.remove') }}</button>
               </div>
             </div>
           </div>
-          <p v-else class="help-text" style="margin: 0 0 0.85rem;">No connections yet. Add one below.</p>
+          <p v-else class="help-text" style="margin: 0 0 0.85rem;">{{ t('profile.noConnections') }}</p>
 
           <!-- Add a connection -->
           <div class="llm-add">
             <div class="llm-field">
-              <label class="info-label">Provider</label>
-              <select aria-label="Provider" v-model="llm.form.provider" class="form-input" @change="onProviderChange">
+              <label class="info-label">{{ t('profile.provider') }}</label>
+              <select :aria-label="t('profile.provider')" v-model="llm.form.provider" class="form-input" @change="onProviderChange">
                 <option v-for="c in llm.catalog" :key="c.id" :value="c.id">{{ c.label }}</option>
               </select>
             </div>
             <div class="llm-field" v-if="currentSpec && currentSpec.fields.includes('base_url')">
-              <label class="info-label">Endpoint URL</label>
-              <input aria-label="Endpoint URL" v-model="llm.form.base_url" type="text" class="form-input" :placeholder="currentSpec.base_url_hint || 'https://...'" />
+              <label class="info-label">{{ t('profile.endpointUrl') }}</label>
+              <input :aria-label="t('profile.endpointUrl')" v-model="llm.form.base_url" type="text" class="form-input" :placeholder="currentSpec.base_url_hint || 'https://...'" />
             </div>
             <div class="llm-field" v-if="currentSpec && currentSpec.fields.includes('api_key')">
-              <label class="info-label">API key <span v-if="!currentSpec.needs_key" class="help-text">(optional)</span></label>
+              <label class="info-label">{{ t('profile.apiKey') }} <span v-if="!currentSpec.needs_key" class="help-text">{{ t('profile.optional') }}</span></label>
               <input v-model="llm.form.api_key" type="password" class="form-input" :placeholder="currentSpec.key_hint || ''" autocomplete="off" />
             </div>
             <div class="llm-field" v-if="currentSpec && currentSpec.fields.includes('model')">
-              <label class="info-label">Model</label>
-              <input aria-label="Model" v-if="!(currentSpec.models && currentSpec.models.length)" v-model="llm.form.model" type="text" class="form-input" :placeholder="currentSpec.model_hint || currentSpec.default_model || ''" />
+              <label class="info-label">{{ t('profile.model') }}</label>
+              <input :aria-label="t('profile.model')" v-if="!(currentSpec.models && currentSpec.models.length)" v-model="llm.form.model" type="text" class="form-input" :placeholder="currentSpec.model_hint || currentSpec.default_model || ''" />
               <select v-else v-model="llm.form.model" class="form-input">
                 <option v-for="m in currentSpec.models" :key="m" :value="m">{{ m }}</option>
               </select>
             </div>
             <div class="llm-field">
-              <label class="info-label">Label <span class="help-text">(optional)</span></label>
-              <input v-model="llm.form.label" type="text" class="form-input" placeholder="e.g. My Provider, Lab Ollama" />
+              <label class="info-label">{{ t('profile.label') }} <span class="help-text">{{ t('profile.optional') }}</span></label>
+              <input v-model="llm.form.label" type="text" class="form-input" :placeholder="t('profile.labelExample')" />
             </div>
             <div class="llm-actions">
               <button class="btn btn--secondary" :disabled="llm.testing || llm.saving" @click="testConnection">
-                {{ llm.testing ? 'Testing...' : 'Test connection' }}
+                {{ llm.testing ? t('profile.testing') : t('profile.testConnection') }}
               </button>
               <button class="btn btn--primary" :disabled="llm.saving" @click="saveProfile">
-                {{ llm.saving ? 'Saving...' : 'Save connection' }}
+                {{ llm.saving ? t('profile.saving') : t('profile.saveConnection') }}
               </button>
             </div>
             <p v-if="llm.testMsg" :class="llm.testOk ? 'success-message' : 'error-message'" style="margin-top: 0.5rem;">{{ llm.testMsg }}</p>
@@ -129,27 +129,27 @@
 
         <!-- Course Enrollment Section -->
         <div class="profile-section">
-          <h2 class="section-title">Course Enrollment</h2>
+          <h2 class="section-title">{{ t('profile.courseEnrollment') }}</h2>
 
           <div class="join-course-form">
-            <label class="info-label">Join a Course</label>
+            <label class="info-label">{{ t('profile.joinCourse') }}</label>
             <div class="join-row">
               <input
                 v-model="inviteCode"
                 type="text"
-                placeholder="Enter invite code"
+                :placeholder="t('profile.inviteCode')"
                 class="form-input"
                 @keyup.enter="joinCourse"
               />
               <button @click="joinCourse" :disabled="!inviteCode.trim() || joiningCourse" class="btn btn--primary">
-                {{ joiningCourse ? 'Joining...' : 'Join' }}
+                {{ joiningCourse ? t('profile.joining') : t('profile.join') }}
               </button>
             </div>
             <p v-if="joinMessage" :class="joinError ? 'error-message' : 'success-message'" style="margin-top: 0.75rem;">{{ joinMessage }}</p>
           </div>
 
           <div v-if="enrolledCourses.length > 0" class="enrolled-courses">
-            <h4 class="enrolled-courses__title">My Courses</h4>
+            <h4 class="enrolled-courses__title">{{ t('profile.myCourses') }}</h4>
             <div class="enrolled-courses__list">
               <router-link
                 v-for="c in enrolledCourses"
@@ -167,22 +167,22 @@
               </router-link>
             </div>
           </div>
-          <p v-else class="empty-courses">Not enrolled in any courses yet.</p>
+          <p v-else class="empty-courses">{{ t('profile.noCourses') }}</p>
         </div>
 
         <!-- Password Change Section -->
         <div class="profile-section">
-          <h2 class="section-title">Change Password</h2>
+          <h2 class="section-title">{{ t('passwordChange.submit') }}</h2>
           
           <form @submit.prevent="changePassword" class="password-form">
             <div class="form-group">
-              <label for="currentPassword">Current Password</label>
+              <label for="currentPassword">{{ t('passwordChange.current') }}</label>
               <div class="input-wrapper">
                 <input
                   id="currentPassword"
                   v-model="passwordForm.currentPassword"
                   :type="showCurrentPassword ? 'text' : 'password'"
-                  placeholder="Enter current password"
+                  :placeholder="t('passwordChange.currentPlaceholder')"
                   class="form-input"
                   :class="{ 'error': passwordErrors.currentPassword }"
                   required
@@ -206,13 +206,13 @@
             </div>
 
             <div class="form-group">
-              <label for="newPassword">New Password</label>
+              <label for="newPassword">{{ t('passwordChange.new') }}</label>
               <div class="input-wrapper">
                 <input
                   id="newPassword"
                   v-model="passwordForm.newPassword"
                   :type="showNewPassword ? 'text' : 'password'"
-                  placeholder="Enter new password"
+                  :placeholder="t('passwordChange.newPlaceholder')"
                   class="form-input"
                   :class="{ 'error': passwordErrors.newPassword }"
                   required
@@ -235,18 +235,18 @@
               </div>
               <p v-if="passwordErrors.newPassword" class="error-text">{{ passwordErrors.newPassword }}</p>
               <p v-else-if="passwordForm.newPassword && !passwordErrors.newPassword" class="help-text">
-                Password must be at least 8 characters and contain uppercase, lowercase, and a number.
+                {{ t('passwordChange.hint') }}
               </p>
             </div>
 
             <div class="form-group">
-              <label for="confirmPassword">Confirm New Password</label>
+              <label for="confirmPassword">{{ t('passwordChange.confirmNew') }}</label>
               <div class="input-wrapper">
                 <input
                   id="confirmPassword"
                   v-model="passwordForm.confirmPassword"
                   :type="showConfirmPassword ? 'text' : 'password'"
-                  placeholder="Confirm new password"
+                  :placeholder="t('passwordChange.confirmPlaceholder')"
                   class="form-input"
                   :class="{ 'error': passwordErrors.confirmPassword }"
                   required
@@ -274,20 +274,21 @@
             <p v-if="passwordSuccessMessage" class="success-message">{{ passwordSuccessMessage }}</p>
 
             <button type="submit" :disabled="passwordLoading" class="btn btn--primary">
-              <span v-if="passwordLoading">Changing Password...</span>
-              <span v-else>Change Password</span>
+              <span v-if="passwordLoading">{{ t('passwordChange.changing') }}</span>
+              <span v-else>{{ t('passwordChange.submit') }}</span>
             </button>
           </form>
         </div>
       </div>
 
-      <div v-else class="error-message">Failed to load profile information</div>
+      <div v-else class="error-message">{{ t('profile.loadFailed') }}</div>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import axios from '../api/axios'
 import { useVpnStatus } from '../composables/useVpnStatus'
@@ -295,6 +296,7 @@ import { usePoll } from '../composables/usePoll'
 import { useModules } from '../composables/useModules'
 
 const route = useRoute()
+const { t, locale } = useI18n()
 const { exerciseAuthoring, fetchModules } = useModules()
 const user = ref(null)
 const { vpnStatus, fetchVpnStatus, isVpnRegistered } = useVpnStatus()
@@ -342,10 +344,10 @@ async function testConnection() {
   try {
     const r = await axios.post('/studio/providers/test', _formPayload())
     llm.testOk = !!r.data.ok
-    llm.testMsg = (r.data.ok ? 'OK: ' : 'Failed: ') + (r.data.detail || '')
+    llm.testMsg = (r.data.ok ? t('profile.testOk') : t('profile.testFailed')) + (r.data.detail || '')
       + (r.data.models && r.data.models.length ? ' (' + r.data.models.slice(0, 8).join(', ') + ')' : '')
   } catch (e) {
-    llm.testOk = false; llm.testMsg = e.response?.data?.detail || 'Could not reach the test endpoint.'
+    llm.testOk = false; llm.testMsg = e.response?.data?.detail || t('profile.testEndpointFailed')
   } finally { llm.testing = false }
 }
 async function saveProfile() {
@@ -353,19 +355,19 @@ async function saveProfile() {
   try {
     await axios.post('/studio/providers', { ..._formPayload(), make_default: llm.profiles.length === 0 })
     llm.form.api_key = ''; llm.form.label = ''
-    llm.msg = 'Connection saved.'; llm.err = false; llm.testMsg = ''
+    llm.msg = t('profile.connectionSaved'); llm.err = false; llm.testMsg = ''
     await loadStudioLlm()
   } catch (e) {
-    llm.msg = e.response?.data?.detail || 'Could not save the connection.'; llm.err = true
+    llm.msg = e.response?.data?.detail || t('profile.connectionSaveFailed'); llm.err = true
   } finally { llm.saving = false }
 }
 async function makeDefault(id) {
   try { const r = await axios.post(`/studio/providers/${id}/default`); llm.profiles = r.data.profiles || llm.profiles }
-  catch (e) { llm.msg = e.response?.data?.detail || 'Could not set default.'; llm.err = true }
+  catch (e) { llm.msg = e.response?.data?.detail || t('profile.defaultFailed'); llm.err = true }
 }
 async function removeProfile(id) {
   try { const r = await axios.delete(`/studio/providers/${id}`); llm.profiles = r.data.profiles || [] }
-  catch (e) { llm.msg = e.response?.data?.detail || 'Could not remove the connection.'; llm.err = true }
+  catch (e) { llm.msg = e.response?.data?.detail || t('profile.removeFailed'); llm.err = true }
 }
 
 const passwordForm = reactive({
@@ -402,13 +404,13 @@ const joinCourse = async () => {
   joinMessage.value = ''
   joinError.value = false
   try {
-    const res = await axios.post('/courses/join', { invite_code: inviteCode.value.trim() })
-    joinMessage.value = res.data.message || 'Successfully enrolled!'
+    await axios.post('/courses/join', { invite_code: inviteCode.value.trim() })
+    joinMessage.value = t('profile.enrolled')
     joinError.value = false
     inviteCode.value = ''
     fetchEnrolledCourses()
   } catch (e) {
-    joinMessage.value = e.response?.data?.detail || 'Failed to join course'
+    joinMessage.value = e.response?.data?.detail || t('profile.joinFailed')
     joinError.value = true
   } finally {
     joiningCourse.value = false
@@ -425,7 +427,7 @@ const passwordSuccessMessage = ref('')
 const formatDate = (dateStr) => {
   if (!dateStr) return '-'
   const d = new Date(dateStr.endsWith('Z') || dateStr.includes('+') ? dateStr : dateStr + 'Z')
-  return d.toLocaleString('en-US', { timeZone: 'America/Chicago' })
+  return d.toLocaleString(locale.value)
 }
 
 const validateNewPassword = () => {
@@ -433,19 +435,19 @@ const validateNewPassword = () => {
   if (!passwordForm.newPassword) return
   
   if (passwordForm.newPassword.length < 8) {
-    passwordErrors.newPassword = 'Password must be at least 8 characters'
+    passwordErrors.newPassword = t('validation.passwordLength')
     return
   }
   if (!/[A-Z]/.test(passwordForm.newPassword)) {
-    passwordErrors.newPassword = 'Password must contain at least one uppercase letter'
+    passwordErrors.newPassword = t('validation.passwordUpper')
     return
   }
   if (!/[a-z]/.test(passwordForm.newPassword)) {
-    passwordErrors.newPassword = 'Password must contain at least one lowercase letter'
+    passwordErrors.newPassword = t('validation.passwordLower')
     return
   }
   if (!/[0-9]/.test(passwordForm.newPassword)) {
-    passwordErrors.newPassword = 'Password must contain at least one number'
+    passwordErrors.newPassword = t('validation.passwordNumber')
     return
   }
 }
@@ -455,7 +457,7 @@ const validateConfirmPassword = () => {
   if (!passwordForm.confirmPassword) return
   
   if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-    passwordErrors.confirmPassword = 'Passwords do not match'
+    passwordErrors.confirmPassword = t('validation.passwordsMismatch')
   }
 }
 
@@ -472,7 +474,7 @@ const changePassword = async () => {
   }
   
   if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-    passwordErrorMessage.value = 'Passwords do not match'
+    passwordErrorMessage.value = t('validation.passwordsMismatch')
     return
   }
   
@@ -485,7 +487,7 @@ const changePassword = async () => {
       confirm_password: passwordForm.confirmPassword
     })
     
-    passwordSuccessMessage.value = 'Password changed successfully!'
+    passwordSuccessMessage.value = t('profile.passwordChanged')
     
     // Clear form
     passwordForm.currentPassword = ''
@@ -505,7 +507,7 @@ const changePassword = async () => {
     if (error.response?.data?.detail) {
       passwordErrorMessage.value = error.response.data.detail
     } else {
-      passwordErrorMessage.value = 'Failed to change password. Please try again.'
+      passwordErrorMessage.value = t('passwordChange.failed')
     }
   } finally {
     passwordLoading.value = false

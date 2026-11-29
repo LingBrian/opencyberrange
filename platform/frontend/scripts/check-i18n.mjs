@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -18,10 +18,17 @@ const zh = flatten(await load('zh-CN.js'))
 const missing = Object.keys(en).filter(key => !(key in zh))
 const extra = Object.keys(zh).filter(key => !(key in en))
 const used = new Set()
-for (const file of ['App.vue', 'components/AppSidebar.vue', 'components/GuidedTour.vue', 'components/PrebuildBanner.vue', 'views/Login.vue', 'views/Register.vue', 'views/Setup.vue', 'views/StudentDashboard.vue', 'views/Curriculum.vue', 'views/WorkbooksLanding.vue', 'views/ChangePassword.vue']) {
-  const source = readFileSync(resolve(root, 'src', file), 'utf8')
-  for (const match of source.matchAll(/\bt\('([^']+)'\)/g)) used.add(match[1])
+function scan(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = resolve(dir, entry.name)
+    if (entry.isDirectory()) scan(path)
+    else if (/\.(vue|js)$/.test(entry.name) && !path.replaceAll('\\', '/').includes('/locales/')) {
+      const source = readFileSync(path, 'utf8')
+      for (const match of source.matchAll(/\bt\('([^']+)'/g)) used.add(match[1])
+    }
+  }
 }
+scan(resolve(root, 'src'))
 const undefinedKeys = [...used].filter(key => !(key in en))
 if (missing.length || extra.length || undefinedKeys.length) {
   console.error({ missing, extra, undefinedKeys })

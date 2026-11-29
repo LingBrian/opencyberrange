@@ -5,8 +5,8 @@
       <div class="welcome-header">
         <img src="/ocr-logo-dark.png" alt="OpenCyberRange" class="welcome-logo" />
         <div class="welcome-text">
-          <h1 class="page-title">Welcome, {{ username }}</h1>
-          <p class="page-subtitle">Configure your VPN connection to access lab environments</p>
+          <h1 class="page-title">{{ t('vpn.welcome', { username }) }}</h1>
+          <p class="page-subtitle">{{ t('vpn.subtitle') }}</p>
         </div>
       </div>
 
@@ -14,8 +14,8 @@
       <transition name="fade">
         <div v-if="prebuild.active && !prebuildDismissed" class="prebuild-banner">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-          <span>Lab environments are finishing setup<template v-if="prebuild.total"> ({{ prebuild.done }}/{{ prebuild.total }} ready)</template>. Exercises not yet built will show &ldquo;preparing&rdquo; for a few minutes.</span>
-          <button @click="prebuildDismissed = true" class="prebuild-banner__x" aria-label="Dismiss">&times;</button>
+          <span>{{ t('prebuild.preparing') }}<template v-if="prebuild.total"> {{ t('prebuild.ready', { done: prebuild.done, total: prebuild.total }) }}</template>{{ t('prebuild.notice') }}</span>
+          <button @click="prebuildDismissed = true" class="prebuild-banner__x" :aria-label="t('prebuild.dismiss')">&times;</button>
         </div>
       </transition>
 
@@ -30,21 +30,21 @@
               </svg>
             </div>
             <div class="vpn-card__title-group">
-              <h2 class="vpn-card__title">VPN Configuration</h2>
-              <p class="vpn-card__description">Download your WireGuard config to connect from your own machine</p>
+              <h2 class="vpn-card__title">{{ t('vpn.configTitle') }}</h2>
+              <p class="vpn-card__description">{{ t('vpn.configDesc') }}</p>
             </div>
           </div>
 
           <div class="vpn-card__content">
             <div class="vpn-status">
               <div class="vpn-status__item">
-                <span class="vpn-status__label">Status</span>
+                <span class="vpn-status__label">{{ t('vpn.status') }}</span>
                 <span class="vpn-status__value" :class="getVpnStatusClass()" :title="vpnStatusHint">
                   {{ getVpnStatusText() }}
                 </span>
               </div>
               <div class="vpn-status__item" v-if="vpnStatus.client_ip">
-                <span class="vpn-status__label">Your VPN IP</span>
+                <span class="vpn-status__label">{{ t('vpn.yourIp') }}</span>
                 <span class="vpn-status__value vpn-status__value--ip">{{ vpnStatus.client_ip }}</span>
               </div>
             </div>
@@ -54,17 +54,17 @@
               :disabled="!vpnStatus.enabled"
               class="btn btn--lg vpn-download-btn"
               :class="vpnStatus.enabled ? 'btn--primary' : 'btn--disabled'"
-              :title="vpnStatus.enabled ? '' : 'An administrator has turned VPN access off for this platform'"
+              :title="vpnStatus.enabled ? '' : t('vpn.disabledHint')"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
                 <path d="M21 15V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V15"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              {{ vpnStatus.enabled ? 'Download VPN Config' : 'VPN Disabled' }}
+              {{ vpnStatus.enabled ? t('vpn.download') : t('vpn.disabled') }}
             </button>
             <p v-if="!vpnStatus.enabled" class="vpn-card__description" style="margin-top:0.5rem;">
-              VPN access is turned off for this platform. Launch a RangeBox to reach your labs from the browser instead.
+              {{ t('vpn.disabledDesc') }}
             </p>
           </div>
         </div>
@@ -81,26 +81,26 @@
             </div>
             <div class="vpn-card__title-group">
               <h2 class="vpn-card__title">RangeBox</h2>
-              <p class="vpn-card__description">Browser-based Linux desktop, no VPN or local tools required</p>
+              <p class="vpn-card__description">{{ t('vpn.rangeboxDesc') }}</p>
             </div>
           </div>
 
           <div class="vpn-card__content">
             <div class="vpn-status">
               <div class="vpn-status__item">
-                <span class="vpn-status__label">Status</span>
+                <span class="vpn-status__label">{{ t('vpn.status') }}</span>
                 <span class="vpn-status__value" :class="statusDisplayClass">
                   {{ statusDisplayLabel }}
                 </span>
               </div>
               <div class="vpn-status__item">
-                <span class="vpn-status__label">Capacity</span>
+                <span class="vpn-status__label">{{ t('vpn.capacity') }}</span>
                 <span class="vpn-status__value" :class="capacityClass">
                   {{ rangeboxCapacity.running }}/{{ rangeboxCapacity.max }}
                 </span>
               </div>
               <div v-if="rangeboxStatus !== 'running'" class="vpn-status__item">
-                <span class="vpn-status__label">Image</span>
+                <span class="vpn-status__label">{{ t('vpn.image') }}</span>
                 <div class="image-toggle">
                   <button
                     class="image-toggle__btn"
@@ -156,7 +156,7 @@
               <line x1="8" y1="21" x2="16" y2="21"/>
               <line x1="12" y1="17" x2="12" y2="21"/>
             </svg>
-            <span>VPN Setup Instructions</span>
+            <span>{{ t('vpn.instructions') }}</span>
           </div>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                class="chevron-icon" :class="{ 'chevron-icon--open': showInstructions }">
@@ -168,7 +168,7 @@
           <div v-if="showInstructions" class="instructions-content">
 
             <!-- OS selector -->
-            <div class="os-toggle image-toggle" role="tablist" aria-label="Operating system">
+            <div class="os-toggle image-toggle" role="tablist" :aria-label="t('vpn.operatingSystem')">
               <button
                 v-for="os in osTabs"
                 :key="os.id"
@@ -185,23 +185,23 @@
               <div class="instruction-step">
                 <div class="step-number">1</div>
                 <div class="step-content">
-                  <h3 class="step-title">Install WireGuard</h3>
-                  <p class="step-description">Open a terminal and run the following command:</p>
+                  <h3 class="step-title">{{ t('vpn.installWireguard') }}</h3>
+                  <p class="step-description">{{ t('vpn.linuxOpenTerminal') }}</p>
                   <div class="code-block">
                     <code>sudo apt update && sudo apt install wireguard -y</code>
                     <CopyButton text="sudo apt update && sudo apt install wireguard -y" />
                   </div>
-                  <p class="step-note">This is the only prerequisite. All other VPN components are installed automatically when you connect.</p>
+                  <p class="step-note">{{ t('vpn.linuxPrerequisite') }}</p>
                 </div>
               </div>
 
               <div class="instruction-step">
                 <div class="step-number">2</div>
                 <div class="step-content">
-                  <h3 class="step-title">Download and Save Configuration</h3>
+                  <h3 class="step-title">{{ t('vpn.downloadSave') }}</h3>
                   <ol class="step-list">
-                    <li>Click the <strong>"Download VPN Config"</strong> button above</li>
-                    <li>Move it to WireGuard's config directory:</li>
+                    <li>{{ t('vpn.clickDownload') }}</li>
+                    <li>{{ t('vpn.moveConfig') }}</li>
                   </ol>
                   <div class="code-block">
                     <code>sudo mv ~/Downloads/ocr-vpn.conf /etc/wireguard/ && sudo chmod 600 /etc/wireguard/ocr-vpn.conf</code>
@@ -213,14 +213,14 @@
               <div class="instruction-step">
                 <div class="step-number">3</div>
                 <div class="step-content">
-                  <h3 class="step-title">Connect</h3>
+                  <h3 class="step-title">{{ t('vpn.connect') }}</h3>
                   <div class="code-block">
                     <code>sudo wg-quick up ocr-vpn</code>
                     <CopyButton text="sudo wg-quick up ocr-vpn" />
                   </div>
-                  <p class="step-note">The first connection may take a few extra seconds while networking components are installed automatically.</p>
+                  <p class="step-note">{{ t('vpn.firstConnection') }}</p>
                   <div class="step-output">
-                    <p class="output-label">Expected output:</p>
+                    <p class="output-label">{{ t('vpn.expectedOutput') }}</p>
                     <pre>[#] ip link add ocr-vpn type wireguard
 [#] /bin/bash -c '...'
 [#] wg setconf ocr-vpn /dev/fd/63
@@ -234,13 +234,13 @@
               <div class="instruction-step">
                 <div class="step-number">4</div>
                 <div class="step-content">
-                  <h3 class="step-title">Verify Connection</h3>
-                  <p class="step-description">Check your connection status:</p>
+                  <h3 class="step-title">{{ t('vpn.verify') }}</h3>
+                  <p class="step-description">{{ t('vpn.checkStatus') }}</p>
                   <div class="code-block">
                     <code>sudo wg show</code>
                     <CopyButton text="sudo wg show" />
                   </div>
-                  <p class="step-note step-note--success">Look for <strong>"latest handshake"</strong> with a recent time and <strong>"transfer"</strong> showing received bytes. If both appear, you're connected! Start a lab from the Exercises page and scan its network.</p>
+                  <p class="step-note step-note--success">{{ t('vpn.linuxHandshake') }}</p>
                 </div>
               </div>
 
@@ -253,13 +253,13 @@
                   </svg>
                 </div>
                 <div class="step-content">
-                  <h3 class="step-title">Disconnecting</h3>
-                  <p class="step-description">When you're done with labs:</p>
+                  <h3 class="step-title">{{ t('vpn.disconnecting') }}</h3>
+                  <p class="step-description">{{ t('vpn.whenDone') }}</p>
                   <div class="code-block">
                     <code>sudo wg-quick down ocr-vpn</code>
                     <CopyButton text="sudo wg-quick down ocr-vpn" />
                   </div>
-                  <p class="step-note">This stops the VPN and cleans up all tunnel connections automatically.</p>
+                  <p class="step-note">{{ t('vpn.stopNote') }}</p>
                 </div>
               </div>
             </template>
@@ -269,19 +269,19 @@
               <div class="instruction-step">
                 <div class="step-number">1</div>
                 <div class="step-content">
-                  <h3 class="step-title">Install WireGuard for Windows</h3>
-                  <p class="step-description">Download the official installer from <a href="https://www.wireguard.com/install/" target="_blank" rel="noopener" class="step-link">wireguard.com/install</a> and run it. Installation requires administrator rights.</p>
+                  <h3 class="step-title">{{ t('vpn.installWindows') }}</h3>
+                  <p class="step-description">{{ t('vpn.windowsDownloadPrefix') }} <a href="https://www.wireguard.com/install/" target="_blank" rel="noopener" class="step-link">wireguard.com/install</a> {{ t('vpn.windowsDownloadSuffix') }}</p>
                 </div>
               </div>
 
               <div class="instruction-step">
                 <div class="step-number">2</div>
                 <div class="step-content">
-                  <h3 class="step-title">Download and Import Configuration</h3>
+                  <h3 class="step-title">{{ t('vpn.downloadImport') }}</h3>
                   <ol class="step-list">
-                    <li>Click the <strong>"Download VPN Config"</strong> button above; the file saves as <code>ocr-vpn.conf</code></li>
-                    <li>Open the WireGuard app and click <strong>"Import tunnel(s) from file"</strong></li>
-                    <li>Select <code>ocr-vpn.conf</code> from your Downloads folder</li>
+                    <li>{{ t('vpn.downloadAs') }} <code>ocr-vpn.conf</code></li>
+                    <li>{{ t('vpn.windowsImport') }}</li>
+                    <li>{{ t('vpn.selectFile') }} <code>ocr-vpn.conf</code></li>
                   </ol>
                 </div>
               </div>
@@ -289,10 +289,10 @@
               <div class="instruction-step">
                 <div class="step-number">3</div>
                 <div class="step-content">
-                  <h3 class="step-title">Connect and Verify</h3>
-                  <p class="step-description">Select the <strong>ocr-vpn</strong> tunnel and click <strong>Activate</strong>.</p>
-                  <p class="step-note step-note--success">In the tunnel details, look for <strong>"Latest handshake"</strong> with a recent time and <strong>"Transfer"</strong> showing received bytes. If both appear, you're connected! Start a lab from the Exercises page and scan its network.</p>
-                  <p class="step-note">When you're done with labs, click <strong>Deactivate</strong> on the same screen.</p>
+                  <h3 class="step-title">{{ t('vpn.connectVerify') }}</h3>
+                  <p class="step-description">{{ t('vpn.windowsActivate') }}</p>
+                  <p class="step-note step-note--success">{{ t('vpn.windowsHandshake') }}</p>
+                  <p class="step-note">{{ t('vpn.windowsDeactivate') }}</p>
                 </div>
               </div>
 
@@ -305,8 +305,8 @@
                   </svg>
                 </div>
                 <div class="step-content">
-                  <h3 class="step-title">Can't install software?</h3>
-                  <p class="step-description">If your machine is locked down (no admin rights, managed laptop), launch a <strong>RangeBox</strong> from the card above instead. It runs entirely in the browser and already sits on the lab network, so no VPN is needed.</p>
+                  <h3 class="step-title">{{ t('vpn.cannotInstall') }}</h3>
+                  <p class="step-description">{{ t('vpn.windowsRangebox') }}</p>
                 </div>
               </div>
             </template>
@@ -316,19 +316,19 @@
               <div class="instruction-step">
                 <div class="step-number">1</div>
                 <div class="step-content">
-                  <h3 class="step-title">Install WireGuard</h3>
-                  <p class="step-description">Install the WireGuard app from the <strong>Mac App Store</strong> (search for "WireGuard"), or grab it from <a href="https://www.wireguard.com/install/" target="_blank" rel="noopener" class="step-link">wireguard.com/install</a>.</p>
+                  <h3 class="step-title">{{ t('vpn.installWireguard') }}</h3>
+                  <p class="step-description">{{ t('vpn.macosDownloadPrefix') }} <a href="https://www.wireguard.com/install/" target="_blank" rel="noopener" class="step-link">wireguard.com/install</a>{{ t('vpn.linkPeriod') }}</p>
                 </div>
               </div>
 
               <div class="instruction-step">
                 <div class="step-number">2</div>
                 <div class="step-content">
-                  <h3 class="step-title">Download and Import Configuration</h3>
+                  <h3 class="step-title">{{ t('vpn.downloadImport') }}</h3>
                   <ol class="step-list">
-                    <li>Click the <strong>"Download VPN Config"</strong> button above; the file saves as <code>ocr-vpn.conf</code></li>
-                    <li>Open WireGuard and choose <strong>"Import Tunnel(s) from File..."</strong> (also available from the menu bar icon)</li>
-                    <li>Select <code>ocr-vpn.conf</code> from your Downloads folder</li>
+                    <li>{{ t('vpn.downloadAs') }} <code>ocr-vpn.conf</code></li>
+                    <li>{{ t('vpn.macosImport') }}</li>
+                    <li>{{ t('vpn.selectFile') }} <code>ocr-vpn.conf</code></li>
                   </ol>
                 </div>
               </div>
@@ -336,10 +336,10 @@
               <div class="instruction-step">
                 <div class="step-number">3</div>
                 <div class="step-content">
-                  <h3 class="step-title">Connect and Verify</h3>
-                  <p class="step-description">Select the <strong>ocr-vpn</strong> tunnel and click <strong>Activate</strong>. macOS may ask you to allow the VPN configuration the first time.</p>
-                  <p class="step-note step-note--success">In the tunnel details, look for <strong>"Latest handshake"</strong> with a recent time and data received. If both appear, you're connected! Start a lab from the Exercises page and scan its network.</p>
-                  <p class="step-note">When you're done with labs, click <strong>Deactivate</strong> or toggle the tunnel off from the menu bar icon.</p>
+                  <h3 class="step-title">{{ t('vpn.connectVerify') }}</h3>
+                  <p class="step-description">{{ t('vpn.macosActivate') }}</p>
+                  <p class="step-note step-note--success">{{ t('vpn.macosHandshake') }}</p>
+                  <p class="step-note">{{ t('vpn.macosDeactivate') }}</p>
                 </div>
               </div>
 
@@ -352,72 +352,72 @@
                   </svg>
                 </div>
                 <div class="step-content">
-                  <h3 class="step-title">Can't install software?</h3>
-                  <p class="step-description">If your machine is locked down (managed laptop, no App Store access), launch a <strong>RangeBox</strong> from the card above instead. It runs entirely in the browser and already sits on the lab network, so no VPN is needed.</p>
+                  <h3 class="step-title">{{ t('vpn.cannotInstall') }}</h3>
+                  <p class="step-description">{{ t('vpn.macosRangebox') }}</p>
                 </div>
               </div>
             </template>
 
             <!-- Troubleshooting -->
             <div v-if="instructionsOs === 'linux'" class="troubleshooting-section">
-              <h3 class="troubleshooting-title">Troubleshooting</h3>
+              <h3 class="troubleshooting-title">{{ t('vpn.troubleshooting') }}</h3>
               <table class="troubleshooting-table">
                 <thead>
                   <tr>
-                    <th>Issue</th>
-                    <th>Solution</th>
+                    <th>{{ t('vpn.issue') }}</th>
+                    <th>{{ t('vpn.solution') }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td><code>RTNETLINK answers: Operation not permitted</code></td>
-                    <td>Run with <code>sudo</code></td>
+                    <td>{{ t('vpn.runWith') }} <code>sudo</code></td>
                   </tr>
                   <tr>
                     <td><code>Unable to access interface</code></td>
-                    <td>WireGuard not installed — run Step 1</td>
+                    <td>{{ t('vpn.notInstalled') }}</td>
                   </tr>
                   <tr>
                     <td><code>ocr-vpn already exists</code></td>
-                    <td>Run: <code>sudo nmcli connection delete ocr-vpn 2>/dev/null; sudo wg-quick up ocr-vpn</code></td>
+                    <td>{{ t('vpn.run') }} <code>sudo nmcli connection delete ocr-vpn 2>/dev/null; sudo wg-quick up ocr-vpn</code></td>
                   </tr>
                   <tr>
-                    <td>No handshake appearing</td>
-                    <td>Ensure outbound HTTPS (port 443) is allowed on your network</td>
+                    <td>{{ t('vpn.noHandshake') }}</td>
+                    <td>{{ t('vpn.allowHttps') }}</td>
                   </tr>
                   <tr>
-                    <td>No route to 10.100.x.x</td>
-                    <td>Restart VPN: <code>sudo wg-quick down ocr-vpn && sudo wg-quick up ocr-vpn</code></td>
+                    <td>{{ t('vpn.noRoute') }}</td>
+                    <td>{{ t('vpn.restartVpn') }} <code>sudo wg-quick down ocr-vpn && sudo wg-quick up ocr-vpn</code></td>
                   </tr>
                   <tr>
-                    <td>Connected but no lab traffic</td>
-                    <td>Make sure you have a lab running from the Exercises page, then scan with <code>nmap</code></td>
+                    <td>{{ t('vpn.noLabTraffic') }}</td>
+                    <td>{{ t('vpn.startLabScan') }} <code>nmap</code></td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
             <div v-else class="troubleshooting-section">
-              <h3 class="troubleshooting-title">Troubleshooting</h3>
+              <h3 class="troubleshooting-title">{{ t('vpn.troubleshooting') }}</h3>
               <table class="troubleshooting-table">
                 <thead>
                   <tr>
-                    <th>Issue</th>
-                    <th>Solution</th>
+                    <th>{{ t('vpn.issue') }}</th>
+                    <th>{{ t('vpn.solution') }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td>No handshake appearing</td>
-                    <td>Ensure outbound HTTPS (port 443) is allowed on your network</td>
+                    <td>{{ t('vpn.noHandshake') }}</td>
+                    <td>{{ t('vpn.allowHttps') }}</td>
                   </tr>
                   <tr>
-                    <td>Tunnel active but no lab traffic</td>
-                    <td>Make sure you have a lab running from the Exercises page, then try again</td>
+                    <td>{{ t('vpn.tunnelNoTraffic') }}</td>
+                    <td>{{ t('vpn.startLabRetry') }}</td>
                   </tr>
                   <tr>
-                    <td>Import rejected or tunnel fails to start</td>
-                    <td>Re-download the config; each download issues a fresh, valid file</td>
+                    <td>{{ t('vpn.importFailed') }}</td>
+                    <td>{{ t('vpn.redownload') }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -429,7 +429,7 @@
       <!-- Go to Exercises Button -->
       <div class="dashboard-actions">
         <router-link to="/exercises" class="btn btn--primary btn--lg">
-          Go to Exercises
+          {{ t('vpn.goExercises') }}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon btn-icon--right">
             <line x1="5" y1="12" x2="19" y2="12"/>
             <polyline points="12 5 19 12 12 19"/>
@@ -445,12 +445,15 @@
 
 <script setup>
 import { ref, onMounted, computed, h } from 'vue'
+import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
 import { useVpnStatus } from '../composables/useVpnStatus'
 import { usePoll } from '../composables/usePoll'
 import { useClipboard } from '../composables/useClipboard'
 import RangeBox from '../components/RangeBox.vue'
 import Toast, { showToast } from '../components/Toast.vue'
+
+const { t } = useI18n()
 
 // The composable's getters are connected-aware: "Connected" needs a live
 // WireGuard handshake (vpn_connected), while "Registered (tunnel down)"
@@ -460,17 +463,17 @@ const { vpnStatus, fetchVpnStatus, getVpnStatusText, getVpnStatusClass } = useVp
 // Hover hint explaining what the status value means and what to do next.
 const vpnStatusHint = computed(() => {
   const s = vpnStatus.value
-  if (!s.has_config) return 'Download the config below to get started'
-  if (s.vpn_connected) return 'Recent WireGuard handshake seen; the tunnel is up'
-  if (s.vpn_registered) return 'Your peer is registered on the server but no recent handshake was seen; activate the tunnel on your machine'
-  return 'Config downloaded but the peer is not registered yet'
+  if (!s.has_config) return t('vpn.hintDownload')
+  if (s.vpn_connected) return t('vpn.hintConnected')
+  if (s.vpn_registered) return t('vpn.hintRegistered')
+  return t('vpn.hintNotRegistered')
 })
 
 // Shared clipboard helper; feedback goes through the global toast.
 const { copyText } = useClipboard(2000)
 const copyToClipboard = async (text) => {
   await copyText(text)
-  showToast('Copied to clipboard', 'info', 2000)
+  showToast(t('vpn.copied'), 'info', 2000)
 }
 
 // Copy-to-clipboard button rendered beside every command. Extracted as a
@@ -479,7 +482,7 @@ const copyToClipboard = async (text) => {
 // styles do not reach elements nested inside a child component.
 const CopyButton = (props) => h(
   'button',
-  { class: 'copy-btn', title: 'Copy to clipboard', type: 'button', onClick: () => copyToClipboard(props.text) },
+  { class: 'copy-btn', title: t('vpn.copy'), type: 'button', onClick: () => copyToClipboard(props.text) },
   [h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', width: '16', height: '16' }, [
     h('rect', { x: '9', y: '9', width: '13', height: '13', rx: '2', ry: '2' }),
     h('path', { d: 'M5 15H4C2.9 15 2 14.1 2 13V4C2 2.9 2.9 2 4 2H13C14.1 2 15 2.9 15 4V5' })
@@ -501,13 +504,13 @@ const osTabs = [
 const username = computed(() => {
   try {
     const userStr = localStorage.getItem('user')
-    if (!userStr) return 'Student'
+    if (!userStr) return t('profile.student')
     const user = JSON.parse(userStr)
-    if (!user.username) return 'Student'
+    if (!user.username) return t('profile.student')
     // Format in sentence case: first letter uppercase, rest lowercase
     return user.username.charAt(0).toUpperCase() + user.username.slice(1).toLowerCase()
   } catch (error) {
-    return 'Student'
+    return t('profile.student')
   }
 })
 
@@ -595,11 +598,11 @@ const fetchPrebuildStatus = async () => {
 
 const rangeboxButtonLabel = computed(() => {
   switch (rangeboxStatus.value) {
-    case 'running': return 'Stop RangeBox'
-    case 'starting': return 'Starting...'
-    case 'stopping': return 'Stopping...'
+    case 'running': return t('vpn.stopRangebox')
+    case 'starting': return t('vpn.starting')
+    case 'stopping': return t('vpn.stopping')
     default:
-      return rangeboxCapacity.value.available ? 'Launch RangeBox' : 'Unavailable'
+      return rangeboxCapacity.value.available ? t('vpn.launchRangebox') : t('vpn.unavailable')
   }
 })
 
@@ -613,10 +616,10 @@ const primaryButtonClass = computed(() => {
   return rangeboxCapacity.value.available ? 'btn--rangebox' : 'btn--disabled'
 })
 const primaryButtonLabel = computed(() => {
-  if (primaryLoading.value) return 'Starting...'
-  if (primaryIsStop.value) return 'Stop RangeBox'
-  if (!rangeboxCapacity.value.available) return 'Unavailable'
-  return 'Launch RangeBox'
+  if (primaryLoading.value) return t('vpn.starting')
+  if (primaryIsStop.value) return t('vpn.stopRangebox')
+  if (!rangeboxCapacity.value.available) return t('vpn.unavailable')
+  return t('vpn.launchRangebox')
 })
 const onPrimaryLaunch = () => {
   rangeboxStatus.value === 'running' ? stopRangebox() : launchRangebox()
@@ -624,11 +627,11 @@ const onPrimaryLaunch = () => {
 
 const rangeboxStatusLabel = computed(() => {
   switch (rangeboxStatus.value) {
-    case 'running': return 'Running'
-    case 'starting': return 'Starting'
-    case 'stopping': return 'Stopping'
+    case 'running': return t('vpn.running')
+    case 'starting': return t('vpn.startingShort')
+    case 'stopping': return t('vpn.stoppingShort')
     default:
-      return rangeboxCapacity.value.available ? 'Not Running' : 'Unavailable'
+      return rangeboxCapacity.value.available ? t('vpn.notRunning') : t('vpn.unavailable')
   }
 })
 
@@ -678,7 +681,7 @@ const downloadVpnConfig = async () => {
     await fetchVpnStatus()
   } catch (error) {
     console.error('Failed to download VPN config:', error)
-    showToast('Failed to download VPN configuration. Please try again.', 'error')
+    showToast(t('vpn.downloadFailed'), 'error')
   }
 }
 

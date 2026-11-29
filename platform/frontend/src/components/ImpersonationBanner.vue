@@ -6,13 +6,13 @@
         <circle cx="12" cy="12" r="3"/>
       </svg>
       <div class="imp-banner__text">
-        <strong>VIEWING AS:</strong>
+        <strong>{{ t('preview.viewingAs') }}</strong>
         <span class="imp-banner__target">{{ targetLabel }}</span>
         <span v-if="courseName" class="imp-banner__course">&mdash; {{ courseName }}</span>
-        <span class="imp-banner__readonly">Read-only mode. Actions like launching labs are disabled.</span>
+        <span class="imp-banner__readonly">{{ t('preview.readOnly') }}</span>
       </div>
       <button @click="handleExit" class="imp-banner__exit" :disabled="exiting">
-        {{ exiting ? 'Exiting...' : 'Exit Preview' }}
+        {{ exiting ? t('preview.exiting') : t('preview.exit') }}
       </button>
     </div>
   </div>
@@ -20,20 +20,22 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useImpersonation } from '../composables/useImpersonation'
 
 const router = useRouter()
+const { t } = useI18n()
 const { isImpersonating, impersonationMeta, exitImpersonation } = useImpersonation()
 
 const exiting = ref(false)
 
 const targetLabel = computed(() => {
   const meta = impersonationMeta.value
-  if (!meta) return 'Unknown'
+  if (!meta) return t('preview.unknown')
   const user = meta.impersonatedUser
-  if (!user) return 'Unknown'
-  const role = (user.role || 'student').charAt(0).toUpperCase() + (user.role || 'student').slice(1)
+  if (!user) return t('preview.unknown')
+  const role = ['student', 'instructor', 'admin'].includes(user.role) ? t(`profile.${user.role}`) : (user.role || t('profile.student'))
   return `${user.username} (${role})`
 })
 

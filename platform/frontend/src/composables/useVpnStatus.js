@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
 
 /**
@@ -6,6 +7,7 @@ import axios from '../api/axios'
  * Ensures Dashboard and Profile pages use the exact same data and logic
  */
 export function useVpnStatus() {
+  const { t } = useI18n()
   const vpnStatus = ref({
     // Platform-wide VPN switch (Admin > Settings > VPN). Assume on until the
     // first response so an admin-disabled platform is the only thing that
@@ -46,15 +48,15 @@ export function useVpnStatus() {
   // config was activated once, so call out the missing tunnel explicitly.
   const getVpnStatusText = () => {
     if (!vpnStatus.value.has_config) {
-      return 'Not Downloaded'
+      return t('vpn.notDownloaded')
     }
     if (vpnStatus.value.vpn_connected) {
-      return 'Connected'
+      return t('rangebox.connected')
     }
     if (vpnStatus.value.vpn_registered) {
-      return 'Registered (tunnel down)'
+      return t('vpn.registeredDown')
     }
-    return 'Not Registered'
+    return t('vpn.notRegistered')
   }
 
   // Get VPN status CSS class - same logic for both pages. Only a live tunnel
