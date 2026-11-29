@@ -952,7 +952,7 @@
               {{ t('instructor.zipGuide') }}
             </button>
             <div v-if="uploadGuideOpen" class="guide-content">
-              <pre class="guide-pre">{{ t('instructor.zipGuideContent') }}</pre>
+              <pre class="guide-pre">{{ tm('instructor.zipGuideContent') }}</pre>
             </div>
           </div>
 
@@ -1018,7 +1018,7 @@ const currentUser = (() => { try { return JSON.parse(localStorage.getItem('user'
 
 const route = useRoute()
 const router = useRouter()
-const { t, locale } = useI18n()
+const { t, tm, locale } = useI18n()
 const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
 const visibilityLabel = value => ({ draft: t('admin.draft'), course: t('instructor.courseVisibility'), pending_public: t('instructor.pendingPublic'), public: t('admin.public') })[value || 'public'] || value
 const testStatusLabel = value => ({ running: t('instructor.testRunning'), passed: t('instructor.testPassed'), failed: t('instructor.testFailed'), skipped: t('instructor.testSkipped') })[value] || value

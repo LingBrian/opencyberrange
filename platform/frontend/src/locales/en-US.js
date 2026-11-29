@@ -599,7 +599,7 @@ category: reconnaissance         # e.g. web, network, forensics
 duration_minutes: 60
 scenario: |
   Narrative backstory shown to students...
-flag: "OCR_example_flag"         # Flag students submit
+flag: "OCR{my_secret_flag}"      # Flag students submit
 objectives:
   - "Learn to enumerate services"
 hints:
@@ -608,7 +608,7 @@ hints:
 test:
   steps:
     - name: "Verify target is reachable"
-      command: "ping -c 1 10.10.10.10"
+      command: "ping -c 1 {target.target}"
       expect: "1 received"
 
 --- docker-compose.yml ---

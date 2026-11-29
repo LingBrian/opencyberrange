@@ -595,7 +595,7 @@ category: reconnaissance         # 例如 web、network、forensics
 duration_minutes: 60
 scenario: |
   向学员展示的场景背景…
-flag: "OCR_example_flag"         # 学员提交的 Flag
+flag: "OCR{my_secret_flag}"      # 学员提交的 Flag
 objectives:
   - "学习枚举服务"
 hints:
@@ -604,7 +604,7 @@ hints:
 test:
   steps:
     - name: "验证目标可访问"
-      command: "ping -c 1 10.10.10.10"
+      command: "ping -c 1 {target.target}"
       expect: "1 received"
 
 --- docker-compose.yml ---
