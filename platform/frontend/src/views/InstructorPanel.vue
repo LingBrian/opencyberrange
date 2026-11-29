@@ -1235,7 +1235,7 @@ function copyToClipboard(text) {
 function formatDateShort(dt) {
   if (!dt) return '—'
   const d = new Date(dt.endsWith('Z') || dt.includes('+') ? dt : dt + 'Z')
-  return d.toLocaleDateString(locale.value, { timeZone: 'Asia/Shanghai', month: 'short', day: 'numeric', year: 'numeric' })
+  return d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 function courseStatusText(course) {

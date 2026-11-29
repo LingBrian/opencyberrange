@@ -21,3 +21,12 @@ def test_error_shape_and_codes_remain_unchanged():
     assert translated["detail"][0]["type"] == "value_error"
     assert translated["detail"][0]["loc"] == ["body", "username"]
     assert translated["error_code"] == "INVALID_EMAIL"
+
+
+def test_common_admin_error_keeps_protocol_fields():
+    payload = {"detail": "User not found", "error_code": "USER_NOT_FOUND", "status": "error"}
+    assert translate_payload(payload) == {
+        "detail": "未找到用户",
+        "error_code": "USER_NOT_FOUND",
+        "status": "error",
+    }
