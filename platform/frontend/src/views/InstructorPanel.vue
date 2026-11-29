@@ -1141,7 +1141,7 @@ async function toggleAttempts(student, lab) {
     )
     studentAttempts.value = { ...studentAttempts.value, [key]: data.attempts || [] }
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Could not load attempts for this exercise.', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.loadAttemptsFailed'), 'error')
     const next = { ...studentAttempts.value }
     delete next[key]
     studentAttempts.value = next
@@ -1159,7 +1159,7 @@ async function revealFlag(labId) {
     const { data } = await axios.get(`/instructor/labs/${labId}/flag`)
     revealedFlags.value = { ...revealedFlags.value, [labId]: data }
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Could not load the flag for this exercise.', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.loadFlagFailed'), 'error')
   } finally {
     flagLoadingId.value = null
   }
@@ -1229,41 +1229,41 @@ function showAlert(msg, type = 'success') {
 
 function copyToClipboard(text) {
   navigator.clipboard.writeText(text)
-  showAlert('Copied to clipboard')
+  showAlert(t('instructor.copiedToClipboard'))
 }
 
 function formatDateShort(dt) {
   if (!dt) return '—'
   const d = new Date(dt.endsWith('Z') || dt.includes('+') ? dt : dt + 'Z')
-  return d.toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' })
+  return d.toLocaleDateString(locale.value, { timeZone: 'Asia/Shanghai', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 function courseStatusText(course) {
-  if (course.is_archived) return 'Archived'
-  if (!course.is_active) return 'Inactive'
+  if (course.is_archived) return t('instructor.archived')
+  if (!course.is_active) return t('profile.inactive')
   const now = new Date()
   const end = new Date(course.end_date)
   const start = new Date(course.start_date)
-  if (now > end) return 'Ended'
-  if (now < start) return 'Upcoming'
-  return 'Active'
+  if (now > end) return t('courseList.ended')
+  if (now < start) return t('courseList.upcoming')
+  return t('profile.active')
 }
 
 function courseStatusClass(course) {
   const text = courseStatusText(course)
-  const map = { Active: 'status-badge--active', Ended: 'status-badge--ended', Upcoming: 'status-badge--upcoming', Inactive: 'status-badge--inactive', Archived: 'status-badge--archived' }
+  const map = { [t('profile.active')]: 'status-badge--active', [t('courseList.ended')]: 'status-badge--ended', [t('courseList.upcoming')]: 'status-badge--upcoming', [t('profile.inactive')]: 'status-badge--inactive', [t('instructor.archived')]: 'status-badge--archived' }
   return map[text] || ''
 }
 
 function courseStatusBadge(course) {
-  if (course.is_archived) return { text: 'Archived', class: 'status-badge--archived' }
+  if (course.is_archived) return { text: t('instructor.archived'), class: 'status-badge--archived' }
   const now = new Date()
   const end = new Date(course.end_date)
   const start = new Date(course.start_date)
-  if (!course.is_active) return { text: 'Pending Review', class: 'status-badge--inactive' }
-  if (now > end) return { text: 'Ended', class: 'status-badge--ended' }
-  if (now < start) return { text: 'Upcoming', class: 'status-badge--upcoming' }
-  return { text: 'Active', class: 'status-badge--active' }
+  if (!course.is_active) return { text: t('admin.pendingReview'), class: 'status-badge--inactive' }
+  if (now > end) return { text: t('courseList.ended'), class: 'status-badge--ended' }
+  if (now < start) return { text: t('courseList.upcoming'), class: 'status-badge--upcoming' }
+  return { text: t('profile.active'), class: 'status-badge--active' }
 }
 
 const sortedFilteredCourses = computed(() => {
@@ -1290,37 +1290,37 @@ const sortedFilteredCourses = computed(() => {
 })
 
 async function archiveCourse(course) {
-  if (!confirm(`Archive "${course.name}"? Students will no longer see this course.`)) return
+  if (!confirm(t('instructor.confirmArchiveCourse', { name: course.name }))) return
   try {
     await axios.put(`/courses/${course.id}`, { is_archived: true })
-    showAlert('Course archived')
+    showAlert(t('instructor.courseArchived'))
     fetchCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to archive course', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.archiveCourseFailed'), 'error')
   }
 }
 
 async function unarchiveCourse(course) {
   try {
     await axios.put(`/courses/${course.id}`, { is_archived: false })
-    showAlert('Course unarchived')
+    showAlert(t('instructor.courseUnarchived'))
     fetchCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to unarchive course', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.unarchiveCourseFailed'), 'error')
   }
 }
 
 async function deleteCourse(course) {
-  if (!confirm(`Delete "${course.name}"? This cannot be undone.`)) return
+  if (!confirm(t('instructor.confirmDeleteCourse', { name: course.name }))) return
   try {
     await axios.delete(`/courses/${course.id}`)
-    showAlert('Course deleted')
+    showAlert(t('instructor.courseDeleted'))
     if (managingCourse.value && managingCourse.value.id === course.id) {
       managingCourse.value = null
     }
     fetchCourses()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to delete course', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.deleteCourseFailed'), 'error')
   }
 }
 
@@ -1340,7 +1340,7 @@ async function viewAsCourseStudent(course) {
     )
     router.push('/dashboard')
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to start student preview', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.studentPreviewFailed'), 'error')
   }
 }
 
@@ -1353,8 +1353,8 @@ const assignLabsByTrackLevel = computed(() => {
   const grouped = {}
   for (const lab of availableLabs.value) {
     if (assigned.has(lab.id)) continue
-    const trackName = lab.track_name || 'Uncategorized'
-    const levelName = lab.level_name || 'Uncategorized'
+    const trackName = lab.track_name || t('instructor.uncategorized')
+    const levelName = lab.level_name || t('instructor.uncategorized')
     const key = `${trackName}::${levelName}`
     if (!grouped[key]) grouped[key] = {
       track_name: trackName, level_name: levelName,
@@ -1386,8 +1386,8 @@ const assignLevelKeys = computed(() => {
 const assignedLabsByTrackLevel = computed(() => {
   const grouped = {}
   for (const lab of courseLabs.value) {
-    const trackName = lab.track_name || 'Uncategorized'
-    const levelName = lab.level_name || 'Uncategorized'
+    const trackName = lab.track_name || t('instructor.uncategorized')
+    const levelName = lab.level_name || t('instructor.uncategorized')
     const key = `${trackName}::${levelName}`
     if (!grouped[key]) grouped[key] = { track_name: trackName, level_name: levelName, labs: [] }
     grouped[key].labs.push(lab)
@@ -1479,12 +1479,12 @@ async function enrollSelectedStudents() {
     const count = res.data.enrolled_count || ids.length
     selectedEnrollIds.value = new Set()
     enrollSearch.value = ''
-    showAlert(`${count} student${count !== 1 ? 's' : ''} enrolled`)
+    showAlert(t('instructor.studentsEnrolled', { count }))
     await fetchCourseStudents()
     await fetchEnrollableUsers()
     fetchCourses()
   } catch (e) {
-    showAlert('Failed to enroll: ' + (e.response?.data?.detail || e.message), 'error')
+    showAlert(t('instructor.enrollFailed', { detail: e.response?.data?.detail || e.message }), 'error')
   } finally {
     enrolling.value = false
   }
@@ -1524,9 +1524,9 @@ async function saveCourseSettings() {
     Object.assign(managingCourse.value, res.data.course || res.data)
     syncSettingsForm()
     fetchCourses()
-    showAlert('Course settings saved')
+    showAlert(t('instructor.settingsSaved'))
   } catch (e) {
-    showAlert('Failed to save settings: ' + (e.response?.data?.detail || e.message), 'error')
+    showAlert(t('instructor.saveSettingsFailed', { detail: e.response?.data?.detail || e.message }), 'error')
   } finally {
     savingSettings.value = false
   }
@@ -1607,41 +1607,41 @@ async function assignSelectedLabs() {
   if (!selectedLabIds.value.length || !managingCourse.value) return
   try {
     await axios.post(`/courses/${managingCourse.value.id}/labs`, { lab_ids: selectedLabIds.value })
-    showAlert(`${selectedLabIds.value.length} exercise(s) assigned`)
+    showAlert(t('instructor.exercisesAssigned', { count: selectedLabIds.value.length }))
     selectedLabIds.value = []
     await fetchCourseLabs()
     await fetchCourses()
   } catch (e) {
-    showAlert('Failed to assign exercises', 'error')
+    showAlert(t('instructor.assignExercisesFailed'), 'error')
   }
 }
 
 async function removeAllInGroup(levelKey) {
   const group = assignedLabsByTrackLevel.value[levelKey]
   if (!group) return
-  if (!confirm(`Remove all ${group.labs.length} exercise(s) from ${group.track_name} > ${group.level_name}?`)) return
+  if (!confirm(t('instructor.confirmRemoveGroup', { count: group.labs.length, track: group.track_name, level: group.level_name }))) return
   try {
     for (const lab of group.labs) {
       await axios.delete(`/courses/${managingCourse.value.id}/labs/${lab.id}`)
     }
-    showAlert(`${group.labs.length} exercise(s) removed`)
+    showAlert(t('instructor.exercisesRemoved', { count: group.labs.length }))
     await fetchCourseLabs()
     await fetchCourses()
   } catch (e) {
-    showAlert('Failed to remove exercises', 'error')
+    showAlert(t('instructor.removeExercisesFailed'), 'error')
   }
 }
 
 async function unassignLab(lab) {
   if (!managingCourse.value) return
-  if (!confirm(`Remove "${lab.name}" from this course?`)) return
+  if (!confirm(t('instructor.confirmRemoveCourseExercise', { name: lab.name }))) return
   try {
     await axios.delete(`/courses/${managingCourse.value.id}/labs/${lab.id}`)
-    showAlert('Exercise removed from course')
+    showAlert(t('instructor.exerciseRemovedFromCourse'))
     await fetchCourseLabs()
     await fetchCourses()
   } catch (e) {
-    showAlert('Failed to remove exercise', 'error')
+    showAlert(t('instructor.removeExerciseFailed'), 'error')
   }
 }
 
@@ -1662,13 +1662,13 @@ async function saveRenameLab(lab) {
     await axios.put(`/courses/${managingCourse.value.id}/labs/${lab.id}`, {
       display_name: newName
     })
-    showAlert(newName ? `Renamed to "${newName}"` : 'Name reset to default')
+    showAlert(newName ? t('instructor.exerciseRenamed', { name: newName }) : t('instructor.nameReset'))
     renamingLabId.value = null
     renameLabValue.value = ''
     await fetchCourseLabs()
     await fetchAssignments()
   } catch (e) {
-    showAlert('Failed to rename exercise', 'error')
+    showAlert(t('instructor.renameExerciseFailed'), 'error')
   }
 }
 
@@ -1705,27 +1705,27 @@ async function toggleStudentLabs(student) {
 }
 
 async function resetStudentLab(student, lab) {
-  if (!confirm(`Reset "${lab.lab_name}" for ${student.username}?`)) return
+  if (!confirm(t('instructor.confirmResetExercise', { name: lab.lab_name, username: student.username }))) return
   resettingCourseLab.value = `${student.id}-${lab.lab_id}`
   try {
     await axios.post(`/courses/${managingCourse.value.id}/labs/${lab.lab_id}/reset/${student.id}`)
-    showAlert('Exercise reset successfully')
+    showAlert(t('instructor.exerciseReset'))
     const next = { ...studentLabDetails.value }
     delete next[student.id]
     studentLabDetails.value = next
     await toggleStudentLabs(student)
   } catch (e) {
-    showAlert('Failed to reset exercise', 'error')
+    showAlert(t('instructor.resetExerciseFailed'), 'error')
   } finally {
     resettingCourseLab.value = null
   }
 }
 
 async function removeStudent(student) {
-  if (!confirm(`Remove ${student.username} from this course?`)) return
+  if (!confirm(t('instructor.confirmRemoveStudent', { username: student.username }))) return
   try {
     await axios.delete(`/courses/${managingCourse.value.id}/enroll/${student.id}`)
-    showAlert('Student removed')
+    showAlert(t('instructor.studentRemoved'))
     await fetchCourseStudents()
     if (isAdmin) fetchEnrollableUsers()
     await fetchCourses()
@@ -1733,7 +1733,7 @@ async function removeStudent(student) {
     delete next[student.id]
     studentLabDetails.value = next
   } catch (e) {
-    showAlert('Failed to remove student', 'error')
+    showAlert(t('instructor.removeStudentFailed'), 'error')
   }
 }
 
@@ -1748,7 +1748,7 @@ async function downloadStudentReport(student) {
     a.click()
     window.URL.revokeObjectURL(url)
   } catch (e) {
-    showAlert('Failed to download report', 'error')
+    showAlert(t('instructor.downloadReportFailed'), 'error')
   } finally {
     downloadingReportUserId.value = null
   }
@@ -1765,7 +1765,7 @@ async function downloadClassReport() {
     a.click()
     window.URL.revokeObjectURL(url)
   } catch (e) {
-    showAlert('Failed to download report', 'error')
+    showAlert(t('instructor.downloadReportFailed'), 'error')
   } finally {
     downloadingReport.value = false
   }
@@ -1803,7 +1803,7 @@ async function onAsnDrop(targetIndex) {
   try {
     await axios.put(`/courses/${managingCourse.value.id}/assignments/reorder`, { assignment_order: order })
   } catch (e) {
-    showAlert('Failed to reorder assignments', 'error')
+    showAlert(t('instructor.reorderAssignmentsFailed'), 'error')
     await fetchAssignments()
   }
 }
@@ -1823,12 +1823,12 @@ async function createAssignment() {
       due_date: newAssignment.value.due_date || null,
     }
     await axios.post(`/courses/${managingCourse.value.id}/assignments`, payload)
-    showAlert('Assignment created')
+    showAlert(t('instructor.assignmentCreated'))
     showCreateAssignment.value = false
     newAssignment.value = { name: '', description: '', due_date: '', start_date: '' }
     await fetchAssignments()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to create assignment', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.createAssignmentFailed'), 'error')
   }
 }
 
@@ -1859,23 +1859,23 @@ async function saveEditAssignment(asnId) {
       due_date: editAssignmentData.value.due_date || null,
     }
     await axios.put(`/courses/${managingCourse.value.id}/assignments/${asnId}`, payload)
-    showAlert('Assignment updated')
+    showAlert(t('instructor.assignmentUpdated'))
     editingAssignment.value = null
     await fetchAssignments()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to update', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.updateFailed'), 'error')
   }
 }
 
 async function deleteAssignment(asn) {
-  if (!confirm(`Delete assignment "${asn.name}"? Exercises will remain in the course.`)) return
+  if (!confirm(t('instructor.confirmDeleteAssignment', { name: asn.name }))) return
   try {
     await axios.delete(`/courses/${managingCourse.value.id}/assignments/${asn.id}`)
-    showAlert('Assignment deleted')
+    showAlert(t('instructor.assignmentDeleted'))
     if (expandedAssignment.value === asn.id) expandedAssignment.value = null
     await fetchAssignments()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to delete', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.deleteFailed'), 'error')
   }
 }
 
@@ -1890,14 +1890,13 @@ function isAssignmentUnavailable(asn) {
 
 async function toggleAssignmentAvailability(asn) {
   const locked = isAssignmentLocked(asn)
-  const action = locked ? 'unlock' : 'lock'
-  if (!confirm(`${locked ? 'Unlock' : 'Lock'} "${asn.name}"${locked ? ' (students can access exercises)' : ' (students cannot access exercises)'}?`)) return
+  if (!confirm(t(locked ? 'instructor.confirmUnlockAssignment' : 'instructor.confirmLockAssignment', { name: asn.name }))) return
   try {
     await axios.put(`/courses/${managingCourse.value.id}/assignments/${asn.id}`, { locked: !locked })
-    showAlert(locked ? 'Assignment unlocked' : 'Assignment locked')
+    showAlert(t(locked ? 'instructor.assignmentUnlocked' : 'instructor.assignmentLocked'))
     await fetchAssignments()
   } catch (e) {
-    showAlert(e.response?.data?.detail || `Failed to ${action}`, 'error')
+    showAlert(e.response?.data?.detail || t('instructor.assignmentLockFailed'), 'error')
   }
 }
 
@@ -1910,8 +1909,8 @@ function asnLabsByTrackLevel(asn) {
   const labs = allLabsForAssignment(asn)
   const grouped = {}
   for (const lab of labs) {
-    const trackName = lab.track_name || 'Uncategorized'
-    const levelName = lab.level_name || 'Uncategorized'
+    const trackName = lab.track_name || t('instructor.uncategorized')
+    const levelName = lab.level_name || t('instructor.uncategorized')
     const key = `${trackName}::${levelName}`
     if (!grouped[key]) grouped[key] = { track_name: trackName, level_name: levelName, labs: [] }
     grouped[key].labs.push(lab)
@@ -1925,22 +1924,22 @@ async function addLabsToAssignment(asnId) {
     await axios.post(`/courses/${managingCourse.value.id}/assignments/${asnId}/labs`, {
       lab_ids: assignmentLabSelection.value,
     })
-    showAlert(`${assignmentLabSelection.value.length} exercise(s) added`)
+    showAlert(t('instructor.exercisesAdded', { count: assignmentLabSelection.value.length }))
     assignmentLabSelection.value = []
     await fetchAssignments()
     await fetchCourseLabs()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to add labs', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.addLabsFailed'), 'error')
   }
 }
 
 async function removeLabFromAssignment(asnId, labId) {
   try {
     await axios.delete(`/courses/${managingCourse.value.id}/assignments/${asnId}/labs/${labId}`)
-    showAlert('Exercise removed from assignment')
+    showAlert(t('instructor.exerciseRemovedFromAssignment'))
     await fetchAssignments()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to remove', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.removeFailed'), 'error')
   }
 }
 
@@ -1957,7 +1956,7 @@ async function downloadAssignmentReport(asn) {
     a.click()
     window.URL.revokeObjectURL(url)
   } catch (e) {
-    showAlert('Failed to generate report', 'error')
+    showAlert(t('instructor.generateReportFailed'), 'error')
   }
 }
 
@@ -1980,17 +1979,17 @@ function dueBadgeClass(dueDate) {
 }
 
 function dueBadgeText(dueDate) {
-  if (!dueDate) return 'No due date'
+  if (!dueDate) return t('instructor.noDueDate')
   const due = new Date(dueDate)
   const now = new Date()
   const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate())
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const diffDays = Math.round((dueDay - today) / (1000 * 60 * 60 * 24))
-  if (diffDays < 0) return `Ended ${due.toLocaleDateString()}`
-  if (diffDays === 0) return 'Due today'
-  if (diffDays === 1) return 'Due tomorrow'
-  if (diffDays <= 7) return `Due in ${diffDays} days`
-  return `Due ${due.toLocaleDateString()}`
+  if (diffDays < 0) return t('instructor.dueEnded', { date: due.toLocaleDateString(locale.value) })
+  if (diffDays === 0) return t('instructor.dueToday')
+  if (diffDays === 1) return t('instructor.dueTomorrow')
+  if (diffDays <= 7) return t('instructor.dueInDays', { count: diffDays })
+  return t('instructor.dueDate', { date: due.toLocaleDateString(locale.value) })
 }
 
 function startBadgeClass(startDate) {
@@ -2005,15 +2004,15 @@ function startBadgeText(startDate) {
   if (!startDate) return ''
   const start = new Date(startDate)
   const now = new Date()
-  if (start <= now) return `Available since ${start.toLocaleDateString()}`
+  if (start <= now) return t('instructor.availableSince', { date: start.toLocaleDateString(locale.value) })
   // Compare calendar dates to avoid rounding issues
   const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate())
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const diffDays = Math.round((startDay - today) / (1000 * 60 * 60 * 24))
-  if (diffDays === 0) return 'Opens today'
-  if (diffDays === 1) return 'Opens tomorrow'
-  if (diffDays <= 7) return `Opens in ${diffDays} days`
-  return `Opens ${start.toLocaleDateString()}`
+  if (diffDays === 0) return t('instructor.opensToday')
+  if (diffDays === 1) return t('instructor.opensTomorrow')
+  if (diffDays <= 7) return t('instructor.opensInDays', { count: diffDays })
+  return t('instructor.opensDate', { date: start.toLocaleDateString(locale.value) })
 }
 
 // ---- My Exercises tab ----
@@ -2082,22 +2081,22 @@ async function quickAssignLab(labId, courseId) {
   try {
     await axios.post(`/courses/${courseId}/labs`, { lab_ids: [labId] })
     await fetchLabAssignments()
-    showAlert('Exercise assigned to course')
+    showAlert(t('instructor.exerciseAssignedToCourse'))
   } catch (e) {
-    showAlert('Failed to assign exercise', 'error')
+    showAlert(t('instructor.assignExerciseFailed'), 'error')
   } finally {
     assigningLabId.value = null
   }
 }
 
 async function quickUnassignLab(labId, courseId, courseName) {
-  if (!confirm(`Remove this exercise from ${courseName}?`)) return
+  if (!confirm(t('instructor.confirmQuickRemove', { name: courseName }))) return
   try {
     await axios.delete(`/courses/${courseId}/labs/${labId}`)
     await fetchLabAssignments()
-    showAlert(`Removed from ${courseName}`)
+    showAlert(t('instructor.removedFromCourse', { name: courseName }))
   } catch (e) {
-    showAlert('Failed to remove exercise', 'error')
+    showAlert(t('instructor.removeExerciseFailed'), 'error')
   }
 }
 
@@ -2114,7 +2113,7 @@ function handleFileSelect(event) {
 
 async function submitUpload() {
   if (!uploadFile.value || !uploadTrack.value) {
-    uploadError.value = 'Please select a ZIP file and a track'
+    uploadError.value = t('instructor.selectZipAndTrack')
     return
   }
   uploading.value = true
@@ -2129,14 +2128,14 @@ async function submitUpload() {
       headers: { 'Content-Type': 'multipart/form-data' }
     })
     uploadWarnings.value = data.warnings || []
-    showAlert(`Exercise "${data.slug}" uploaded (${data.file_count} files). Status: Draft.`)
+    showAlert(t('instructor.exerciseUploaded', { slug: data.slug, count: data.file_count }))
     if (!data.warnings.length) {
       showUploadModal.value = false
       resetUploadForm()
     }
     fetchLabs()
   } catch (e) {
-    uploadError.value = e.response?.data?.detail || 'Upload failed'
+    uploadError.value = e.response?.data?.detail || t('instructor.uploadFailed')
   } finally {
     uploading.value = false
   }
@@ -2155,23 +2154,23 @@ async function changeVisibility(lab, newVis) {
   changingVisibility.value = lab.id
   try {
     await axios.put(`/instructor/labs/${lab.id}/visibility`, { visibility: newVis })
-    showAlert(`Visibility changed to "${newVis}"`)
+    showAlert(t('instructor.visibilityChanged', { visibility: visibilityLabel(newVis) }))
     fetchLabs()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to change visibility', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.changeVisibilityFailed'), 'error')
   } finally {
     changingVisibility.value = null
   }
 }
 
 async function deleteExercise(lab) {
-  if (!confirm(`Delete "${lab.name}"? This removes the exercise from the database and disk permanently.`)) return
+  if (!confirm(t('instructor.confirmDeleteExercise', { name: lab.name }))) return
   try {
     await axios.delete(`/instructor/labs/${lab.id}`)
-    showAlert(`Exercise "${lab.name}" deleted`)
+    showAlert(t('instructor.exerciseDeleted', { name: lab.name }))
     fetchLabs()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to delete exercise', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.deleteExerciseFailed'), 'error')
   }
 }
 
@@ -2204,14 +2203,14 @@ async function openCategorizeModal(lab) {
       if (owner) categorizeTrackId.value = owner.id
     }
   } catch (e) {
-    showAlert('Failed to load tracks', 'error')
+    showAlert(t('instructor.loadTracksFailed'), 'error')
   }
 }
 
 async function saveCategorize() {
   if (!categorizeLab.value) return
   if (categorizeTrackId.value && !categorizeLevelId.value) {
-    showAlert('Pick a level, or switch back to "Course Assessments"', 'error')
+    showAlert(t('instructor.pickLevel'), 'error')
     return
   }
   categorizeSaving.value = true
@@ -2219,11 +2218,11 @@ async function saveCategorize() {
     await axios.put(`/instructor/labs/${categorizeLab.value.id}`, {
       level_id: categorizeLevelId.value ?? null,
     })
-    showAlert('Exercise re-categorized')
+    showAlert(t('instructor.exerciseRecategorized'))
     categorizeLab.value = null
     fetchLabs()
   } catch (e) {
-    showAlert(e.response?.data?.detail || 'Failed to re-categorize', 'error')
+    showAlert(e.response?.data?.detail || t('instructor.recategorizeFailed'), 'error')
   } finally {
     categorizeSaving.value = false
   }
@@ -2336,7 +2335,7 @@ async function runTestForLab(lab) {
     testerProgressTotal.value = total_labs
     _startPolling(run_id)
   } catch (e) {
-    showAlert(`Exercise tester failed: ${e.response?.data?.detail || e.message}`, 'error')
+    showAlert(t('instructor.testerFailed', { detail: e.response?.data?.detail || e.message }), 'error')
     testerRunning.value = false
   }
 }
@@ -3936,7 +3935,6 @@ onUnmounted(() => {
   margin-left: auto;
 }
 </style>
-
 <style scoped>
 /* Door A: Add exercises on-ramp (Exercise Studio) */
 .addex-bar { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; padding: 0.7rem 1rem; background: var(--accent-bg); border: 1px solid var(--border-color); border-radius: 8px; }
