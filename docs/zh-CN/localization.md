@@ -2,7 +2,7 @@
 
 前端采用 Vue I18n 11；语言资源集中在 `platform/frontend/src/locales/`，默认简体中文，可在页面右上角切换英语。选择保存在浏览器本地存储中，刷新后保持。前端请求通过 `Accept-Language` 告知后端语言偏好。
 
-已处理登录、注册、初始化向导、密码修改、侧边导航、学员仪表盘、VPN 连接教程与故障排查、练习列表、课程列表、个人资料、待审批列表、只读预览提示、手册列表、首次引导、预构建提示和 RangeBox 工具栏。后端将常见认证、初始化及参数校验错误的 `detail` / `msg` 翻译为中文，保留 HTTP 状态、错误代码及 JSON 字段名。安装脚本的主菜单、部署场景菜单、平台管理菜单和平台安装器菜单已汉化。
+已处理登录、注册、初始化向导、密码修改、侧边导航、学员仪表盘、VPN 连接教程与故障排查、练习列表、练习详情、课程列表、个人资料、待审批列表、只读预览提示、手册列表、首次引导、预构建提示和 RangeBox 工具栏。后端将常见认证、初始化及参数校验错误的 `detail` / `msg` 翻译为中文，保留 HTTP 状态、错误代码及 JSON 字段名。安装脚本的主菜单、部署场景菜单、平台管理菜单和平台安装器菜单已汉化。
 
 检查命令：
 
@@ -14,6 +14,6 @@ npm run audit:i18n
 npm run build
 ```
 
-`audit:i18n` 仅列出 Vue 模板中的英文候选文本，需人工辨别命令、协议字段及品牌名称。当前仍有约 763 处候选项，集中在 `Admin.vue`、`InstructorPanel.vue`、`TrackDetail.vue` 和 `Course.vue`。工单、ICS 覆盖面板与评分报告的静态文案已接入多语言资源，后端返回的动态内容仍需核对。其余后端 API 提示及 Shell 进度/错误信息也未全部翻译。第二阶段尚未完成，不能将当前版本称作完整汉化。
+`audit:i18n` 仅列出 Vue 模板中的英文候选文本，需人工辨别命令、协议字段及品牌名称。当前仍有约 710 处候选项，集中在 `Admin.vue`、`InstructorPanel.vue`、`Course.vue` 和 `InstructorDashboard.vue`。工单、ICS 覆盖面板与评分报告的静态文案已接入多语言资源，后端返回的动态内容仍需核对。其余后端 API 提示及 Shell 进度/错误信息也未全部翻译。第二阶段尚未完成，不能将当前版本称作完整汉化。
 
 前端 Docker 构建阶段使用 Node 22，以满足当前 Vue I18n 与 `marked` 的运行时要求。本机已实际执行 `docker build --build-arg NPM_CONFIG_REGISTRY=https://registry.npmmirror.com -t ocr-i18n-test:frontend platform/frontend` 并成功完成 Vite 编译。加入 `.dockerignore` 后，Docker 发送的前端构建上下文约为 421 kB；这是本机观测值，不代表其他环境的耗时或带宽。

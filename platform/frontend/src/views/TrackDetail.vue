@@ -22,15 +22,15 @@
       <div class="track-header__stats">
         <div class="stat-item">
           <span class="stat-value">{{ track.completed_labs }}</span>
-          <span class="stat-label">Completed</span>
+          <span class="stat-label">{{ t('track.completed') }}</span>
         </div>
         <div class="stat-item">
           <span class="stat-value">{{ track.total_labs - track.completed_labs }}</span>
-          <span class="stat-label">Remaining</span>
+          <span class="stat-label">{{ t('track.remaining') }}</span>
         </div>
         <div class="stat-item">
           <span class="stat-value">{{ track.progress_percent }}%</span>
-          <span class="stat-label">Progress</span>
+          <span class="stat-label">{{ t('track.progress') }}</span>
         </div>
       </div>
     </div>
@@ -110,21 +110,21 @@
               <div class="lab-row__content">
                 <h4 class="lab-row__title">
                   {{ lab.name }}
-                  <span v-if="isDrill(lab)" class="drill-badge">Drill</span>
+                  <span v-if="isDrill(lab)" class="drill-badge">{{ t('track.drill') }}</span>
                   <span
                     v-if="lab.requires_kvm && !kvmAvailable"
                     class="kvm-badge"
-                    title="Uses a shared Windows VM; this server has no KVM hardware virtualization"
-                  >Needs KVM host</span>
+                    :title="t('track.kvmHint')"
+                  >{{ t('track.needsKvm') }}</span>
                 </h4>
                 <p v-if="lab.scenario_brief" class="lab-row__scenario-brief">{{ lab.scenario_brief }}</p>
                 <div class="lab-row__meta">
                   <span class="lab-difficulty" :class="`lab-difficulty--${lab.difficulty}`">
-                    {{ lab.difficulty }}
+                    {{ difficultyLabel(lab.difficulty) }}
                   </span>
                   <span class="lab-duration">
                     <ClockIcon />
-                    {{ lab.duration_minutes }} min
+                    {{ t('admin.minutes', { count: lab.duration_minutes }) }}
                   </span>
                   <span v-for="tool in lab.tools?.slice(0, 3)" :key="tool" class="lab-tool">
                     {{ tool }}
@@ -137,41 +137,41 @@
                   v-if="lab.workbook && workbookOpenable(lab.workbook)"
                   @click.stop="openWorkbookForLab(lab)"
                   class="btn btn--workbook-sm btn--sm workbook-btn-row"
-                  title="Open walkthrough in new tab"
+                  :title="t('track.openWalkthrough')"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
                     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                   </svg>
-                  Workbook
+                  {{ t('admin.workbook') }}
                 </button>
                 <button
                   v-if="lab.is_active"
                   @click.stop="openActiveLab(lab)"
                   class="btn btn--primary btn--sm"
                 >
-                  Continue
+                  {{ t('track.continue') }}
                 </button>
                 <button
                   v-if="lab.is_active"
                   @click.stop="stopLab"
                   class="btn btn--danger btn--sm"
                 >
-                  Stop
+                  {{ t('track.stop') }}
                 </button>
                 <button
                   v-else-if="lab.is_completed"
                   @click.stop="viewLab(lab)"
                   class="btn btn--secondary btn--sm"
                 >
-                  Review
+                  {{ t('track.review') }}
                 </button>
                 <span
                   v-else-if="lab.requires_kvm && !kvmAvailable"
                   class="locked-text"
-                  title="Uses a shared Windows VM; this server has no KVM hardware virtualization"
+                  :title="t('track.kvmHint')"
                 >
-                  Unavailable on this server
+                  {{ t('track.unavailable') }}
                 </span>
                 <button
                   v-else-if="lab.is_unlocked"
@@ -179,10 +179,10 @@
                   class="btn btn--primary btn--sm"
                   :disabled="hasActiveLab && !lab.is_active"
                 >
-                  Launch
+                  {{ t('track.launch') }}
                 </button>
                 <span v-else class="locked-text">
-                  Complete previous exercise
+                  {{ t('track.completePrevious') }}
                 </span>
               </div>
             </div>
@@ -197,13 +197,13 @@
         <div class="active-lab-panel__header" :style="{ '--track-color': track?.color }">
           <div class="active-lab-panel__title-group">
             <h2>{{ activeLab.lab.name }}</h2>
-            <span v-if="activeLab.session" class="active-badge">Active</span>
-            <span v-else-if="activeLab.lab.is_completed" class="completed-badge">Completed</span>
-            <button v-if="activeLab.session" @click="stopLab" class="btn btn--danger btn--sm">Stop Exercise</button>
+            <span v-if="activeLab.session" class="active-badge">{{ t('profile.active') }}</span>
+            <span v-else-if="activeLab.lab.is_completed" class="completed-badge">{{ t('track.completed') }}</span>
+            <button v-if="activeLab.session" @click="stopLab" class="btn btn--danger btn--sm">{{ t('track.stopExercise') }}</button>
             <template v-else>
               <div class="launch-buttons">
                 <button @click="launchWithImage(null)" class="btn btn--primary btn--sm" :disabled="launchingLab">
-                  {{ launchingLab && !launchingImage ? 'Starting...' : 'Start Exercise' }}
+                  {{ launchingLab && !launchingImage ? t('vpn.starting') : t('track.startExercise') }}
                 </button>
               </div>
             </template>
@@ -217,12 +217,12 @@
               @click="extendSession"
               class="btn btn--secondary btn--sm extend-btn"
               :disabled="extendingSession"
-              title="Add 1 hour to your session"
+              :title="t('track.extendHint')"
             >
-              {{ extendingSession ? 'Extending...' : '+1 Hour' }}
+              {{ extendingSession ? t('track.extending') : t('track.oneHour') }}
             </button>
           </div>
-          <button @click="closeActiveLab" class="close-btn" aria-label="Close exercise panel">
+          <button @click="closeActiveLab" class="close-btn" :aria-label="t('track.closePanel')">
             <XIcon />
           </button>
         </div>
@@ -230,9 +230,8 @@
         <!-- Session expiry notice: shown instead of silently closing the panel -->
         <div v-if="sessionExpired" class="panel-banner panel-banner--expired" role="alert">
           <div class="panel-banner__text">
-            <strong>Your session expired.</strong>
-            The lab environment was shut down when the timer reached zero. Completed flags are saved,
-            but anything left inside the lab machines is gone. Relaunch to keep working.
+            <strong>{{ t('track.expiredTitle') }}</strong>
+            {{ t('track.expiredDesc') }}
           </div>
           <div class="panel-banner__actions">
             <button
@@ -240,9 +239,9 @@
               :disabled="launchingLab"
               @click="relaunchExpiredSession"
             >
-              {{ launchingLab ? 'Relaunching...' : 'Relaunch Exercise' }}
+              {{ launchingLab ? t('track.relaunching') : t('track.relaunchExercise') }}
             </button>
-            <button class="btn btn--secondary btn--sm" @click="sessionExpired = false">Dismiss</button>
+            <button class="btn btn--secondary btn--sm" @click="sessionExpired = false">{{ t('prebuild.dismiss') }}</button>
           </div>
         </div>
 
@@ -253,10 +252,9 @@
           role="alert"
         >
           <div class="panel-banner__text">
-            <strong>The lab environment hit an error.</strong>
-            {{ spawnError || 'The last launch attempt failed.' }}
-            Clear and Relaunch stops any active session, then starts a fresh environment.
-            If it fails again, contact your instructor.
+            <strong>{{ t('track.errorTitle') }}</strong>
+            {{ spawnError || t('track.lastLaunchFailed') }}
+            {{ t('track.errorDesc') }}
           </div>
           <div class="panel-banner__actions">
             <button
@@ -264,9 +262,9 @@
               :disabled="launchingLab"
               @click="retryLaunch"
             >
-              {{ launchingLab ? 'Starting...' : 'Clear and Relaunch' }}
+              {{ launchingLab ? t('vpn.starting') : t('track.clearRelaunch') }}
             </button>
-            <button class="btn btn--secondary btn--sm" @click="spawnError = ''">Dismiss</button>
+            <button class="btn btn--secondary btn--sm" @click="spawnError = ''">{{ t('prebuild.dismiss') }}</button>
           </div>
         </div>
 
@@ -276,7 +274,7 @@
             <div v-if="activeLab.lab.scenario" class="panel-section panel-section--full panel-section--scenario">
               <h3 class="section-title">
                 <TargetIcon />
-                Scenario
+                {{ t('track.scenario') }}
               </h3>
               <div class="scenario-content" v-html="renderScenario(activeLab.lab.scenario)"></div>
             </div>
@@ -284,7 +282,7 @@
             <div class="panel-section">
               <h3 class="section-title">
                 <TargetIcon />
-                Objectives
+                {{ t('track.objectives') }}
               </h3>
               <ul class="objectives-list">
                 <li v-for="(obj, idx) in activeLab.lab.objectives" :key="idx">
@@ -297,7 +295,7 @@
             <div v-if="activeLab.lab.ics_techniques && activeLab.lab.ics_techniques.length" class="panel-section">
               <h3 class="section-title">
                 <TargetIcon />
-                ATT&amp;CK for ICS
+                {{ t('track.attackIcs') }}
               </h3>
               <div class="ics-tech-list">
                 <span
@@ -320,14 +318,14 @@
             <div v-if="activeLab.session" class="panel-section">
               <h3 class="section-title">
                 <ServerIcon />
-                Exercise Network
+                {{ t('track.exerciseNetwork') }}
               </h3>
               <div class="network-info network-info--prominent">
-                <span class="network-label">Subnet:</span>
+                <span class="network-label">{{ t('track.subnet') }}</span>
                 <span class="network-value">{{ activeLab.session.network_subnet }}</span>
               </div>
               <div v-if="activeLab.target_ips && activeLab.target_ips.length > 0" class="target-ips">
-                <div class="target-ips-heading">Your targets:</div>
+                <div class="target-ips-heading">{{ t('track.yourTargets') }}</div>
                 <ul class="target-ip-list">
                   <li v-for="t in activeLab.target_ips" :key="t.id" class="target-ip-row">
                     <span class="target-ip-label">{{ t.label || t.id }}</span>
@@ -335,14 +333,14 @@
                   </li>
                 </ul>
               </div>
-              <p v-else class="network-hint">Scan the network to discover target machines.</p>
+              <p v-else class="network-hint">{{ t('track.scanNetwork') }}</p>
             </div>
 
             <!-- Hostnames -->
             <div v-if="activeLab.hostnames && activeLab.hostnames.length > 0" class="panel-section">
               <h3 class="section-title">
                 <ServerIcon />
-                Target Hostnames
+                {{ t('track.targetHostnames') }}
               </h3>
               <div class="hostnames-list">
                 <div v-for="(hostname, idx) in activeLab.hostnames" :key="idx" class="hostname-item">
@@ -352,8 +350,8 @@
               </div>
               <div class="hosts-file-section">
                 <p class="hosts-file-hint">
-                  <template v-if="activeLab.hostnames.some(h => h.ip)">Add these lines to <code>/etc/hosts</code>:</template>
-                  <template v-else>After scanning, add discovered IPs to <code>/etc/hosts</code>:</template>
+                  <template v-if="activeLab.hostnames.some(h => h.ip)">{{ t('track.addHosts') }} <code>/etc/hosts</code>{{ t('track.colon') }}</template>
+                  <template v-else>{{ t('track.addDiscovered') }} <code>/etc/hosts</code>{{ t('track.colon') }}</template>
                 </p>
                 <pre class="hosts-file-content">{{ activeLab.hostnames.map(h => (h.ip || '<target_ip>') + '    ' + h.hostname).join('\n') }}</pre>
               </div>
@@ -366,12 +364,11 @@
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                 </svg>
-                Workbook
+                {{ t('admin.workbook') }}
               </h3>
-              <p class="workbook-hint">Step-by-step walkthrough for this exercise.</p>
+              <p class="workbook-hint">{{ t('track.workbookHint') }}</p>
               <p v-if="!workbookOpenable(activeLab?.lab?.workbook)" class="workbook-hint workbook-hint--unavailable">
-                This exercise's walkthrough lives in a course workbook. Open the
-                exercise from the course to read it.
+                {{ t('track.workbookInCourse') }}
               </p>
               <button
                 @click="openWorkbook"
@@ -382,7 +379,7 @@
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                 </svg>
-                Open Workbook
+                {{ t('track.openWorkbook') }}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon btn-icon--external">
                   <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                   <polyline points="15 3 21 3 21 9"/>
@@ -395,7 +392,7 @@
             <div class="panel-section panel-section--full">
               <h3 class="section-title">
                 <FlagIcon />
-                Submit Flag
+                {{ t('track.submitFlag') }}
               </h3>
               <div class="flag-form">
                 <input
@@ -411,23 +408,20 @@
                   class="btn btn--primary"
                   :disabled="submittingFlag || !flagInput"
                 >
-                  {{ submittingFlag ? 'Checking...' : 'Submit' }}
+                  {{ submittingFlag ? t('admin.checking') : t('track.submit') }}
                 </button>
               </div>
               <p class="flag-guidance">
-                Flags follow the exact format <code>OCR{example_text}</code> and are case sensitive.
-                Submit the whole value, including <code>OCR{</code> and <code>}</code>.
+                {{ t('track.flagFormatPrefix') }} <code>OCR{example_text}</code>{{ t('track.flagFormatSuffix') }} <code>OCR{</code> {{ t('track.and') }} <code>}</code>{{ t('track.period') }}
               </p>
               <p v-if="activeLab.session" class="flag-autostop-warning">
-                A correct flag completes the exercise and automatically shuts down your lab
-                environment a few seconds later. Save any notes or command output from the lab
-                machines before you submit.
+                {{ t('track.autoStopWarning') }}
               </p>
               <p v-if="flagMessage" :class="['flag-message', flagSuccess ? 'flag-message--success' : 'flag-message--error']">
                 {{ flagMessage }}
               </p>
               <p v-if="flagSuccess && flagStoppedSession" class="flag-message flag-message--success">
-                Your lab environment is shutting down and this panel will close in a moment.
+                {{ t('track.shuttingDown') }}
               </p>
             </div>
 
@@ -435,11 +429,11 @@
             <div class="panel-section panel-section--full">
               <h3 class="section-title">
                 <LightbulbIcon />
-                Hints
-                <span class="hint-count">({{ activeLab.lab.hints_used }}/{{ activeLab.lab.hints_total || activeLab.lab.hints_available }} used)</span>
+                {{ t('track.hints') }}
+                <span class="hint-count">{{ t('track.hintsUsed', { used: activeLab.lab.hints_used, total: activeLab.lab.hints_total || activeLab.lab.hints_available }) }}</span>
               </h3>
               <div v-for="(hint, index) in receivedHints" :key="index" class="hint-box">
-                <div class="hint-number">Hint {{ hint.number }}</div>
+                <div class="hint-number">{{ t('track.hintNumber', { number: hint.number }) }}</div>
                 <div v-html="renderMarkdown(hint.text)"></div>
               </div>
               <div v-if="hintMessage" class="hint-message">{{ hintMessage }}</div>
@@ -449,9 +443,9 @@
                 class="btn btn--secondary btn--sm"
                 :disabled="requestingHint || hintUnlockSeconds > 0"
               >
-                {{ requestingHint ? 'Loading...' : (hintUnlockSeconds > 0 ? 'Waiting...' : 'Request Hint') }}
+                {{ requestingHint ? t('ics.loadingShort') : (hintUnlockSeconds > 0 ? t('track.waiting') : t('track.requestHint')) }}
               </button>
-              <p v-else-if="receivedHints.length === 0 && !hintMessage" class="no-hints">No hints available for this exercise</p>
+              <p v-else-if="receivedHints.length === 0 && !hintMessage" class="no-hints">{{ t('track.noHints') }}</p>
             </div>
           </div>
         </div>
@@ -463,10 +457,9 @@
       <div class="loading-box">
         <div class="spinner"></div>
         <template v-if="spawning">
-          <p class="loading-box__status">Starting lab environment... {{ spawnElapsedText }}</p>
+          <p class="loading-box__status">{{ t('track.startingEnvironment') }} {{ spawnElapsedText }}</p>
           <p class="loading-box__note">
-            First launch builds the lab image and can take several minutes.
-            Keep this page open; it will refresh on its own when the lab is ready.
+            {{ t('track.firstLaunchNote') }}
           </p>
         </template>
       </div>
@@ -476,6 +469,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
 import { hasRole } from '../utils/roles'
 import { usePoll } from '../composables/usePoll'
@@ -505,6 +499,17 @@ import ArrowLeftIcon from '../components/icons/ArrowLeftIcon.vue'
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
+const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
+const formatHintLabel = hint => {
+  const key = {
+    'Check the letter case; flags are case-sensitive.': 'caseHint',
+    'Submit the complete flag, including the OCR{...} wrapper.': 'wrapperHint',
+    'Drop the surrounding quotes and submit the bare flag.': 'quotesHint',
+    'Flags are case-sensitive and must match exactly. Check the format shown in the workbook, usually OCR{...}, with no extra spaces or quotes.': 'genericHint',
+  }[hint]
+  return key ? t(`track.${key}`) : (hint || '')
+}
 
 // State
 const track = ref(null)
@@ -619,7 +624,7 @@ const retryLaunch = async () => {
     await axios.post('/labs/stop')
   } catch (e) {
     if (e?.response?.status !== 404) {
-      spawnError.value = 'Could not stop the active lab session. Try Stop on the running exercise first.'
+      spawnError.value = t('track.stopActiveFailed')
       return
     }
   }
@@ -632,8 +637,8 @@ const retryLaunch = async () => {
 // handlers below.
 const backLink = computed(() =>
   activeCourseId.value
-    ? { to: `/courses/${activeCourseId.value}`, label: 'Back to course' }
-    : { to: '/exercises', label: 'Exercises' }
+    ? { to: `/courses/${activeCourseId.value}`, label: t('track.backToCourse') }
+    : { to: '/exercises', label: t('admin.exercises') }
 )
 const activeWikiSlug = ref(null)
 
@@ -877,7 +882,7 @@ const launchLab = async (lab) => {
   } catch (error) {
     console.error('Failed to launch lab:', error)
     stopSpawnTimer()
-    spawnError.value = error.response?.data?.detail || error.message || 'Failed to start the lab environment.'
+    spawnError.value = error.response?.data?.detail || t('track.startFailed')
     // Surface the error in the panel banner; open the panel if it was not
     // already showing so the recovery actions are visible
     if (!activeLab.value) {
@@ -914,7 +919,7 @@ const launchWithImage = async (image) => {
     }
   } catch (error) {
     console.error('Failed to launch lab:', error)
-    spawnError.value = error.response?.data?.detail || error.message || 'Failed to start the lab environment.'
+    spawnError.value = error.response?.data?.detail || t('track.startFailed')
   } finally {
     stopSpawnTimer()
     launchingLab.value = false
@@ -973,7 +978,7 @@ const submitFlag = async () => {
       : `/exercises/labs/${activeLab.value.lab.id}/submit-flag`
     const { data } = await axios.post(flagUrl, { flag: flagInput.value })
 
-    flagMessage.value = data.message
+    flagMessage.value = data.correct ? t('track.flagAccepted') : `${t('track.incorrectFlag', { attempt: data.attempts || 1 })} ${formatHintLabel(data.format_hint)}`
 
     if (data.correct) {
       flagSuccess.value = true
@@ -991,7 +996,7 @@ const submitFlag = async () => {
       flagError.value = true
     }
   } catch (error) {
-    flagMessage.value = error.response?.data?.detail || 'Submission failed'
+    flagMessage.value = error.response?.data?.detail || t('track.submissionFailed')
     flagError.value = true
   } finally {
     submittingFlag.value = false
@@ -1020,11 +1025,11 @@ const requestHint = async () => {
         stopHintTimer()
       } else if (data.next_unlock_in_seconds !== undefined) {
         hintUnlockSeconds.value = data.next_unlock_in_seconds
-        hintMessage.value = `Next hint unlocks in ${hintUnlockTime.value}`
+        hintMessage.value = t('track.nextHintIn', { time: hintUnlockTime.value })
         startHintTimer()
       } else if (data.next_unlock_in_minutes) {
         hintUnlockSeconds.value = data.next_unlock_in_minutes * 60
-        hintMessage.value = `Next hint unlocks in ${hintUnlockTime.value}`
+        hintMessage.value = t('track.nextHintIn', { time: hintUnlockTime.value })
         startHintTimer()
       } else {
         hintMessage.value = ''
@@ -1033,14 +1038,14 @@ const requestHint = async () => {
     } else if (data.message) {
       if (data.next_unlock_in_seconds !== undefined) {
         hintUnlockSeconds.value = data.next_unlock_in_seconds
-        hintMessage.value = data.message || `Next hint unlocks in ${hintUnlockTime.value}`
+        hintMessage.value = t('track.nextHintIn', { time: hintUnlockTime.value })
         startHintTimer()
       } else if (data.next_unlock_in_minutes) {
         hintUnlockSeconds.value = data.next_unlock_in_minutes * 60
-        hintMessage.value = data.message || `Next hint unlocks in ${hintUnlockTime.value}`
+        hintMessage.value = t('track.nextHintIn', { time: hintUnlockTime.value })
         startHintTimer()
       } else {
-        hintMessage.value = data.message
+        hintMessage.value = t('track.noMoreHints')
         stopHintTimer()
         hintUnlockSeconds.value = 0
       }
@@ -1053,7 +1058,7 @@ const requestHint = async () => {
     }
   } catch (error) {
     console.error('Failed to get hint:', error)
-    hintMessage.value = 'Failed to retrieve hint'
+    hintMessage.value = t('track.hintFailed')
   } finally {
     requestingHint.value = false
   }
@@ -1066,7 +1071,7 @@ const startHintTimer = () => {
       if (hintUnlockSeconds.value > 0) {
         hintUnlockSeconds.value--
         if (hintUnlockTime.value) {
-          hintMessage.value = `Next hint unlocks in ${hintUnlockTime.value}`
+          hintMessage.value = t('track.nextHintIn', { time: hintUnlockTime.value })
         }
       } else {
         stopHintTimer()
