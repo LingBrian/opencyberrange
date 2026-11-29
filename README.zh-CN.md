@@ -24,5 +24,6 @@ sudo bash scripts/setup-range-server.sh --install --mirror cn --server-ip 192.16
 - [镜像源和官方回退](docs/zh-CN/mirror-configuration.md)
 - [低资源环境建议](docs/zh-CN/low-resource-mode.md)
 - [测试与未验证项目](docs/zh-CN/verification.md)
+- [本地化进度与检查](docs/zh-CN/localization.md)
 
 安全边界沿用上游设计：数据库和后端 API 不直接对局域网开放，WireGuard 和靶场网络隔离不得关闭。Docker Socket 只挂载给后端，部署主机应限制管理权限。

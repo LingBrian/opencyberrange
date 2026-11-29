@@ -71,15 +71,15 @@ while [[ $# -gt 0 ]]; do
         --fresh)  CLI_MODE="fresh"; shift ;;
         --update) CLI_MODE="update"; shift ;;
         --help|-h)
-            echo "Usage: bash $0 [--fresh|--update|--help]"
+            echo "用法：bash $0 [--fresh|--update|--help]"
             echo ""
-            echo "  --fresh     Non-interactive fresh install"
-            echo "  --update    Non-interactive platform update"
-            echo "  --help      Show this help"
-            echo "  (no args)   Interactive menu"
+            echo "  --fresh     非交互式全新安装"
+            echo "  --update    非交互式平台更新"
+            echo "  --help      显示帮助"
+            echo "  无参数时显示交互菜单"
             exit 0
             ;;
-        *) echo "Unknown option: $1. Use --help for usage."; exit 1 ;;
+        *) echo "未知参数：$1。请使用 --help 查看用法。"; exit 1 ;;
     esac
 done
 
@@ -111,18 +111,18 @@ show_menu() {
     fi
 
     log ""
-    log "  Repository: $REPO_DIR"
-    log "  Platform:   $PLATFORM_DIR"
+    log "  源码目录：$REPO_DIR"
+    log "  平台目录：$PLATFORM_DIR"
     log ""
 
     if [ "$has_existing" = true ]; then
-        log "${GREEN}  Existing installation detected.${NC}"
+        log "${GREEN}  检测到已有安装。${NC}"
         log ""
-        log "    ${CYAN}1)${NC} Update Platform"
-        log "    ${CYAN}2)${NC} Fresh Install ${YELLOW}(overwrites existing)${NC}"
-        log "    ${CYAN}3)${NC} Exit"
+        log "    ${CYAN}1)${NC} 更新平台"
+        log "    ${CYAN}2)${NC} 全新安装 ${YELLOW}（覆盖现有安装）${NC}"
+        log "    ${CYAN}3)${NC} 退出"
         log ""
-        read -rp "  Select [1-3]: " choice || choice="3"
+        read -rp "  请选择 [1-3]：" choice || choice="3"
 
         case $choice in
             1)
@@ -130,32 +130,32 @@ show_menu() {
                 UPDATE_ALL=true
                 ;;
             2)
-                log "${YELLOW}WARNING: This will overwrite your existing installation!${NC}"
-                read -rp "  Are you sure? Type 'yes' to continue: " confirm
+                log "${YELLOW}警告：此操作将覆盖现有安装！${NC}"
+                read -rp "  确认继续请输入 yes：" confirm
                 if [ "$confirm" = "yes" ]; then
                     FRESH_INSTALL=true
                 else
-                    log "${BLUE}Cancelled — returning to menu.${NC}"
+                    log "${BLUE}已取消，返回菜单。${NC}"
                     show_menu
                 fi
                 ;;
             3)
-                log "${BLUE}Exiting.${NC}"
+                log "${BLUE}正在退出。${NC}"
                 exit 0
                 ;;
             *)
-                log "${YELLOW}Invalid choice — enter 1, 2, or 3${NC}"
+                log "${YELLOW}无效选项，请输入 1、2 或 3。${NC}"
                 log ""
                 show_menu
                 ;;
         esac
     else
-        log "${BLUE}  No existing installation detected.${NC}"
+        log "${BLUE}  未检测到现有安装。${NC}"
         log ""
-        log "    ${CYAN}1)${NC} Fresh Install"
-        log "    ${CYAN}2)${NC} Exit"
+        log "    ${CYAN}1)${NC} 全新安装"
+        log "    ${CYAN}2)${NC} 退出"
         log ""
-        read -rp "  Select [1-2]: " choice || choice="2"
+        read -rp "  请选择 [1-2]：" choice || choice="2"
 
         case $choice in
             1)
@@ -163,11 +163,11 @@ show_menu() {
                 UPDATE_ALL=true
                 ;;
             2)
-                log "${BLUE}Exiting.${NC}"
+                log "${BLUE}正在退出。${NC}"
                 exit 0
                 ;;
             *)
-                log "${YELLOW}Invalid choice — enter 1 or 2${NC}"
+                log "${YELLOW}无效选项，请输入 1 或 2。${NC}"
                 log ""
                 show_menu
                 ;;

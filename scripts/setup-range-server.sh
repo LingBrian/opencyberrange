@@ -108,7 +108,7 @@ restore_clone_ownership() {
 
 # ── Root check ────────────────────────────────────────────────────────────────
 if [ "$(id -u)" -ne 0 ]; then
-    die "This script must be run as root.  Use:  sudo bash $0"
+    die "请以 root 权限运行：sudo bash $0"
 fi
 
 # ── Parse CLI arguments ──────────────────────────────────────────────────────
@@ -125,16 +125,18 @@ while [[ $# -gt 0 ]]; do
         --help|-h)
             echo "用法: sudo bash $0 [--install|--update|--platform|--fix|--status] [--mirror cn|global] [--server-ip IPv4]"
             echo ""
-            echo "  --install, -i    Full server setup (all phases)"
-            echo "  --update, -u     Update platform (pull changes, rebuild containers)"
-            echo "  --platform, -p   Start / stop / restart platform containers"
-            echo "  --fix, -f        Repair/restart specific components"
-            echo "  --status, -s     Check system health"
-            echo "  --help, -h       Show this help"
-            echo "  (no args)        Interactive menu"
+            echo "  --install, -i    完整安装服务器"
+            echo "  --update, -u     更新平台并重建容器"
+            echo "  --platform, -p   启动、停止或重启平台容器"
+            echo "  --fix, -f        修复指定组件"
+            echo "  --status, -s     检查系统健康状态"
+            echo "  --mirror         镜像模式：cn 或 global"
+            echo "  --server-ip      指定服务器 IPv4 地址"
+            echo "  --help, -h       显示帮助"
+            echo "  无参数时显示交互菜单"
             exit 0
             ;;
-        *) die "Unknown option: $1. Use --help for usage." ;;
+        *) die "未知参数：$1。请使用 --help 查看用法。" ;;
     esac
 done
 ocr_mirror_defaults
@@ -157,14 +159,14 @@ echo -e "${BOLD}${MAGENTA}    ║${NC}${DIM}   Server Setup                     
 echo -e "${BOLD}${MAGENTA}    ╚═══════════════════════════════════════╝${NC}"
 echo ""
 echo -e "  ${DIM}──────────────────────────────────────────${NC}"
-info "User               : ${BOLD}$REAL_USER${NC}"
-info "Home               : ${BOLD}$REAL_HOME${NC}"
-info "Repo               : ${BOLD}$REPO_DIR${NC}"
-info "Platform dir       : ${BOLD}$PLATFORM_DIR${NC}"
-info "VPN listen port    : ${BOLD}$VPN_LISTEN_PORT${NC}"
-info "VPN server address : ${BOLD}$VPN_SERVER_ADDRESS${NC}"
-info "Peer Manager port  : ${BOLD}${PEER_MANAGER_PORT}${NC} (internal API — not browser-accessible)"
-info "Primary interface  : ${BOLD}$PRIMARY_IFACE${NC}"
+info "运行用户：${BOLD}$REAL_USER${NC}"
+info "用户目录：${BOLD}$REAL_HOME${NC}"
+info "源码目录：${BOLD}$REPO_DIR${NC}"
+info "平台目录：${BOLD}$PLATFORM_DIR${NC}"
+info "VPN 监听端口：${BOLD}$VPN_LISTEN_PORT${NC}"
+info "VPN 服务地址：${BOLD}$VPN_SERVER_ADDRESS${NC}"
+info "对等端管理端口：${BOLD}${PEER_MANAGER_PORT}${NC}（内部 API，浏览器不可访问）"
+info "主网络接口：${BOLD}$PRIMARY_IFACE${NC}"
 echo -e "  ${DIM}──────────────────────────────────────────${NC}"
 echo ""
 
@@ -257,41 +259,38 @@ phase_2_ip_forwarding() {
 }
 
 prompt_deployment_scenario() {
-    header "Deployment Scenario"
+    header "部署场景"
 
     echo ""
-    echo -e "  ${BOLD}How will students access this server?${NC}"
+    echo -e "  ${BOLD}学员将如何访问服务器？${NC}"
     echo ""
-    echo -e "    ${CYAN}1)${NC} ${BOLD}Local network only${NC}"
-    echo -e "       Students are on the same network as this server"
-    echo -e "       (classroom, school lab, school network)"
-    echo -e "       VPN is installed for user isolation; HTTPS uses a self-signed certificate"
+    echo -e "    ${CYAN}1)${NC} ${BOLD}仅限局域网${NC}"
+    echo -e "       学员与服务器位于同一局域网（如教室或家庭网络）"
+    echo -e "       安装 VPN 实现用户隔离；HTTPS 使用自签名证书"
     echo ""
-    echo -e "    ${CYAN}2)${NC} ${BOLD}Over the internet / cloud${NC}"
-    echo -e "       Students connect remotely from home or other locations"
-    echo -e "       Includes cloud servers (AWS, Azure, Hetzner, OVH, etc.)"
-    echo -e "       VPN is installed; optional WSTunnel for Cloudflare deployments"
+    echo -e "    ${CYAN}2)${NC} ${BOLD}互联网或云服务器${NC}"
+    echo -e "       学员从其他网络远程连接，也适用于云服务器"
+    echo -e "       安装 VPN；Cloudflare 部署可选用 WSTunnel"
     echo ""
-    read -rp "  Select [1-2]: " scenario_choice
+    read -rp "  请选择 [1-2]：" scenario_choice
     case "$scenario_choice" in
         1)
             DEPLOYMENT_MODE="local"
             GENERATE_SELF_SIGNED=true
-            log "Local network mode — VPN + self-signed HTTPS"
-            info "WireGuard VPN will be installed for user isolation."
-            info "The VPN endpoint will use this server's LAN IP address."
-            info "A self-signed TLS certificate will be generated for HTTPS."
+            log "局域网模式：VPN + 自签名 HTTPS"
+            info "将安装 WireGuard VPN 以隔离用户。"
+            info "VPN 端点使用服务器的局域网 IP。"
+            info "将生成自签名 TLS 证书。"
             ;;
         *)
             DEPLOYMENT_MODE="internet"
-            log "Internet / cloud mode — VPN + public endpoint"
-            info "WireGuard VPN will be installed with a public-facing endpoint."
+            log "互联网模式：VPN + 公网端点"
+            info "将安装面向公网的 WireGuard VPN。"
             info ""
-            info "If deploying to a cloud provider (AWS, Azure, Hetzner, OVH, etc.),"
-            info "open the following ports in your provider's security group or firewall:"
-            info "  • 443/TCP   — HTTPS (platform web interface)"
+            info "如部署在云服务器，请在安全组或防火墙开放："
+            info "  • 443/TCP   — 平台 HTTPS 页面"
             info "  • 51820/UDP — WireGuard VPN"
-            info "  • 5555/TCP  — WSTunnel (only if using Cloudflare Tunnel)"
+            info "  • 5555/TCP  — WSTunnel（仅 Cloudflare Tunnel 需要）"
             ;;
     esac
 }
@@ -1363,28 +1362,28 @@ show_main_menu() {
     local platform_status=""
     if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
         if docker compose -f "$PLATFORM_DIR/docker-compose.yml" ps backend 2>/dev/null | grep -qi "up\|running"; then
-            platform_status="${GREEN}● running${NC}"
+            platform_status="${GREEN}● 运行中${NC}"
         else
-            platform_status="${RED}● stopped${NC}"
+            platform_status="${RED}● 已停止${NC}"
         fi
     else
-        platform_status="${YELLOW}● not installed${NC}"
+        platform_status="${YELLOW}● 未安装${NC}"
     fi
-    echo -e "  ${DIM}Platform: ${platform_status}${NC}"
+    echo -e "  ${DIM}平台状态：${platform_status}${NC}"
     echo ""
 
-    echo -e "  ${BOLD}What would you like to do?${NC}"
+    echo -e "  ${BOLD}请选择操作：${NC}"
     echo ""
-    echo -e "    ${CYAN}1)${NC} ${BOLD}Install${NC}    — Full server setup (all phases)"
-    echo -e "    ${CYAN}2)${NC} ${BOLD}Update${NC}     — Update platform (pull changes, rebuild)"
-    echo -e "    ${CYAN}3)${NC} ${BOLD}Load Labs${NC}  — Discover labs & pre-build images"
-    echo -e "    ${CYAN}4)${NC} ${BOLD}WSTunnel${NC}   — Set up VPN over Cloudflare Tunnel"
-    echo -e "    ${CYAN}5)${NC} ${BOLD}Platform${NC}   — Start / stop / restart containers"
-    echo -e "    ${CYAN}6)${NC} ${BOLD}Fix${NC}        — Repair/restart specific components"
-    echo -e "    ${CYAN}7)${NC} ${BOLD}Status${NC}     — Check system health"
-    echo -e "    ${CYAN}8)${NC} ${BOLD}Exit${NC}"
+    echo -e "    ${CYAN}1)${NC} ${BOLD}安装${NC}    — 完整部署服务器"
+    echo -e "    ${CYAN}2)${NC} ${BOLD}更新${NC}    — 更新平台并重建容器"
+    echo -e "    ${CYAN}3)${NC} ${BOLD}导入靶场${NC} — 发现靶场并预构建镜像"
+    echo -e "    ${CYAN}4)${NC} ${BOLD}WSTunnel${NC} — 配置 Cloudflare Tunnel VPN"
+    echo -e "    ${CYAN}5)${NC} ${BOLD}平台管理${NC} — 启动、停止或重启容器"
+    echo -e "    ${CYAN}6)${NC} ${BOLD}故障修复${NC} — 修复指定组件"
+    echo -e "    ${CYAN}7)${NC} ${BOLD}状态检查${NC} — 检查系统健康状态"
+    echo -e "    ${CYAN}8)${NC} ${BOLD}退出${NC}"
     echo ""
-    read -rp "  Select [1-8]: " choice || choice="8"
+    read -rp "  请选择 [1-8]：" choice || choice="8"
     case "$choice" in
         1) ACTION="install" ;;
         2) ACTION="update" ;;
@@ -1393,9 +1392,9 @@ show_main_menu() {
         5) ACTION="platform" ;;
         6) ACTION="fix" ;;
         7) ACTION="status" ;;
-        8) echo ""; log "Goodbye!"; exit 0 ;;
+        8) echo ""; log "再见！"; exit 0 ;;
         *)
-            warn "Invalid choice — enter 1–8"
+            warn "无效选项，请输入 1–8。"
             echo ""
             show_main_menu
             ;;
@@ -1404,17 +1403,17 @@ show_main_menu() {
 
 run_fix_menu() {
     echo ""
-    echo -e "  ${BOLD}What would you like to fix?${NC}"
+    echo -e "  ${BOLD}请选择要修复的组件：${NC}"
     echo ""
-    echo -e "    ${CYAN}1)${NC} Packages       — Reinstall system packages"
-    echo -e "    ${CYAN}2)${NC} WireGuard      — Restart WireGuard VPN"
-    echo -e "    ${CYAN}3)${NC} Peer Manager   — Recreate venv, reinstall Flask, restart"
-    echo -e "    ${CYAN}4)${NC} Firewall       — Re-apply VPN iptables rules"
-    echo -e "    ${CYAN}5)${NC} Platform       — Re-run platform installer"
-    echo -e "    ${CYAN}6)${NC} All            — Run all fixes"
-    echo -e "    ${CYAN}7)${NC} Back           — Return to main menu"
+    echo -e "    ${CYAN}1)${NC} 系统软件包 — 重新安装依赖"
+    echo -e "    ${CYAN}2)${NC} WireGuard — 重启 VPN"
+    echo -e "    ${CYAN}3)${NC} 对等端管理 — 重建 Python 环境并重启服务"
+    echo -e "    ${CYAN}4)${NC} 防火墙 — 重新应用 VPN iptables 规则"
+    echo -e "    ${CYAN}5)${NC} 平台 — 重新运行平台安装器"
+    echo -e "    ${CYAN}6)${NC} 全部修复"
+    echo -e "    ${CYAN}7)${NC} 返回主菜单"
     echo ""
-    read -rp "  Select [1-7]: " fix_choice || fix_choice=""
+    read -rp "  请选择 [1-7]：" fix_choice || fix_choice=""
     case "$fix_choice" in
         1) phase_1_packages ;;
         2) phase_2_ip_forwarding; phase_3_wireguard ;;
@@ -1432,7 +1431,7 @@ run_fix_menu() {
             ;;
         7) return ;;
         *)
-            warn "Invalid choice — returning to main menu"
+            warn "无效选项，返回主菜单。"
             return
             ;;
     esac
@@ -1454,43 +1453,43 @@ run_platform_menu() {
 
     # Show current container status
     echo ""
-    echo -e "  ${BOLD}Container Status:${NC}"
+    echo -e "  ${BOLD}容器状态：${NC}"
     echo ""
     docker compose ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}" 2>/dev/null || \
         docker compose ps 2>/dev/null || \
-        warn "Could not retrieve container status"
+        warn "无法获取容器状态。"
     echo ""
 
-    echo -e "  ${BOLD}Platform Actions:${NC}"
+    echo -e "  ${BOLD}平台操作：${NC}"
     echo ""
-    echo -e "    ${CYAN}1)${NC} ${BOLD}Start${NC}      — Start all containers"
-    echo -e "    ${CYAN}2)${NC} ${BOLD}Stop${NC}       — Stop all containers"
-    echo -e "    ${CYAN}3)${NC} ${BOLD}Restart${NC}    — Restart all containers"
-    echo -e "    ${CYAN}4)${NC} ${BOLD}Logs${NC}       — Show recent backend logs"
-    echo -e "    ${CYAN}5)${NC} ${BOLD}Back${NC}       — Return to main menu"
+    echo -e "    ${CYAN}1)${NC} ${BOLD}启动${NC} — 启动全部容器"
+    echo -e "    ${CYAN}2)${NC} ${BOLD}停止${NC} — 停止全部容器"
+    echo -e "    ${CYAN}3)${NC} ${BOLD}重启${NC} — 重启全部容器"
+    echo -e "    ${CYAN}4)${NC} ${BOLD}日志${NC} — 查看近期后端日志"
+    echo -e "    ${CYAN}5)${NC} ${BOLD}返回${NC} — 返回主菜单"
     echo ""
-    read -rp "  Select [1-5]: " platform_choice || platform_choice=""
+    read -rp "  请选择 [1-5]：" platform_choice || platform_choice=""
     case "$platform_choice" in
         1)
-            info "Starting platform containers..."
-            docker compose up -d && log "Platform started" || err "Failed to start platform"
+            info "正在启动平台容器…"
+            docker compose up -d && log "平台已启动" || err "平台启动失败"
             ;;
         2)
-            info "Stopping platform containers..."
-            docker compose down && log "Platform stopped" || err "Failed to stop platform"
+            info "正在停止平台容器…"
+            docker compose down && log "平台已停止" || err "平台停止失败"
             ;;
         3)
-            info "Restarting platform containers..."
-            docker compose down && docker compose up -d && log "Platform restarted" || err "Failed to restart platform"
+            info "正在重启平台容器…"
+            docker compose down && docker compose up -d && log "平台已重启" || err "平台重启失败"
             ;;
         4)
-            info "Recent backend logs (last 50 lines):"
+            info "近期后端日志（最后 50 行）："
             echo ""
             docker compose logs --tail=50 backend 2>&1
             ;;
         5) return ;;
         *)
-            warn "Invalid choice — returning to main menu"
+            warn "无效选项，返回主菜单。"
             return
             ;;
     esac
@@ -1570,7 +1569,7 @@ else
         show_main_menu
         run_action
         echo ""
-        read -rp "  Press Enter to return to the menu..." _
+        read -rp "  按回车返回菜单…" _
         echo ""
     done
 fi
