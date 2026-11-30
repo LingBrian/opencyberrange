@@ -77,6 +77,8 @@
                 />
                 <button
                   type="button"
+                  aria-controls="password"
+                  :aria-label="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
                   @click="showPassword = !showPassword"
                   class="password-toggle"
                 >
@@ -112,6 +114,8 @@
                 />
                 <button
                   type="button"
+                  aria-controls="confirmPassword"
+                  :aria-label="showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')"
                   @click="showConfirmPassword = !showConfirmPassword"
                   class="password-toggle"
                 >

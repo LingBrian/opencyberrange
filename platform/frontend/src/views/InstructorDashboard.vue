@@ -89,13 +89,7 @@
     <div class="filter-bar">
       <div class="filter-bar__presets">
         <button
-          v-for="preset in [
-            { key: '1h', label: '1h' },
-            { key: '6h', label: '6h' },
-            { key: '24h', label: '24h' },
-            { key: '7d', label: '7d' },
-            { key: 'custom', label: t('admin.custom') },
-          ]"
+          v-for="preset in rangePresets"
           :key="preset.key"
           class="filter-pill"
           :class="{ 'filter-pill--active': activePreset === preset.key }"
@@ -202,7 +196,7 @@
               <td class="user-cell">{{ event.actor_username ? maskUsername(event.actor_username) : t('admin.system') }}</td>
               <td>
                 <span class="event-badge" :class="'event-badge--' + event.event_type">
-                  {{ event.event_label }}
+                  {{ eventLabel(event) }}
                 </span>
               </td>
               <td class="target-cell">{{ event.target_label || '-' }}</td>
@@ -241,7 +235,7 @@
             <tr v-for="event in diagnosticFeed" :key="event.id" class="activity-row--diagnostic">
               <td class="user-cell">{{ event.actor_username || t('admin.system') }}</td>
               <td>
-                <span class="event-badge event-badge--diagnostic">{{ event.event_label }}</span>
+                <span class="event-badge event-badge--diagnostic">{{ eventLabel(event) }}</span>
               </td>
               <td class="target-cell">{{ event.target_label || '-' }}</td>
               <td class="time-cell">{{ formatTime(event.created_at) }}</td>
@@ -255,6 +249,7 @@
 
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue'
+import { platformLabel, timeRangePresets } from '../utils/platformLabels.mjs'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { Line } from 'vue-chartjs'
@@ -274,7 +269,10 @@ import { usePoll } from '../composables/usePoll'
 import { isAdmin } from '../utils/roles'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend)
-const { t, locale } = useI18n()
+const i18n = useI18n()
+const { t, locale } = i18n
+const rangePresets = computed(() => timeRangePresets(t))
+const eventLabel = event => platformLabel(i18n, 'activityEvents', event.event_type, event.event_label)
 
 const router = useRouter()
 const { maskUsername } = usePrivacy()
@@ -417,13 +415,13 @@ const pulseData = computed(() => {
     labels: pulseRaw.value.map(p => {
       const d = new Date(p.hour)
       if (pulseGranularity.value === 'day') {
-        return d.toLocaleDateString([], { month: 'short', day: 'numeric' })
+        return d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric' })
       }
-      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      return d.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
     }),
     datasets: [
       {
-        label: 'Exercise Sessions',
+        label: t('ops.exerciseSessions'),
         data: pulseRaw.value.map(p => p.concurrent_labs),
         borderColor: '#3b82f6',
         backgroundColor: 'rgba(59, 130, 246, 0.1)',
@@ -433,7 +431,7 @@ const pulseData = computed(() => {
         pointHoverRadius: 4,
       },
       {
-        label: 'Flags Submitted',
+        label: t('ops.flagsSubmitted'),
         data: pulseRaw.value.map(p => p.flags_submitted),
         borderColor: '#22c55e',
         backgroundColor: 'rgba(34, 197, 94, 0.1)',

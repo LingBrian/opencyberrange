@@ -796,14 +796,7 @@
               <div class="vpn-filter-bar">
                 <div class="vpn-filter-presets">
                   <button
-                    v-for="preset in [
-                      { key: '1h', label: '1h' },
-                      { key: '6h', label: '6h' },
-                      { key: '24h', label: '24h' },
-                      { key: '7d', label: '7d' },
-                      { key: '', label: t('admin.all') },
-                      { key: 'custom', label: t('admin.custom') },
-                    ]"
+                    v-for="preset in rangePresets"
                     :key="preset.key"
                     class="vpn-filter-pill"
                     :class="{ 'vpn-filter-pill--active': sessionsTimeRange === preset.key }"
@@ -871,14 +864,7 @@
             <div class="vpn-filter-bar">
               <div class="vpn-filter-presets">
                 <button
-                  v-for="preset in [
-                    { key: '1h', label: '1h' },
-                    { key: '6h', label: '6h' },
-                    { key: '24h', label: '24h' },
-                    { key: '7d', label: '7d' },
-                    { key: '', label: t('admin.all') },
-                    { key: 'custom', label: t('admin.custom') },
-                  ]"
+                  v-for="preset in rangePresets"
                   :key="preset.key"
                   class="vpn-filter-pill"
                   :class="{ 'vpn-filter-pill--active': vpnTimeRange === preset.key }"
@@ -1012,14 +998,7 @@
             <div class="vpn-filter-bar">
               <div class="vpn-filter-presets">
                 <button
-                  v-for="preset in [
-                    { key: '1h', label: '1h' },
-                    { key: '6h', label: '6h' },
-                    { key: '24h', label: '24h' },
-                    { key: '7d', label: '7d' },
-                    { key: '', label: 'All' },
-                    { key: 'custom', label: 'Custom' },
-                  ]"
+                  v-for="preset in rangePresets"
                   :key="preset.key"
                   class="vpn-filter-pill"
                   :class="{ 'vpn-filter-pill--active': activityTimeRange === preset.key }"
@@ -1028,7 +1007,7 @@
               </div>
               <div v-if="activityTimeRange === 'custom'" class="vpn-filter-custom">
                 <input type="datetime-local" v-model="activityCustomStart" class="form-input form-input--sm" @change="fetchActivity(1)" />
-                <span style="color: var(--text-muted); font-size: 0.75rem;">to</span>
+                <span style="color: var(--text-muted); font-size: 0.75rem;">{{ t('admin.to') }}</span>
                 <input type="datetime-local" v-model="activityCustomEnd" class="form-input form-input--sm" @change="fetchActivity(1)" />
               </div>
             </div>
@@ -1050,7 +1029,7 @@
                     <tr v-for="event in activityEvents" :key="event.id" :class="{ 'activity-row--diagnostic': isDiagnosticEvent(event) }">
                       <td class="cell-muted" style="white-space: nowrap;">{{ formatDate(event.created_at) }}</td>
                       <td>
-                        <span class="event-badge" :class="isDiagnosticEvent(event) ? 'event-badge--diagnostic' : 'event-badge--' + event.event_type">{{ event.label }}</span>
+                        <span class="event-badge" :class="isDiagnosticEvent(event) ? 'event-badge--diagnostic' : 'event-badge--' + event.event_type">{{ eventTypeLabel(event.event_type, event.label) }}</span>
                         <span v-if="isDiagnosticEvent(event)" class="diagnostic-tag">{{ t('admin.diagnostics') }}</span>
                       </td>
                       <td>{{ event.actor_name || '—' }}</td>
@@ -2582,6 +2561,7 @@ import InfoTip from '../components/InfoTip.vue'
 import Toast, { showToast } from '../components/Toast.vue'
 import AdminPendingTab from '../components/AdminPendingTab.vue'
 import { ref, reactive, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
+import { platformLabel, timeRangePresets } from '../utils/platformLabels.mjs'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'
@@ -2589,7 +2569,9 @@ import { useModules } from '../composables/useModules'
 import { usePrivacy } from '../composables/usePrivacy'
 
 const route = useRoute()
-const { t } = useI18n()
+const i18n = useI18n()
+const { t, locale } = i18n
+const rangePresets = computed(() => timeRangePresets(t, { includeAll: true }))
 const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
 const testResultLabel = value => ({ ok: t('admin.passed'), warning: t('admin.warning'), failed: t('admin.failed'), untested: t('admin.untested') })[value] || value
 const router = useRouter()
@@ -3071,8 +3053,7 @@ const settingsCategories = computed(() => {
   if (Object.keys(modules.value || {}).length > 0) base.push('modules')
   return base
 })
-const categoryLabels = { general: 'General', security: 'Security', labs: 'Exercises', vpn: 'VPN', modules: 'Modules' }
-const categoryLabel = (cat) => categoryLabels[cat] || cat.charAt(0).toUpperCase() + cat.slice(1)
+const categoryLabel = cat => platformLabel(i18n, 'settingCategories', cat, cat)
 const activeSettingsCategory = ref('security')
 const allSettings = ref({})
 const settingsEdits = reactive({})
@@ -3080,22 +3061,10 @@ const togglesSaving = reactive({})
 const settingsLoading = ref(false)
 const savingSettings = ref(false)
 
-const settingMeta = {
-  setup_complete:            { label: 'Setup Complete',          desc: 'Indicates whether the first-run setup wizard has been completed.' },
-  jwt_expiration_hours:      { label: 'Session Lifetime',       desc: 'How long a user stays logged in before they must re-authenticate.', unit: 'hours' },
-  max_failed_attempts:       { label: 'Max Failed Logins',      desc: 'Number of consecutive wrong-password attempts before the account is temporarily locked.', unit: 'attempts' },
-  lockout_duration_minutes:  { label: 'Lockout Duration',       desc: 'How long a locked-out account remains inaccessible after exceeding the failed login limit.', unit: 'minutes' },
-  require_approval:          { label: 'Require Approval',       desc: 'When enabled, new user registrations must be approved by an admin before the account can log in.' },
-  enable_api_docs:           { label: 'API Documentation',      desc: 'Exposes the Swagger UI (/docs) and ReDoc (/redoc) endpoints for the backend API. Disable in production.' },
-  default_session_hours:     { label: 'Default Exercise Duration',   desc: 'The default time limit for an exercise session before it is automatically stopped.', unit: 'hours' },
-  max_session_hours:         { label: 'Max Exercise Duration',       desc: 'The maximum time a student can extend a single exercise session.', unit: 'hours' },
-  container_cpu_limit:       { label: 'CPU Limit per Container', desc: 'Docker CPU allocation per exercise container (e.g. 0.5 = half a core, 1 = one full core).', unit: 'cores' },
-  container_memory_limit:    { label: 'Memory Limit per Container', desc: 'Docker memory limit per exercise container (e.g. 512M, 1G).' },
-  vpn_enabled:               { label: 'VPN Enabled',            desc: 'Enables WireGuard VPN connectivity for students to access lab environments.' },
-  vpn_endpoint:              { label: 'VPN Endpoint',           desc: 'The public host:port of the WireGuard server that students connect to.', ph: 'vpn.yourdomain.com:51820' },
-  vpn_public_key:            { label: 'VPN Server Public Key',  desc: 'The WireGuard server public key included in student config files.', ph: 'xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=' },
-  vpn_wstunnel_enabled:      { label: 'WebSocket Tunnel',       desc: 'Wraps WireGuard traffic in a WebSocket tunnel, useful for Cloudflare Tunnel deployments.' },
-  vpn_wstunnel_url:          { label: 'WebSocket Tunnel URL',   desc: 'The WSS URL for the WebSocket tunnel (e.g. wss://vpn.yourdomain.com).', ph: 'wss://vpn.yourdomain.com' },
+const settingPlaceholders = {
+  vpn_endpoint: 'vpn.yourdomain.com:51820',
+  vpn_public_key: 'xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=',
+  vpn_wstunnel_url: 'wss://vpn.yourdomain.com',
 }
 
 // --- Module panel state ---
@@ -3129,7 +3098,7 @@ function stageModuleToggle(key) {
 function moduleLogPush(key, level, message) {
   if (!moduleLog[key]) moduleLog[key] = []
   const now = new Date()
-  const time = now.toLocaleTimeString('en-US', { hour12: false })
+  const time = now.toLocaleTimeString(locale.value, { hour12: false })
   moduleLog[key].push({ time, level, message })
 }
 
@@ -3183,19 +3152,19 @@ async function saveModule(key) {
 }
 
 function friendlyLabel(key) {
-  return settingMeta[key]?.label || key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+  return platformLabel(i18n, 'settings', `${key}.label`, key.replace(/_/g, ' '))
 }
 
 function settingDescription(key) {
-  return settingMeta[key]?.desc || allSettings.value[key]?.description || ''
+  return platformLabel(i18n, 'settings', `${key}.desc`, allSettings.value[key]?.description || '')
 }
 
 function settingUnit(key) {
-  return settingMeta[key]?.unit || ''
+  return platformLabel(i18n, 'settings', `${key}.unit`, '')
 }
 
 function settingPlaceholder(key) {
-  return settingMeta[key]?.ph || ''
+  return settingPlaceholders[key] || ''
 }
 
 // Activity log state
@@ -3207,25 +3176,7 @@ const activityPages = ref(0)
 const activityFilter = ref('')
 const activityEventTypes = ref([])
 
-const eventTypeLabelMap = {
-  lab_started: 'Lab Started',
-  lab_stopped: 'Lab Stopped',
-  lab_completed: 'Lab Completed',
-  flag_correct: 'Flag Correct',
-  flag_incorrect: 'Flag Incorrect',
-  hint_used: 'Hint Used',
-  user_registered: 'User Registered',
-  user_approved: 'User Approved',
-  session_expired: 'Session Expired',
-  vpn_downloaded: 'VPN Downloaded',
-  course_enrolled: 'Course Enrolled',
-  achievement_awarded: 'Achievement Awarded',
-}
-
-const eventTypeLabel = (et) => {
-  if (eventTypeLabelMap[et]) return eventTypeLabelMap[et]
-  return et.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-}
+const eventTypeLabel = (et, fallback) => platformLabel(i18n, 'activityEvents', et, fallback || et?.replace(/_/g, ' '))
 
 // System status state
 const systemStatus = ref({})
@@ -4527,7 +4478,7 @@ const formatDate = (dateStr) => {
   if (!dateStr) return '-'
   // Backend stores naive UTC — append 'Z' so JS knows it's UTC, then display in CST
   const d = new Date(dateStr.endsWith('Z') || dateStr.includes('+') ? dateStr : dateStr + 'Z')
-  return d.toLocaleString('en-US', { timeZone: 'America/Chicago' })
+  return d.toLocaleString(locale.value, { timeZone: 'America/Chicago' })
 }
 
 const isDiagnosticEvent = (event) => {
@@ -5562,14 +5513,14 @@ const fetchAdminCourses = async () => {
 }
 
 const adminCourseStatus = (course) => {
-  if (course.is_archived) return { text: 'Archived', class: 'status-badge--muted' }
+  if (course.is_archived) return { text: t('instructor.archived'), class: 'status-badge--muted' }
   const now = new Date()
   const end = new Date(course.end_date)
   const start = new Date(course.start_date)
-  if (!course.is_active) return { text: 'Pending Review', class: 'status-badge--warning' }
-  if (now > end) return { text: 'Ended', class: 'status-badge--muted' }
-  if (now < start) return { text: 'Upcoming', class: 'status-badge--warning' }
-  return { text: 'Active', class: 'status-badge--success' }
+  if (!course.is_active) return { text: t('admin.pendingReview'), class: 'status-badge--warning' }
+  if (now > end) return { text: t('courseList.ended'), class: 'status-badge--muted' }
+  if (now < start) return { text: t('courseList.upcoming'), class: 'status-badge--warning' }
+  return { text: t('profile.active'), class: 'status-badge--success' }
 }
 
 const createAdminCourse = async () => {
@@ -5824,7 +5775,7 @@ const copyToClipboard = (text) => {
 const formatDateShort = (dt) => {
   if (!dt) return ''
   const d = new Date(dt.endsWith('Z') || dt.includes('+') ? dt : dt + 'Z')
-  return d.toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' })
+  return d.toLocaleDateString(locale.value, { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 // Fetch tab-specific data when switching tabs (immediate: true ensures it

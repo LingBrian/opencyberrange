@@ -22,7 +22,7 @@ function scan(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = resolve(dir, entry.name)
     if (entry.isDirectory()) scan(path)
-    else if (/\.(vue|js)$/.test(entry.name) && !path.replaceAll('\\', '/').includes('/locales/')) {
+    else if (/\.(vue|m?js)$/.test(entry.name) && !path.replaceAll('\\', '/').includes('/locales/')) {
       const source = readFileSync(path, 'utf8')
       for (const match of source.matchAll(/\bt\('([^']+)'/g)) used.add(match[1])
     }
