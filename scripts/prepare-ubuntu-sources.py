@@ -1,6 +1,6 @@
 """Prepare a Noble deb822 candidate from a backup, without changing system APT."""
 import argparse
-import os
+from candidate_output import write_candidate
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -73,8 +73,7 @@ if __name__ == '__main__':
     try:
         convert = transform_list if args.format == 'list' else transform
         result = convert(args.source.read_text(encoding='utf-8'), args.provider)
-        with os.fdopen(os.open(args.target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w', encoding='utf-8') as output:
-            output.write(result)
+        write_candidate(args.target, result)
     except (ValueError, OSError) as exc:
         parser.exit(2, f'未能生成候选配置（{type(exc).__name__}），不会覆盖原文件。\n')
     print('候选配置已生成，请审核 URI、Suites 和 Signed-By；尚未应用。')

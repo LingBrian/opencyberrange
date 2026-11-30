@@ -1,7 +1,7 @@
 """Prepare an offline Docker Engine config candidate; never edit the input or restart Docker."""
 import argparse
 import json
-import os
+from candidate_output import write_candidate
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -44,8 +44,7 @@ def prepare(source, target, mirror):
     if not any(endpoint_identity(item) == endpoint_identity(mirror) for item in mirrors):
         mirrors.append(mirror.rstrip('/'))
     data = json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + '\n'
-    with os.fdopen(os.open(target, os.O_WRONLY | os.O_EXCL | os.O_CREAT, 0o600), 'w', encoding='utf-8') as out:
-        out.write(data)
+    write_candidate(target, data)
 
 
 if __name__ == '__main__':
