@@ -28,6 +28,17 @@ class MirrorCandidates(unittest.TestCase):
             self.assertEqual(json.loads(dest.read_bytes()), expected)
             self.assertEqual(json.loads(src.read_bytes()), initial)
 
+    def test_country_archive_alias_and_unrelated_urls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, dest = [Path(tmp) / name for name in ('original', 'candidate')]
+            original = ('deb http://cn.archive.ubuntu.com/ubuntu noble main\n'
+                        'deb http://us.archive.ubuntu.com/ubuntu jammy main\n'
+                        'deb https://cn.archive.ubuntu.com.example.org/ubuntu noble main\n'
+                        'deb https://cn.archive.ubuntu.com/ubuntu-ports noble main\n')
+            src.write_text(original)
+            subprocess.run([sys.executable, str(SCRIPTS/'prepare-ubuntu-sources.py'), str(src), str(dest), '--format', 'list'], check=True, capture_output=True)
+            self.assertEqual(dest.read_text(), original.replace('http://cn.archive.ubuntu.com/ubuntu', 'https://mirrors.tuna.tsinghua.edu.cn/ubuntu', 1))
+
     def test_noble_candidates_only_change_known_uri(self):
         for fmt, original in [('deb822', 'Types: deb\nURIs: http://ports.ubuntu.com/ubuntu-ports\nSuites: noble-security\nComponents: main\nSigned-By: /keys/example\n'),
                               ('list', 'deb [arch=arm64 signed-by=/keys/example] http://ports.ubuntu.com/ubuntu-ports noble main # note\n')]:

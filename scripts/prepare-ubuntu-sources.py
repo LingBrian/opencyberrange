@@ -15,6 +15,9 @@ def mirror_url(value, provider):
     url = urlsplit(value)
     origins = {'archive.ubuntu.com': '/ubuntu', 'security.ubuntu.com': '/ubuntu', 'ports.ubuntu.com': '/ubuntu-ports'}
     repo = origins.get(url.netloc)
+    # The Ubuntu installer also uses country archive aliases (e.g. cn.archive).
+    if re.fullmatch(r'[a-z]{2}\.archive\.ubuntu\.com', url.netloc, re.ASCII | re.I):
+        repo = '/ubuntu'
     if url.scheme in ('http', 'https') and repo and url.path.rstrip('/') == repo and not url.query and not url.fragment:
         return 'https://' + HOSTS[provider] + repo
     return value
