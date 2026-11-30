@@ -222,7 +222,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios' // Use plain axios for registration (no token needed)
+import axios from '../api/public'
 import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
@@ -380,7 +380,8 @@ const handleRegister = async () => {
     }, 5000)
   } catch (error) {
     const detail = error.response?.data?.detail
-    if (typeof detail === 'string' && /invite code is required/i.test(detail)) {
+    if (error.response?.headers?.['x-ocr-error'] === 'INVITE_REQUIRED' ||
+        (typeof detail === 'string' && /invite code is required/i.test(detail))) {
       inviteRequired.value = true
       errorMessage.value = t('auth.inviteRequired')
       return

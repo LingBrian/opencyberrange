@@ -259,7 +259,8 @@ async def register(
         if not supplied_code:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="An invite code is required to register"
+                detail="An invite code is required to register",
+                headers={"X-OCR-Error": "INVITE_REQUIRED"},
             )
         # Row lock so two concurrent registrations cannot both consume
         # the same single-use code.

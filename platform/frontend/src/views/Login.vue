@@ -131,7 +131,7 @@
 <script setup>
 import { ref, nextTick, inject } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios' // Use plain axios for login (no token needed)
+import axios from '../api/public'
 import { setWikiAuthCookie } from '../utils/wikiAuth'
 import { useI18n } from 'vue-i18n'
 

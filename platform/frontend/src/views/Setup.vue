@@ -139,7 +139,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios'
+import axios from '../api/public'
 import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
