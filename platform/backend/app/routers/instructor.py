@@ -25,6 +25,7 @@ from app.models import User, Course, CourseEnrollment, CourseLabAssignment, Lab,
 from app.auth import get_current_instructor_user
 from app.services.audit import log_admin_action, AuditActions
 from app.services.docker_manager import get_track_directory_name
+from app.i18n import localized_message, wants_chinese
 # Lab ZIP upload is an optional authoring capability; absent from editions
 # that do not ship it (the upload endpoint 404s when this import fails).
 try:
@@ -551,10 +552,11 @@ async def upload_lab_zip(
         walkthrough_result = {"error": str(exc)}
 
     response = {
-        "message": f"Exercise '{lab.name}' uploaded successfully",
+        "message": (f"练习“{lab.name}”上传成功" if wants_chinese(request)
+                    else f"Exercise '{lab.name}' uploaded successfully"),
         "id": lab.id,
         "slug": slug,
-        "warnings": result["warnings"],
+        "warnings": [localized_message(warning, request) for warning in result["warnings"]],
         "file_count": result["file_count"],
     }
     if walkthrough_result is not None:
@@ -602,6 +604,7 @@ async def list_tracks_and_levels(
 
 @router.put("/labs/{lab_id}")
 async def update_own_lab(
+    request: Request,
     lab_id: int,
     payload: UpdateLabRequest,
     db: Session = Depends(get_db),
@@ -646,11 +649,13 @@ async def update_own_lab(
     db.commit()
     db.refresh(lab)
 
-    return {"message": f"Exercise '{lab.name}' updated", "id": lab.id}
+    message = f"练习“{lab.name}”已更新" if wants_chinese(request) else f"Exercise '{lab.name}' updated"
+    return {"message": message, "id": lab.id}
 
 
 @router.delete("/labs/{lab_id}")
 async def delete_own_lab(
+    request: Request,
     lab_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
@@ -708,7 +713,8 @@ async def delete_own_lab(
         current_user.username, current_user.id, slug,
     )
 
-    return {"message": f"Exercise '{slug}' deleted"}
+    message = f"练习“{slug}”已删除" if wants_chinese(request) else f"Exercise '{slug}' deleted"
+    return {"message": message}
 
 
 class VisibilityUpdate(BaseModel):
@@ -717,6 +723,7 @@ class VisibilityUpdate(BaseModel):
 
 @router.put("/labs/{lab_id}/visibility")
 async def update_lab_visibility(
+    request: Request,
     lab_id: int,
     body: VisibilityUpdate,
     db: Session = Depends(get_db),
@@ -765,7 +772,8 @@ async def update_lab_visibility(
         current_user.username, lab.slug, old_vis, new_vis,
     )
 
-    return {"message": f"Visibility changed to '{new_vis}'", "old": old_vis, "new": new_vis}
+    message = f"可见范围已改为“{new_vis}”" if wants_chinese(request) else f"Visibility changed to '{new_vis}'"
+    return {"message": message, "old": old_vis, "new": new_vis}
 
 
 def _load_lab_yaml(lab_slug: str) -> dict:

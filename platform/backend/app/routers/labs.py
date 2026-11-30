@@ -32,6 +32,7 @@ from app.config import settings
 from app.crypto import encrypt_private_key, decrypt_private_key, is_encrypted
 from app.services.activity import log_activity, EventTypes
 from app.services import settings_service
+from app.i18n import localized_message
 
 
 def get_vpn_client_ip(user_id: int, base: str = "10.0.0") -> str:
@@ -325,7 +326,7 @@ async def spawn_lab(
                 detail="Failed to start lab environment. Please try again or contact an administrator."
             )
         return {
-            "message": "Lab environment started",
+            "message": localized_message("Lab environment started", request),
             "session_id": session.id,
             "lab_slug": lab_slug,
             "status": session.status,
@@ -341,7 +342,7 @@ async def spawn_lab(
     asyncio.create_task(bring_up_lab())
 
     return {
-        "message": "Lab environment starting",
+        "message": localized_message("Lab environment starting", request),
         "session_id": session.id,
         "lab_slug": lab_slug,
         "status": "starting",
@@ -494,11 +495,12 @@ async def stop_lab(
                   ip_address=client_ip)
 
     # Return immediately
-    return {"message": "Lab stop initiated. Cleanup in progress."}
+    return {"message": localized_message("Lab stop initiated. Cleanup in progress.", request)}
 
 
 @router.post("/extend")
 async def extend_lab_session(
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
@@ -530,7 +532,7 @@ async def extend_lab_session(
     logger.info(f"Extended lab session {session.id} for user {current_user.id}")
     
     return {
-        "message": "Session extended by 1 hour",
+        "message": localized_message("Session extended by 1 hour", request),
         "expires_at": session.expires_at.isoformat() + "Z" if session.expires_at else None
     }
 

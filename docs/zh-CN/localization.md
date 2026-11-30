@@ -31,3 +31,7 @@ npm run build
 安装链路继续汉化了 `setup-wstunnel.sh`、`generate-self-signed-cert.sh`、`prebuild-labs.sh`、`install-platform.sh` 和 `deploy-updates.sh` 的主要交互、进度、错误及结果信息；保留服务名、命令参数、环境变量及预构建进度 JSON 字段。相关脚本已通过 Git Bash 语法检查，预构建脚本的 `--help` 输出已实际检查。后端 `main.py` 中由中间件直接返回的文档访问、模块开关和身份预览限制错误已按请求语言本地化。尚未在目标 Linux/Docker 环境执行完整安装与更新。
 
 平台侧 `platform/scripts/deploy-wiki.sh`、`init_database.sh`、`harden-firewall.sh`、`manage-users.sh` 的主要交互提示也已汉化，并通过 Git Bash 语法检查。用户管理脚本不再向日志输出新密码明文。其余安全检查等辅助脚本及后端动态提示仍需逐项核对。
+
+后端补充了教师上传、修改和删除练习时的反馈、ZIP 校验警告、靶场启动/停止/续期及 RangeBox 启停反馈；课程加入、靶场分配、作业管理和平台设置操作的成功消息也根据 `Accept-Language` 返回中英文。保留响应字段、状态码和机器可读值。当前 Windows 环境没有 Python 或 Docker 命令，后端集成测试及容器测试尚无法在本机执行。
+
+Web 方向的 `web-1-8-traversal-scavenger-hunt`、`web-2-5-filtered-injection` 和 `web-3-1-hidden-login-discovery` 已翻译 YAML 展示字段和对应 README。`audit:labs -- --verify-diff` 确认修改的 YAML 中 Flag、测试命令、匹配条件和提示解锁时间保持原值。扫描仍发现约 1.95 万行英文候选内容，涉及 200 多个靶场文件；候选中包含命令、代码和技术术语，仍需人工逐份核对。第二阶段尚未完成。

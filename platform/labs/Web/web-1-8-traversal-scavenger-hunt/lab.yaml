@@ -1,5 +1,5 @@
-name: "Cascade Digital Media - Traversal Scavenger Hunt"
-description: "Cascade Digital Media runs a content platform with multiple file download endpoints. Each endpoint is vulnerable to directory traversal. Find all three hidden tokens, decode the fragments, and assemble the final flag."
+name: "Cascade Digital Media：路径遍历寻宝"
+description: "Cascade Digital Media 的内容平台提供多个文件下载接口，每个接口都存在路径遍历漏洞。找到三个隐藏令牌，解码片段，拼出最终 Flag。"
 
 difficulty: intermediate
 category: web
@@ -11,52 +11,47 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/20_Traversal_Scaven
 flag: "OCR{sc4v3ng3_p4th_pwn}"
 
 objectives:
-  - Identify multiple file download endpoints across a web application
-  - Exploit directory traversal vulnerabilities with varying directory depths
-  - Discover hidden token files placed in non-standard filesystem locations
-  - Combine multiple fragments to assemble a complete flag
-  - Understand how path traversal depth varies depending on the application root
+  - 在 Web 应用中识别多个文件下载接口
+  - 利用不同目录深度的路径遍历漏洞
+  - 找到非标准文件路径中的隐藏令牌
+  - 组合多个片段，拼出完整 Flag
+  - 理解应用根目录不同对路径遍历层数的影响
 
 scenario: |
-  Cascade Digital Media operates a content management platform used by their
-  marketing and engineering teams. The platform provides media downloads,
-  internal documentation, and report exports through three separate endpoints.
+  Cascade Digital Media 运营一个供市场和工程团队使用的内容管理平台。
+  平台通过三个独立接口提供媒体下载、内部文档获取和报告导出。
 
-  Jordan Blake (VP of Engineering) authorized a focused security assessment:
-  "We built these download features quickly for different teams. Each one was
-  developed independently, so they may have inconsistent security controls.
-  We need to know if any of them can be abused before our ISO 27001 audit."
+  工程副总裁 Jordan Blake 授权了一次专项安全评估：“我们为不同团队快速开发了
+  这些下载功能。每个功能都是独立开发的，安全控制可能不一致。在 ISO 27001
+  审核之前，我们需要知道其中是否有功能可能被滥用。”
 
-  The platform is running at http://<target>. Three assessment tokens have been
-  hidden in different locations on the server filesystem. Find all three tokens
-  and assemble the flag in the format OCR{token1_token2_token3}.
+  平台运行于 http://<target>。三个评估令牌藏在服务器文件系统的不同位置。
+  找到全部令牌，按 OCR{token1_token2_token3} 格式拼出 Flag。
 
 credentials: []
 
 hints:
   - text: |
-      The application has three distinct download endpoints: /media/download,
-      /docs/fetch, and /api/export. Each uses a different query parameter
-      (asset, doc, report). Browse the site to find all three sections and
-      examine how each download feature constructs its file path.
+      应用有三个独立的下载接口：/media/download、/docs/fetch 和 /api/export。
+      它们分别使用 asset、doc、report 参数。浏览站点找到三个功能区域，
+      检查每个下载功能如何构造文件路径。
     unlock_after_minutes: 15
   - text: |
-      Each endpoint serves files from a different base directory on the server.
-      The number of ../ sequences needed depends on how deep that base directory
-      is in the filesystem. Try reading /etc/passwd first to confirm traversal
-      works, then hunt for token files in /opt, /var, and /root.
+      每个接口都从服务器上的不同根目录读取文件。所需的 ../ 层数取决于根目录
+      在文件系统中的深度。先尝试读取 /etc/passwd 确认路径遍历有效，
+      再到 /opt、/var 和 /root 中寻找令牌文件。
     unlock_after_minutes: 25
   - text: |
-      Token 1 is accessed via the /media/download endpoint - traverse up to
-      reach /opt/cascade/token1.txt. Token 2 is via /docs/fetch - traverse
-      to /var/cascade/token2.txt. Token 3 is via /api/export - traverse to
-      /root/token3.txt. Combine them as OCR{token1_token2_token3}.
+      通过 /media/download 路径遍历到 /opt/cascade/token1.txt 获取令牌 1；
+      通过 /docs/fetch 读取 /var/cascade/token2.txt 获取令牌 2；
+      通过 /api/export 读取 /root/token3.txt 获取令牌 3。
+      按 OCR{token1_token2_token3} 格式组合。
     unlock_after_minutes: 35
 
 topology:
   nodes:
     - id: "webapp"
-      label: "Cascade Platform"
+      label: "Cascade 平台"
       type: "server"
       ip_offset: "21"
       ports: [80]

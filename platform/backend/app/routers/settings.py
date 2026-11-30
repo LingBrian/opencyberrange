@@ -15,6 +15,7 @@ from app.models import User
 from app.schemas import SettingsBulkUpdate
 from app.services import settings_service
 from app.services.audit import log_admin_action, AuditActions
+from app.i18n import localized_message
 
 router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)
@@ -61,7 +62,7 @@ async def update_settings(
     # Filter out masked secret values so admins don't accidentally overwrite
     clean = {k: v for k, v in payload.settings.items() if v != "••••••••"}
     if not clean:
-        return {"message": "No settings to update", "count": 0}
+        return {"message": localized_message("No settings to update", request), "count": 0}
 
     count = settings_service.bulk_update_settings(db, clean)
 
@@ -74,4 +75,4 @@ async def update_settings(
         ip_address=request.client.host if request.client else None
     )
 
-    return {"message": f"Updated {count} settings", "count": count}
+    return {"message": localized_message(f"Updated {count} settings", request), "count": count}

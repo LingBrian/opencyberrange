@@ -1,39 +1,34 @@
-# Cascade Digital Media: Traversal Scavenger Hunt
+# Cascade Digital Media：路径遍历寻宝
 
-## Overview
+## 场景概述
 
-This intermediate-level lab presents a content management platform operated by
-Cascade Digital Media. The application exposes three separate file download
-endpoints, each vulnerable to directory traversal. Students must discover all
-three endpoints, exploit each one to retrieve a hidden token fragment, and
-assemble the complete flag.
+本中级靶场模拟 Cascade Digital Media 的内容管理平台。应用提供三个独立的文件下载接口，每个接口都存在路径遍历漏洞。学员需要找到全部三个接口，分别利用漏洞读取隐藏的令牌片段，再拼接出完整 Flag。
 
-## Learning Objectives
+## 学习目标
 
-- Identify multiple download endpoints across different sections of a web app
-- Exploit path traversal with varying directory depths
-- Locate sensitive files in non-standard filesystem paths
-- Combine extracted fragments into a final flag
+- 在 Web 应用的不同区域识别多个下载接口。
+- 利用不同目录深度的路径遍历漏洞。
+- 在非标准文件系统路径中寻找敏感文件。
+- 组合取得的片段，得到最终 Flag。
 
-## Architecture
+## 架构
 
-| Service | Role | IP Offset |
-|---------|------|-----------|
-| webapp  | Flask content platform with three download endpoints | 21 |
+| 服务 | 作用 | IP 偏移量 |
+|------|------|-----------|
+| webapp | 提供三个下载接口的 Flask 内容平台 | 21 |
 
-## Endpoints
+## 接口
 
-| Path | Parameter | Serves From |
-|------|-----------|-------------|
+| 路径 | 参数 | 文件根目录 |
+|------|------|------------|
 | `/media/download` | `asset` | `/app/media/assets/` |
 | `/docs/fetch` | `doc` | `/app/docs/` |
 | `/api/export` | `report` | `/app/api/reports/` |
 
-## Tokens
+## 令牌
 
-Three tokens are hidden on the filesystem. Students must find all three and
-combine them in the format `OCR{token1_token2_token3}`.
+文件系统中隐藏了三个令牌。学员必须找到全部令牌，并按照 `OCR{token1_token2_token3}` 的格式组合。
 
-## Duration
+## 时长
 
-40 minutes with progressive hints at 15, 25, and 35 minutes.
+建议用时 40 分钟。提示分别在第 15、25、35 分钟逐步解锁。

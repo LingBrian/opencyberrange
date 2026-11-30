@@ -9,7 +9,7 @@ so the VNC server inside the container needs no password.
 import asyncio
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db, SessionLocal
@@ -18,6 +18,7 @@ from app.models import User, Lab, LabSession
 from app.services import settings_service
 from datetime import datetime, timedelta, timezone
 from app.services.docker_manager import DockerManager, RangeBoxCapacityError
+from app.i18n import localized_message
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -98,6 +99,7 @@ async def rangebox_capacity(
 
 @router.post("/standalone/launch")
 async def standalone_rangebox_launch(
+    request: Request,
     current_user: User = Depends(get_current_active_user),
     image: str = Query(default=None, description="Image shorthand: 'kali' or 'ubuntu'"),
 ):
@@ -125,7 +127,7 @@ async def standalone_rangebox_launch(
             )
 
     return {
-        "message": "Standalone RangeBox launched",
+        "message": localized_message("Standalone RangeBox launched", request),
         "container_id": result,
         "ip": docker_manager.get_standalone_rangebox_ip(current_user.id),
     }
@@ -133,11 +135,12 @@ async def standalone_rangebox_launch(
 
 @router.delete("/standalone/destroy")
 async def standalone_rangebox_destroy(
+    request: Request,
     current_user: User = Depends(get_current_active_user),
 ):
     """Stop and remove the standalone RangeBox."""
     docker_manager.destroy_standalone_rangebox(current_user.id)
-    return {"message": "Standalone RangeBox destroyed"}
+    return {"message": localized_message("Standalone RangeBox destroyed", request)}
 
 
 @router.get("/standalone/status")

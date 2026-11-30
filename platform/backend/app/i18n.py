@@ -133,6 +133,62 @@ MESSAGES_ZH = {
     "Drop the surrounding quotes and submit the bare flag.": "请去掉两侧引号后提交 Flag。",
     "No hints available for this lab": "此靶场暂无提示",
     "No more hints available": "没有更多提示",
+    "Lab completion reset for this course": "已重置该学员在此课程中的靶场完成记录",
+    "Lab environment started": "靶场环境已启动",
+    "Lab environment starting": "正在启动靶场环境",
+    "Lab stop initiated. Cleanup in progress.": "已开始停止靶场，正在清理资源。",
+    "Session extended by 1 hour": "靶场会话已延长 1 小时",
+    "Standalone RangeBox launched": "独立 RangeBox 已启动",
+    "Standalone RangeBox destroyed": "独立 RangeBox 已销毁",
+    "Upload must be a .zip file": "上传文件必须是 .zip 格式",
+    "No active lab session found": "未找到正在运行的靶场会话",
+    "user_id and lab_slug required": "必须提供 user_id 和 lab_slug",
+    "No matching VPN config in the database.": "数据库中没有匹配的 VPN 配置。",
+    "This lab is locked. Complete previous labs first.": "此靶场尚未解锁，请先完成之前的靶场。",
+    "You can only delete results for your own exercises": "只能删除自己练习的测试结果",
+    "Not authorized to view this course": "无权查看此课程",
+    "Lab upload is not available in this edition": "当前版本不支持上传靶场",
+    "File is not a valid ZIP archive": "文件不是有效的 ZIP 压缩包",
+    "File is not a valid ZIP archive.": "文件不是有效的 ZIP 压缩包。",
+    "ZIP must contain lab.yaml": "ZIP 压缩包必须包含 lab.yaml",
+    "lab.yaml must have a 'name' field": "lab.yaml 必须包含 name 字段",
+    "You can only edit your own exercises": "只能编辑自己创建的练习",
+    "You can only delete your own exercises": "只能删除自己创建的练习",
+    "You can only change visibility of your own exercises": "只能修改自己创建的练习的可见范围",
+    "You can only view flags for exercises assigned to your own courses": "只能查看分配到自己课程的练习 Flag",
+    "VPN address pool exhausted; contact an administrator.": "VPN 地址池已用尽，请联系管理员。",
+    "You already have an active lab session. Please stop it first.": "已有正在运行的靶场会话，请先停止。",
+    "Failed to start lab environment. Please try again or contact an administrator.": "启动靶场环境失败，请重试或联系管理员。",
+    "Lab session not found": "未找到靶场会话",
+    "VPN access is disabled on this platform. Use the RangeBox to reach your labs from the browser.": "此平台未启用 VPN，请通过浏览器中的 RangeBox 访问靶场。",
+    "Read-only: cannot provision a VPN config while viewing as another user": "只读预览期间不能为其他用户创建 VPN 配置",
+    "Could not allocate a VPN address. Please try again.": "无法分配 VPN 地址，请重试。",
+    "Failed to generate VPN configuration": "生成 VPN 配置失败",
+    "Failed to launch standalone RangeBox": "启动独立 RangeBox 失败",
+    "RangeBox not enabled for this session": "此会话未启用 RangeBox",
+    "File too large (max 50 MB)": "文件过大，最大允许 50 MB",
+    "No .md files found in the ZIP": "ZIP 压缩包中没有 .md 文件",
+    "Docker client unavailable": "Docker 客户端不可用",
+    "Could not detect host network — set HOST_NETWORK env var": "无法检测宿主机网络，请设置 HOST_NETWORK 环境变量",
+    "Could not detect external interfaces — unable to verify inbound rules": "无法检测外部网卡，因此无法验证入站规则",
+    "Gateway DROP rules present inside container": "容器内已有网关流量丢弃规则",
+    "Gateway DROP rules not yet applied — will auto-apply within 30s": "网关流量丢弃规则尚未应用，将在 30 秒内自动应用",
+    "No Dockerfile found. Exercises typically need a containers/ directory with at least one Dockerfile.": "未找到 Dockerfile。练习通常需要在 containers/ 目录中包含至少一个 Dockerfile。",
+    "No 'flag' field in lab.yaml. The exercise won't be completable without a flag for students to submit.": "lab.yaml 中缺少 flag 字段。没有可供学员提交的 Flag，此练习将无法完成。",
+    "No 'test.steps' in lab.yaml. The automated tester can only perform generic checks without custom solve steps.": "lab.yaml 中缺少 test.steps。没有自定义解题步骤时，自动测试器只能执行通用检查。",
+    "lab.yaml must have a 'name' field.": "lab.yaml 必须包含 name 字段。",
+    "docker-compose.yml must define at least one service.": "docker-compose.yml 必须定义至少一个服务。",
+    "Lab directory already exists on disk. If re-uploading, delete the existing exercise first.": "靶场目录已存在；如果要重新上传，请先删除已有练习。",
+    "No settings to update": "没有需要更新的设置",
+    "Course deleted": "课程已删除",
+    "Student removed from course": "已将学员移出课程",
+    "Lab removed from course": "已从课程移除靶场",
+    "Lab order updated": "靶场顺序已更新",
+    "Course lab updated": "课程靶场已更新",
+    "Assignment order updated": "作业顺序已更新",
+    "Assignment updated": "作业已更新",
+    "Assignment deleted": "作业已删除",
+    "Lab removed from assignment": "已从作业移除靶场",
 }
 
 PREFIXES_ZH = {
@@ -152,6 +208,11 @@ PREFIXES_ZH = {
     "Chapter not found: ": "未找到章节：",
     "Invalid category. Must be one of: ": "分类无效，必须是以下选项之一：",
     "Invalid visibility: ": "可见范围无效：",
+    "Failed to delete user: a database constraint blocked it.": "删除用户失败：数据库约束阻止了此操作。",
+    "Invalid lab.yaml syntax: ": "lab.yaml 语法无效：",
+    "Invalid docker-compose.yml syntax: ": "docker-compose.yml 语法无效：",
+    "Unsafe path in ZIP: ": "ZIP 中包含不安全路径：",
+    "Path traversal detected: ": "检测到路径遍历：",
 }
 
 
@@ -161,11 +222,103 @@ def wants_chinese(request) -> bool:
 
 
 def _translate_message(message: str) -> str:
+    updated_match = re.fullmatch(r"Updated (\d+) settings", message)
+    if updated_match:
+        return f"已更新 {updated_match.group(1)} 项设置"
+    enrolled_match = re.fullmatch(r"Enrolled in (.+)", message)
+    if enrolled_match:
+        return f"已加入课程 {enrolled_match.group(1)}"
+    assigned_match = re.fullmatch(r"(\d+) lab\(s\) assigned", message)
+    if assigned_match:
+        return f"已分配 {assigned_match.group(1)} 个靶场"
+    added_match = re.fullmatch(r"(\d+) lab\(s\) added to assignment", message)
+    if added_match:
+        return f"已将 {added_match.group(1)} 个靶场加入作业"
     if message.startswith("Value error, "):
         return "值错误：" + _translate_message(message[13:])
     level_match = re.fullmatch(r"Level (\d+) not found", message)
     if level_match:
         return f"未找到关卡 {level_match.group(1)}"
+    lab_match = re.fullmatch(r"Lab '([^']+)' not found", message)
+    if lab_match:
+        return f"未找到靶场“{lab_match.group(1)}”"
+    visibility_match = re.fullmatch(
+        r"Lab visibility is '([^']+)', not 'pending_public'\. Nothing to (approve|reject)\.",
+        message,
+    )
+    if visibility_match:
+        action = "批准" if visibility_match.group(2) == "approve" else "驳回"
+        return f"靶场当前可见范围为“{visibility_match.group(1)}”，不是“pending_public”，无法{action}。"
+    delete_level_match = re.fullmatch(
+        r"Cannot delete level with (\d+) assigned labs\. Reassign or remove labs first\.", message
+    )
+    if delete_level_match:
+        return f"该关卡仍分配了 {delete_level_match.group(1)} 个靶场，请先重新分配或移除靶场。"
+    active_images_match = re.fullmatch(
+        r"Cannot delete images while (\d+) active session\(s\) are using this exercise", message
+    )
+    if active_images_match:
+        return f"仍有 {active_images_match.group(1)} 个运行中的会话使用此练习，无法删除镜像"
+    active_lab_match = re.fullmatch(
+        r"Cannot delete: (\d+) active session\(s\) exist for this exercise", message
+    )
+    if active_lab_match:
+        return f"无法删除：此练习仍有 {active_lab_match.group(1)} 个运行中的会话"
+    zip_size_match = re.fullmatch(r"ZIP too large \(limit (\d+) MB\)", message)
+    if zip_size_match:
+        return f"ZIP 文件过大，最大允许 {zip_size_match.group(1)} MB"
+    slug_match = re.fullmatch(
+        r"An exercise with slug '([^']+)' already exists\. Choose a different name or delete the existing exercise first\.",
+        message,
+    )
+    if slug_match:
+        return f"标识符为“{slug_match.group(1)}”的练习已存在，请更换名称或先删除已有练习。"
+    if message.startswith("Failed to delete user: a database constraint blocked it. Records in '"):
+        table = message.split("Records in '", 1)[1].split("'", 1)[0]
+        return f"删除用户失败：数据库约束阻止了此操作。“{table}”中的记录仍引用该账号。"
+    size_match = re.fullmatch(
+        r"(ZIP file|Uncompressed size) too large \((\d+) MB\)\. Maximum is (\d+) MB\.",
+        message,
+    )
+    if size_match:
+        label = "ZIP 文件" if size_match.group(1) == "ZIP file" else "解压后内容"
+        return f"{label}过大（{size_match.group(2)} MB），最大允许 {size_match.group(3)} MB。"
+    required_match = re.fullmatch(
+        r"Missing required file: ([^\.]+(?:\.[^\.]+)?)\. Your ZIP must contain both lab\.yaml and docker-compose\.yml\.",
+        message,
+    )
+    if required_match:
+        return f"缺少必需文件：{required_match.group(1)}。ZIP 必须同时包含 lab.yaml 和 docker-compose.yml。"
+    difficulty_match = re.fullmatch(
+        r"Unknown difficulty '([^']+)'\. Valid values: ([^.]+)\. Defaulting to 'beginner'\.",
+        message,
+    )
+    if difficulty_match:
+        return f"难度“{difficulty_match.group(1)}”无效。可选值：{difficulty_match.group(2)}。已改用 beginner。"
+    service_ip_match = re.fullmatch(
+        r"Service '([^']+)' missing 'labels\.ip_offset'\. Container won't get a static IP address\.",
+        message,
+    )
+    if service_ip_match:
+        return f"服务“{service_ip_match.group(1)}”缺少 labels.ip_offset，容器将没有静态 IP 地址。"
+    service_context_match = re.fullmatch(
+        r"Service '([^']+)' build context '([^']+)' not found in ZIP\.", message
+    )
+    if service_context_match:
+        return f"ZIP 中没有服务“{service_context_match.group(1)}”的构建上下文“{service_context_match.group(2)}”。"
+    generated_slug_match = re.fullmatch(
+        r"Generated slug '([^']+)' is invalid\. Lab name must start with a letter and contain only letters, numbers, spaces, and hyphens\.",
+        message,
+    )
+    if generated_slug_match:
+        return f"生成的标识符“{generated_slug_match.group(1)}”无效。练习名称须以字母开头，只能包含字母、数字、空格和连字符。"
+    instructor_visibility_match = re.fullmatch(
+        r"Instructors can set visibility to: ([^.]+)\. To make an exercise public, set it to 'pending_public' for admin review\.",
+        message,
+    )
+    if instructor_visibility_match:
+        return (f"教师可设置的可见范围为：{instructor_visibility_match.group(1)}。"
+                "如需公开练习，请先设为 pending_public，等待管理员审核。")
     for prefix, translated in PREFIXES_ZH.items():
         if message.startswith(prefix):
             return translated + message[len(prefix):]

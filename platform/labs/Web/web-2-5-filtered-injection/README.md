@@ -1,34 +1,29 @@
-# Web 2.5: Filtered Injection
+# Web 2.5：绕过过滤的命令注入
 
-## Overview
+## 场景概述
 
-TrueNorth Hosting provides a web-based DNS lookup tool that filters common shell
-metacharacters (semicolons, pipes, ampersands) from user input before passing it
-to a system command. Students must discover that newline characters (`%0a`) bypass
-the filter, enabling OS command injection.
+TrueNorth Hosting 提供基于网页的 DNS 查询工具。工具把用户输入交给系统命令前，会过滤分号、管道符、与号等常见 Shell 元字符。学员需要发现，经过 URL 编码的换行符（`%0a`）可以绕过过滤，进而执行操作系统命令。
 
-## Learning Objectives
+## 学习目标
 
-- Understand how input filtering differs from proper input validation
-- Recognize that blocklist-based filtering can miss edge cases
-- Learn to use URL-encoded newlines (`%0a`) to bypass character filters
-- Practice chaining injected commands to explore a filesystem
+- 区分字符过滤与严格的输入校验。
+- 认识黑名单过滤可能遗漏的边界情况。
+- 使用 URL 编码的换行符（`%0a`）绕过字符过滤。
+- 通过注入的命令逐步探索文件系统。
 
-## Attack Path
+## 攻击路径
 
-1. Use the DNS lookup tool normally to understand its behavior
-2. Attempt classic injection characters (`;`, `|`, `&`) and observe they are stripped
-3. Discover that `%0a` (URL-encoded newline) is not filtered
-4. Inject commands via newline to explore the server filesystem
-5. Locate and read both token files to assemble the flag
+1. 正常使用 DNS 查询工具，了解其行为。
+2. 尝试常见注入字符（`;`、`|`、`&`），观察它们被过滤。
+3. 发现 `%0a`（URL 编码的换行符）未被过滤。
+4. 用换行符注入命令，探索服务器文件系统。
+5. 找到并读取两个令牌文件，拼出完整 Flag。
 
-## Tokens
+## 令牌位置
 
-- **Token 1:** Located in a hidden configuration directory under `/opt/truenorth/`
-- **Token 2:** Located in a restricted file on the system
+- **令牌 1：** 位于 `/opt/truenorth/` 下的隐藏配置目录。
+- **令牌 2：** 位于系统中一个受限制的文件。
 
-## Key Takeaway
+## 关键结论
 
-Blocklist-based input filtering is inherently fragile. Developers should use
-allowlist validation or parameterized command execution instead of stripping
-known-bad characters.
+基于黑名单的输入过滤容易遗漏可绕过的形式。开发者应使用允许列表校验输入，或使用参数化方式执行命令，而不是只删除已知的危险字符。

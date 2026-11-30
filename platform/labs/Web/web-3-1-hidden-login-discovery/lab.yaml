@@ -1,5 +1,5 @@
-name: "NovaTech Solutions - Hidden Login Discovery"
-description: "NovaTech Solutions appears to run a simple corporate website, but hidden administrative interfaces and an exposed database tell a different story. Enumerate, authenticate, and extract."
+name: "NovaTech Solutions：发现隐藏登录入口"
+description: "NovaTech Solutions 的企业网站看似简单，却藏有管理入口和暴露的数据库。枚举路径、登录门户并提取令牌。"
 
 difficulty: intermediate
 category: web
@@ -11,70 +11,60 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/10_Hidden_Login_Dis
 flag: "OCR{h1dd3n_d3f4ult_3xp0s3d}"
 
 objectives:
-  - Perform directory enumeration against the web application to discover hidden endpoints
-  - Analyze discovered pages for sensitive information and credentials
-  - Authenticate to a hidden staff portal using discovered default credentials
-  - Identify and connect to a backend database using leaked connection details
-  - Capture the flag
+  - 对 Web 应用进行目录枚举，发现隐藏接口
+  - 分析已发现页面中的敏感信息和凭据
+  - 使用发现的默认凭据登录隐藏的员工门户
+  - 利用泄露的连接信息找到并连接后端数据库
+  - 取得 Flag
 
 scenario: |
-  NovaTech Solutions is a mid-size software development consultancy based in Austin,
-  Texas. They've recently launched a redesigned corporate website and hired your firm,
-  Blackridge Security, to perform a web application assessment before their SOC 2
-  compliance audit next quarter.
+  NovaTech Solutions 是一家位于美国得克萨斯州奥斯汀的中型软件开发咨询公司。
+  他们最近上线了重新设计的企业网站，并聘请你所在的 Blackridge Security，
+  在下一季度的 SOC 2 合规审计前开展 Web 应用安全评估。
 
-  Your point of contact, Devon Harris (VP of Engineering), provided the following
-  brief: "We just pushed the new site to production last week. The dev team assures
-  me everything is locked down, but I want a second opinion. We're particularly
-  concerned about any leftover development or staging interfaces that might have
-  been accidentally deployed. The site should just be a marketing page - nothing
-  interactive."
+  联系人、工程副总裁 Devon Harris 提供了以下简报：“新网站上周刚进入生产环境。
+  开发团队保证所有功能都已妥善限制，但我还想听取独立意见。我们尤其担心开发或
+  预发布环境的接口被意外部署。网站应该只是一张宣传页面，没有交互功能。”
 
-  The engagement scope covers the web application on the target host and any backend
-  services you discover on the subnet. Devon mentioned they run a MySQL database
-  somewhere on the network but insisted it's "not internet-facing."
+  评估范围包括目标主机上的 Web 应用，以及你在子网中发现的后端服务。
+  Devon 提到网络中有一台 MySQL 数据库，但坚持认为它“未对互联网开放”。
 
-  A security token has been placed on each system as part of the assessment scope.
-  Collect all three tokens and combine them as OCR{token1_token2_token3} to complete
-  the engagement.
+  评估范围内的系统中放置了三个安全令牌。收集全部令牌，按
+  OCR{token1_token2_token3} 格式组合，完成评估。
 
 credentials:
   - username: "admin"
     password: "NovaTech2024#"
     role: "staff"
-    description: "Default staff portal credentials (discovered during assessment)"
+    description: "员工门户默认凭据（评估过程中发现）"
   - username: "novatech_app"
     password: "Pr0d_DB_2024#"
     role: "db"
-    description: "MySQL application credentials (leaked from staff portal config)"
+    description: "MySQL 应用凭据（从员工门户配置中泄露）"
 
 hints:
   - text: |
-      The website looks like a simple marketing page, but developers often leave
-      internal tools and portals accessible. Use a directory enumeration tool like
-      gobuster or dirb with a common wordlist to discover hidden paths. Pay attention
-      to the robots.txt file - it sometimes reveals directories the developers
-      wanted to hide from search engines.
+      网站看似简单的宣传页面，但开发者可能留下可访问的内部工具和门户。
+      使用 gobuster 或 dirb 等目录枚举工具，配合常用字典发现隐藏路径。
+      留意 robots.txt：它有时会暴露开发者不希望被搜索引擎收录的目录。
     unlock_after_minutes: 10
   - text: |
-      Run: gobuster dir -u http://<target_ip> -w /usr/share/wordlists/dirb/common.txt
-      You should find several paths including a staff portal. Check the HTML source
-      of the login page carefully - developers sometimes leave comments in the code.
-      The default credentials for the portal follow a common pattern: admin with a
-      company-themed password.
+      运行：gobuster dir -u http://<target_ip> -w /usr/share/wordlists/dirb/common.txt
+      应能找到包括员工门户在内的多个路径。仔细检查登录页的 HTML 源码，
+      开发者有时会留下代码注释。门户默认凭据遵循常见模式：用户名 admin，
+      密码与公司名称有关。
     unlock_after_minutes: 20
   - text: |
-      The staff portal is at /staff-portal/. View the page source to find a build
-      tag comment (that's token 1). Login with admin / NovaTech2024# to access the
-      dashboard. The dashboard shows token 2 and leaks MySQL connection details.
-      Use those credentials to connect to the database server:
+      员工门户位于 /staff-portal/。查看页面源码中的构建标记注释，取得令牌 1。
+      使用 admin / NovaTech2024# 登录仪表盘。仪表盘显示令牌 2，
+      同时泄露 MySQL 连接信息。使用这些凭据连接数据库服务器：
       mysql -h <db_ip> -u novatech_app -p'Pr0d_DB_2024#' novatech -e "SELECT * FROM audit_tokens"
     unlock_after_minutes: 30
 
 topology:
   nodes:
     - id: "webapp"
-      label: "Web Application"
+      label: "Web 应用"
       type: "server"
       ip_offset: "23"
       ports: [80]
@@ -82,7 +72,7 @@ topology:
       x: 2
       y: 1
     - id: "dbserver"
-      label: "Database Server"
+      label: "数据库服务器"
       type: "database"
       ip_offset: "41"
       ports: [3306]

@@ -12,7 +12,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func
@@ -35,6 +35,7 @@ from app.schemas import (
 from app.services.achievements import ACHIEVEMENT_LABELS
 from app.services.activity import log_activity, EventTypes
 from app.services.course_wiki import rebuild_course_wiki
+from app.i18n import localized_message
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -519,6 +520,7 @@ async def update_course(
 @router.delete("/{course_id}")
 async def delete_course(
     course_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -527,7 +529,7 @@ async def delete_course(
     _require_instructor(course, current_user)
     db.delete(course)
     db.commit()
-    return {"message": "Course deleted"}
+    return {"message": localized_message("Course deleted", request)}
 
 
 @router.post("/{course_id}/regenerate-invite")
@@ -599,6 +601,7 @@ async def unarchive_course(
 @router.post("/join")
 async def join_course(
     data: CourseJoinRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
 ):
@@ -639,7 +642,7 @@ async def join_course(
                   actor_id=current_user.id, target_type="course",
                   target_id=course.id, target_label=course.code)
 
-    return {"message": f"Enrolled in {course.code}", "course_id": course.id}
+    return {"message": localized_message(f"Enrolled in {course.code}", request), "course_id": course.id}
 
 
 @router.post("/{course_id}/enroll-bulk")
@@ -704,6 +707,7 @@ async def enroll_students_bulk(
 async def remove_student(
     course_id: int,
     user_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -720,7 +724,7 @@ async def remove_student(
 
     db.delete(enrollment)
     db.commit()
-    return {"message": "Student removed from course"}
+    return {"message": localized_message("Student removed from course", request)}
 
 
 @router.get("/{course_id}/students")
@@ -758,6 +762,7 @@ async def list_students(
 async def assign_labs(
     course_id: int,
     data: CourseLabAssignRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -794,13 +799,14 @@ async def assign_labs(
 
     db.commit()
     rebuild_course_wiki(db, course)
-    return {"message": f"{added} lab(s) assigned"}
+    return {"message": localized_message(f"{added} lab(s) assigned", request)}
 
 
 @router.delete("/{course_id}/labs/{lab_id}")
 async def remove_lab(
     course_id: int,
     lab_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -818,13 +824,14 @@ async def remove_lab(
     db.delete(assignment)
     db.commit()
     rebuild_course_wiki(db, course)
-    return {"message": "Lab removed from course"}
+    return {"message": localized_message("Lab removed from course", request)}
 
 
 @router.put("/{course_id}/labs/reorder")
 async def reorder_labs(
     course_id: int,
     data: CourseLabReorderRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -842,7 +849,7 @@ async def reorder_labs(
 
     db.commit()
     rebuild_course_wiki(db, course)
-    return {"message": "Lab order updated"}
+    return {"message": localized_message("Lab order updated", request)}
 
 
 @router.put("/{course_id}/labs/{lab_id}")
@@ -850,6 +857,7 @@ async def update_course_lab(
     course_id: int,
     lab_id: int,
     data: CourseLabUpdateRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -870,7 +878,7 @@ async def update_course_lab(
 
     db.commit()
     return {
-        "message": "Course lab updated",
+        "message": localized_message("Course lab updated", request),
         "display_name": assignment.display_name,
         "lab_name": assignment.lab.name if assignment.lab else None,
     }
@@ -1089,6 +1097,7 @@ async def list_achievements(
 
 @router.post("/{course_id}/labs/{lab_id}/reset/{user_id}")
 async def reset_student_lab(
+    request: Request,
     course_id: int,
     lab_id: int,
     user_id: int,
@@ -1148,7 +1157,7 @@ async def reset_student_lab(
                  commit=True)
 
     logger.info(f"Reset lab {lab_id} for user {user_id} in course {course_id} by {current_user.username}")
-    return {"detail": "Lab completion reset for this course"}
+    return {"detail": localized_message("Lab completion reset for this course", request)}
 
 
 # ==================== PDF Reports ====================
@@ -1476,6 +1485,7 @@ async def create_assignment(
 async def reorder_assignments(
     course_id: int,
     data: AssignmentReorderRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -1492,7 +1502,7 @@ async def reorder_assignments(
             asn.sort_order = item["sort_order"]
 
     db.commit()
-    return {"message": "Assignment order updated"}
+    return {"message": localized_message("Assignment order updated", request)}
 
 
 @router.put("/{course_id}/assignments/{assignment_id}")
@@ -1500,6 +1510,7 @@ async def update_assignment(
     course_id: int,
     assignment_id: int,
     data: AssignmentUpdate,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -1533,13 +1544,14 @@ async def update_assignment(
         raise HTTPException(status_code=400, detail="Due date cannot be before the availability date")
 
     db.commit()
-    return {"message": "Assignment updated", "locked": assignment.locked}
+    return {"message": localized_message("Assignment updated", request), "locked": assignment.locked}
 
 
 @router.delete("/{course_id}/assignments/{assignment_id}")
 async def delete_assignment(
     course_id: int,
     assignment_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -1556,7 +1568,7 @@ async def delete_assignment(
 
     db.delete(assignment)
     db.commit()
-    return {"message": "Assignment deleted"}
+    return {"message": localized_message("Assignment deleted", request)}
 
 
 # ==================== Assignment Lab Management ====================
@@ -1566,6 +1578,7 @@ async def add_labs_to_assignment(
     course_id: int,
     assignment_id: int,
     data: AssignmentLabsRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -1619,7 +1632,7 @@ async def add_labs_to_assignment(
         added += 1
 
     db.commit()
-    return {"message": f"{added} lab(s) added to assignment"}
+    return {"message": localized_message(f"{added} lab(s) added to assignment", request)}
 
 
 @router.delete("/{course_id}/assignments/{assignment_id}/labs/{lab_id}")
@@ -1627,6 +1640,7 @@ async def remove_lab_from_assignment(
     course_id: int,
     assignment_id: int,
     lab_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_instructor_user),
 ):
@@ -1653,7 +1667,7 @@ async def remove_lab_from_assignment(
 
     db.delete(al)
     db.commit()
-    return {"message": "Lab removed from assignment"}
+    return {"message": localized_message("Lab removed from assignment", request)}
 
 
 
