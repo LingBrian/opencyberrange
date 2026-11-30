@@ -144,7 +144,7 @@
 </template>
 
 <script setup>
-import { storeSession } from '../utils/storeSession.mjs'
+import { InvalidSessionResponse, storeSession } from '../utils/storeSession.mjs'
 import { formError } from '../utils/formError.mjs'
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
@@ -254,11 +254,13 @@ const validateStep2 = () => {
 
 /** Extract readable error from API response (handles Pydantic 422 array details) */
 const parseSetupError = (error) => {
+  if (error instanceof InvalidSessionResponse) return t('setup.sessionUnavailable')
   const detail = error.response?.data?.detail
   return formError(detail, t('setup.failed'))
 }
 
 const completeSetup = async () => {
+  if (loading.value) return
   loading.value = true
   errorMessage.value = ''
   try {

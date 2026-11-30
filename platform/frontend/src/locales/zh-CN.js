@@ -42,6 +42,7 @@ export default {
     emailReserved: '该邮箱使用了保留域名（如 .local、.example、.invalid 或 .test），请使用可收件的真实邮箱。',
   },
   setup: {
+    sessionUnavailable: '未收到有效的管理员会话。请刷新页面重新确认初始化状态；若已初始化，请使用刚设置的账号登录。',
     checkingStatus: '正在检查初始化状态…', statusUnavailable: '无法确认初始化状态。请检查后端连接后重试。', retryStatus: '重新检查',
     title: '首次运行设置', account: '账号', security: '安全', modules: '模块', review: '确认',
     adminAccount: '管理员账号', adminAccountDesc: '创建初始管理员账号。',

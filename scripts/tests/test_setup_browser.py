@@ -99,6 +99,8 @@ class SetupBrowser(unittest.TestCase):
                     return req.fulfill(json={'available_modules': []})
                 if url.path == '/api/setup/complete':
                     submitted.append(req.request.post_data_json)
+                    if len(submitted) == 2:
+                        return req.fulfill(content_type='text/html', body='proxy fallback')
                     return req.fulfill(status=403, json={'detail': '初始化令牌无效或缺失'})
                 return serve_frontend(req, url)
 
@@ -118,6 +120,10 @@ class SetupBrowser(unittest.TestCase):
             expect(page.locator('.error-message')).to_have_text('初始化令牌无效或缺失')
             self.assertEqual(len(submitted),1)
             self.assertIs(submitted[0]['require_approval'],False)
+            next_btn.click()
+            expect(page.locator('.error-message')).to_contain_text('未收到有效的管理员会话')
+            self.assertEqual(page.url, 'http://ocr.invalid/setup')
+            self.assertEqual(page.evaluate("[localStorage.getItem('token'), localStorage.getItem('user')]"), [None, None])
             browser.close()
 
 

@@ -45,6 +45,7 @@ export default {
     emailReserved: 'That email uses a reserved domain (.local, .example, .invalid, .test). Use a real, deliverable address.',
   },
   setup: {
+    sessionUnavailable: 'No valid administrator session was returned. Refresh to check setup status. If setup is complete, sign in with the account you just configured.',
     checkingStatus: 'Checking setup status…', statusUnavailable: 'Cannot confirm setup status. Check the backend connection and try again.', retryStatus: 'Check again',
     title: 'First-Run Setup', account: 'Account', security: 'Security', modules: 'Modules', review: 'Review',
     adminAccount: 'Admin Account', adminAccountDesc: 'Create the initial administrator account.',
