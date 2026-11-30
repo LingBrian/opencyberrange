@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source "$(dirname "$0")/../network-address.sh"
+for iface in wg0 enp0s3 bond0.42 br-lan abcdefghijklmno; do ocr_is_interface_name "$iface"; done
+for iface in '' -option 'wg 0' ../wg0 $'wg0\nfoo' abcdefghijklmnop; do
+    if ocr_is_interface_name "$iface"; then exit 1; fi
+done
 for port in 1 5000 51820 65535; do ocr_is_port "$port"; done
 for port in '' 0 65536 999999 080 +80 '80/tcp' $'80\n80'; do
     if ocr_is_port "$port"; then exit 1; fi

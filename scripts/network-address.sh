@@ -8,6 +8,12 @@ ocr_is_ipv4() {
     for n in "${octets[@]}"; do ((n <= 255)) || return 1; done
 }
 
+# Safe subset for names embedded in WireGuard paths and service configuration.
+ocr_is_interface_name() {
+    local LC_ALL=C
+    [[ $1 =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,14}$ ]]
+}
+
 ocr_is_port() {
     [[ $1 =~ ^[1-9][0-9]{0,4}$ ]] && (( $1 <= 65535 ))
 }

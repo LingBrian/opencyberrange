@@ -150,6 +150,10 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 ocr_mirror_defaults
+ocr_is_interface_name "$VPN_INTERFACE" || die 'VPN_INTERFACE 必须是有效的接口名称（最多 15 字节，以字母或数字开头）。'
+if [[ -n $PRIMARY_IFACE ]]; then
+    ocr_is_interface_name "$PRIMARY_IFACE" || die 'PRIMARY_IFACE 不是支持的接口名称，请核对桥接网卡。'
+fi
 ocr_is_port "$VPN_LISTEN_PORT" || die 'VPN_LISTEN_PORT 必须是 1–65535 的十进制端口号。'
 ocr_is_port "$PEER_MANAGER_PORT" || die 'PEER_MANAGER_PORT 必须是 1–65535 的十进制端口号。'
 case "${LOW_RESOURCE_MODE:-false}" in true|false) ;; *) die 'LOW_RESOURCE_MODE 必须为 true 或 false' ;; esac
