@@ -16,12 +16,12 @@
           <p class="form-subtext">{{ t('auth.registerSubtitle') }}</p>
 
           <!-- Error Message -->
-          <div v-if="errorMessage" class="error-message">
+          <div v-if="errorMessage" role="alert" class="error-message">
             {{ errorMessage }}
           </div>
 
           <!-- Success Message -->
-          <div v-if="successMessage" class="success-message">
+          <div v-if="successMessage" role="status" class="success-message">
             {{ successMessage }}
           </div>
 
@@ -34,12 +34,14 @@
                 type="text"
                 class="form-input"
                 :class="{ 'form-input--error': errors.username }"
+                :aria-invalid="Boolean(errors.username)"
+                :aria-describedby="errors.username ? 'username-error' : undefined"
                 :placeholder="t('auth.enterUsername')"
                 required
                 autocomplete="username"
                 @blur="validateUsername"
               />
-              <p v-if="errors.username" class="error-text">{{ t(errors.username) }}</p>
+              <p v-if="errors.username" id="username-error" class="error-text">{{ t(errors.username) }}</p>
               <p v-else-if="form.username && !errors.username" class="help-text">
                 {{ t('auth.usernameHint') }}
               </p>
@@ -53,12 +55,14 @@
                 type="email"
                 class="form-input"
                 :class="{ 'form-input--error': errors.email }"
+                :aria-invalid="Boolean(errors.email)"
+                :aria-describedby="errors.email ? 'email-error' : undefined"
                 :placeholder="t('auth.enterEmail')"
                 required
                 autocomplete="email"
                 @blur="validateEmail"
               />
-              <p v-if="errors.email" class="error-text">{{ t(errors.email) }}</p>
+              <p v-if="errors.email" id="email-error" class="error-text">{{ t(errors.email) }}</p>
             </div>
 
             <div class="form-group">
@@ -70,6 +74,8 @@
                   :type="showPassword ? 'text' : 'password'"
                   class="form-input"
                   :class="{ 'form-input--error': errors.password }"
+                  :aria-invalid="Boolean(errors.password)"
+                  :aria-describedby="errors.password ? 'password-error' : undefined"
                   :placeholder="t('auth.enterPassword')"
                   required
                   autocomplete="new-password"
@@ -92,7 +98,7 @@
                   </svg>
                 </button>
               </div>
-              <p v-if="errors.password" class="error-text">{{ t(errors.password) }}</p>
+              <p v-if="errors.password" id="password-error" class="error-text">{{ t(errors.password) }}</p>
               <p v-else-if="form.password && !errors.password" class="help-text">
                 {{ t('auth.passwordHint') }}
               </p>
@@ -107,6 +113,8 @@
                   :type="showConfirmPassword ? 'text' : 'password'"
                   class="form-input"
                   :class="{ 'form-input--error': errors.confirmPassword }"
+                  :aria-invalid="Boolean(errors.confirmPassword)"
+                  :aria-describedby="errors.confirmPassword ? 'confirmPassword-error' : undefined"
                   :placeholder="t('auth.confirmYourPassword')"
                   required
                   autocomplete="new-password"
@@ -129,7 +137,7 @@
                   </svg>
                 </button>
               </div>
-              <p v-if="errors.confirmPassword" class="error-text">{{ t(errors.confirmPassword) }}</p>
+              <p v-if="errors.confirmPassword" id="confirmPassword-error" class="error-text">{{ t(errors.confirmPassword) }}</p>
             </div>
 
             <div v-if="inviteRequired" class="form-group">
@@ -140,11 +148,13 @@
                 type="text"
                 class="form-input"
                 :class="{ 'form-input--error': errors.inviteCode }"
+                :aria-invalid="Boolean(errors.inviteCode)"
+                :aria-describedby="errors.inviteCode ? 'inviteCode-error' : undefined"
                 :placeholder="t('auth.invitePlaceholder')"
                 autocomplete="one-time-code"
                 @blur="validateInviteCode"
               />
-              <p v-if="errors.inviteCode" class="error-text">{{ t(errors.inviteCode) }}</p>
+              <p v-if="errors.inviteCode" id="inviteCode-error" class="error-text">{{ t(errors.inviteCode) }}</p>
               <p v-else class="help-text">
                 {{ t('auth.inviteHint') }}
               </p>
