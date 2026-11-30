@@ -29,6 +29,12 @@
 
 **未验证或未交付：** Ubuntu 24.04 单桥接实机安装和无损升级恢复演练、WireGuard 双端握手及隔离、全量 UI/API/教学内容双语覆盖、全局构建并发与运行配额、多架构全量镜像、单靶场资源和同机前后对照。没有运行利用流程。
 
+### Ubuntu 24.04 宿主依赖索引（容器取样，非整机安装）
+
+在一次性 `ubuntu:24.04`（amd64，拉取 digest `sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b`）中，仅切换主仓库时，官方 `security.ubuntu.com` 的 `noble-security/InRelease` 连接失败；使用 `apt-get update --error-on=any` 检出了该部分失败，没有将其记为成功。另从干净容器开始，仅更改 deb822 的 Ubuntu 主仓库和安全仓库 URI 为 TUNA 的 `/ubuntu`，保留原始 suites、components 和签名密钥，此次索引刷新成功。
+
+`apt-get -s install docker.io docker-compose-v2 python3-venv iptables-persistent` 依赖求解成功，观测到的候选版本依次为 `29.1.3-0ubuntu3~24.04.2`、`2.40.3+ds1-0ubuntu1~24.04.1`、`3.12.3-0ubuntu2.1`、`1.0.20`。这是特定网络和日期的快照，不是版本锁定或官方源长期不可用的判断。未安装软件包、启动 systemd、修改宿主机 APT 或测试 ARM。
+
 ### 安装器与运维回归（同一开发环境）
 
 | 检查 | 测试条件与结论 |
