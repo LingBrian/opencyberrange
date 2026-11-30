@@ -989,31 +989,19 @@ create_upgrade_backup() {
     fi
     mv -- "$backup_path/database/labdb.sql.partial" "$backup_path/database/labdb.sql"
     
-    # Create backup manifest
-    cat > "$backup_path/BACKUP_MANIFEST.txt" << EOF
-OpenCyberRange - Upgrade Backup
-===================================
-Backup Date: $(date)
-Backup Location: $backup_path
-Platform Directory: $PLATFORM_DIR
+    # List only material actually copied; this is not a full host snapshot.
+    {
+        printf 'OpenCyberRange 升级前备份\n时间：%s\n备份位置：%s\n运行目录：%s\n\n已备份：\n' "$(date -Is)" "$backup_path" "$PLATFORM_DIR"
+        local entry
+        for entry in .env docker-compose.yml backend frontend scripts database/labdb.sql; do
+            if [[ -e $backup_path/$entry ]]; then printf '  - %s\n' "$entry"; fi
+        done
+        printf '\n本备份不含宿主机配置、证书和其他数据卷。请另行保护这些内容。\n'
+        printf '请先在隔离恢复环境的空数据库中试恢复，并使用对应版本与原密钥验证登录和数据。\n'
+        printf '不要把旧 SQL 直接导入仍在服务的数据库。详见源码中的 docs/zh-CN/upgrade.md。\n'
+    } > "$backup_path/BACKUP_MANIFEST.txt"
 
-Backed Up Files:
-- .env (configuration)
-- docker-compose.yml (container definitions)
-- backend/ （完整目录）
-- frontend/ （完整目录）
-- scripts/ （如存在）
-- database/labdb.sql (if database was accessible)
-
-To restore from this backup:
-1. Stop containers: docker compose down
-2. Restore files from: $backup_path
-3. Restore database: docker compose exec -T db psql -U labuser labdb < database/labdb.sql
-4. Restart: docker compose up -d
-
-EOF
-    
-    log "${GREEN}✓ 完整备份已创建${NC}"
+    log "${GREEN}✓ 升级前文件和数据库备份已创建${NC}"
     log "${CYAN}备份位置：$backup_path${NC}"
     echo "$backup_path"
 }
