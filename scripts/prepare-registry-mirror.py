@@ -6,11 +6,15 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
+class CandidateError(ValueError):
+    """Only fixed, non-sensitive operator guidance may be displayed."""
+
+
 def unique_object(pairs):
     obj = {}
     for key, value in pairs:
         if key in obj:
-            raise ValueError('配置包含重复字段，无法无损合并')
+            raise CandidateError('配置包含重复字段，无法无损合并')
         obj[key] = value
     return obj
 
@@ -29,18 +33,18 @@ def endpoint_identity(value):
 
 def prepare(source, target, mirror):
     if any(c.isspace() or ord(c) < 32 or c == '\x7f' for c in mirror) or any(c in mirror for c in '@?#\\'):
-        raise ValueError('镜像地址不能包含凭据、空白、查询或片段')
+        raise CandidateError('镜像地址不能包含凭据、空白、查询或片段')
     url = urlsplit(mirror)
     if url.scheme != 'https' or not url.hostname or url.path not in ('', '/') or url.port == 0:
-        raise ValueError('请使用可信 HTTPS registry mirror 根地址')
+        raise CandidateError('请使用可信 HTTPS registry mirror 根地址')
     if source.resolve() == target.resolve():
-        raise ValueError('候选文件不能与输入相同')
+        raise CandidateError('候选文件不能与输入相同')
     config = json.loads(source.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
     if not isinstance(config, dict):
-        raise ValueError('配置根节点必须是对象')
+        raise CandidateError('配置根节点必须是对象')
     mirrors = config.setdefault('registry-mirrors', [])
     if not isinstance(mirrors, list) or not all(isinstance(item, str) for item in mirrors):
-        raise ValueError('registry-mirrors 必须为字符串数组')
+        raise CandidateError('registry-mirrors 必须为字符串数组')
     if not any(endpoint_identity(item) == endpoint_identity(mirror) for item in mirrors):
         mirrors.append(mirror.rstrip('/'))
     data = json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + '\n'
@@ -55,6 +59,16 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         prepare(args.source, args.target, args.mirror)
-    except (ValueError, OSError) as exc:
-        parser.exit(2, f'未能生成候选配置（{type(exc).__name__}）。请检查输入格式、地址、权限及目标是否已存在。\n')
+    except CandidateError as exc:
+        parser.exit(2, f'{exc}。未应用配置。\n')
+    except json.JSONDecodeError as exc:
+        parser.exit(2, f'配置不是有效 JSON：第 {exc.lineno} 行、第 {exc.colno} 列。请核对备份文件。\n')
+    except FileExistsError:
+        parser.exit(2, '候选文件已存在。请选择新的输出路径，不会覆盖原件。\n')
+    except FileNotFoundError:
+        parser.exit(2, '未找到配置备份或输出目录。\n')
+    except PermissionError:
+        parser.exit(2, '读取备份或写入候选文件的权限不足。\n')
+    except (ValueError, OSError):
+        parser.exit(2, '未能生成候选配置。请检查 UTF-8 编码、镜像地址与文件系统。\n')
     print('候选配置已生成。请在受保护的位置审核；尚未应用。')
