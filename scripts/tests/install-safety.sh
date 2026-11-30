@@ -76,7 +76,8 @@ docker() { printf '%s\n' "$*" >> "$tmp/docker-calls"; return 1; }
 if (LOW_RESOURCE_MODE=true; build_and_start); then exit 1; fi
 [[ $(<"$tmp/docker-calls") == 'compose build backend' ]]
 docker() { printf '%s\n' "$mock_services"; }
-curl() { [[ ${!#} != "$broken" ]]; }
+mock_health='{"database":"up","status":"healthy"}'
+curl() { [[ ${!#} != "$broken" ]] || return 1; if [[ ${!#} == */health ]]; then printf '%s' "$mock_health"; fi; }
 mock_services=$'db\nbackend\nfrontend'; broken=''; (verify_installation)
 for missing in db backend frontend; do
     mock_services=$(printf '%s\n' db backend frontend | grep -vx "$missing")
@@ -85,6 +86,10 @@ done
 mock_services=$'db\nbackend\nfrontend'
 for broken in http://127.0.0.1:8000/health http://127.0.0.1/; do
     if (verify_installation); then exit 1; fi
+done
+broken=''
+for mock_health in '<html>fallback</html>' '{"status":"healthy"}' '{"status":"degraded","database":"down"}'; do
+    if platform_ready; then exit 1; fi
 done
 mkdir -p "$tmp/source/platform/scripts"
 printf 'sample seed contents\n' > "$tmp/source/platform/scripts/seed_curriculum.py"
