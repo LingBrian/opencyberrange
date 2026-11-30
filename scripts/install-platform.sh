@@ -954,6 +954,9 @@ create_upgrade_backup() {
     fi
     mv -- "$backup_path/database/labdb.sql.partial" "$backup_path/database/labdb.sql"
     
+    # Record a relative checksum so the SQL can be checked after an offline copy.
+    (cd "$backup_path" && sha256sum --binary database/labdb.sql > DATABASE_SHA256SUMS) || error_exit '无法生成数据库备份校验值，已停止升级。'
+
     # List only material actually copied; this is not a full host snapshot.
     {
         printf 'OpenCyberRange 升级前备份\n时间：%s\n备份位置：%s\n运行目录：%s\n\n已备份：\n' "$(date -Is)" "$backup_path" "$PLATFORM_DIR"
@@ -961,6 +964,7 @@ create_upgrade_backup() {
         for entry in .env docker-compose.yml backend frontend scripts database/labdb.sql; do
             if [[ -e $backup_path/$entry ]]; then printf '  - %s\n' "$entry"; fi
         done
+        printf '\n在备份根目录执行 sha256sum -c DATABASE_SHA256SUMS 核对 SQL 完整性。校验值不等于可信签名。\n'
         printf '\n本备份不含宿主机配置、证书和其他数据卷。请另行保护这些内容。\n'
         printf '请先在隔离恢复环境的空数据库中试恢复，并使用对应版本与原密钥验证登录和数据。\n'
         printf '不要把旧 SQL 直接导入仍在服务的数据库。详见源码中的 docs/zh-CN/upgrade.md。\n'

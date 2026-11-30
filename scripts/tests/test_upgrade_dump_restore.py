@@ -1,4 +1,5 @@
 """Exercise the real upgrade backup and restore its SQL into an empty fixture DB."""
+import hashlib
 import os
 from pathlib import Path
 import secrets
@@ -47,6 +48,9 @@ class UpgradeDumpRestore(unittest.TestCase):
                 backup, = (runtime / '.backups').glob('pre-upgrade-*')
                 dump = backup / 'database/labdb.sql'
                 self.assertTrue(dump.is_file())
+                checksum, relative_name = (backup/'DATABASE_SHA256SUMS').read_text().split()
+                self.assertEqual(relative_name, '*database/labdb.sql')  # GNU binary-mode marker
+                self.assertEqual(checksum, hashlib.sha256(dump.read_bytes()).hexdigest())
                 self.assertIn('database/labdb.sql', (backup/'BACKUP_MANIFEST.txt').read_text(encoding='utf-8'))
                 sql('postgres', 'CREATE DATABASE restore_target')
                 compose('exec','-T','db','psql','-X','--single-transaction','-v','ON_ERROR_STOP=1','-U','restore_user','-d','restore_target','-f','-',data=dump.read_bytes())
