@@ -1001,6 +1001,7 @@
 </template>
 
 <script setup>
+import { copyText } from '../utils/copyText.mjs'
 import { apiTimestamp } from '../utils/apiTimestamp.mjs'
 import { courseWindow } from '../utils/courseWindow.mjs'
 import { exerciseDisplayName, matchesExerciseSearch } from '../locales/defensiveContent.mjs'
@@ -1231,9 +1232,9 @@ function showAlert(msg, type = 'success') {
   alertTimeout = setTimeout(() => { alertMessage.value = '' }, 3000)
 }
 
-function copyToClipboard(text) {
-  navigator.clipboard.writeText(text)
-  showAlert(t('instructor.copiedToClipboard'))
+async function copyToClipboard(text) {
+  const copied = await copyText(text)
+  showAlert(copied ? t('instructor.copiedToClipboard') : t('common.copyUnavailable'), copied ? 'success' : 'error')
 }
 
 function formatDateShort(dt) {

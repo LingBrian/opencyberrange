@@ -1,5 +1,6 @@
 export default {
   common: {
+    copyUnavailable: 'Could not copy. Use a trusted HTTPS connection and check clipboard permissions, or copy the text manually.',
     retry: 'Retry', unavailableMessage: 'No further details are available.',
     openDetailsFor: 'Open details for {name}',
     language: 'Language', chinese: '简体中文', english: 'English', pageTitle: 'OpenCyberRange - Cybersecurity Training Platform',

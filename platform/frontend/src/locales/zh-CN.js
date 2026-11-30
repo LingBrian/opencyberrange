@@ -1,5 +1,6 @@
 export default {
   common: {
+    copyUnavailable: '未能复制。请确认使用可信 HTTPS 并检查剪贴板权限，或手动复制文字。',
     retry: '重试', unavailableMessage: '没有可显示的详细说明。',
     openDetailsFor: '查看“{name}”的详情',
     language: '语言', chinese: '简体中文', english: 'English', pageTitle: 'OpenCyberRange - 网络安全训练平台',
