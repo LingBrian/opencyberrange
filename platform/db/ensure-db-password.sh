@@ -23,16 +23,18 @@ set -e
     # Wait for PostgreSQL to accept connections
     for i in $(seq 1 30); do
         if pg_isready -U "${POSTGRES_USER:-labuser}" >/dev/null 2>&1; then
-            # Escape single quotes in the password for SQL safety
-            ESCAPED_PASSWORD=$(printf '%s' "$POSTGRES_PASSWORD" | sed "s/'/''/g")
-
-            psql -U "${POSTGRES_USER:-labuser}" -d "${POSTGRES_DB:-labdb}" -tAc \
-                "ALTER USER \"${POSTGRES_USER:-labuser}\" WITH PASSWORD '${ESCAPED_PASSWORD}';" \
-                >/dev/null 2>&1 || true
-            break
+            # Read secrets inside psql; neither the SQL nor argv contains the password.
+            if psql -X -v ON_ERROR_STOP=1 -U "${POSTGRES_USER:-labuser}" -d "${POSTGRES_DB:-labdb}" >/dev/null 2>&1 <<'SQL'
+\getenv db_password POSTGRES_PASSWORD
+ALTER USER CURRENT_USER WITH PASSWORD :'db_password';
+SQL
+            then
+                exit 0
+            fi
         fi
         sleep 1
     done
+    echo '警告：未能同步数据库账号凭据，请检查数据库连接与配置。' >&2
 ) &
 
 # Hand off to the real PostgreSQL entrypoint (becomes PID 1)

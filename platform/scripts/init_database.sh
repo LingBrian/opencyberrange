@@ -39,21 +39,7 @@ for i in {1..30}; do
     sleep 1
 done
 
-echo "正在将数据库密码与环境配置同步…"
-# POSTGRES_PASSWORD only takes effect on initial initdb. If the data volume
-# persists across reinstalls, the stored password can diverge from .env.
-# This ALTER USER ensures they stay in sync.
-if [ -f "$PLATFORM_DIR/.env" ]; then
-    DB_PASS=$(grep '^POSTGRES_PASSWORD=' "$PLATFORM_DIR/.env" | cut -d= -f2-)
-    if [ -n "$DB_PASS" ]; then
-        docker compose exec -T db psql -U labuser -d labdb -tAc \
-            "ALTER USER labuser WITH PASSWORD '${DB_PASS}';" >/dev/null 2>&1 && \
-            echo "✓ 数据库密码已同步" || \
-            echo "⚠ 无法同步密码（非致命错误，入口脚本会继续处理）"
-    fi
-fi
-echo ""
-
+# Password synchronization belongs to the database entrypoint alone.
 echo "正在初始化数据库结构…"
 echo ""
 
