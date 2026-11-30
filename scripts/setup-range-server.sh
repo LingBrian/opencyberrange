@@ -204,7 +204,7 @@ phase_1_packages() {
         log "Docker 已安装（$(docker --version)）"
     else
         info "正在安装 Docker…"
-        apt-get install -y docker.io docker-compose-v2
+        apt-get install -y docker.io
         systemctl enable --now docker
         usermod -aG docker "$REAL_USER"
         log "Docker 安装完成"
@@ -215,9 +215,18 @@ phase_1_packages() {
         log "Docker Compose 可用"
     else
         warn "未找到 Docker Compose v2，正在安装插件"
-        apt-get install -y docker-compose-v2 2>/dev/null || \
-            apt-get install -y docker-compose-plugin 2>/dev/null || \
-            die "Could not install Docker Compose v2"
+        local compose_pkg
+        for compose_pkg in docker-compose-v2 docker-compose-plugin docker-compose; do
+            # Debian may package v2 as docker-compose; do not install legacy v1.
+            if [[ $compose_pkg == docker-compose ]]; then
+                local candidate
+                candidate=$(LC_ALL=C apt-cache policy "$compose_pkg" | awk '/Candidate:/ {print $2}')
+                candidate=${candidate#*:}
+                [[ $candidate =~ ^([2-9]|[1-9][0-9]+)\. ]] || continue
+            fi
+            if apt-get install -y "$compose_pkg" && docker compose version &>/dev/null; then break; fi
+        done
+        docker compose version &>/dev/null || die '无法安装可用的 Docker Compose 插件，请检查当前发行版的软件源。'
     fi
 
     # Python3 (needed for Docker build and scripts)
@@ -237,16 +246,16 @@ phase_1_packages() {
     fi
 
     # python3-venv (for Peer Manager API)
-    apt-get install -y python3-venv 2>/dev/null || true
-    log "python3-venv available"
+    apt-get install -y python3-venv || die '安装 python3-venv 失败；对等端管理服务需要此包，请检查 APT 源后重试。'
+    log "Python 虚拟环境组件已安装"
 
     # iptables-persistent (non-interactive)
-    if dpkg -l iptables-persistent &>/dev/null 2>&1; then
+    if [[ $(dpkg-query -W -f='${Status}' iptables-persistent 2>/dev/null) == 'install ok installed' ]]; then
         log "iptables-persistent 已安装"
     else
         info "正在安装 iptables-persistent…"
         DEBIAN_FRONTEND=noninteractive apt-get install -y iptables-persistent
-        log "iptables-persistent installed"
+        log "iptables-persistent 安装完成"
     fi
 
     # Other useful tools
