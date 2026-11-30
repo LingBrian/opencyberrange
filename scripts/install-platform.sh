@@ -999,6 +999,9 @@ show_banner() {
 run_once() {
     if [ "$FRESH_INSTALL" = true ]; then
         check_fresh_destination
+    elif [[ $UPDATE_PLATFORM == true || $UPDATE_ALL == true ]]; then
+        check_existing_installation || error_exit '更新需要已有部署。请核对 OCR_PLATFORM_DIR；未执行软件包安装或数据库备份。'
+        [[ -s $PLATFORM_DIR/.env ]] || error_exit '运行配置缺失或为空。请恢复原配置并核对密钥，不要重新初始化。'
     fi
     # Pre-flight checks
     preflight_checks

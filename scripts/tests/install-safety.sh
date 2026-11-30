@@ -8,6 +8,18 @@ export OCR_PLATFORM_DIR="$tmp/runtime"
 unset SUDO_USER
 source "$repo/scripts/install-platform.sh"
 LOG_FILE="$tmp/install.log"
+# A mistyped upgrade destination must fail before any host preflight or backup.
+(
+    UPDATE_PLATFORM=true; PLATFORM_DIR="$tmp/upgrade guard"
+    preflight_checks(){ touch "$tmp/preflight-called"; }; update_mode(){ touch "$tmp/update-called"; }
+    if (run_once); then exit 1; fi
+    [[ ! -e $PLATFORM_DIR && ! -e $tmp/preflight-called ]]
+    mkdir "$PLATFORM_DIR"; touch "$PLATFORM_DIR/docker-compose.yml" "$PLATFORM_DIR/.env"
+    if (run_once); then exit 1; fi
+    [[ ! -e $tmp/preflight-called && ! -e $tmp/update-called ]]
+    printf 'test-only\n' > "$PLATFORM_DIR/.env"; run_once
+    [[ -e $tmp/preflight-called && -e $tmp/update-called ]]
+)
 # Linked Git worktrees use a .git file. ZIP users should see the correct mode.
 (
     REPO_DIR="$tmp/archive"; mkdir "$REPO_DIR"
