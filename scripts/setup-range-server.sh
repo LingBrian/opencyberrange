@@ -721,11 +721,11 @@ def firewall_audit():
 
     for port in [80, 443]:
         accept_lines = [r["line"] for r in parsed_rules
-                        if r["target"] == "ACCEPT" and r["iface"] == vpn_iface
+                        if r["target"] == "ACCEPT" and r["iface"] == vpn_iface and r["proto"] == "tcp"
                         and r.get("dport") == port
                         and matches_lab_network(r)]
         redirect_lines = [r["line"] for r in parsed_rules
-                          if r["target"] == "REDIRECT" and r["iface"] == vpn_iface
+                          if r["target"] == "REDIRECT" and r["iface"] == vpn_iface and r["proto"] == "tcp"
                           and r.get("dport") == port]
 
         if not accept_lines and redirect_lines:
@@ -748,7 +748,7 @@ def firewall_audit():
                            "status": "ok", "detail": f"No REDIRECT rule for port {port} (no conflict)"})
 
     lab_accept_ports = {r["dport"] for r in parsed_rules
-                        if r["target"] == "ACCEPT" and r["iface"] == vpn_iface
+                        if r["target"] == "ACCEPT" and r["iface"] == vpn_iface and r["proto"] == "tcp"
                         and matches_lab_network(r)
                         and r.get("dport") in (80, 443)}
     if lab_accept_ports == {80, 443}:
