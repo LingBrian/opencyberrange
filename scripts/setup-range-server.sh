@@ -1554,8 +1554,8 @@ run_update() {
 
     if [ ! -f "$PLATFORM_DIR/docker-compose.yml" ]; then
         err "在 $PLATFORM_DIR 未找到已有安装"
-        warn "请先运行安装流程。"
-        return
+        warn "请核对 OCR_PLATFORM_DIR；更新不会初始化空目录。"
+        return 1
     fi
 
     info "正在备份并更新平台…"
@@ -1619,7 +1619,13 @@ else
     while true; do
         ACTION=""
         show_main_menu
-        run_action
+        # Preserve errexit inside the action; catch the child status only in the
+        # menu process (using `if run_action` would disable errexit in functions).
+        set +e
+        (set -e; run_action)
+        action_rc=$?
+        set -e
+        if ((action_rc != 0)); then warn "操作未完成（退出码 $action_rc），请检查上方提示。"; fi
         echo ""
         read -rp "  按回车返回菜单…" _
         echo ""
