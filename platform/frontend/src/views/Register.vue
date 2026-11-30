@@ -39,7 +39,7 @@
                 autocomplete="username"
                 @blur="validateUsername"
               />
-              <p v-if="errors.username" class="error-text">{{ errors.username }}</p>
+              <p v-if="errors.username" class="error-text">{{ t(errors.username) }}</p>
               <p v-else-if="form.username && !errors.username" class="help-text">
                 {{ t('auth.usernameHint') }}
               </p>
@@ -58,7 +58,7 @@
                 autocomplete="email"
                 @blur="validateEmail"
               />
-              <p v-if="errors.email" class="error-text">{{ errors.email }}</p>
+              <p v-if="errors.email" class="error-text">{{ t(errors.email) }}</p>
             </div>
 
             <div class="form-group">
@@ -92,7 +92,7 @@
                   </svg>
                 </button>
               </div>
-              <p v-if="errors.password" class="error-text">{{ errors.password }}</p>
+              <p v-if="errors.password" class="error-text">{{ t(errors.password) }}</p>
               <p v-else-if="form.password && !errors.password" class="help-text">
                 {{ t('auth.passwordHint') }}
               </p>
@@ -129,7 +129,7 @@
                   </svg>
                 </button>
               </div>
-              <p v-if="errors.confirmPassword" class="error-text">{{ errors.confirmPassword }}</p>
+              <p v-if="errors.confirmPassword" class="error-text">{{ t(errors.confirmPassword) }}</p>
             </div>
 
             <div v-if="inviteRequired" class="form-group">
@@ -144,7 +144,7 @@
                 autocomplete="one-time-code"
                 @blur="validateInviteCode"
               />
-              <p v-if="errors.inviteCode" class="error-text">{{ errors.inviteCode }}</p>
+              <p v-if="errors.inviteCode" class="error-text">{{ t(errors.inviteCode) }}</p>
               <p v-else class="help-text">
                 {{ t('auth.inviteHint') }}
               </p>
@@ -265,15 +265,15 @@ const validateUsername = () => {
   if (!form.username) return
 
   if (form.username.length < 3 || form.username.length > 50) {
-    errors.username = t('validation.usernameLength')
+    errors.username = 'validation.usernameLength'
     return
   }
   if (/\s/.test(form.username)) {
-    errors.username = t('validation.usernameSpaces')
+    errors.username = 'validation.usernameSpaces'
     return
   }
   if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(form.username)) {
-    errors.username = t('validation.usernameFormat')
+    errors.username = 'validation.usernameFormat'
   }
 }
 
@@ -283,7 +283,7 @@ const validateEmail = () => {
 
   const emailRegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/
   if (!emailRegex.test(form.email)) {
-    errors.email = t('validation.emailFormat')
+    errors.email = 'validation.emailFormat'
   }
 }
 
@@ -292,19 +292,19 @@ const validatePassword = () => {
   if (!form.password) return
 
   if (form.password.length < 8) {
-    errors.password = t('validation.passwordLength')
+    errors.password = 'validation.passwordLength'
     return
   }
   if (!/[A-Z]/.test(form.password)) {
-    errors.password = t('validation.passwordUpper')
+    errors.password = 'validation.passwordUpper'
     return
   }
   if (!/[a-z]/.test(form.password)) {
-    errors.password = t('validation.passwordLower')
+    errors.password = 'validation.passwordLower'
     return
   }
   if (!/[0-9]/.test(form.password)) {
-    errors.password = t('validation.passwordNumber')
+    errors.password = 'validation.passwordNumber'
   }
 }
 
@@ -313,7 +313,7 @@ const validateConfirmPassword = () => {
   if (!form.confirmPassword) return
 
   if (form.password !== form.confirmPassword) {
-    errors.confirmPassword = t('validation.passwordsMismatch')
+    errors.confirmPassword = 'validation.passwordsMismatch'
   }
 }
 
@@ -326,7 +326,7 @@ const validateInviteCode = () => {
   const code = form.inviteCode.trim()
   if (!code) return
   if (code.length < 4 || code.length > 64) {
-    errors.inviteCode = t('validation.inviteLength')
+    errors.inviteCode = 'validation.inviteLength'
   }
 }
 
@@ -347,7 +347,7 @@ const handleRegister = async () => {
   }
 
   if (form.password !== form.confirmPassword) {
-    errors.confirmPassword = t('validation.passwordsMismatch')
+    errors.confirmPassword = 'validation.passwordsMismatch'
     return
   }
 
