@@ -1205,6 +1205,13 @@ phase_7c_wstunnel() {
     fi
 }
 
+# Generated certificates include 127.0.0.1 in SAN. Verify the local service
+# against the operator's certificate without changing the system trust store.
+ocr_check_local_https() {
+    curl -q --noproxy '*' --cacert "$PLATFORM_DIR/certs/selfsigned.crt" \
+        --connect-timeout 3 --max-time 8 -fsS -o /dev/null https://127.0.0.1/
+}
+
 phase_7d_self_signed_cert() {
     header "阶段 7d — 自签名 TLS 证书"
 
@@ -1235,7 +1242,7 @@ phase_7d_self_signed_cert() {
         return
     }
     sleep 3
-    if curl -ksS -o /dev/null "https://127.0.0.1/" 2>/dev/null; then
+    if ocr_check_local_https; then
         log "HTTPS 已在 443 端口启用（$cert_ip 的自签名证书）"
     else
         warn "443 端口上的 HTTPS 未就绪（证书已存在但服务未响应）。平台仍可通过 HTTP 访问；请检查 docker compose logs frontend。"
@@ -1332,7 +1339,7 @@ phase_8_verification() {
     # ── HTTPS (optional — only check if certs exist) ──
     if [ -f "$PLATFORM_DIR/certs/selfsigned.crt" ]; then
         check "自签名 TLS 证书存在" "[ -f '$PLATFORM_DIR/certs/selfsigned.crt' ]"
-        check "HTTPS 443 端口正常响应" "curl -sfk https://127.0.0.1/ -o /dev/null"
+        check "HTTPS 443 端口响应且证书验证通过" 'ocr_check_local_https'
     fi
 
     echo ""
