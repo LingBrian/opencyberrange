@@ -430,7 +430,7 @@ const joinCourse = async () => {
   joinMessage.value = ''
   joinError.value = false
   try {
-    const { data } = await axios.post('/courses/join', { invite_code: inviteCode.value.trim() })
+    const { data } = await axios.post('/courses/join', { invite_code: inviteCode.value.trim() }, { timeout: 15000 })
     if (!Number.isSafeInteger(data?.course_id) || data.course_id < 1) {
       joinError.value = true
       joinMessage.value = t('profile.joinUnconfirmed')
@@ -441,7 +441,9 @@ const joinCourse = async () => {
     inviteCode.value = ''
     fetchEnrolledCourses()
   } catch (e) {
-    joinMessage.value = formError(e.response?.data?.detail, t('profile.joinFailed'))
+    joinMessage.value = !e.response && e.request
+      ? t('profile.joinUnconfirmed')
+      : formError(e.response?.data?.detail, t('profile.joinFailed'))
     joinError.value = true
   } finally {
     joiningCourse.value = false
