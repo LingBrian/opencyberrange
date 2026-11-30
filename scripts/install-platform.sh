@@ -753,11 +753,16 @@ build_and_start() {
     
     # Build containers
     log "正在构建容器…"
-    docker compose build || error_exit "Docker build failed"
+    docker compose build || error_exit "平台镜像构建失败，请查看上方构建输出。"
     
     # Start containers
     log "正在启动容器…"
-    docker compose up -d || error_exit "Docker compose up failed"
+    docker compose up -d || error_exit "平台容器启动失败，请检查 docker compose ps 与服务日志。"
+
+    if [[ ${LOW_RESOURCE_MODE:-false} == true ]]; then
+        log "${GREEN}✓ 平台容器已启动。轻量模式跳过 RangeBox 与 UbuntuBox 构建；浏览器桌面镜像尚未准备。${NC}"
+        return 0
+    fi
 
     # Build RangeBox images (browser-based desktops). RangeBox/ and UbuntuBox/
     # sit at the repo root next to platform/, so resolve them from REPO_DIR --

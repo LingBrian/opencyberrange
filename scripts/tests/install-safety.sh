@@ -34,4 +34,9 @@ for scenario in '200 0 1' '401 0 1' '503 0 3' '000 28 3'; do
     [[ $(wc -l < "$tmp/requests") -eq $expected ]]
     if [[ $expected == 1 ]]; then grep -q "HTTP $mock_http" "$tmp/probe.log"; else grep -q '警告' "$tmp/probe.log"; fi
 done
-printf 'OK: install safety, database backups, bounded registry probes\n'
+# Record the actual installer's command sequence without building any desktops.
+mkdir -p "$tmp/source/RangeBox" "$tmp/source/UbuntuBox"
+docker() { printf '%s\n' "$*" >> "$tmp/docker-calls"; }
+(REPO_DIR="$tmp/source"; LOW_RESOURCE_MODE=true; build_and_start)
+[[ $(<"$tmp/docker-calls") == $'compose build\ncompose up -d' ]]
+printf 'OK: install safety, database backups, bounded registry probes, core-only lightweight install\n'
