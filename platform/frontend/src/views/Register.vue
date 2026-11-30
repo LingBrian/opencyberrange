@@ -164,7 +164,7 @@
             <button
               type="submit"
               class="register-button"
-              :disabled="loading"
+              :disabled="loading || Boolean(successMessage)"
             >
               <span v-if="!loading">{{ t('auth.createAccount') }}</span>
               <span v-else>{{ t('auth.creatingAccount') }}</span>
@@ -232,7 +232,7 @@
 
 <script setup>
 import { formError } from '../utils/formError.mjs'
-import { ref, reactive } from 'vue'
+import { ref, reactive, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/public'
 import { useI18n } from 'vue-i18n'
@@ -342,7 +342,15 @@ const validateInviteCode = () => {
   }
 }
 
+let leftPage = false
+let redirectTimer
+onUnmounted(() => {
+  leftPage = true
+  clearTimeout(redirectTimer)
+})
+
 const handleRegister = async () => {
+  if (loading.value || successMessage.value) return
   errorMessage.value = ''
   successMessage.value = ''
 
@@ -388,7 +396,8 @@ const handleRegister = async () => {
     form.inviteCode = ''
 
     // Redirect to login after 5 seconds
-    setTimeout(() => {
+    if (leftPage) return
+    redirectTimer = setTimeout(() => {
       router.push('/login')
     }, 5000)
   } catch (error) {
