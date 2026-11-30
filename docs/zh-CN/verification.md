@@ -40,6 +40,10 @@
 
 在 Linux 多阶段运行镜像中只读挂载当前后端源码，设置 `LOW_RESOURCE_MODE=true`，使用一次性 PostgreSQL 16 数据库运行 `python -m pytest -p no:cacheprovider -q tests`：27 项通过、0 跳过、18 条依赖弃用警告，耗时 7.35 秒。其中两个池容量用例以独立进程分别核验普通及轻量模式；其余数据库用例走轻量设置。数据库没有发布宿主机端口，测试结束后已清理专用容器和网络。未施加 4 vCPU/8 GB 整机资源限制，不能据此推断吞吐量或容量上限。
 
+### 核心生产 Compose 重建采样（源码基线 `bfa04fb`）
+
+同一 Docker Desktop Linux/amd64 引擎上，以中国大陆示例的源地址和非部署用占位凭据执行 `docker compose config --quiet`，随后连续两次构建前端及后端。第一次耗时 66.42 秒，包含源码变化后的增量重建；不清缓存、输入不变的第二次耗时 4.94 秒。两次构建均成功，未启动服务。`docker image inspect .Size`：后端 944,758,677 字节，前端 634,100,800 字节。第一次不是从空缓存开始，两次都不是 Ubuntu VM 基准，不能据此推算首次下载耗时或相对上游的加速比例。
+
 ### Ubuntu 24.04 宿主依赖索引（容器取样，非整机安装）
 
 在一次性 `ubuntu:24.04`（amd64，拉取 digest `sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b`）中，仅切换主仓库时，官方 `security.ubuntu.com` 的 `noble-security/InRelease` 连接失败；使用 `apt-get update --error-on=any` 检出了该部分失败，没有将其记为成功。另从干净容器开始，仅更改 deb822 的 Ubuntu 主仓库和安全仓库 URI 为 TUNA 的 `/ubuntu`，保留原始 suites、components 和签名密钥，此次索引刷新成功。
