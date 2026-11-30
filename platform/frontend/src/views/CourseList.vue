@@ -35,6 +35,10 @@
       <!-- Loading -->
       <div v-if="loading" class="loading">{{ t('courseList.loading') }}</div>
 
+      <div v-else-if="loadFailed" class="empty-state">
+        <p role="alert">{{ t('courseList.loadFailed') }}</p>
+        <button class="join-btn" type="button" @click="fetchCourses">{{ t('common.retry') }}</button>
+      </div>
       <!-- Empty state -->
       <div v-else-if="courses.length === 0" class="empty-state">
         <p>{{ t('courseList.empty') }}</p>
@@ -76,6 +80,8 @@ const { t } = useI18n()
 
 const courses = ref([])
 const loading = ref(true)
+const loadFailed = ref(false)
+let requestVersion = 0
 const inviteCode = ref('')
 const joining = ref(false)
 const joinMessage = ref('')
@@ -93,14 +99,18 @@ function courseStatus(course) {
 }
 
 async function fetchCourses() {
+  const version = ++requestVersion
   loading.value = true
+  loadFailed.value = false
   try {
-    const res = await axios.get('/courses/')
+    const res = await axios.get('/courses/', { timeout: 10000 })
+    if (version !== requestVersion) return
+    if (!Array.isArray(res.data?.courses)) throw new Error('Invalid course list')
     courses.value = res.data.courses
-  } catch (e) {
-    console.error('Failed to fetch courses', e)
+  } catch {
+    if (version === requestVersion) loadFailed.value = true
   } finally {
-    loading.value = false
+    if (version === requestVersion) loading.value = false
   }
 }
 
