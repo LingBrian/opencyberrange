@@ -38,6 +38,36 @@ BOLD='\033[1m'
 DIM='\033[2m'
 NC='\033[0m'
 
+# ── Parse CLI arguments ──────────────────────────────────────────────────────
+ACTION=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --install|-i)   ACTION="install"; shift ;;
+        --update|-u)    ACTION="update"; shift ;;
+        --platform|-p)  ACTION="platform"; shift ;;
+        --fix|-f)       ACTION="fix"; shift ;;
+        --status|-s)    ACTION="status"; shift ;;
+        --low-resource) export LOW_RESOURCE_MODE=true; shift ;;
+        --mirror)       MIRROR_REGION="${2:?--mirror 需要 cn 或 global}"; shift 2 ;;
+        --server-ip)    SERVER_IP="${2:?--server-ip 需要 IPv4 地址}"; shift 2 ;;
+        --help|-h)
+            echo "用法: sudo bash $0 [--install|--update|--platform|--fix|--status] [--mirror cn|global] [--server-ip IPv4] [--low-resource]"
+            echo ""
+            echo "  --install, -i    完整安装服务器"
+            echo "  --update, -u     更新平台并重建容器"
+            echo "  --platform, -p   启动、停止或重启平台容器"
+            echo "  --fix, -f        修复指定组件"
+            echo "  --status, -s     检查系统健康状态"
+            echo "  --mirror         镜像模式：cn 或 global"
+            echo "  --low-resource   全新部署使用单个 API worker，跳过全量镜像预构建"
+            echo "  --server-ip      指定服务器 IPv4 地址"
+            echo "  --help, -h       显示帮助"
+            echo "  无参数时显示交互菜单"
+            exit 0
+            ;;
+        *) printf '未知参数：%s。请使用 --help 查看用法。\n' "$1" >&2; exit 2 ;;
+    esac
+done
 # ── Configurable Defaults ─────────────────────────────────────────────────────
 # Override any of these with environment variables before running.
 
@@ -120,36 +150,6 @@ if [ "$(id -u)" -ne 0 ]; then
     die "请以 root 权限运行：sudo bash $0"
 fi
 
-# ── Parse CLI arguments ──────────────────────────────────────────────────────
-ACTION=""
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --install|-i)   ACTION="install"; shift ;;
-        --update|-u)    ACTION="update"; shift ;;
-        --platform|-p)  ACTION="platform"; shift ;;
-        --fix|-f)       ACTION="fix"; shift ;;
-        --status|-s)    ACTION="status"; shift ;;
-        --low-resource) export LOW_RESOURCE_MODE=true; shift ;;
-        --mirror)       MIRROR_REGION="${2:?--mirror 需要 cn 或 global}"; shift 2 ;;
-        --server-ip)    SERVER_IP="${2:?--server-ip 需要 IPv4 地址}"; shift 2 ;;
-        --help|-h)
-            echo "用法: sudo bash $0 [--install|--update|--platform|--fix|--status] [--mirror cn|global] [--server-ip IPv4] [--low-resource]"
-            echo ""
-            echo "  --install, -i    完整安装服务器"
-            echo "  --update, -u     更新平台并重建容器"
-            echo "  --platform, -p   启动、停止或重启平台容器"
-            echo "  --fix, -f        修复指定组件"
-            echo "  --status, -s     检查系统健康状态"
-            echo "  --mirror         镜像模式：cn 或 global"
-            echo "  --low-resource   全新部署使用单个 API worker，跳过全量镜像预构建"
-            echo "  --server-ip      指定服务器 IPv4 地址"
-            echo "  --help, -h       显示帮助"
-            echo "  无参数时显示交互菜单"
-            exit 0
-            ;;
-        *) die "未知参数：$1。请使用 --help 查看用法。" ;;
-    esac
-done
 ocr_mirror_defaults
 case "${LOW_RESOURCE_MODE:-false}" in true|false) ;; *) die 'LOW_RESOURCE_MODE 必须为 true 或 false' ;; esac
 if [ -n "${SERVER_IP:-}" ]; then
