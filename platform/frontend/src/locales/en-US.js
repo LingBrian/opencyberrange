@@ -143,6 +143,7 @@ export default {
     testEndpointFailed: 'Could not reach the test endpoint.', connectionSaved: 'Connection saved.',
     connectionSaveFailed: 'Could not save the connection.', defaultFailed: 'Could not set default.',
     removeFailed: 'Could not remove the connection.', enrolled: 'Successfully enrolled!',
+    joinUnconfirmed: 'Enrollment was not confirmed. Check your course list before trying again.',
     joinFailed: 'Failed to join course', passwordChanged: 'Password changed successfully!',
   },
   courseList: {

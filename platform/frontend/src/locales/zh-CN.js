@@ -139,6 +139,7 @@ export default {
     testEndpointFailed: '无法连接测试接口。', connectionSaved: '连接已保存。',
     connectionSaveFailed: '保存连接失败。', defaultFailed: '设置默认连接失败。',
     removeFailed: '移除连接失败。', enrolled: '已成功加入课程！',
+    joinUnconfirmed: '未收到加入课程的确认。请先查看课程列表，再决定是否重试。',
     joinFailed: '加入课程失败', passwordChanged: '密码修改成功！',
   },
   courseList: {

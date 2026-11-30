@@ -122,7 +122,12 @@ async function joinCourse() {
   joining.value = true
   joinMessage.value = ''
   try {
-    await axios.post('/courses/join', { invite_code: code })
+    const { data } = await axios.post('/courses/join', { invite_code: code })
+    if (!Number.isSafeInteger(data?.course_id) || data.course_id < 1) {
+      joinError.value = true
+      joinMessage.value = t('profile.joinUnconfirmed')
+      return
+    }
     joinMessage.value = t('profile.enrolled')
     joinError.value = false
     inviteCode.value = ''

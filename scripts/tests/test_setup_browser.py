@@ -79,6 +79,8 @@ class SetupBrowser(unittest.TestCase):
                     return req.fulfill(json={'courses': []})
                 if url.path == '/api/courses/join':
                     calls.append(req.request.post_data_json)
+                    if len(calls) == 4:
+                        return req.fulfill(content_type='text/html', body='proxy fallback')
                     return req.fulfill(status=400, json={'detail':'邀请码无效'})
                 return serve_frontend(req, url)
             page.route('**/*', route)
@@ -96,6 +98,10 @@ class SetupBrowser(unittest.TestCase):
             expect(page.get_by_role('alert')).to_have_text('邀请码无效')
             expect(invite).to_have_attribute('aria-describedby', 'course-invite-hint course-join-feedback')
             self.assertEqual(calls[2:], [{'invite_code': 'test-only'}])
+            invite.press('Enter')
+            expect(page.get_by_role('alert')).to_contain_text('未收到加入课程的确认')
+            expect(invite).to_have_value('  test-only  ')
+            self.assertEqual(len(calls), 4)
             browser.close()
 
     def test_misrouted_login_does_not_persist_session(self):
