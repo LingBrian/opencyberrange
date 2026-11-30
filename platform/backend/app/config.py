@@ -103,11 +103,17 @@ def validate_settings():
             "WG_ENCRYPTION_KEY not set. WireGuard private keys will not be encrypted. "
             "Generate with: python3 -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\""
         )
-    
     else:
+        import base64
         from cryptography.fernet import Fernet
         try:
-            Fernet(settings.WG_ENCRYPTION_KEY.encode('ascii'))
+            encoded = settings.WG_ENCRYPTION_KEY.encode('ascii')
+            # Fernet's decoder can ignore stray characters. Do not silently
+            # accept a damaged copy of the deployment credential.
+            raw = base64.b64decode(encoded, altchars=b'-_', validate=True)
+            if base64.urlsafe_b64encode(raw) != encoded:
+                raise ValueError('non-canonical key')
+            Fernet(encoded)
         except (ValueError, TypeError):
             errors.append('WG_ENCRYPTION_KEY 格式无效：请使用原部署的有效 Fernet 密钥。不要为恢复旧数据库而生成新密钥。')
 

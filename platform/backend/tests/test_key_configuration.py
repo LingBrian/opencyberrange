@@ -9,6 +9,8 @@ from cryptography.fernet import Fernet
 
 @pytest.mark.parametrize('key,valid', [
     (Fernet.generate_key().decode('ascii'), True),
+    (Fernet.generate_key().decode('ascii') + '!', False),
+    (' ' + Fernet.generate_key().decode('ascii'), False),
     ('test-only-private-marker', False),
     ('测试密钥不能回显', False),
 ])
