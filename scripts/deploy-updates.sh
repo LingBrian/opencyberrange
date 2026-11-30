@@ -482,8 +482,15 @@ SVCEOF
 rebuild_containers() {
     log "${BLUE}正在重新构建并启动容器…${NC}"
     
+    local -a build_args=(build)
+    case ${OCR_REBUILD_NO_CACHE:-false} in
+        true) build_args+=(--no-cache) ;;
+        false) ;;
+        *) error_exit 'OCR_REBUILD_NO_CACHE 只接受 true 或 false' ;;
+    esac
+    build_args+=(backend frontend)
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[预览] 将运行：docker compose build --no-cache backend frontend${NC}"
+        log "${YELLOW}[预览] 将运行：docker compose ${build_args[*]}${NC}"
         log "${YELLOW}[预览] 将运行：docker compose up -d${NC}"
         return 0
     fi
@@ -491,7 +498,7 @@ rebuild_containers() {
     cd "$PLATFORM_DIR"
     
     log "正在构建容器，可能需要一些时间…"
-    if ! docker compose build --no-cache backend frontend; then
+    if ! docker compose "${build_args[@]}"; then
         error_exit "Docker 构建失败"
     fi
     

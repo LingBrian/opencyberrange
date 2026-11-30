@@ -15,4 +15,6 @@ sudo env OCR_PLATFORM_DIR="$OCR_PLATFORM_DIR" bash scripts/setup-range-server.sh
 3. 保存备份路径和版本，检查 SQL 文件及清单。该备份**不是主机快照**：另外保护 `workbook_data` 卷、TLS 证书、宿主机 WireGuard 与对等端管理配置等状态。备份中的 `.env` 和用户数据应与生产凭据同级保护。
 4. 更新后检查 `sudo docker compose --project-directory "$OCR_PLATFORM_DIR" ps`、后端 `/health`、页面登录、语言切换和现有用户数据。核对实际部署版本；仅看到脚本结束不足以证明升级成功。
 
+默认升级会复用前后端镜像的构建层；源码或依赖清单变化时 Docker 仍会重建受影响的层。排查旧缓存时，可在上述更新命令的 `sudo env` 后加 `OCR_REBUILD_NO_CACHE=true`，仅本次跳过构建层缓存。它不清除 BuildKit 的 pip/npm 下载缓存、不删除数据卷，也不等于强制拉取最新基础镜像。
+
 若需回退，先停止新版本写入并保留现场；在隔离的恢复主机上使用升级前版本和匹配的配置，向**空的兼容数据库**试恢复完整 SQL，再恢复相应卷和密钥。验证登录、数据与 VPN 配置可读取后再切换流量。不要把旧 SQL 直接覆盖到仍在服务的数据库中。参见[故障排查](troubleshooting.md)。
