@@ -28,6 +28,14 @@ class MirrorCandidates(unittest.TestCase):
             self.assertEqual(json.loads(dest.read_bytes()), expected)
             self.assertEqual(json.loads(src.read_bytes()), initial)
 
+    def test_equivalent_https_registry_preserves_original_spelling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, dest = [Path(tmp) / name for name in ('original', 'candidate')]
+            initial = {'registry-mirrors':['https://Mirror.Example:443/', 'https://mirror.example:8443']}
+            src.write_text(json.dumps(initial))
+            subprocess.run([sys.executable, str(SCRIPTS/'prepare-registry-mirror.py'), str(src), str(dest), 'https://mirror.example'], check=True, capture_output=True)
+            self.assertEqual(json.loads(dest.read_bytes()), initial)
+
     def test_country_archive_alias_and_unrelated_urls(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, dest = [Path(tmp) / name for name in ('original', 'candidate')]

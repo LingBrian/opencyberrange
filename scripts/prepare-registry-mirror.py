@@ -15,6 +15,18 @@ def unique_object(pairs):
     return obj
 
 
+def endpoint_identity(value):
+    # Compare authorities, not spelling. Preserve any existing operator entry.
+    try:
+        parsed = urlsplit(value)
+        if (parsed.scheme == 'https' and parsed.hostname and parsed.username is None
+                and parsed.path in ('', '/') and not parsed.query and not parsed.fragment):
+            return parsed.hostname.casefold(), 443 if parsed.port is None else parsed.port
+    except ValueError:
+        pass
+    return None
+
+
 def prepare(source, target, mirror):
     if any(c.isspace() or ord(c) < 32 or c == '\x7f' for c in mirror) or any(c in mirror for c in '@?#\\'):
         raise ValueError('镜像地址不能包含凭据、空白、查询或片段')
@@ -29,7 +41,7 @@ def prepare(source, target, mirror):
     mirrors = config.setdefault('registry-mirrors', [])
     if not isinstance(mirrors, list) or not all(isinstance(item, str) for item in mirrors):
         raise ValueError('registry-mirrors 必须为字符串数组')
-    if mirror.rstrip('/') not in [item.rstrip('/') for item in mirrors]:
+    if not any(endpoint_identity(item) == endpoint_identity(mirror) for item in mirrors):
         mirrors.append(mirror.rstrip('/'))
     data = json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + '\n'
     with os.fdopen(os.open(target, os.O_WRONLY | os.O_EXCL | os.O_CREAT, 0o600), 'w', encoding='utf-8') as out:
