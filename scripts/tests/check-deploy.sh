@@ -2,7 +2,7 @@
 # Explicit allowlist: test runners must not invoke installers against the host.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-cases=(mirror-modes network-address installer-keys install-safety deploy-cache deploy-backup deploy-preview deploy-source host-packages host-status tls-resume)
+cases=(mirror-modes network-address installer-keys install-safety deploy-cache deploy-backup deploy-preview deploy-source host-packages host-status tls-resume firewall-persistence)
 case ${1:-} in
     '') ;;
     --compose) cases+=(deploy-compose-patch) ;;
