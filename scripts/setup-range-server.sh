@@ -97,23 +97,26 @@ peer_manager_bind() {
 }
 PEER_MANAGER_DIR="${PEER_MANAGER_DIR:-/opt/ocr-peer-manager}"
 
-# Generate a random API key if not provided
-PEER_MANAGER_API_KEY="${PEER_MANAGER_API_KEY:-}"
+resolve_peer_api_key() {
+    # Generate a random API key if not provided
+    PEER_MANAGER_API_KEY="${PEER_MANAGER_API_KEY:-}"
 
-# Reuse existing API key if Peer Manager is already configured
-if [ -z "$PEER_MANAGER_API_KEY" ] && [ -f "${PEER_MANAGER_DIR}/peer_manager.env" ]; then
-    # Keep the complete value, including '=' padding. Never silently rotate a
-    # missing or ambiguous deployed key, which would desynchronize the backend.
-    PEER_MANAGER_API_KEY=$(awk '/^PEER_MANAGER_API_KEY=/ {n++; sub(/^PEER_MANAGER_API_KEY=/, ""); key=$0} END {if(n!=1 || !length(key)) exit 1; print key}' "${PEER_MANAGER_DIR}/peer_manager.env") || {
-        printf '错误：已有对等端管理配置中缺少唯一有效的 API 密钥。请检查备份，未生成替代密钥。\n' >&2
-        exit 1
-    }
-fi
+    # Reuse existing API key if Peer Manager is already configured
+    if [ -z "$PEER_MANAGER_API_KEY" ] && [ -f "${PEER_MANAGER_DIR}/peer_manager.env" ]; then
+        # Keep the complete value, including '=' padding. Never silently rotate a
+        # missing or ambiguous deployed key, which would desynchronize the backend.
+        PEER_MANAGER_API_KEY=$(awk '/^PEER_MANAGER_API_KEY=/ {n++; sub(/^PEER_MANAGER_API_KEY=/, ""); key=$0} END {if(n!=1 || !length(key)) exit 1; print key}' "${PEER_MANAGER_DIR}/peer_manager.env") || {
+            printf '错误：已有对等端管理配置中缺少唯一有效的 API 密钥。请检查备份，未生成替代密钥。\n' >&2
+            return 1
+        }
+    fi
 
-# If still empty, generate a new one
-if [ -z "$PEER_MANAGER_API_KEY" ]; then
-    PEER_MANAGER_API_KEY="$(openssl rand -hex 32)"
-fi
+    # If still empty, generate a new one
+    if [ -z "$PEER_MANAGER_API_KEY" ]; then
+        PEER_MANAGER_API_KEY="$(openssl rand -hex 32)" || return 1
+        [[ $PEER_MANAGER_API_KEY =~ ^[a-f0-9]{64}$ ]] || return 1
+    fi
+}
 
 # Detect primary network interface for masquerade
 PRIMARY_IFACE="${PRIMARY_IFACE:-$(ip route show default | awk '/default/ {print $5}' | head -1)}"
@@ -394,6 +397,7 @@ EOF
 }
 
 phase_4_peer_manager() {
+    resolve_peer_api_key || die '无法取得对等端管理 API 密钥，已停止该阶段。'
     header "阶段 4 — 对等端管理 API"
 
     PEER_MANAGER_BIND=$(peer_manager_bind) || die '无法确认 Docker 默认桥接网关，不会在局域网接口启动内部管理服务。'
@@ -969,6 +973,7 @@ phase_6_firewall_ports() {
 }
 
 phase_7_platform() {
+    resolve_peer_api_key || die '无法取得对等端管理 API 密钥，已停止该阶段。'
     header "阶段 7 — OpenCyberRange 平台"
 
     # Export deployment mode for install-platform.sh
