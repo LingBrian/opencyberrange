@@ -5,3 +5,9 @@ npm-debug.log*
 *.log
 .git
 .DS_Store
+# Local credentials must not enter image layers, caches or build provenance.
+**/.env
+**/.env.*
+**/.npmrc
+**/.netrc
+**/.pypirc

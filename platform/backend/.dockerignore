@@ -1,6 +1,10 @@
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
+**/.npmrc
+**/.netrc
+**/.pypirc
+**/pip.conf
+**/pip.ini
 .venv/
 venv/
 **/__pycache__/
