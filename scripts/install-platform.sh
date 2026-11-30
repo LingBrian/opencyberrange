@@ -750,7 +750,15 @@ build_and_start() {
     
     # Build containers
     log "正在构建容器…"
-    docker compose build || error_exit "平台镜像构建失败，请查看上方构建输出。"
+    if [[ ${LOW_RESOURCE_MODE:-false} == true ]]; then
+        # Build separately even with a Compose backend that parallelizes services.
+        local core_service
+        for core_service in backend frontend; do
+            docker compose build "$core_service" || error_exit "核心服务 $core_service 镜像构建失败，未启动平台。"
+        done
+    else
+        docker compose build || error_exit "平台镜像构建失败，请查看上方构建输出。"
+    fi
     
     # Start containers
     log "正在启动容器…"

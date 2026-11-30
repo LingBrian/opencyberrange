@@ -58,7 +58,11 @@ done
 mkdir -p "$tmp/source/RangeBox" "$tmp/source/UbuntuBox"
 docker() { printf '%s\n' "$*" >> "$tmp/docker-calls"; }
 (REPO_DIR="$tmp/source"; LOW_RESOURCE_MODE=true; build_and_start)
-[[ $(<"$tmp/docker-calls") == $'compose build\ncompose up -d' ]]
+[[ $(<"$tmp/docker-calls") == $'compose build backend\ncompose build frontend\ncompose up -d' ]]
+: > "$tmp/docker-calls"
+docker() { printf '%s\n' "$*" >> "$tmp/docker-calls"; return 1; }
+if (LOW_RESOURCE_MODE=true; build_and_start); then exit 1; fi
+[[ $(<"$tmp/docker-calls") == 'compose build backend' ]]
 docker() { printf '%s\n' "$mock_services"; }
 curl() { [[ ${!#} != "$broken" ]]; }
 mock_services=$'db\nbackend\nfrontend'; broken=''; (verify_installation)
