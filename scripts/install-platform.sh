@@ -84,6 +84,7 @@ source "$REPO_DIR/scripts/network-address.sh"
 source "$REPO_DIR/scripts/platform-readiness.sh"
 source "$REPO_DIR/scripts/platform-seed.sh"
 source "$REPO_DIR/scripts/core-context.sh"
+source "$REPO_DIR/scripts/platform-unit.sh"
 ocr_mirror_defaults
 LOG_FILE="$REPO_DIR/scripts/install.log"
 
@@ -798,29 +799,7 @@ verify_installation() { verify_core_platform; }
 install_systemd_service() {
     log "${BLUE}正在安装 ocr-platform.service，以便开机自启…${NC}"
 
-    cat > /etc/systemd/system/ocr-platform.service << SVCEOF
-[Unit]
-Description=OpenCyberRange Docker Compose Platform
-Documentation=https://github.com/syntaxoverride/OpenCyberRange
-After=docker.service docker.socket
-Requires=docker.service
-Before=ocr-vpn-firewall.service
-
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-WorkingDirectory=${PLATFORM_DIR}
-
-ExecStartPre=/bin/bash -c 'for i in \$(seq 1 30); do docker info >/dev/null 2>&1 && exit 0; sleep 1; done; echo "Docker daemon not ready after 30s" >&2; exit 1'
-ExecStart=/usr/bin/docker compose up -d --wait
-ExecStop=/usr/bin/docker compose down
-
-TimeoutStartSec=120
-TimeoutStopSec=60
-
-[Install]
-WantedBy=multi-user.target
-SVCEOF
+    ocr_install_platform_unit "$PLATFORM_DIR" || error_exit '无法生成平台自启服务，请核对部署路径和目录权限。'
 
     systemctl daemon-reload
     systemctl enable ocr-platform.service
