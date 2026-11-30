@@ -1249,19 +1249,16 @@ phase_8_verification() {
     FAIL=0
 
     check() {
-        if eval "$2" &>/dev/null; then
-            log "$1"
-            PASS=$((PASS + 1))
-        else
-            err "$1"
-            FAIL=$((FAIL + 1))
-        fi
+        local label=$1; shift
+        if "$@" &>/dev/null; then log "$label"; PASS=$((PASS + 1)); else err "$label"; FAIL=$((FAIL + 1)); fi
     }
-
-    # ── Core checks (always) ──
-    check "Docker 服务正在运行"                 "systemctl is-active docker"
-    check "Docker Compose 可用"                "docker compose version"
-    check "IP 转发已启用"                     "[ \$(cat /proc/sys/net/ipv4/ip_forward) = 1 ]"
+    check_listener() { ss -H "$1" "sport = :$2" | grep -q .; }
+    running_service() { docker compose -f "$PLATFORM_DIR/docker-compose.yml" ps --status running --services "$1" | grep -Fxq "$1"; }
+    db_utc() { docker compose -f "$PLATFORM_DIR/docker-compose.yml" exec -T db sh -ec 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SHOW timezone"' | grep -Eiq '^(Etc/)?UTC$'; }
+    configured() { grep -Eq "^${1}=.+" "$PLATFORM_DIR/.env"; }
+    check "Docker 服务正在运行" systemctl is-active docker
+    check "Docker Compose 可用" docker compose version
+    check "IP 转发已启用" grep -qx 1 /proc/sys/net/ipv4/ip_forward
 
     # ── VPN checks (only if WireGuard is installed) ──
     local vpn_installed=false
@@ -1270,67 +1267,49 @@ phase_8_verification() {
     fi
 
     if [ "$vpn_installed" = true ]; then
-        check "WireGuard 配置文件存在"              "[ -f /etc/wireguard/${VPN_INTERFACE}.conf ]"
-        check "WireGuard 服务正在运行"              "systemctl is-active wg-quick@${VPN_INTERFACE}"
-        check "WireGuard 正在监听 ${VPN_LISTEN_PORT} 端口" "ss -ulnp | grep -q :${VPN_LISTEN_PORT}"
-        check "对等端管理服务正在运行"                "systemctl is-active ocr-peer-manager"
-        check "对等端管理 API 正常响应"               "curl --noproxy '*' -sf http://$(peer_manager_bind):${PEER_MANAGER_PORT}/health"
-        check "服务器密钥文件存在"                  "[ -f /etc/wireguard/server_public.key ]"
-        check "VPN 防火墙服务已启用"                "systemctl is-enabled ocr-vpn-firewall"
-        check "iptables raw PREROUTING 规则存在"     "iptables -t raw -C PREROUTING -i ${VPN_INTERFACE} -d ${LAB_CIDR} -j ACCEPT"
-        check "iptables FORWARD 入站规则存在"       "iptables -C FORWARD -i ${VPN_INTERFACE} -d ${LAB_CIDR} -j ACCEPT"
-        check "iptables FORWARD 出站规则存在"       "iptables -C FORWARD -o ${VPN_INTERFACE} -s ${LAB_CIDR} -j ACCEPT"
-        check "iptables NAT 跳过 MASQUERADE 规则存在" "iptables -t nat -C POSTROUTING -s ${LAB_CIDR} -o ${VPN_INTERFACE} -j RETURN"
-        check "iptables VPN 非靶场流量丢弃规则存在"    "iptables -C FORWARD -i ${VPN_INTERFACE} -j DROP"
+        check "WireGuard 配置文件存在" [ -f "/etc/wireguard/${VPN_INTERFACE}.conf" ]
+        check "WireGuard 服务正在运行" systemctl is-active "wg-quick@${VPN_INTERFACE}"
+        check "WireGuard 正在监听 ${VPN_LISTEN_PORT} 端口" check_listener -uln "$VPN_LISTEN_PORT"
+        check "对等端管理服务正在运行" systemctl is-active ocr-peer-manager
+        check "对等端管理 API 正常响应" curl -q --noproxy '*' --max-time 5 -fsS "http://$(peer_manager_bind):${PEER_MANAGER_PORT}/health"
+        check "服务器密钥文件存在" [ -f /etc/wireguard/server_public.key ]
+        check "VPN 防火墙服务已启用" systemctl is-enabled ocr-vpn-firewall
+        check "iptables raw PREROUTING 规则存在" iptables -t raw -C PREROUTING -i "${VPN_INTERFACE}" -d "${LAB_CIDR}" -j ACCEPT
+        check "iptables FORWARD 入站规则存在" iptables -C FORWARD -i "${VPN_INTERFACE}" -d "${LAB_CIDR}" -j ACCEPT
+        check "iptables FORWARD 出站规则存在" iptables -C FORWARD -o "${VPN_INTERFACE}" -s "${LAB_CIDR}" -j ACCEPT
+        check "iptables NAT 跳过 MASQUERADE 规则存在" iptables -t nat -C POSTROUTING -s "${LAB_CIDR}" -o "${VPN_INTERFACE}" -j RETURN
+        check "iptables VPN 非靶场流量丢弃规则存在" iptables -C FORWARD -i "${VPN_INTERFACE}" -j DROP
     else
         info "VPN 未安装，跳过 WireGuard 检查"
     fi
 
     # ── Platform checks ──
     if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-        check "平台 docker-compose.yml 存在" "true"
-        check "后端容器正在运行"  "docker compose -f '$PLATFORM_DIR/docker-compose.yml' ps backend 2>/dev/null | grep -qi 'up\|running'"
-        check "前端容器正在运行" "docker compose -f '$PLATFORM_DIR/docker-compose.yml' ps frontend 2>/dev/null | grep -qi 'up\|running'"
-        check "数据库容器正在运行" "docker compose -f '$PLATFORM_DIR/docker-compose.yml' ps db 2>/dev/null | grep -qi 'up\|running'"
-
-        # Timezone consistency
-        check "PostgreSQL 时区为 UTC" \
-            "docker compose -f '$PLATFORM_DIR/docker-compose.yml' exec -T db psql -U labuser -d labdb -tAc 'SHOW timezone;' 2>/dev/null | grep -qi 'utc'"
-        check "后端时区配置有效" \
-            "docker compose -f '$PLATFORM_DIR/docker-compose.yml' exec -T backend python3 -c 'import os, zoneinfo; zoneinfo.ZoneInfo(os.environ.get(\"TZ\", \"UTC\"))' 2>/dev/null"
-
-        # Backend health
-        check "后端 API 健康检查正常" \
-            "curl -sf http://127.0.0.1:8000/health"
-
-        # RangeBox images
-        check "RangeBox 镜像已构建" \
-            "docker images -q opencyberrange/rangebox:lite 2>/dev/null | grep -q ."
+        check "后端容器正在运行" running_service backend
+        check "前端容器正在运行" running_service frontend
+        check "数据库容器正在运行" running_service db
+        check "PostgreSQL 时区为 UTC" db_utc
+        check "后端时区配置有效" docker compose -f "$PLATFORM_DIR/docker-compose.yml" exec -T backend python3 -c 'import os, zoneinfo; zoneinfo.ZoneInfo(os.environ.get("TZ", "UTC"))'
+        check "后端 API 健康检查正常" curl -q --noproxy '*' --max-time 5 -fsS http://127.0.0.1:8000/health
+        if ! docker image inspect opencyberrange/rangebox:lite >/dev/null 2>&1; then info '未发现可选 RangeBox 镜像（不影响核心平台）。'; fi
     fi
-
-    # ── Environment variable checks ──
-    if [ -f "$PLATFORM_DIR/.env" ]; then
-        check ".env 包含 JWT_SECRET"           "grep -q '^JWT_SECRET=' '$PLATFORM_DIR/.env'"
-        check ".env 包含 DATABASE_URL"         "grep -q '^DATABASE_URL=' '$PLATFORM_DIR/.env'"
-
-        # VPN-specific env vars (only if VPN is installed)
-        if [ "$vpn_installed" = true ]; then
-            check ".env 包含 WG_SERVER_ENDPOINT"   "grep -q '^WG_SERVER_ENDPOINT=' '$PLATFORM_DIR/.env'"
-            check ".env 包含 WG_SERVER_PUBLIC_KEY" "grep -q '^WG_SERVER_PUBLIC_KEY=' '$PLATFORM_DIR/.env'"
-            check ".env 包含 WG_API_KEY"           "grep -q '^WG_API_KEY=' '$PLATFORM_DIR/.env'"
-            check ".env 包含 WG_ENCRYPTION_KEY"    "grep -q '^WG_ENCRYPTION_KEY=' '$PLATFORM_DIR/.env'"
+    if [[ -f $PLATFORM_DIR/.env ]]; then
+        local key
+        for key in JWT_SECRET DATABASE_URL; do check ".env 已配置 $key" configured "$key"; done
+        if [[ $vpn_installed == true ]]; then
+            for key in WG_SERVER_ENDPOINT WG_SERVER_PUBLIC_KEY WG_API_KEY WG_ENCRYPTION_KEY; do check ".env 已配置 $key" configured "$key"; done
         fi
     fi
 
     # ── WSTunnel (optional — only check if service exists) ──
     if systemctl list-unit-files 2>/dev/null | grep -q 'ocr-wstunnel'; then
-        check "WSTunnel 服务正在运行"   "systemctl is-active ocr-wstunnel"
-        check "WSTunnel 正在监听 8443 端口" "ss -tlnp | grep -q ':8443'"
+        check "WSTunnel 服务正在运行"   systemctl is-active ocr-wstunnel
+        check "WSTunnel 正在监听 8443 端口" check_listener -tln 8443
     fi
 
     # ── HTTPS (optional — only check if certs exist) ──
     if [ -f "$PLATFORM_DIR/certs/selfsigned.crt" ]; then
-        check "自签名 TLS 证书存在" "[ -f '$PLATFORM_DIR/certs/selfsigned.crt' ]"
+        check "自签名 TLS 证书存在" test -f "$PLATFORM_DIR/certs/selfsigned.crt"
         check "HTTPS 443 端口响应且证书验证通过" 'ocr_check_local_https'
     fi
 
