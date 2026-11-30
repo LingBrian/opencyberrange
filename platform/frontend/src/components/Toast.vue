@@ -4,8 +4,8 @@
       v-if="state.message"
       class="toast"
       :class="`toast--${state.type}`"
-      role="status"
-      aria-live="polite"
+      :role="state.type === 'error' ? 'alert' : 'status'"
+      aria-atomic="true"
     >
       {{ state.message }}
     </div>
@@ -63,6 +63,9 @@ export default {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   z-index: 2000;
   max-width: min(90vw, 480px);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
   text-align: center;
 }
 
