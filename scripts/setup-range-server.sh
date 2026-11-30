@@ -825,15 +825,21 @@ PYEOF
     log "对等端管理 API 已写入 ${PEER_MANAGER_DIR}/peer_manager.py"
 
     # Write env file for Peer Manager
-    install -m 600 /dev/null "${PEER_MANAGER_DIR}/peer_manager.env"
-    cat > "${PEER_MANAGER_DIR}/peer_manager.env" <<EOF
+    (
+    umask 077
+    local draft_env
+    draft_env=$(mktemp "$PEER_MANAGER_DIR/.peer-env-XXXXXX") || exit 1
+    trap 'rm -f -- "$draft_env"' EXIT
+    cat > "$draft_env" <<EOF || exit 1
 PEER_MANAGER_API_KEY=${PEER_MANAGER_API_KEY}
 PEER_MANAGER_BIND=${PEER_MANAGER_BIND}
 PEER_MANAGER_PORT=${PEER_MANAGER_PORT}
 WG_INTERFACE=${VPN_INTERFACE}
 LAB_CIDR=${LAB_CIDR}
 EOF
-    chmod 600 "${PEER_MANAGER_DIR}/peer_manager.env"
+    [[ -s $draft_env ]] || exit 1
+    mv -fT -- "$draft_env" "$PEER_MANAGER_DIR/peer_manager.env"
+    )
     log "对等端管理环境配置已写入 ${PEER_MANAGER_DIR}/peer_manager.env"
 
     # Create systemd service for Peer Manager
