@@ -52,6 +52,7 @@ export default {
     title: 'First-Run Setup', account: 'Account', security: 'Security', modules: 'Modules', review: 'Review',
     adminAccount: 'Admin Account', adminAccountDesc: 'Create the initial administrator account.',
     minEight: 'Min 8 characters', repeatPassword: 'Repeat password', setupToken: 'Setup token',
+    tokenRequired: 'Enter the setup token to continue.',
     tokenPlaceholder: 'From the server install output',
     tokenHint: "This install requires the one-time setup token the installer generated (in the server's .env / install output).",
     securitySettings: 'Security Settings', securityDesc: 'Configure initial security preferences.',

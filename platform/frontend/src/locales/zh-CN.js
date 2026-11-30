@@ -49,6 +49,7 @@ export default {
     title: '首次运行设置', account: '账号', security: '安全', modules: '模块', review: '确认',
     adminAccount: '管理员账号', adminAccountDesc: '创建初始管理员账号。',
     minEight: '至少 8 个字符', repeatPassword: '再次输入密码', setupToken: '初始化令牌',
+    tokenRequired: '请输入初始化令牌后再继续。',
     tokenPlaceholder: '查看服务器安装输出', tokenHint: '本次安装需要一次性初始化令牌，可在服务器的 .env 文件或安装输出中查看。',
     securitySettings: '安全设置', securityDesc: '配置初始安全选项。',
     requireApproval: '注册需管理员审核', approvalDesc: '新用户须经管理员审核后才能使用平台。',

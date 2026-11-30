@@ -147,7 +147,7 @@
 import { newPasswordError } from '../utils/passwordValidation.mjs'
 import { InvalidSessionResponse, storeSession } from '../utils/storeSession.mjs'
 import { formError } from '../utils/formError.mjs'
-import { ref, reactive, onMounted } from 'vue'
+import { computed, ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/public'
 import { useI18n } from 'vue-i18n'
@@ -157,7 +157,9 @@ const { t } = useI18n({ useScope: 'global' })
 
 const step = ref(1)
 const loading = ref(false)
-const errorMessage = ref('')
+const validationKey = ref('')
+const serverError = ref('')
+const errorMessage = computed(() => validationKey.value ? t(validationKey.value) : serverError.value)
 const confirmPassword = ref('')
 const stepLabels = ['setup.account', 'setup.security', 'setup.modules', 'setup.review']
 const availableModules = ref([])
@@ -204,10 +206,11 @@ const loadSetup = async () => {
 onMounted(loadSetup)
 
 const validateStep2 = () => {
-  errorMessage.value = ''
+  validationKey.value = ''
+  serverError.value = ''
   const usernameLength = Array.from(form.admin_username || '').length
   if (usernameLength < 3 || usernameLength > 50) {
-    errorMessage.value = t('validation.usernameLength')
+    validationKey.value = 'validation.usernameLength'
     return
   }
   // Mirror the backend's email rule (pydantic EmailStr) so a bad address is
@@ -218,24 +221,24 @@ const validateStep2 = () => {
   const emailShape = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
   const reservedTld = /\.(local|localhost|example|invalid|test)$/i
   if (!email || !emailShape.test(email)) {
-    errorMessage.value = t('validation.emailValid')
+    validationKey.value = 'validation.emailValid'
     return
   }
   if (reservedTld.test(email)) {
-    errorMessage.value = t('validation.emailReserved')
+    validationKey.value = 'validation.emailReserved'
     return
   }
   const passwordError = newPasswordError(form.admin_password || '')
   if (passwordError) {
-    errorMessage.value = t(passwordError)
+    validationKey.value = passwordError
     return
   }
   if (form.admin_password !== confirmPassword.value) {
-    errorMessage.value = t('validation.passwordsMismatch')
+    validationKey.value = 'validation.passwordsMismatch'
     return
   }
   if (tokenRequired.value && !form.setup_token.trim()) {
-    errorMessage.value = t('setup.tokenPlaceholder')
+    validationKey.value = 'setup.tokenRequired'
     return
   }
   step.value = 2
@@ -251,7 +254,8 @@ const parseSetupError = (error) => {
 const completeSetup = async () => {
   if (loading.value) return
   loading.value = true
-  errorMessage.value = ''
+  validationKey.value = ''
+  serverError.value = ''
   try {
     const { data } = await axios.post('/api/setup/complete', form)
 
@@ -266,7 +270,7 @@ const completeSetup = async () => {
     // Start a fresh application session after creating the first administrator.
     window.location.href = '/admin'
   } catch (error) {
-    errorMessage.value = parseSetupError(error)
+    serverError.value = parseSetupError(error)
   } finally {
     loading.value = false
   }
