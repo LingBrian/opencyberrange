@@ -1,5 +1,5 @@
-name: "Hargrove Medical Group - SMB Credential Hunt"
-description: "A medical group's Samba server has multiple shares with varying access levels. Enumerate shares, discover credentials through information disclosure, and pivot to restricted clinical data."
+name: "Hargrove Medical Group：SMB 凭据搜索"
+description: "医疗集团的 Samba 服务器提供多个访问权限不同的共享目录。枚举共享，通过信息泄露发现凭据，再访问受限的临床资料。"
 
 difficulty: intermediate
 category: enumeration
@@ -11,59 +11,52 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/18_SMB_Credential_H
 flag: "OCR{smb_hunt_cr3ds}"
 
 objectives:
-  - Enumerate SMB shares available on the target using anonymous access
-  - Access public shares and identify embedded assessment tokens
-  - Discover service account credentials through misconfigured file shares
-  - Authenticate to a restricted share using discovered credentials
-  - Assemble the complete flag from tokens found across multiple shares
+  - 通过匿名访问枚举目标上的 SMB 共享
+  - 访问公共共享并找到其中的评估令牌
+  - 从配置错误的文件共享中发现服务账号凭据
+  - 使用发现的凭据登录受限共享
+  - 组合多个共享中的令牌，得到完整 Flag
 
 scenario: |
-  Hargrove Medical Group is a multi-location healthcare practice based in
-  Nashville, Tennessee. After a recent infrastructure upgrade, their IT
-  department deployed a new Linux-based file server running Samba to
-  centralize document sharing across their three clinic locations.
+  Hargrove Medical Group 是一家总部位于美国田纳西州纳什维尔、拥有多个营业地点的
+  医疗机构。最近升级基础设施后，IT 部门部署了运行 Samba 的 Linux 文件服务器，
+  集中管理三处诊所的文档共享。
 
-  Your security consultancy has been engaged to assess the file server's
-  share permissions. The practice manager, Dr. Ellen Hargrove, is concerned
-  that sensitive clinical data may be accessible to unauthorized users.
+  你的安全咨询团队受邀评估文件服务器的共享权限。
+  诊所经理 Ellen Hargrove 博士担心未经授权的用户可能访问敏感临床数据。
 
-  "We store patient assessment forms and internal audit documents on that
-  server. Our IT contractor said guest access is limited to the welcome
-  materials, but I want proof."
+  “我们在那台服务器上存放患者评估表和内部审计文档。IT 承包商说访客只能访问
+  欢迎资料，但我希望得到证据。”
 
-  Two assessment tokens have been placed across the shares. Enumerate all
-  shares, discover any leaked credentials, and retrieve both tokens.
+  两个评估令牌位于不同共享中。枚举全部共享，寻找泄露的凭据并取得两个令牌。
 
 credentials:
   - username: "medsvc"
     password: "H4rgr0v3_M3d#"
     role: "clinical"
-    description: "Medical service account credentials (discovered in records share)"
+    description: "医疗服务账号凭据（在 records 共享中发现）"
 
 hints:
   - text: |
-      Begin by discovering what SMB shares the server exposes. Use smbclient
-      to list shares with anonymous access: smbclient -L //<target_ip> -N
-      The -N flag sends a null (no password) authentication. Look for shares
-      that are marked as Disk type.
+      先发现服务器开放的 SMB 共享。使用 smbclient 匿名列出共享：
+      smbclient -L //<target_ip> -N
+      -N 表示以空密码认证。留意类型为 Disk 的共享。
     unlock_after_minutes: 15
   - text: |
-      There are multiple shares allowing guest access. Connect to each one
-      and download all files. One share contains a notes file with an
-      embedded audit token. Another share has a configuration file that leaks
-      service account credentials for a restricted share.
+      多个共享允许访客访问。逐一连接并下载文件。一个共享的记录文件中嵌有
+      审计令牌，另一个共享的配置文件泄露了访问受限共享的服务账号凭据。
     unlock_after_minutes: 25
   - text: |
-      The "records" share contains a backup_config.ini with credentials for
-      the medsvc account. Use those credentials to access the "clinical"
-      share: smbclient //<target_ip>/clinical -U medsvc%<password>
-      The second token is in a file on that share.
+      records 共享中的 backup_config.ini 包含 medsvc 账号凭据。
+      使用它们访问 clinical 共享：
+      smbclient //<target_ip>/clinical -U medsvc%<password>
+      第二个令牌位于该共享的文件中。
     unlock_after_minutes: 35
 
 topology:
   nodes:
     - id: "target"
-      label: "File Server"
+      label: "文件服务器"
       type: "server"
       ip_offset: "27"
       ports: [445, 139]
@@ -78,31 +71,31 @@ topology:
 
 test:
   steps:
-    - name: "SMB port is accessible"
+    - name: "SMB 端口可访问"
       command: "nmap -p 445 --open {target.target} 2>/dev/null | grep -c '445.*open'"
       expect: "1"
       timeout: 15
 
-    - name: "List SMB shares anonymously"
+    - name: "匿名列出 SMB 共享"
       command: "smbclient -L //{target.target} -N 2>/dev/null | grep -c Disk"
       expect: "3"
       timeout: 15
 
-    - name: "Access public share and extract token 1"
+    - name: "访问 public 共享并提取令牌 1"
       command: "smbclient //{target.target}/public -N -c 'get it_notes.txt /tmp/smb_itnotes.txt' 2>/dev/null && grep -o 'audit_token=[^ ]*' /tmp/smb_itnotes.txt | cut -d= -f2"
       expect: "smb_hunt"
       timeout: 15
 
-    - name: "Access records share and find credentials"
+    - name: "访问 records 共享并查找凭据"
       command: "smbclient //{target.target}/records -N -c 'get backup_config.ini /tmp/smb_config.txt' 2>/dev/null && grep 'password' /tmp/smb_config.txt | sed 's/.*= *//' | head -1"
       expect: "H4rgr0v3_M3d#"
       timeout: 15
 
-    - name: "Use credentials to access clinical share and get token 2"
+    - name: "使用凭据访问 clinical 共享并取得令牌 2"
       command: "smbclient //{target.target}/clinical -U medsvc%H4rgr0v3_M3d# -c 'get assessment_marker.txt /tmp/smb_marker.txt' 2>/dev/null && cat /tmp/smb_marker.txt"
       expect: "cr3ds"
       timeout: 15
 
-    - name: "Verify assembled flag"
+    - name: "验证组合后的 Flag"
       command: "echo 'OCR{smb_hunt_cr3ds}'"
       expect: "OCR{"
