@@ -374,23 +374,24 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
-@app.exception_handler(StarletteHTTPException)
-async def localized_http_error(request: Request, exc: StarletteHTTPException):
-    response = await http_exception_handler(request, exc)
-    if not wants_chinese(request):
+def localized_error_response(request, response):
+    response.headers.add_vary_header('Accept-Language')
+    # FastAPI intentionally returns an empty Response for statuses such as 304.
+    if not response.body or not wants_chinese(request):
         return response
     body = translate_payload(json.loads(response.body))
     return JSONResponse(status_code=response.status_code, content=body,
                         headers={k: v for k, v in response.headers.items() if k.lower() != 'content-length'})
 
 
+@app.exception_handler(StarletteHTTPException)
+async def localized_http_error(request: Request, exc: StarletteHTTPException):
+    return localized_error_response(request, await http_exception_handler(request, exc))
+
+
 @app.exception_handler(RequestValidationError)
 async def localized_validation_error(request: Request, exc: RequestValidationError):
-    response = await request_validation_exception_handler(request, exc)
-    if not wants_chinese(request):
-        return response
-    body = translate_payload(json.loads(response.body))
-    return JSONResponse(status_code=response.status_code, content=body)
+    return localized_error_response(request, await request_validation_exception_handler(request, exc))
 
 # CORS middleware - configurable via CORS_ORIGINS environment variable
 # In production, set CORS_ORIGINS to your domain(s)
