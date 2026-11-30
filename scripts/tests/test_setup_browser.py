@@ -18,6 +18,41 @@ def serve_frontend(req, url):
 
 
 class SetupBrowser(unittest.TestCase):
+    def test_profile_retry_and_unconfirmed_vpn(self):
+        from urllib.parse import urlsplit
+        with sync_playwright() as runner:
+            browser = runner.chromium.launch(executable_path=os.environ.get('OCR_BROWSER_PATH') or None)
+            page = browser.new_page()
+            me_calls = []
+            page.add_init_script("localStorage.setItem('token','fixture-only'); localStorage.setItem('user',JSON.stringify({username:'probe',role:'student'}))")
+            def route(req):
+                url = urlsplit(req.request.url)
+                if url.hostname != 'ocr.invalid':
+                    return req.abort()
+                if url.path == '/api/setup/status':
+                    return req.fulfill(json={'setup_complete': True})
+                if url.path == '/api/auth/me':
+                    me_calls.append(1)
+                    if len(me_calls) == 1:
+                        return req.fulfill(status=503, json={})
+                    return req.fulfill(json={'username':'profile-probe','email':'profile@example.org','role':'student','is_approved':True})
+                if url.path == '/api/courses/':
+                    return req.fulfill(json={'courses':[]})
+                if url.path == '/api/labs/vpn-status':
+                    return req.fulfill(status=503, json={})
+                return serve_frontend(req, url)
+            page.route('**/*', route)
+            page.goto('http://ocr.invalid/profile')
+            panel = page.locator('.profile-container')
+            expect(panel.get_by_role('alert')).to_be_visible()
+            panel.get_by_role('button', name='重试', exact=True).click()
+            expect(panel.get_by_text('profile-probe', exact=True)).to_be_visible()
+            expect(panel.get_by_text('尚未确认', exact=True)).to_be_visible()
+            page.locator('.language-select').select_option('en-US')
+            expect(panel.get_by_text('Not yet confirmed', exact=True)).to_be_visible()
+            self.assertEqual(len(me_calls), 2)
+            browser.close()
+
     def test_course_catalog_retry_distinguishes_empty_enrollment(self):
         from urllib.parse import urlsplit
         with sync_playwright() as runner:
