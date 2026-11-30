@@ -127,6 +127,7 @@ fi
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$REPO_DIR/scripts/mirror-config.sh"
+source "$REPO_DIR/scripts/compose-package.sh"
 source "$REPO_DIR/scripts/network-address.sh"
 source "$REPO_DIR/scripts/host-capacity.sh"
 # Headless-friendly runtime dir (NOT ~/Desktop, absent on servers/cloud VMs).
@@ -214,18 +215,7 @@ phase_1_packages() {
         log "Docker Compose 可用"
     else
         warn "未找到 Docker Compose v2，正在安装插件"
-        local compose_pkg
-        for compose_pkg in docker-compose-v2 docker-compose-plugin docker-compose; do
-            # Debian may package v2 as docker-compose; do not install legacy v1.
-            if [[ $compose_pkg == docker-compose ]]; then
-                local candidate
-                candidate=$(LC_ALL=C apt-cache policy "$compose_pkg" | awk '/Candidate:/ {print $2}')
-                candidate=${candidate#*:}
-                [[ $candidate =~ ^([2-9]|[1-9][0-9]+)\. ]] || continue
-            fi
-            if apt-get install -y "$compose_pkg" && docker compose version &>/dev/null; then break; fi
-        done
-        docker compose version &>/dev/null || die '无法安装可用的 Docker Compose 插件，请检查当前发行版的软件源。'
+        ocr_install_compose_plugin apt-get || die '无法安装可用的 Docker Compose 插件，请检查当前发行版的软件源。'
     fi
 
     # Python3 (needed for Docker build and scripts)

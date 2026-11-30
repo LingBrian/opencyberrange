@@ -56,6 +56,7 @@ fi
 PLATFORM_DIR="${OCR_PLATFORM_DIR:-$ACTUAL_HOME/opencyberrange}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$REPO_DIR/scripts/mirror-config.sh"
+source "$REPO_DIR/scripts/compose-package.sh"
 source "$REPO_DIR/scripts/network-address.sh"
 source "$REPO_DIR/scripts/platform-readiness.sh"
 source "$REPO_DIR/scripts/platform-seed.sh"
@@ -211,9 +212,7 @@ preflight_checks() {
     if ! docker compose version &> /dev/null; then
         log "${YELLOW}未找到 Docker Compose，正在安装…${NC}"
         sudo apt-get update -qq
-        sudo apt-get install -y docker-compose-plugin 2>/dev/null || \
-            sudo apt-get install -y docker-compose-v2 2>/dev/null || \
-            error_exit "无法安装 Docker Compose v2，请手动安装。"
+        ocr_install_compose_plugin sudo apt-get || error_exit '无法安装可用的 Docker Compose 插件，请检查当前发行版的软件源。'
         log "${GREEN}✓ Docker Compose 已安装${NC}"
     else
         log "${GREEN}✓ Docker Compose 可用${NC}"
