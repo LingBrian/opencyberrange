@@ -127,53 +127,27 @@ show_menu() {
     log "  平台目录：$PLATFORM_DIR"
     log ""
 
-    if [ "$has_existing" = true ]; then
+    local choice
+    if [[ $has_existing == true ]]; then
         log "${GREEN}  检测到已有安装。${NC}"
-        log ""
         log "    ${CYAN}1)${NC} 更新平台"
         log "    ${CYAN}2)${NC} 退出（保留当前安装）"
-        log ""
-        read -rp "  请选择 [1-2]：" choice || choice="2"
-
-        case $choice in
-            1)
-                UPDATE_PLATFORM=true
-                UPDATE_ALL=true
-                ;;
-            2)
-                log "${BLUE}正在退出。${NC}"
-                exit 0
-                ;;
-            *)
-                log "${YELLOW}无效选项，请输入 1 或 2。${NC}"
-                log ""
-                show_menu
-                ;;
-        esac
     else
         log "${BLUE}  未检测到现有安装。${NC}"
-        log ""
         log "    ${CYAN}1)${NC} 全新安装"
         log "    ${CYAN}2)${NC} 退出"
-        log ""
-        read -rp "  请选择 [1-2]：" choice || choice="2"
-
+    fi
+    while true; do
+        read -rp "  请选择 [1-2]：" choice || choice=2
         case $choice in
             1)
-                FRESH_INSTALL=true
+                if [[ $has_existing == true ]]; then UPDATE_PLATFORM=true; else FRESH_INSTALL=true; fi
                 UPDATE_ALL=true
-                ;;
-            2)
-                log "${BLUE}正在退出。${NC}"
-                exit 0
-                ;;
-            *)
-                log "${YELLOW}无效选项，请输入 1 或 2。${NC}"
-                log ""
-                show_menu
-                ;;
+                return 0 ;;
+            2) log "${BLUE}正在退出。${NC}"; exit 0 ;;
+            *) log "${YELLOW}无效选项，请输入 1 或 2。${NC}" ;;
         esac
-    fi
+    done
 }
 
 # A host-side probe is advisory: the daemon may use its own proxy or mirror.
