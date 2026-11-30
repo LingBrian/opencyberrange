@@ -65,7 +65,9 @@ class MirrorCandidates(unittest.TestCase):
                 src, dest = [Path(tmp) / name for name in ('original', 'candidate')]
                 src.write_text(source)
                 result = subprocess.run([sys.executable, str(SCRIPTS/'prepare-ubuntu-sources.py'), str(src), str(dest), '--format', fmt], capture_output=True)
-                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.returncode, 2)
+                self.assertNotIn(b'archive.ubuntu.com', result.stderr)
+                self.assertNotIn(b'ValueError', result.stderr)
                 self.assertFalse(dest.exists())
                 self.assertEqual(src.read_text(), source)
 

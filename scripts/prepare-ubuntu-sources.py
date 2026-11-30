@@ -8,6 +8,10 @@ from urllib.parse import urlsplit
 HOSTS = {'tuna': 'mirrors.tuna.tsinghua.edu.cn', 'ustc': 'mirrors.ustc.edu.cn'}
 
 
+class SourcePolicyError(ValueError):
+    """Fixed diagnostic safe to display without echoing source lines or credentials."""
+
+
 SUITES = {'noble', 'noble-updates', 'noble-backports', 'noble-security'}
 
 
@@ -31,11 +35,11 @@ def transform_list(text, provider):
             return m.group()
         updated = mirror_url(m['url'], provider)
         if updated != m['url'] and re.search(r'(?:\[|\s)(?:trusted|allow-insecure|allow-weak|allow-downgrade-to-insecure)=(?:yes|true|1)(?=[\s\]])', m['prefix'], re.I):
-            raise ValueError('原有软件源包含不安全的验证选项，拒绝生成候选。')
+            raise SourcePolicyError('原有软件源包含不安全的验证选项，拒绝生成候选。')
         return m['prefix'] + updated + m['gap'] + m['suite']
     result = re.sub(pattern, replace, text, flags=re.M)
     if result == text:
-        raise ValueError('没有可安全替换的传统 Ubuntu Noble 软件源条目')
+        raise SourcePolicyError('没有可安全替换的传统 Ubuntu Noble 软件源条目')
     return result
 
 
@@ -61,11 +65,11 @@ def transform(text, provider):
         updated = re.sub(r'^(URIs:)([^\n]*(?:\n[ \t][^\n]*)*)',
                       lambda m: m[1] + re.sub(r'\S+', token, m[2]), block, flags=re.M | re.I)
         if updated != block and re.search(r'^(?:Trusted|Allow-Insecure|Allow-Weak|Allow-Downgrade-To-Insecure):\s*(?:yes|true|1)[ \t]*$', block, re.M | re.I):
-            raise ValueError('原有软件源包含不安全的验证选项，拒绝生成候选。')
+            raise SourcePolicyError('原有软件源包含不安全的验证选项，拒绝生成候选。')
         return updated
     result = re.sub(r'(?:[^\n]+\n?)+', stanza, text)
     if not changed:
-        raise ValueError('没有可安全替换的 Ubuntu Noble 官方 URI；请人工审核。')
+        raise SourcePolicyError('没有可安全替换的 Ubuntu Noble 官方 URI；请人工审核。')
     return result
 
 
@@ -80,6 +84,16 @@ if __name__ == '__main__':
         convert = transform_list if args.format == 'list' else transform
         result = convert(args.source.read_text(encoding='utf-8'), args.provider)
         write_candidate(args.target, result)
-    except (ValueError, OSError) as exc:
-        parser.exit(2, f'未能生成候选配置（{type(exc).__name__}），不会覆盖原文件。\n')
+    except SourcePolicyError as exc:
+        parser.exit(2, f'{exc}\n')
+    except FileExistsError:
+        parser.exit(2, '目标文件已存在。请选择新的候选文件路径，不会覆盖原文件。\n')
+    except FileNotFoundError:
+        parser.exit(2, '未找到源文件或目标目录。请检查输入备份和候选文件路径。\n')
+    except PermissionError:
+        parser.exit(2, '权限不足。请在有权读取备份和创建候选文件的目录中重试。\n')
+    except UnicodeError:
+        parser.exit(2, '输入文件不是有效的 UTF-8 文本，未生成候选配置。\n')
+    except (ValueError, OSError):
+        parser.exit(2, '未能生成候选配置，请检查 URI 格式及文件系统是否支持硬链接。\n')
     print('候选配置已生成，请审核 URI、Suites 和 Signed-By；尚未应用。')
