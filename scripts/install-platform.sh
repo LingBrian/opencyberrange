@@ -119,10 +119,9 @@ show_menu() {
         log "${GREEN}  检测到已有安装。${NC}"
         log ""
         log "    ${CYAN}1)${NC} 更新平台"
-        log "    ${CYAN}2)${NC} 全新安装 ${YELLOW}（覆盖现有安装）${NC}"
-        log "    ${CYAN}3)${NC} 退出"
+        log "    ${CYAN}2)${NC} 退出（保留当前安装）"
         log ""
-        read -rp "  请选择 [1-3]：" choice || choice="3"
+        read -rp "  请选择 [1-2]：" choice || choice="2"
 
         case $choice in
             1)
@@ -130,21 +129,11 @@ show_menu() {
                 UPDATE_ALL=true
                 ;;
             2)
-                log "${YELLOW}警告：此操作将覆盖现有安装！${NC}"
-                read -rp "  确认继续请输入 yes：" confirm
-                if [ "$confirm" = "yes" ]; then
-                    FRESH_INSTALL=true
-                else
-                    log "${BLUE}已取消，返回菜单。${NC}"
-                    show_menu
-                fi
-                ;;
-            3)
                 log "${BLUE}正在退出。${NC}"
                 exit 0
                 ;;
             *)
-                log "${YELLOW}无效选项，请输入 1、2 或 3。${NC}"
+                log "${YELLOW}无效选项，请输入 1 或 2。${NC}"
                 log ""
                 show_menu
                 ;;
@@ -441,6 +430,7 @@ create_env_file() {
     fi
     
     # Create .env file
+    install -m 600 /dev/null "$PLATFORM_DIR/.env"
     cat > "$PLATFORM_DIR/.env" << EOF
 # OpenCyberRange Platform Configuration
 # Generated on $(date)
@@ -833,31 +823,13 @@ SVCEOF
     log "${GREEN}✓ ocr-platform.service 已安装并启用，平台将在开机时自动启动${NC}"
 }
 
-# Remove existing installation (for fresh install)
-cleanup_old_installation() {
-    # Safety: never delete the repo directory we're running from
-    if [ "$PLATFORM_DIR" = "$REPO_DIR" ]; then
-        log "${YELLOW}平台目录与仓库目录相同，跳过清理${NC}"
-        # Still stop containers if running
-        if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-            cd "$PLATFORM_DIR"
-            docker compose down -v 2>/dev/null || true
-        fi
-        return
+# Refuse ambiguous state instead of resetting volumes, secrets or unrelated files.
+check_fresh_destination() {
+    if [[ -L "$PLATFORM_DIR" || ( -e "$PLATFORM_DIR" && ! -d "$PLATFORM_DIR" ) ]]; then
+        error_exit "安装目录不能是符号链接或普通文件：$PLATFORM_DIR"
     fi
-
-    if [ -d "$PLATFORM_DIR" ]; then
-        log "${YELLOW}正在移除 $PLATFORM_DIR 中的现有安装…${NC}"
-
-        # Stop and remove containers if running
-        if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-            cd "$PLATFORM_DIR"
-            docker compose down -v 2>/dev/null || true
-        fi
-
-        # Remove directory
-        rm -rf "$PLATFORM_DIR"
-        log "${GREEN}✓ Old installation removed${NC}"
+    if [[ -d "$PLATFORM_DIR" ]] && ! (shopt -s nullglob dotglob; entries=("$PLATFORM_DIR"/*); ((${#entries[@]} == 0))); then
+        error_exit "全新安装需要空目录。已保留 $PLATFORM_DIR 中的文件和数据卷；已有部署请备份后使用 --update，新部署请用 OCR_PLATFORM_DIR 指定独立空目录。"
     fi
 }
 
@@ -916,10 +888,6 @@ fresh_install() {
     log "${CYAN}========================================${NC}"
     log ""
     
-    # Remove existing installation if present
-    cleanup_old_installation
-    log ""
-    
     create_directory_structure
     log ""
     
@@ -967,7 +935,7 @@ fresh_install() {
     log ""
     log "   向导会要求输入以下初始化令牌："
     log ""
-    log "       ${BOLD}${SETUP_TOKEN}${NC}"
+    printf '       %s\n' "$SETUP_TOKEN" >/dev/tty 2>/dev/null || log "非交互终端：请在受保护的 .env 中查看 SETUP_TOKEN。"
     log ""
     log "   该令牌也保存在 $PLATFORM_DIR/.env 中。没有令牌就无法抢先创建"
     log "   管理员账号。管理员创建完成后，可删除 .env 中的令牌行。"
@@ -978,8 +946,10 @@ fresh_install() {
 
 # Create comprehensive backup before upgrade
 create_upgrade_backup() {
-    local timestamp=$(date +%Y%m%d_%H%M%S)
-    local backup_path="$PLATFORM_DIR/.backups/pre-upgrade-$timestamp"
+    local backup_path
+    mkdir -p "$PLATFORM_DIR/.backups"
+    backup_path=$(mktemp -d "$PLATFORM_DIR/.backups/pre-upgrade-$(date +%Y%m%d_%H%M%S)-XXXXXX")
+    LAST_UPGRADE_BACKUP="$backup_path"
     
     log "${BLUE}正在升级前创建完整备份…${NC}"
     log "${YELLOW}备份位置：$backup_path${NC}"
@@ -1015,22 +985,16 @@ create_upgrade_backup() {
     # Backup any custom scripts or configs
     if [ -d "$PLATFORM_DIR/scripts" ]; then
         log "正在备份自定义脚本…"
-        cp -r "$PLATFORM_DIR/scripts" "$backup_path/scripts" 2>/dev/null || true
+        cp -r "$PLATFORM_DIR/scripts" "$backup_path/scripts"
         log "  ✓ scripts/ (if exists)"
     fi
     
-    # Backup database dump (if containers are running)
-    if docker compose -f "$PLATFORM_DIR/docker-compose.yml" ps db 2>/dev/null | grep -q "Up"; then
-        log "正在备份数据库…"
-        mkdir -p "$backup_path/database"
-        if docker compose -f "$PLATFORM_DIR/docker-compose.yml" exec -T db pg_dump -U labuser labdb > "$backup_path/database/labdb.sql" 2>/dev/null; then
-            log "  ✓ database/labdb.sql"
-        else
-            log "  ${YELLOW}⚠ 数据库备份失败，数据库可能不可访问${NC}"
-        fi
-    else
-        log "  ${YELLOW}⚠ 数据库容器未运行，跳过数据库备份${NC}"
+    log "正在备份数据库…"
+    mkdir -p "$backup_path/database"
+    if ! docker compose -f "$PLATFORM_DIR/docker-compose.yml" exec -T db sh -ec 'exec pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$backup_path/database/labdb.sql.partial" || [ ! -s "$backup_path/database/labdb.sql.partial" ]; then
+        error_exit "数据库备份未完成，已停止升级。请确认原数据库可用后重试；不要使用 partial 文件恢复。"
     fi
+    mv -- "$backup_path/database/labdb.sql.partial" "$backup_path/database/labdb.sql"
     
     # Create backup manifest
     cat > "$backup_path/BACKUP_MANIFEST.txt" << EOF
@@ -1071,7 +1035,7 @@ update_mode() {
     log ""
     
     # Create comprehensive backup before upgrade
-    local backup_path=$(create_upgrade_backup)
+    create_upgrade_backup
     log ""
     
     # Use existing deploy script with appropriate flags
@@ -1083,7 +1047,7 @@ update_mode() {
     fi
     
     log ""
-    log "${GREEN}备份已保存到：$backup_path${NC}"
+    log "${GREEN}备份已保存到：$LAST_UPGRADE_BACKUP${NC}"
     log "${YELLOW}如果更新出现问题，请从备份恢复${NC}"
 }
 
@@ -1109,6 +1073,9 @@ show_banner() {
 
 # Main execution
 run_once() {
+    if [ "$FRESH_INSTALL" = true ]; then
+        check_fresh_destination
+    fi
     # Pre-flight checks
     preflight_checks
     log ""
@@ -1158,6 +1125,8 @@ main() {
     done
 }
 
-# Run main function
-main
+# Allow focused installer tests without invoking host setup.
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+    main
+fi
 

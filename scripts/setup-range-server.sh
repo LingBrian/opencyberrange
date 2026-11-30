@@ -1002,7 +1002,13 @@ phase_7_platform() {
         warn "在 $PLATFORM_DIR 找到运行正常的平台，跳过安装。如需升级，请选择“更新”。"
     else
         if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-            warn "发现已有安装，但平台未运行，正在修复。"
+            warn "已有部署未就绪，保留密钥和数据库卷，尝试按原配置启动。"
+            if ! (cd "$PLATFORM_DIR" && docker compose config --quiet && docker compose up -d --wait); then
+                PLATFORM_INSTALL_FAILED=1
+                err "启动失败。请在平台目录查看 docker compose ps 和 docker compose logs；不要删除数据卷或重新初始化密钥。"
+                return 1
+            fi
+            return 0
         fi
         if [ -f "$REPO_DIR/scripts/install-platform.sh" ]; then
             info "正在运行平台安装器…"
@@ -1504,13 +1510,9 @@ run_update() {
         return
     fi
 
-    if [ -f "$REPO_DIR/scripts/deploy-updates.sh" ]; then
-        info "正在更新平台…"
-        bash "$REPO_DIR/scripts/deploy-updates.sh" --all
-        log "平台更新已完成"
-    else
-        die "deploy-updates.sh not found at $REPO_DIR/scripts/"
-    fi
+    info "正在备份并更新平台…"
+    OCR_PLATFORM_DIR="$PLATFORM_DIR" bash "$REPO_DIR/scripts/install-platform.sh" --update || die "更新未完成，请检查备份与安装日志。"
+    log "平台更新已完成"
 }
 
 run_action() {
