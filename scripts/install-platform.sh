@@ -439,9 +439,13 @@ create_env_file() {
         LABS_PATH="$PLATFORM_DIR/labs"
     fi
     
-    # Create .env file
-    install -m 600 /dev/null "$PLATFORM_DIR/.env"
-    cat > "$PLATFORM_DIR/.env" << EOF
+    # A second fresh installer must never truncate credentials already published.
+    (
+    umask 077
+    local draft_env
+    draft_env=$(mktemp "$PLATFORM_DIR/.ocr-env-XXXXXX") || exit 1
+    trap 'rm -f -- "$draft_env"' EXIT
+    cat > "$draft_env" << EOF || exit 1
 # OpenCyberRange 平台运行配置（含密钥，请限制读取）
 # 生成时间：$(date)
 
@@ -497,6 +501,8 @@ APT_KALI_MIRROR_URL=$APT_KALI_MIRROR_URL
 PIP_INDEX_URL=$PIP_INDEX_URL
 NPM_CONFIG_REGISTRY=$NPM_CONFIG_REGISTRY
 EOF
+    ln -T -- "$draft_env" "$PLATFORM_DIR/.env"
+    ) || error_exit '无法发布完整运行配置（可能已有 .env）。原有文件未覆盖，请核对安装目录。'
     
     log "${GREEN}✓ .env 文件已创建（密钥均已自动生成）${NC}"
 }
