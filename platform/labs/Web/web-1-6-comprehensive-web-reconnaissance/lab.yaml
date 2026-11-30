@@ -1,34 +1,30 @@
-name: Comprehensive Web Reconnaissance
-description: Finalize your TechStart assessment by combining all reconnaissance techniques into a comprehensive security evaluation.
+name: 综合 Web 信息收集
+description: 综合使用所学的信息收集技术，完成对 TechStart 的全面安全评估。
 difficulty: beginner
 category: web
 duration_minutes: 120
 objectives:
-  - Perform complete web reconnaissance workflow
-  - Combine multiple enumeration techniques
-  - Document findings systematically
-  - Identify all attack surfaces
-  - Capture the flag
+  - 完成完整的 Web 信息收集流程
+  - 结合多种枚举技术
+  - 系统记录发现
+  - 识别所有攻击面
+  - 取得 Flag
 
 scenario: |
-  You're completing the reconnaissance phase of your penetration test for TechStart Inc. 
-  Sarah Chen has requested a comprehensive security assessment report that combines 
-  all the techniques you've been using: directory enumeration, technology identification, 
-  HTTP method testing, header analysis, and subdomain discovery.
+  你正在完成对 TechStart Inc. 的渗透测试的信息收集阶段。
+  Sarah Chen 要求提交全面的安全评估报告，综合运用目录枚举、技术识别、
+  HTTP 方法测试、响应头分析和子域名发现等技术。
   
-  This final reconnaissance exercise will demonstrate your ability to systematically 
-  assess a web application's attack surface. TechStart needs this information to 
-  prioritize their security improvements before launch.
+  这项最终练习将检验你系统评估 Web 应用攻击面的能力。
+  TechStart 需要这些信息，以便在正式上线前确定安全改进的优先顺序。
   
-  Your objective: Perform a complete reconnaissance assessment of target.lab, 
-  combining all techniques you've learned. Document your findings systematically and 
-  identify all potential attack vectors. This comprehensive report will form the 
-  foundation for the next phase of your engagement.
+  你的目标是综合所学技术，对 target.lab 进行完整的信息收集评估。
+  系统记录发现并识别潜在攻击路径。这份报告将成为下一阶段评估的基础。
 
 hostnames:
   - ip_offset: "149"
     hostname: "target.lab"
-    description: "Target web application for comprehensive reconnaissance"
+    description: "用于综合信息收集的目标 Web 应用"
 
 
 
@@ -36,118 +32,120 @@ flag: "OCR{c0mpr3h3ns1v3_r3c0n_b4s1c}"
 
 hints:
   - text: |
-      **Comprehensive web reconnaissance** combines multiple enumeration techniques into a systematic security assessment. This lab tests your ability to apply all the reconnaissance skills you've learned.
+      **综合 Web 信息收集**将多种枚举技术组合成系统的安全评估。
+      本靶场检验你运用已学信息收集技能的能力。
 
-      **Reconnaissance workflow:**
-      1. **Directory enumeration**: Discover hidden paths and files
-      2. **Technology identification**: Fingerprint the tech stack
-      3. **HTTP method testing**: Identify allowed methods
-      4. **Header analysis**: Check security headers and information disclosure
-      5. **Subdomain discovery**: Map the complete attack surface
+      **信息收集流程：**
+      1. **目录枚举**：发现隐藏路径和文件
+      2. **技术识别**：识别技术栈
+      3. **HTTP 方法测试**：识别允许的方法
+      4. **响应头分析**：检查安全响应头和信息泄露
+      5. **子域名发现**：梳理完整攻击面
 
-      Your goal is to systematically assess the target using all available techniques to build a complete picture of the attack surface.
+      使用所有可用技术系统评估目标，形成完整的攻击面视图。
     unlock_after_minutes: 0
 
   - text: |
-      Start with **directory enumeration** to discover all accessible paths:
+      先进行**目录枚举**，发现所有可访问的路径：
 
       ```bash
       gobuster dir -u http://target.lab -w /usr/share/wordlists/dirb/common.txt
       ```
 
-      This reveals:
-      - Hidden administrative panels
-      - Backup files and directories
-      - Development/test resources
-      - Configuration files
-      - API endpoints
+      可能发现：
+      - 隐藏的管理面板
+      - 备份文件和目录
+      - 开发或测试资源
+      - 配置文件
+      - API 接口
 
-      Document all discovered directories for further investigation.
+      记录发现的所有目录，以便继续调查。
     unlock_after_minutes: 5
 
   - text: |
-      Next, perform **technology identification** to understand the software stack:
+      接着进行**技术识别**，了解软件栈：
 
       ```bash
-      # Check HTTP headers
+      # 检查 HTTP 响应头
       curl -I http://target.lab
 
-      # Comprehensive fingerprinting
+      # 综合指纹识别
       whatweb http://target.lab
       ```
 
-      Identify:
-      - Web server type and version
-      - Programming language/framework
-      - CMS platform if present
-      - JavaScript libraries
-      - Version numbers (for vulnerability research)
+      识别：
+      - Web 服务器类型和版本
+      - 编程语言及框架
+      - 如有 CMS，识别其类型
+      - JavaScript 库
+      - 可供漏洞研究的版本号
     unlock_after_minutes: 10
 
   - text: |
-      Test **HTTP methods** on discovered endpoints:
+      测试已发现接口支持的 **HTTP 方法**：
 
       ```bash
-      # Check allowed methods
+      # 检查允许的方法
       curl -X OPTIONS http://target.lab -v
 
-      # Test for dangerous methods
+      # 测试危险方法
       curl -X PUT http://target.lab -v
       curl -X DELETE http://target.lab -v
       curl -X TRACE http://target.lab -v
       ```
 
-      Look for:
-      - PUT/DELETE access without authentication
-      - TRACE method enabled (XSS risk)
-      - Inconsistent method handling
+      留意：
+      - 未经认证即可使用 PUT/DELETE
+      - 已启用 TRACE 方法（XSS 风险）
+      - 不同接口对方法的处理不一致
     unlock_after_minutes: 15
 
   - text: |
-      Analyze **security headers** for misconfigurations:
+      分析**安全响应头**是否存在配置错误：
 
       ```bash
       curl -v http://target.lab
       ```
 
-      Check for:
-      - **Missing security headers**: CSP, HSTS, X-Frame-Options
-      - **Information disclosure**: Detailed Server, X-Powered-By headers
-      - **Custom headers**: Application-specific headers
-      - **Version information**: Any headers revealing software versions
+      检查：
+      - **缺失的安全响应头**：CSP、HSTS、X-Frame-Options
+      - **信息泄露**：详细的 Server、X-Powered-By 响应头
+      - **自定义响应头**：应用专用的响应头
+      - **版本信息**：泄露软件版本的响应头
 
-      Missing security headers indicate vulnerabilities to XSS, clickjacking, and other attacks.
+      缺少安全响应头可能增加 XSS、点击劫持等攻击的风险。
     unlock_after_minutes: 20
 
   - text: |
-      Perform **subdomain discovery** if the domain supports subdomains:
+      如果域名支持子域名，请进行**子域名发现**：
 
       ```bash
       gobuster dns -d lab -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt
       ```
 
-      Then investigate each discovered subdomain using the same techniques.
+      然后用相同技术调查发现的每个子域名。
 
-      **Create a comprehensive report** documenting:
-      1. All discovered directories and files
-      2. Technology stack identification
-      3. HTTP method vulnerabilities
-      4. Security header analysis
-      5. Subdomain enumeration results
+      **编写综合报告**，记录：
+      1. 发现的所有目录和文件
+      2. 技术栈识别结果
+      3. HTTP 方法相关漏洞
+      4. 安全响应头分析
+      5. 子域名枚举结果
 
-      The flag can be found by thoroughly applying all reconnaissance techniques to the target. It may be in a hidden directory, revealed through a specific HTTP method, or disclosed in headers.
+      综合运用信息收集技术即可找到 Flag。它可能位于隐藏目录中，
+      通过特定 HTTP 方法暴露，或泄露在响应头中。
     unlock_after_minutes: 25
 
 workbook: "wiki/range/webpt/CH_WEB01_Web_Reconnaissance/06_Comprehensive_Web_Reconnaissance/"
 
 test:
   steps:
-    - name: "Web server responds on port 80"
+    - name: "Web 服务器在 80 端口响应"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.webserver}/"
       expect: "200"
-    - name: "Headers endpoint reveals internal path hint"
+    - name: "响应头接口暴露内部路径提示"
       command: "curl -sI http://{target.webserver}/headers.php | grep -i 'X-Internal-Path'"
       expect: "/var/www/html/private/flag.txt"
-    - name: "Flag file in private directory"
+    - name: "私有目录中的 Flag 文件"
       command: "curl -s http://{target.webserver}/private/flag.txt"
       expect: "OCR{c0mpr3h3ns1v3_r3c0n_b4s1c}"

