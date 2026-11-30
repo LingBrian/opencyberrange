@@ -104,6 +104,13 @@ def validate_settings():
             "Generate with: python3 -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\""
         )
     
+    else:
+        from cryptography.fernet import Fernet
+        try:
+            Fernet(settings.WG_ENCRYPTION_KEY.encode('ascii'))
+        except (ValueError, TypeError):
+            errors.append('WG_ENCRYPTION_KEY 格式无效：请使用原部署的有效 Fernet 密钥。不要为恢复旧数据库而生成新密钥。')
+
     # Log warnings
     for warning in warnings:
         logging.warning(f"Security config: {warning}")
