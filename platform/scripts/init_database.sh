@@ -33,9 +33,10 @@ echo ""
 # Wait for database to be ready
 echo "正在等待数据库就绪…"
 for i in {1..30}; do
-    if docker compose exec -T db pg_isready -U labuser > /dev/null 2>&1; then
+    if docker compose exec -T db sh -ec 'exec pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > /dev/null 2>&1; then
         break
     fi
+    if ((i == 30)); then echo '数据库未就绪，尚未执行结构迁移。' >&2; exit 1; fi
     sleep 1
 done
 
@@ -43,7 +44,11 @@ done
 echo "正在初始化数据库结构…"
 echo ""
 
-docker compose exec -T db psql -U labuser -d labdb << 'EOSQL'
+db_psql() {
+    docker compose exec -T db sh -ec 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" "$@"' sh "$@"
+}
+
+db_psql --single-transaction -f - << 'EOSQL'
 
 -- Create tracks table
 CREATE TABLE IF NOT EXISTS tracks (
@@ -250,16 +255,11 @@ ALTER TABLE lab_sessions ADD COLUMN IF NOT EXISTS kali_activity_heartbeat TIMEST
 
 EOSQL
 
-if [ $? -eq 0 ]; then
-    echo "✓ 数据库结构初始化成功"
-else
-    echo "✗ 数据库结构初始化失败"
-    exit 1
-fi
+echo "✓ 数据库结构事务已提交"
 
 echo ""
 echo "正在验证数据库结构…"
-docker compose exec -T db psql -U labuser -d labdb -c "\dt" > /dev/null
+db_psql -c "\dt" > /dev/null
 
 echo ""
 echo "=========================================="

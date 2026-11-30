@@ -715,8 +715,9 @@ run_migrations() {
     # Initialize database schema (idempotent - safe to run multiple times)
     if [ -f "$REPO_DIR/platform/scripts/init_database.sh" ]; then
         log "正在初始化数据库结构…"
-        chmod +x "$REPO_DIR/platform/scripts/init_database.sh"
-        bash "$REPO_DIR/platform/scripts/init_database.sh" || log "${YELLOW}警告：数据库初始化脚本未成功退出，请检查上方输出${NC}"
+        PLATFORM_DIR="$PLATFORM_DIR" bash "$REPO_DIR/platform/scripts/init_database.sh" || error_exit "数据库结构初始化失败。请检查数据库和后端日志；不会继续导入数据。"
+    else
+        error_exit "未找到数据库初始化脚本，无法验证结构迁移。"
     fi
     
     # VPN schema is now included in the main database initialization
