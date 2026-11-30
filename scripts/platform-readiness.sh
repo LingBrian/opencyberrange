@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 # Shared by installers providing log(), error_exit() and PLATFORM_DIR.
+ocr_backend_healthy() {
+    local body
+    body=$(curl -q --noproxy '*' -fsS --max-time 2 --max-filesize 4096 http://127.0.0.1:8000/health 2>/dev/null) || return 1
+    python3 -c 'import sys,json; d=json.load(sys.stdin); sys.exit(not (isinstance(d,dict) and d.get("status")=="healthy" and d.get("database")=="up"))' <<< "$body" 2>/dev/null || return 1
+}
+
 # Check every expected service rather than matching the human-readable ps table.
 platform_ready() {
     local services name
@@ -7,9 +13,7 @@ platform_ready() {
     for name in db backend frontend; do
         grep -Fxq "$name" <<< "$services" || return 1
     done
-    local body
-    body=$(curl -q --noproxy '*' -fsS --max-time 2 --max-filesize 4096 http://127.0.0.1:8000/health 2>/dev/null) || return 1
-    python3 -c 'import sys,json; d=json.load(sys.stdin); sys.exit(not (isinstance(d,dict) and d.get("status")=="healthy" and d.get("database")=="up"))' <<< "$body" 2>/dev/null || return 1
+    ocr_backend_healthy || return 1
     curl -q --noproxy '*' -fsS --max-time 2 http://127.0.0.1/ >/dev/null 2>&1
 }
 

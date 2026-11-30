@@ -1335,7 +1335,7 @@ phase_8_verification() {
         check "数据库容器正在运行" running_service db
         check "PostgreSQL 时区为 UTC" db_utc
         check "后端时区配置有效" docker compose -f "$PLATFORM_DIR/docker-compose.yml" exec -T backend python3 -c 'import os, zoneinfo; zoneinfo.ZoneInfo(os.environ.get("TZ", "UTC"))'
-        check "后端 API 健康检查正常" curl -q --noproxy '*' --max-time 5 -fsS http://127.0.0.1:8000/health
+        check "后端健康端点确认数据库可用" ocr_backend_healthy
         if ! docker image inspect opencyberrange/rangebox:lite >/dev/null 2>&1; then info '未发现可选 RangeBox 镜像（不影响核心平台）。'; fi
     else
         check "平台部署配置存在：$PLATFORM_DIR/docker-compose.yml" false
