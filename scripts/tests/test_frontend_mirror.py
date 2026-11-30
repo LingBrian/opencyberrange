@@ -58,7 +58,10 @@ class FrontendMirrorTest(unittest.TestCase):
 
         # Extract the install step(s) so the test exercises the Dockerfile itself.
         steps = (FRONTEND / 'Dockerfile').read_text().split('COPY package*.json ./', 1)[1].split('COPY . .', 1)[0]
-        command = '\n'.join(line[4:] for line in steps.replace('\\\n', '').splitlines() if line.startswith('RUN '))
+        # BuildKit consumes the mount option before invoking the shell. The
+        # host-side test uses a fresh NPM_CONFIG_CACHE instead (below).
+        commands = [line[4:] for line in steps.replace('\\\n', '').splitlines() if line.startswith('RUN ')]
+        command = '\n'.join(cmd.split(None, 1)[1] if cmd.startswith('--mount=') else cmd for cmd in commands)
         with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(('127.0.0.1', 0), Registry) as server:
             root = Path(tmp)
             (root / 'package.json').write_text(json.dumps(packages['']))

@@ -9,7 +9,9 @@ COPY package*.json ./
 # npm redirects registry.npmjs.org lock entries to NPM_CONFIG_REGISTRY, but
 # treats other absolute URLs as fixed. Normalize the legacy mirror prefix in
 # the build copy only; versions and integrity hashes stay pinned.
-RUN sed -i 's|"resolved": "https://mirrors\.huaweicloud\.com/repository/npm/|"resolved": "https://registry.npmjs.org/|g' package-lock.json && \
+ARG TARGETARCH
+RUN --mount=type=cache,id=ocr-web-npm-${TARGETARCH},target=/root/.npm,sharing=locked \
+    sed -i 's|"resolved": "https://mirrors\.huaweicloud\.com/repository/npm/|"resolved": "https://registry.npmjs.org/|g' package-lock.json && \
     npm ci
 
 # Copy source files
