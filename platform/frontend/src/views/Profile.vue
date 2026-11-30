@@ -531,13 +531,17 @@ const fetchUserInfo = async () => {
     // A slow VPN probe must not prevent displaying the account details.
     void fetchVpnStatus()
     const userResponse = await axios.get('/auth/me', { timeout: 10000 })
+    if (typeof userResponse.data?.username !== 'string' || !userResponse.data.username.trim()) {
+      throw new Error('Invalid account response')
+    }
     user.value = userResponse.data
     if (['instructor', 'admin'].includes(user.value?.role)) {
       await fetchModules()
       loadStudioLlm()
     }
-  } catch (error) {
-    console.error('Failed to fetch user info:', error)
+  } catch {
+    // Never render a proxy fallback page as a user, or log request headers.
+    user.value = null
   } finally {
     loading.value = false
   }

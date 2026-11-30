@@ -35,6 +35,8 @@ class SetupBrowser(unittest.TestCase):
                     me_calls.append(1)
                     if len(me_calls) == 1:
                         return req.fulfill(status=503, json={})
+                    if len(me_calls) == 2:
+                        return req.fulfill(content_type='text/html', body='proxy fallback')
                     return req.fulfill(json={'username':'profile-probe','email':'profile@example.org','role':'student','is_approved':True})
                 if url.path == '/api/courses/':
                     return req.fulfill(json={'courses':[]})
@@ -45,12 +47,16 @@ class SetupBrowser(unittest.TestCase):
             page.goto('http://ocr.invalid/profile')
             panel = page.locator('.profile-container')
             expect(panel.get_by_role('alert')).to_be_visible()
+            with page.expect_response(lambda r: r.url.endswith('/api/auth/me') and r.status == 200):
+                panel.get_by_role('button', name='重试', exact=True).click()
+            expect(panel.get_by_role('alert')).to_be_visible()
+            expect(panel.locator('.profile-content')).to_have_count(0)
             panel.get_by_role('button', name='重试', exact=True).click()
             expect(panel.get_by_text('profile-probe', exact=True)).to_be_visible()
             expect(panel.get_by_text('尚未确认', exact=True)).to_be_visible()
             page.locator('.language-select').select_option('en-US')
             expect(panel.get_by_text('Not yet confirmed', exact=True)).to_be_visible()
-            self.assertEqual(len(me_calls), 2)
+            self.assertEqual(len(me_calls), 3)
             browser.close()
 
     def test_course_catalog_retry_distinguishes_empty_enrollment(self):
