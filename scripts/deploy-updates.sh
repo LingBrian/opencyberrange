@@ -35,6 +35,7 @@ else
 fi
 PLATFORM_DIR="${OCR_PLATFORM_DIR:-$ACTUAL_HOME/opencyberrange}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$REPO_DIR/scripts/platform-readiness.sh"
 BACKUP_DIR="$PLATFORM_DIR/.backups"
 LOG_FILE="$REPO_DIR/scripts/deploy.log"
 STATE_FILE="$REPO_DIR/scripts/.update-state"
@@ -614,22 +615,7 @@ verify_deployment() {
         return 0
     fi
     
-    cd "$PLATFORM_DIR"
-    
-    # Check if containers are running
-    if ! docker compose ps | grep -q "Up"; then
-        log "${YELLOW}警告：部分容器可能尚未运行${NC}"
-    else
-        log "${GREEN}✓ 容器正在运行${NC}"
-    fi
-    
-    # Check health endpoint if available
-    sleep 5  # Give containers time to start
-    if curl -f http://localhost:8000/health &>/dev/null || curl -f http://localhost:8000/api/health &>/dev/null; then
-        log "${GREEN}✓ 健康检查通过${NC}"
-    else
-        log "${YELLOW}警告：健康检查端点未响应，容器可能仍在启动${NC}"
-    fi
+    verify_core_platform
 }
 
 # Update state file

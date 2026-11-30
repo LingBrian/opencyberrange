@@ -57,6 +57,7 @@ PLATFORM_DIR="${OCR_PLATFORM_DIR:-$ACTUAL_HOME/opencyberrange}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$REPO_DIR/scripts/mirror-config.sh"
 source "$REPO_DIR/scripts/network-address.sh"
+source "$REPO_DIR/scripts/platform-readiness.sh"
 ocr_mirror_defaults
 LOG_FILE="$REPO_DIR/scripts/install.log"
 
@@ -786,31 +787,7 @@ build_and_start() {
     log "${GREEN}✓ 容器已构建并启动${NC}"
 }
 
-# Check every expected service rather than matching the human-readable ps table.
-platform_ready() {
-    local services name
-    services=$(docker compose ps --status running --services) || return 1
-    for name in db backend frontend; do
-        grep -Fxq "$name" <<< "$services" || return 1
-    done
-    curl -q --noproxy '*' -fsS --max-time 2 http://127.0.0.1:8000/health >/dev/null 2>&1 &&
-        curl -q --noproxy '*' -fsS --max-time 2 http://127.0.0.1/ >/dev/null 2>&1
-}
-
-verify_installation() {
-    log "${BLUE}正在等待核心平台就绪…${NC}"
-    cd "$PLATFORM_DIR"
-    local attempt
-    for attempt in {1..12}; do
-        if platform_ready; then
-            log "${GREEN}✓ 三个核心服务均在运行，后端健康端点和前端入口可达${NC}"
-            return 0
-        fi
-        if ((attempt < 12)); then sleep 2; fi
-    done
-    docker compose ps --all || true
-    error_exit "平台未通过就绪检查。请查看 docker compose logs --tail 100；已有配置和数据卷已保留。"
-}
+verify_installation() { verify_core_platform; }
 
 # Install and enable the platform systemd service for auto-start on boot
 install_systemd_service() {
