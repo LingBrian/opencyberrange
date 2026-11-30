@@ -44,6 +44,7 @@ export default {
     emailReserved: 'That email uses a reserved domain (.local, .example, .invalid, .test). Use a real, deliverable address.',
   },
   setup: {
+    checkingStatus: 'Checking setup status…', statusUnavailable: 'Cannot confirm setup status. Check the backend connection and try again.', retryStatus: 'Check again',
     title: 'First-Run Setup', account: 'Account', security: 'Security', modules: 'Modules', review: 'Review',
     adminAccount: 'Admin Account', adminAccountDesc: 'Create the initial administrator account.',
     minEight: 'Min 8 characters', repeatPassword: 'Repeat password', setupToken: 'Setup token',

@@ -22,7 +22,11 @@
       <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
 
       <!-- Step 1: Admin Account -->
-      <div v-if="step === 1" class="setup-card">
+      <div v-if="setupStatus !== 'ready'" class="setup-card">
+        <p role="status">{{ setupStatus === 'failed' ? t('setup.statusUnavailable') : t('setup.checkingStatus') }}</p>
+        <button v-if="setupStatus === 'failed'" type="button" @click="loadSetup">{{ t('setup.retryStatus') }}</button>
+      </div>
+      <div v-else-if="step === 1" class="setup-card">
         <h2 class="card-title">{{ t('setup.adminAccount') }}</h2>
         <p class="card-desc">{{ t('setup.adminAccountDesc') }}</p>
         <div class="form-group">
@@ -168,15 +172,22 @@ const ShieldIcon = {
   </svg>`
 }
 
-onMounted(async () => {
+const setupStatus = ref('checking')
+const loadSetup = async () => {
+  setupStatus.value = 'checking'
   try {
     const { data } = await axios.get('/api/setup/status')
+    if (typeof data?.setup_complete !== 'boolean') throw new Error('Invalid setup status')
     if (data.setup_complete) {
-      router.replace('/login')
+      await router.replace('/login')
+      return
     }
-    tokenRequired.value = !!data.setup_token_required
+    if (typeof data.setup_token_required !== 'boolean') throw new Error('Invalid setup token status')
+    tokenRequired.value = data.setup_token_required
+    setupStatus.value = 'ready'
   } catch {
-    // If API not available, stay on setup page
+    setupStatus.value = 'failed'
+    return
   }
   // Only offer modules whose code actually ships in this edition.
   try {
@@ -188,7 +199,8 @@ onMounted(async () => {
   } catch {
     availableModules.value = []
   }
-})
+}
+onMounted(loadSetup)
 
 const validateStep2 = () => {
   errorMessage.value = ''
