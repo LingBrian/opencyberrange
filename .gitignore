@@ -8,7 +8,17 @@
 
 # Secrets — never commit .env (use .env.example as a template)
 .env
+.env.*
+!.env.example
 *.env.local
+# Operator-specific registry / proxy credentials (not project defaults).
+.npmrc
+.netrc
+.pypirc
+/platform/backend/pip.conf
+/platform/backend/pip.ini
+# Runtime backups may contain SQL dumps, configuration and encryption keys.
+.backups/
 
 # Logs
 *.log
