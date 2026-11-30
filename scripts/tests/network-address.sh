@@ -16,6 +16,10 @@ done
 for bad in '192.168.0.001' '256.0.0.1' $'192.0.2.1\nX=1' 'abc' '::1'; do
     if ocr_is_ipv4 "$bad"; then exit 1; fi
 done
+ip() { printf '%s\n' 'default dev ppp0 scope link' 'default via 192.0.2.1 dev enp0s3'; }
+[[ $(ocr_default_interface) == ppp0 ]]
+ip() { echo 'default via 192.0.2.1 dev enp0s3 proto dhcp'; }; [[ $(ocr_default_interface) == enp0s3 ]]
+ip() { return 1; }; if ocr_default_interface; then exit 1; fi
 ip() { echo '1.1.1.1 dev enp0s3 src 192.0.2.10 uid 0'; }
 hostname() { echo '::1 127.0.0.1 198.51.100.1'; }
 [[ $(ocr_detect_lan_ipv4) == 192.0.2.10 ]]

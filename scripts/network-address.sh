@@ -24,6 +24,13 @@ ocr_is_port() {
     [[ $1 =~ ^[1-9][0-9]{0,4}$ ]] && (( $1 <= 65535 ))
 }
 
+ocr_default_interface() {
+    local name
+    name=$(ip -4 route show default 2>/dev/null | awk '$1=="default" && !found {for(i=2;i<NF;i++) if ($i=="dev") {print $(i+1); found=1; break}}') || return 1
+    ocr_is_interface_name "$name" || return 1
+    printf '%s\n' "$name"
+}
+
 ocr_detect_lan_ipv4() {
     local address
     # Route lookup uses the local kernel table; it does not send traffic.

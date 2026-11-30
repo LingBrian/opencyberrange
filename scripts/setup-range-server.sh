@@ -118,9 +118,6 @@ resolve_peer_api_key() {
     fi
 }
 
-# Detect primary network interface for masquerade
-PRIMARY_IFACE="${PRIMARY_IFACE:-$(ip route show default | awk '/default/ {print $5}' | head -1)}"
-
 # Detect the real user (even under sudo)
 if [ -n "${SUDO_USER:-}" ]; then
     REAL_USER="$SUDO_USER"
@@ -135,6 +132,8 @@ source "$REPO_DIR/scripts/mirror-config.sh"
 source "$REPO_DIR/scripts/compose-package.sh"
 source "$REPO_DIR/scripts/platform-readiness.sh"
 source "$REPO_DIR/scripts/network-address.sh"
+# Informational only: diagnostics also work on a host with no default route.
+PRIMARY_IFACE="${PRIMARY_IFACE:-$(ocr_default_interface || true)}"
 source "$REPO_DIR/scripts/host-capacity.sh"
 # Headless-friendly runtime dir (NOT ~/Desktop, absent on servers/cloud VMs).
 # Override with OCR_PLATFORM_DIR; exported in phase_7 so install-platform.sh agrees.
@@ -190,7 +189,7 @@ info "平台目录：${BOLD}$PLATFORM_DIR${NC}"
 info "VPN 监听端口：${BOLD}$VPN_LISTEN_PORT${NC}"
 info "VPN 服务地址：${BOLD}$VPN_SERVER_ADDRESS${NC}"
 info "对等端管理端口：${BOLD}${PEER_MANAGER_PORT}${NC}（内部 API，浏览器不可访问）"
-info "主网络接口：${BOLD}$PRIMARY_IFACE${NC}"
+info "主网络接口：${BOLD}${PRIMARY_IFACE:-未检测到}${NC}"
 echo -e "  ${DIM}──────────────────────────────────────────${NC}"
 echo ""
 
