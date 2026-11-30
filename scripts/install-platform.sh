@@ -164,6 +164,18 @@ show_menu() {
     fi
 }
 
+# A host-side probe is advisory: the daemon may use its own proxy or mirror.
+probe_registry() {
+    local label=$1 url=$2 status attempt
+    for attempt in 1 2 3; do
+        if status=$(curl -q --silent --output /dev/null --write-out '%{http_code}' --connect-timeout 3 --max-time 6 "$url" 2>/dev/null); then
+            case "$status" in 200|401) log "✓ $label 注册表可达（HTTP $status）"; return 0 ;; esac
+        fi
+        if ((attempt < 3)); then sleep "$attempt"; fi
+    done
+    log "${YELLOW}警告：宿主机未能访问 $label（已尝试 3 次）。请检查 DNS、HTTPS 代理和 Docker 守护进程的受信镜像配置。已有本地缓存或独立守护进程代理时仍可继续。${NC}"
+}
+
 # Pre-flight checks — installs missing dependencies automatically
 preflight_checks() {
     log "${BLUE}正在执行安装前检查…${NC}"
@@ -210,6 +222,11 @@ preflight_checks() {
         error_exit "无法访问 Docker。可能需要运行：\n  sudo usermod -aG docker $USER\n  （然后注销并重新登录）"
     fi
 
+    if command -v curl >/dev/null; then
+        probe_registry 'Docker Hub' 'https://registry-1.docker.io/v2/'
+    else
+        log "${YELLOW}未找到 curl，跳过宿主机注册表连通性检测。${NC}"
+    fi
     log "${GREEN}✓ 安装前检查通过${NC}"
 }
 

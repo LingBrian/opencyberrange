@@ -24,4 +24,14 @@ dumps=("$PLATFORM_DIR"/.backups/*/database/labdb.sql)
 docker() { printf 'sample dump\n'; }
 create_upgrade_backup
 [[ $(<"$LAST_UPGRADE_BACKUP/database/labdb.sql") == 'sample dump' && -f "$LAST_UPGRADE_BACKUP/BACKUP_MANIFEST.txt" ]]
-printf 'OK: fresh-install guard, failed and successful database dump paths\n'
+# Registry v2 commonly responds with an authentication challenge, not a 200.
+sleep() { :; }
+curl() { echo probe >> "$tmp/requests"; printf '%s' "$mock_http"; return "$mock_exit"; }
+for scenario in '200 0 1' '401 0 1' '503 0 3' '000 28 3'; do
+    read -r mock_http mock_exit expected <<< "$scenario"
+    : > "$tmp/requests"
+    probe_registry mock https://example.invalid/v2/ > "$tmp/probe.log"
+    [[ $(wc -l < "$tmp/requests") -eq $expected ]]
+    if [[ $expected == 1 ]]; then grep -q "HTTP $mock_http" "$tmp/probe.log"; else grep -q '警告' "$tmp/probe.log"; fi
+done
+printf 'OK: install safety, database backups, bounded registry probes\n'
