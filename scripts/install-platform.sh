@@ -837,13 +837,15 @@ fresh_install() {
     create_env_file
     log ""
     
-    create_docker_compose
-    log ""
-    
     copy_platform_files
     log ""
     
     copy_vpn_files
+    log ""
+
+    # Resume treats this file as an existing deployment. Publish it only once
+    # the required build contexts and database entrypoint have been staged.
+    create_docker_compose
     log ""
     
     build_and_start

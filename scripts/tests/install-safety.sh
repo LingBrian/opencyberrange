@@ -8,6 +8,13 @@ export OCR_PLATFORM_DIR="$tmp/runtime"
 unset SUDO_USER
 source "$repo/scripts/install-platform.sh"
 LOG_FILE="$tmp/install.log"
+# Never publish a resumable Compose marker for a failed core file copy.
+(
+    create_directory_structure(){ :; }; create_env_file(){ :; }
+    copy_platform_files(){ exit 12; }; create_docker_compose(){ touch "$tmp/early-marker"; }
+    rc=0; (fresh_install) >/dev/null || rc=$?
+    [[ $rc == 12 && ! -e $tmp/early-marker ]]
+)
 # A mistyped upgrade destination must fail before any host preflight or backup.
 (
     UPDATE_PLATFORM=true; PLATFORM_DIR="$tmp/upgrade guard"
