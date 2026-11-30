@@ -1,40 +1,35 @@
-name: Subdomain Discovery
-description: Expand your TechStart assessment by discovering all subdomains to map the complete attack surface.
+name: 子域名发现
+description: 继续评估 TechStart，发现各子域名并绘制完整的攻击面。
 difficulty: beginner
 category: web
 duration_minutes: 120
 objectives:
-  - Understand subdomain enumeration concepts
-  - Sweep a subnet to find all live web servers
-  - Map discovered hosts to hostnames in /etc/hosts
-  - Identify which host serves the admin panel
-  - Capture the flag
+  - 理解子域名枚举的基本概念
+  - 扫描子网，找出正在运行的 Web 服务器
+  - 在 /etc/hosts 中为发现的主机建立主机名映射
+  - 找出提供管理面板的主机
+  - 获取 Flag
 
 scenario: |
-  Your assessment of TechStart Inc. has revealed multiple components of their 
-  infrastructure. Sarah Chen wants a complete picture of all publicly accessible 
-  subdomains, as the development team has been rapidly deploying new services and 
-  she's concerned some may have been overlooked in security reviews.
+  在评估 TechStart 公司时，你发现其基础设施包含多个组件。开发团队近期快速部署了
+  新服务，Sarah Chen 担心安全审查遗漏了部分服务，希望你找出所有可公开访问的子域名。
   
-  Subdomain discovery is crucial for understanding the full attack surface. Often, 
-  less-secured subdomains like admin panels, staging environments, or API endpoints 
-  can provide entry points that the main application doesn't.
+  子域名发现有助于了解完整攻击面。管理面板、预发布环境和 API 端点等子域名
+  可能比主站防护薄弱，成为额外的入口。
   
-  Your objective: Discover all subdomains associated with TechStart's domain. Use 
-  multiple enumeration techniques to ensure comprehensive coverage. Pay special 
-  attention to any admin, staging, or development subdomains that might have 
-  weaker security controls.
+  你的任务：发现与 TechStart 相关的全部子域名，并使用多种枚举方法检查覆盖情况。
+  特别留意可能缺少安全保护的管理、预发布和开发子域名。
 
 hostnames:
   - ip_offset: "127"
     hostname: "main.lab"
-    description: "Main domain"
+    description: "主站域名"
   - ip_offset: "131"
     hostname: "admin.lab"
-    description: "Admin subdomain"
+    description: "管理端子域名"
   - ip_offset: "137"
     hostname: "api.lab"
-    description: "API subdomain"
+    description: "API 子域名"
 
 
 
@@ -42,38 +37,38 @@ flag: "OCR{subd0m41n_d1sc0v3ry_b4s1c}"
 
 hints:
   - text: |
-      **Subdomain enumeration** discovers all subdomains associated with a target domain. Organizations often deploy services on subdomains like `admin.example.com`, `api.example.com`, or `dev.example.com`.
+      **子域名枚举**用于发现目标域名下的各个子域名。组织通常在 `admin.example.com`、`api.example.com` 或 `dev.example.com` 等子域名上部署服务。
 
-      **Why subdomains matter:**
-      - **Expanded attack surface**: Each subdomain is a potential entry point
-      - **Forgotten services**: Development/staging environments with weaker security
-      - **Admin panels**: Management interfaces often on subdomains
-      - **API endpoints**: Backend services exposed on separate subdomains
-      - **Information disclosure**: Subdomain names reveal infrastructure details
+      **为什么要关注子域名：**
+      - **扩大攻击面**：每个子域名都可能成为入口
+      - **被遗忘的服务**：开发和预发布环境的安全防护可能较弱
+      - **管理面板**：管理界面常部署在独立子域名
+      - **API 端点**：后端服务可能通过独立子域名暴露
+      - **信息泄露**：子域名可能透露基础设施的用途
 
-      Your goal is to discover all subdomains for the TechStart domain to map the complete attack surface.
+      请发现 TechStart 的全部子域名，绘制完整的攻击面。
     unlock_after_minutes: 0
 
   - text: |
-      There are several techniques for subdomain discovery in real-world assessments:
+      真实环境中的子域名发现通常采用以下方法：
 
-      1. **DNS enumeration**: Query DNS records for subdomains
-      2. **Brute forcing**: Test common subdomain names against a resolver
-      3. **Certificate transparency**: Search CT logs for certificates
-      4. **Search engines**: Google dorking and web scraping
-      5. **Reverse DNS**: PTR record lookups
+      1. **DNS 枚举**：查询子域名的 DNS 记录
+      2. **字典枚举**：通过解析器测试常见子域名
+      3. **证书透明度日志**：搜索证书透明度（CT）记录
+      4. **搜索引擎**：利用搜索语法及网页抓取
+      5. **反向 DNS**：查询 PTR 记录
 
-      **Important for this lab:** the TechStart hosts in this environment have no DNS server in front of them. DNS-mode tools such as `gobuster dns`, `dnsrecon`, and `sublist3r` have nothing to query and will return no results. The reliable method here is to sweep the subnet for live web servers, then map each one to its hostname. The next hints walk through that workflow.
+      **本靶场的重要限制：**此环境的 TechStart 主机没有可查询的 DNS 服务。因此 `gobuster dns`、`dnsrecon` 和 `sublist3r` 等依赖 DNS 的工具不会得到结果。请扫描子网中的 Web 服务器，再将各地址映射到主机名。后续提示会逐步说明操作方法。
     unlock_after_minutes: 5
 
   - text: |
-      Start by finding every live host on the target subnet. Read the target subnet from the lab panel (for example `10.X.Y.0/24`) and sweep the web port with `nmap`.
+      先找到目标子网中正在运行的主机。从靶场面板读取目标子网（例如 `10.X.Y.0/24`），再用 `nmap` 扫描 Web 端口。
 
       ```bash
       nmap -p 80 --open 10.X.Y.0/24
       ```
 
-      `--open` keeps only hosts with port 80 listening, so the output is the set of web servers to investigate. You can also confirm each address with `curl`:
+      `--open` 只显示开放 80 端口的主机，这些就是需要调查的 Web 服务器。也可以用 `curl` 验证各地址：
 
       ```bash
       for ip in $(seq 1 254); do
@@ -85,19 +80,19 @@ hints:
     unlock_after_minutes: 10
 
   - text: |
-      The sweep returns several live web servers on different addresses. Each one is a separate TechStart service. Fetch the front page of each to tell them apart.
+      扫描会发现多个位于不同地址的 Web 服务器，每个地址对应一个 TechStart 服务。获取各站首页以区分它们。
 
       ```bash
-      curl -s http://10.X.Y.127/   # main site
-      curl -s http://10.X.Y.131/   # admin panel
-      curl -s http://10.X.Y.137/   # api service
+      curl -s http://10.X.Y.127/   # 主站
+      curl -s http://10.X.Y.131/   # 管理面板
+      curl -s http://10.X.Y.137/   # API 服务
       ```
 
-      The page titles and body text identify the role of each host. One of them presents itself as the admin panel.
+      网页标题和正文会说明主机的用途，其中一台提供管理面板。
     unlock_after_minutes: 15
 
   - text: |
-      Map the discovered addresses to friendly hostnames in `/etc/hosts` so you can reach them by name. Replace the addresses with the live ones from your sweep.
+      在 `/etc/hosts` 中为发现的地址添加主机名映射，便于通过名称访问。请把示例地址替换为实际扫描结果。
 
       ```bash
       sudo bash -c 'cat >> /etc/hosts <<EOF
@@ -109,7 +104,7 @@ hints:
       cat /etc/hosts | grep lab
       ```
 
-      After the mapping is in place, the hosts respond to their names:
+      完成映射后，即可通过主机名访问：
 
       ```bash
       curl -I http://admin.lab
@@ -118,32 +113,32 @@ hints:
     unlock_after_minutes: 20
 
   - text: |
-      The admin host holds the flag. Investigate its content and pull the flag file.
+      管理端主机保存着 Flag。查看其页面并读取 Flag 文件。
 
       ```bash
       curl http://admin.lab/
       curl http://admin.lab/flag.txt
       ```
 
-      **Prioritize investigating hosts whose front page identifies them as:**
-      - **admin/administrator**: Management panels
-      - **dev/development/test/staging**: Non-production environments
-      - **api**: Backend services
-      - **backup/old**: Legacy systems
+      **优先调查首页表明具有以下用途的主机：**
+      - **admin/administrator**：管理面板
+      - **dev/development/test/staging**：非生产环境
+      - **api**：后端服务
+      - **backup/old**：旧版或备份系统
 
-      The flag lives at `/flag.txt` on the admin host.
+      Flag 位于管理端主机的 `/flag.txt`。
     unlock_after_minutes: 25
 
 workbook: "wiki/range/webpt/CH_WEB01_Web_Reconnaissance/05_Subdomain_Discovery/"
 
 test:
   steps:
-    - name: "Main web server responds"
+    - name: "主站 Web 服务器正常响应"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.webserver}/"
       expect: "200"
-    - name: "Admin subdomain responds"
+    - name: "管理端子域名正常响应"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.admin}/"
       expect: "200"
-    - name: "Flag file on admin subdomain"
+    - name: "管理端子域名上的 Flag 文件"
       command: "curl -s http://{target.admin}/flag.txt"
       expect: "OCR{subd0m41n_d1sc0v3ry_b4s1c}"

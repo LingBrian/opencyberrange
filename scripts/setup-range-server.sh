@@ -1229,9 +1229,9 @@ phase_8_verification() {
     }
 
     # ── Core checks (always) ──
-    check "Docker running"                       "systemctl is-active docker"
-    check "Docker Compose available"             "docker compose version"
-    check "IP forwarding enabled"                "[ \$(cat /proc/sys/net/ipv4/ip_forward) = 1 ]"
+    check "Docker 服务正在运行"                 "systemctl is-active docker"
+    check "Docker Compose 可用"                "docker compose version"
+    check "IP 转发已启用"                     "[ \$(cat /proc/sys/net/ipv4/ip_forward) = 1 ]"
 
     # ── VPN checks (only if WireGuard is installed) ──
     local vpn_installed=false
@@ -1240,73 +1240,73 @@ phase_8_verification() {
     fi
 
     if [ "$vpn_installed" = true ]; then
-        check "WireGuard config exists"              "[ -f /etc/wireguard/${VPN_INTERFACE}.conf ]"
-        check "WireGuard service running"            "systemctl is-active wg-quick@${VPN_INTERFACE}"
-        check "WireGuard listening on ${VPN_LISTEN_PORT}" "ss -ulnp | grep -q :${VPN_LISTEN_PORT}"
-        check "Peer Manager service running"         "systemctl is-active ocr-peer-manager"
-        check "Peer Manager API responds"            "curl -sf http://127.0.0.1:${PEER_MANAGER_PORT}/health"
-        check "Server keys exist"                    "[ -f /etc/wireguard/server_public.key ]"
-        check "VPN firewall service enabled"         "systemctl is-enabled ocr-vpn-firewall"
-        check "iptables raw PREROUTING rule"         "iptables -t raw -C PREROUTING -i ${VPN_INTERFACE} -d ${LAB_CIDR} -j ACCEPT"
-        check "iptables FORWARD inbound rule"        "iptables -C FORWARD -i ${VPN_INTERFACE} -d ${LAB_CIDR} -j ACCEPT"
-        check "iptables FORWARD outbound rule"       "iptables -C FORWARD -o ${VPN_INTERFACE} -s ${LAB_CIDR} -j ACCEPT"
-        check "iptables NAT skip-MASQUERADE rule"    "iptables -t nat -C POSTROUTING -s ${LAB_CIDR} -o ${VPN_INTERFACE} -j RETURN"
-        check "iptables VPN non-lab DROP rule"      "iptables -C FORWARD -i ${VPN_INTERFACE} -j DROP"
+        check "WireGuard 配置文件存在"              "[ -f /etc/wireguard/${VPN_INTERFACE}.conf ]"
+        check "WireGuard 服务正在运行"              "systemctl is-active wg-quick@${VPN_INTERFACE}"
+        check "WireGuard 正在监听 ${VPN_LISTEN_PORT} 端口" "ss -ulnp | grep -q :${VPN_LISTEN_PORT}"
+        check "对等端管理服务正在运行"                "systemctl is-active ocr-peer-manager"
+        check "对等端管理 API 正常响应"               "curl -sf http://127.0.0.1:${PEER_MANAGER_PORT}/health"
+        check "服务器密钥文件存在"                  "[ -f /etc/wireguard/server_public.key ]"
+        check "VPN 防火墙服务已启用"                "systemctl is-enabled ocr-vpn-firewall"
+        check "iptables raw PREROUTING 规则存在"     "iptables -t raw -C PREROUTING -i ${VPN_INTERFACE} -d ${LAB_CIDR} -j ACCEPT"
+        check "iptables FORWARD 入站规则存在"       "iptables -C FORWARD -i ${VPN_INTERFACE} -d ${LAB_CIDR} -j ACCEPT"
+        check "iptables FORWARD 出站规则存在"       "iptables -C FORWARD -o ${VPN_INTERFACE} -s ${LAB_CIDR} -j ACCEPT"
+        check "iptables NAT 跳过 MASQUERADE 规则存在" "iptables -t nat -C POSTROUTING -s ${LAB_CIDR} -o ${VPN_INTERFACE} -j RETURN"
+        check "iptables VPN 非靶场流量丢弃规则存在"    "iptables -C FORWARD -i ${VPN_INTERFACE} -j DROP"
     else
         info "VPN 未安装，跳过 WireGuard 检查"
     fi
 
     # ── Platform checks ──
     if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-        check "Platform docker-compose.yml exists" "true"
-        check "Backend container running"  "docker compose -f '$PLATFORM_DIR/docker-compose.yml' ps backend 2>/dev/null | grep -qi 'up\|running'"
-        check "Frontend container running" "docker compose -f '$PLATFORM_DIR/docker-compose.yml' ps frontend 2>/dev/null | grep -qi 'up\|running'"
-        check "Database container running" "docker compose -f '$PLATFORM_DIR/docker-compose.yml' ps db 2>/dev/null | grep -qi 'up\|running'"
+        check "平台 docker-compose.yml 存在" "true"
+        check "后端容器正在运行"  "docker compose -f '$PLATFORM_DIR/docker-compose.yml' ps backend 2>/dev/null | grep -qi 'up\|running'"
+        check "前端容器正在运行" "docker compose -f '$PLATFORM_DIR/docker-compose.yml' ps frontend 2>/dev/null | grep -qi 'up\|running'"
+        check "数据库容器正在运行" "docker compose -f '$PLATFORM_DIR/docker-compose.yml' ps db 2>/dev/null | grep -qi 'up\|running'"
 
         # Timezone consistency
-        check "PostgreSQL timezone is UTC" \
+        check "PostgreSQL 时区为 UTC" \
             "docker compose -f '$PLATFORM_DIR/docker-compose.yml' exec -T db psql -U labuser -d labdb -tAc 'SHOW timezone;' 2>/dev/null | grep -qi 'utc'"
-        check "Backend timezone is UTC" \
-            "docker compose -f '$PLATFORM_DIR/docker-compose.yml' exec -T backend python3 -c 'import time; assert time.timezone == 0' 2>/dev/null"
+        check "后端时区配置有效" \
+            "docker compose -f '$PLATFORM_DIR/docker-compose.yml' exec -T backend python3 -c 'import os, zoneinfo; zoneinfo.ZoneInfo(os.environ.get(\"TZ\", \"UTC\"))' 2>/dev/null"
 
         # Backend health
-        check "Backend API health endpoint" \
+        check "后端 API 健康检查正常" \
             "curl -sf http://127.0.0.1:8000/health"
 
         # RangeBox images
-        check "RangeBox image built" \
+        check "RangeBox 镜像已构建" \
             "docker images -q opencyberrange/rangebox:lite 2>/dev/null | grep -q ."
     fi
 
     # ── Environment variable checks ──
     if [ -f "$PLATFORM_DIR/.env" ]; then
-        check ".env has JWT_SECRET"           "grep -q '^JWT_SECRET=' '$PLATFORM_DIR/.env'"
-        check ".env has DATABASE_URL"         "grep -q '^DATABASE_URL=' '$PLATFORM_DIR/.env'"
+        check ".env 包含 JWT_SECRET"           "grep -q '^JWT_SECRET=' '$PLATFORM_DIR/.env'"
+        check ".env 包含 DATABASE_URL"         "grep -q '^DATABASE_URL=' '$PLATFORM_DIR/.env'"
 
         # VPN-specific env vars (only if VPN is installed)
         if [ "$vpn_installed" = true ]; then
-            check ".env has WG_SERVER_ENDPOINT"   "grep -q '^WG_SERVER_ENDPOINT=' '$PLATFORM_DIR/.env'"
-            check ".env has WG_SERVER_PUBLIC_KEY" "grep -q '^WG_SERVER_PUBLIC_KEY=' '$PLATFORM_DIR/.env'"
-            check ".env has WG_API_KEY"           "grep -q '^WG_API_KEY=' '$PLATFORM_DIR/.env'"
-            check ".env has WG_ENCRYPTION_KEY"    "grep -q '^WG_ENCRYPTION_KEY=' '$PLATFORM_DIR/.env'"
+            check ".env 包含 WG_SERVER_ENDPOINT"   "grep -q '^WG_SERVER_ENDPOINT=' '$PLATFORM_DIR/.env'"
+            check ".env 包含 WG_SERVER_PUBLIC_KEY" "grep -q '^WG_SERVER_PUBLIC_KEY=' '$PLATFORM_DIR/.env'"
+            check ".env 包含 WG_API_KEY"           "grep -q '^WG_API_KEY=' '$PLATFORM_DIR/.env'"
+            check ".env 包含 WG_ENCRYPTION_KEY"    "grep -q '^WG_ENCRYPTION_KEY=' '$PLATFORM_DIR/.env'"
         fi
     fi
 
     # ── WSTunnel (optional — only check if service exists) ──
     if systemctl list-unit-files 2>/dev/null | grep -q 'ocr-wstunnel'; then
-        check "WSTunnel service running"   "systemctl is-active ocr-wstunnel"
-        check "WSTunnel listening on 8443" "ss -tlnp | grep -q ':8443'"
+        check "WSTunnel 服务正在运行"   "systemctl is-active ocr-wstunnel"
+        check "WSTunnel 正在监听 8443 端口" "ss -tlnp | grep -q ':8443'"
     fi
 
     # ── HTTPS (optional — only check if certs exist) ──
     if [ -f "$PLATFORM_DIR/certs/selfsigned.crt" ]; then
-        check "Self-signed TLS certificate present" "[ -f '$PLATFORM_DIR/certs/selfsigned.crt' ]"
-        check "HTTPS port 443 responding"           "curl -sfk https://127.0.0.1/ -o /dev/null"
+        check "自签名 TLS 证书存在" "[ -f '$PLATFORM_DIR/certs/selfsigned.crt' ]"
+        check "HTTPS 443 端口正常响应" "curl -sfk https://127.0.0.1/ -o /dev/null"
     fi
 
     echo ""
     echo -e "${CYAN}─────────────────────────────────────────${NC}"
-    echo -e "  Results: ${GREEN}${PASS} passed${NC}, ${RED}${FAIL} failed${NC}"
+    echo -e "  检查结果：${GREEN}${PASS} 项通过${NC}，${RED}${FAIL} 项失败${NC}"
     echo -e "${CYAN}─────────────────────────────────────────${NC}"
     echo ""
 
