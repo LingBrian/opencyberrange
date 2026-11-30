@@ -22,4 +22,6 @@ npm run build
 
 本轮将练习提交结果、Flag 格式提示和提示解锁倒计时等后端正常响应按 `Accept-Language` 返回中英文；学员界面区分“没有任何提示”和“提示已全部用完”。`platform/labs/Web/web-1-4-header-analysis/lab.yaml` 的名称、简介、学习目标、场景及六条提示已翻译。该文件的 Flag、测试命令与匹配条件、提示解锁时间保持原值；已用 YAML 解析及字段对比检查。靶场内容由 `lab.yaml` 导入数据库，因此已有部署需重新运行靶场发现/同步流程才能看到更新。该靶场的 README 和其他靶场、手册仍待翻译。
 
-随后翻译了 `platform/labs/Web/web-1-5-subdomain-discovery/lab.yaml` 的名称、简介、目标、场景及六条提示，保留无 DNS 服务这一关键限制。YAML 解析通过，Flag、测试命令、匹配条件和解锁时间与原文件一致。安装脚本阶段 8 的健康检查项和结果汇总已汉化；后端时区检查改为验证容器 `TZ` 配置有效，不再错误要求后端必须处于 UTC。安装脚本已通过 Git Bash 语法检查，尚未在目标 Linux 服务器执行完整安装或健康检查。两个靶场的 README、其他靶场和手册仍需继续汉化。
+随后翻译了 `platform/labs/Web/web-1-5-subdomain-discovery/lab.yaml` 的名称、简介、目标、场景及六条提示，保留无 DNS 服务这一关键限制。YAML 解析通过，Flag、测试命令、匹配条件和解锁时间与原文件一致。安装脚本阶段 8 的健康检查项和结果汇总已汉化；后端时区检查改为验证容器 `TZ` 配置有效，不再错误要求后端必须处于 UTC。安装脚本已通过 Git Bash 语法检查，尚未在目标 Linux 服务器执行完整安装或健康检查。
+
+`platform/labs/Web/web-1-5-subdomain-discovery/README.md` 的环境限制、学习目标、操作步骤、故障排查和总结已汉化。代码块中的命令和示例输出保持原值，代码注释已翻译；已对比修改前后的代码块及命令行。`web-1-4-header-analysis/README.md`、其他靶场和手册仍待处理。

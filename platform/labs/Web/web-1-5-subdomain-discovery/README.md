@@ -1,144 +1,144 @@
-# Lab 1.5: Subdomain Discovery (Simulated)
+# 靶场 1.5：子域名发现（模拟环境）
 
-## ⚠️ Important Lab Environment Notes
+## ⚠️ 靶场环境须知
 
-**This lab simulates subdomain discovery without actual DNS infrastructure.**
+**本靶场在没有实际 DNS 基础设施的环境中模拟子域名发现。**
 
-### Critical Limitations:
+### 关键限制
 
-1. **No DNS Server**: This lab environment does NOT have a functioning DNS server. DNS-based enumeration tools (dnsrecon, gobuster dns, etc.) will NOT work.
+1. **没有 DNS 服务**：本靶场没有可用的 DNS 服务器。`dnsrecon`、`gobuster dns` 等依赖 DNS 的枚举工具无法发挥作用。
 
-2. **Manual /etc/hosts Required**: All subdomains must be manually added to `/etc/hosts` before they can be accessed by hostname. This is NOT how subdomain discovery works in real environments.
+2. **必须手动配置 `/etc/hosts`**：先将子域名及其 IP 地址写入 `/etc/hosts`，才能通过名称访问。这与真实环境中的子域名发现流程不同。
 
-3. **IP-Based Discovery**: The actual discovery method in this lab is testing IP addresses directly, then manually mapping them to hostnames in `/etc/hosts`.
+3. **基于 IP 的发现**：本靶场需要直接测试 IP 地址，再手动将发现的地址映射到 `/etc/hosts` 中的主机名。
 
-4. **This is a Simulation**: This lab teaches the CONCEPT of subdomain discovery, but uses a simulated approach suitable for a lab environment without DNS infrastructure.
-
----
-
-## Learning Objectives
-
-- Understand subdomain enumeration concepts
-- Learn how subdomain discovery works in real-world environments
-- Practice simulated subdomain discovery using HTTP-based techniques
-- Perform IP-based enumeration and manual hostname mapping
-- Identify subdomains through HTTP response testing
-- Capture the flag
+4. **模拟练习**：本靶场教授子域名发现的概念，但操作方式是为无 DNS 环境设计的模拟流程。
 
 ---
 
-## Part 1: Real-World Subdomain Discovery Concepts
+## 学习目标
 
-### What is Subdomain Discovery?
-
-Subdomain discovery is the process of finding subdomains associated with a domain. In real-world environments, this typically involves:
-
-- **DNS Enumeration**: Querying DNS servers to discover subdomain records
-- **Certificate Transparency Logs**: Searching public certificate databases
-- **Search Engines**: Using Google dorks and specialized search tools
-- **Brute Forcing**: Testing common subdomain names against DNS servers
-- **Passive DNS**: Analyzing historical DNS data
-
-### Why Subdomain Discovery Matters
-
-Subdomains often:
-- Host different applications or services
-- Have different security configurations
-- Contain sensitive information
-- Provide additional attack surface
-- May be forgotten or less secure than main domain
-
-### Common Subdomains
-
-- `admin.example.com` - Admin panels
-- `api.example.com` - API endpoints
-- `dev.example.com` - Development environments
-- `test.example.com` - Testing environments
-- `staging.example.com` - Staging environments
-- `www.example.com` - World Wide Web (main site)
-- `mail.example.com` - Email servers
-- `ftp.example.com` - File transfer servers
-
-### Real-World Tools (For Reference Only)
-
-In real environments, these tools query DNS servers:
-
-- **dnsrecon**: DNS enumeration tool that queries DNS servers
-- **gobuster dns**: DNS brute-forcing tool
-- **sublist3r**: Passive subdomain enumeration using search engines
-- **amass**: Comprehensive subdomain enumeration tool
-- **ffuf**: HTTP-based subdomain brute-forcing (works without DNS)
-
-**Note**: In this lab, DNS-based tools will NOT work because there is no DNS server. We will use HTTP-based methods instead.
+- 理解子域名枚举的基本概念
+- 了解真实环境中的子域名发现流程
+- 使用 HTTP 方法练习模拟子域名发现
+- 根据 IP 地址枚举服务并手动建立主机名映射
+- 通过 HTTP 响应识别不同子域名
+- 获取 Flag
 
 ---
 
-## Part 2: Lab Environment - Simulated Subdomain Discovery
+## 第一部分：真实环境中的子域名发现
 
-### How This Lab Works
+### 什么是子域名发现？
 
-Since this lab environment has no DNS infrastructure, we simulate subdomain discovery using:
+子域名发现是寻找目标域名下各个子域名的过程。真实环境中常用的方法包括：
 
-1. **IP Address Testing**: Test potential IP addresses to find active services
-2. **HTTP Response Analysis**: Check HTTP responses to identify subdomains
-3. **Manual Hostname Mapping**: Map discovered IPs to hostnames in `/etc/hosts`
+- **DNS 枚举**：查询 DNS 服务器中的子域名记录
+- **证书透明度日志**：检索公开的证书记录
+- **搜索引擎**：使用搜索语法和专用工具
+- **字典枚举**：向 DNS 服务器查询常见子域名
+- **被动 DNS**：分析历史 DNS 数据
 
-### ⚠️ Important: /etc/hosts Requirement
+### 为什么要发现子域名？
 
-**All subdomains MUST be added to `/etc/hosts` before they can be accessed by hostname.**
+子域名可能：
+- 承载不同的应用或服务
+- 采用与主站不同的安全配置
+- 包含敏感信息
+- 扩大攻击面
+- 被运维人员遗忘，或比主站防护更弱
 
-This is NOT how real subdomain discovery works, but it's necessary in this lab environment.
+### 常见子域名
+
+- `admin.example.com`：管理面板
+- `api.example.com`：API 端点
+- `dev.example.com`：开发环境
+- `test.example.com`：测试环境
+- `staging.example.com`：预发布环境
+- `www.example.com`：主站
+- `mail.example.com`：邮件服务器
+- `ftp.example.com`：文件传输服务器
+
+### 真实环境中的工具（仅供参考）
+
+真实环境中可以使用以下工具；其中部分工具依赖 DNS 查询：
+
+- **dnsrecon**：查询 DNS 服务器的枚举工具
+- **gobuster dns**：DNS 字典枚举工具
+- **sublist3r**：利用搜索引擎进行被动枚举
+- **amass**：综合子域名枚举工具
+- **ffuf**：基于 HTTP 的枚举工具（可用于无 DNS 的环境）
+
+**注意**：本靶场没有 DNS 服务器，因此依赖 DNS 的工具不会得到结果。请使用基于 HTTP 的方法。
 
 ---
 
-## Solution Walkthrough
+## 第二部分：在靶场环境中模拟子域名发现
 
-### Step 1: Add Main Hostname to /etc/hosts
+### 本靶场的操作方式
 
-First, add the main domain to your `/etc/hosts` file:
+由于没有 DNS 基础设施，本靶场按以下步骤模拟子域名发现：
+
+1. **测试 IP 地址**：找出正在运行的服务
+2. **分析 HTTP 响应**：判断不同地址对应的服务
+3. **手动映射主机名**：在 `/etc/hosts` 中为发现的 IP 地址设置主机名
+
+### ⚠️ 重要：配置 `/etc/hosts`
+
+**必须先将子域名写入 `/etc/hosts`，才能通过主机名访问。**
+
+这是本靶场的模拟要求，真实环境中的发现流程有所不同。
+
+---
+
+## 操作步骤
+
+### 第 1 步：将主站写入 `/etc/hosts`
+
+先将主站域名添加到 `/etc/hosts`：
 
 ```bash
-# Determine your target IP from the lab platform
-# Example: If your target IP is 10.X.Y.127, main.lab would be at that IP
-# Replace with your actual IP
+# 从靶场面板读取目标 IP
+# 例如，目标 IP 为 10.X.Y.127 时，main.lab 对应这个地址
+# 请替换为实际 IP
 sudo bash -c 'echo "<target_ip>    main.lab" >> /etc/hosts'
 
-# Verify it was added
+# 验证映射是否已添加
 cat /etc/hosts | grep lab
 ```
 
-### Step 2: Initial Reconnaissance
+### 第 2 步：初步侦察
 
-Test that the main domain is accessible:
+测试主站是否可访问：
 
 ```bash
 curl http://main.lab
-# Or test by IP directly
+# 也可以直接通过 IP 测试
 curl http://<target_ip>
 ```
 
-### Step 3: IP-Based Subdomain Discovery
+### 第 3 步：根据 IP 地址发现服务
 
-Since DNS enumeration won't work, we'll discover subdomains by testing IP addresses directly.
+此环境无法进行 DNS 枚举，因此需要直接测试 IP 地址，再识别相应服务。
 
-**Method: Test IP Addresses, Then Map to Hostnames**
+**方法：先测试 IP 地址，再建立主机名映射**
 
-1. **Create a subdomain wordlist:**
+1. **创建子域名字典：**
    ```bash
    echo -e "admin\napi\ndev\ntest\nstaging\nwww\nmail\nftp" > subdomains.txt
    cat subdomains.txt
    ```
 
-2. **Determine your base IP:**
+2. **确定目标子网：**
    ```bash
-   # If your target IP is at 10.X.Y.127, your base subnet is 10.X.Y
-   # Subdomains typically use offsets: +4, +10, +14, etc.
-   BASE_IP="10.X.Y"  # Replace with your actual base subnet from the lab panel
+   # 若目标 IP 为 10.X.Y.127，则子网前缀为 10.X.Y
+   # 本靶场的其他服务可能位于偏移 131、137 等地址
+   BASE_IP="10.X.Y"  # 替换为靶场面板显示的实际子网前缀
    ```
 
-3. **Test potential IP addresses:**
+3. **测试可能的 IP 地址：**
    ```bash
-   # Test common IP offsets for subdomains
+   # 测试本靶场中的候选 IP 地址
    for offset in 127 131 137 141 145; do
        ip="${BASE_IP}.${offset}"
        echo "Testing $ip..."
@@ -149,7 +149,7 @@ Since DNS enumeration won't work, we'll discover subdomains by testing IP addres
    done
    ```
 
-   **Expected output:**
+   **预期输出：**
    ```
    Testing <base_subnet>.127...
    [+] Found active service at <base_subnet>.127 - HTTP 200
@@ -161,18 +161,18 @@ Since DNS enumeration won't work, we'll discover subdomains by testing IP addres
    Testing <base_subnet>.145...
    ```
 
-4. **Map discovered IPs to hostnames in /etc/hosts:**
+4. **在 `/etc/hosts` 中映射发现的 IP 地址：**
    ```bash
-   # Based on your testing, add subdomains to /etc/hosts
-   # Common mappings: offset 131 = admin, offset 137 = api
+   # 根据扫描结果，将子域名和对应 IP 写入 /etc/hosts
+   # 本靶场通常是偏移 131 对应 admin，偏移 137 对应 api
    sudo bash -c 'echo "<discovered_ip>    admin.lab" >> /etc/hosts'
    sudo bash -c 'echo "<discovered_ip>    api.lab" >> /etc/hosts'
    
-   # Verify entries
+   # 验证映射
    cat /etc/hosts | grep lab
    ```
 
-5. **Test subdomains by hostname:**
+5. **通过主机名测试子域名：**
    ```bash
    for subdomain in $(cat subdomains.txt); do
        echo "Testing $subdomain.lab..."
@@ -187,7 +187,7 @@ Since DNS enumeration won't work, we'll discover subdomains by testing IP addres
    done
    ```
 
-   **Expected output:**
+   **预期输出：**
    ```
    Testing admin.lab...
    [+] Found: admin.lab - HTTP 200
@@ -200,21 +200,21 @@ Since DNS enumeration won't work, we'll discover subdomains by testing IP addres
    ...
    ```
 
-### Step 4: HTTP-Based Subdomain Brute Forcing (Alternative Method)
+### 第 4 步：使用 HTTP 工具枚举（可选方法）
 
-You can also use HTTP-based tools that work without DNS:
+也可以使用不依赖 DNS 查询的 HTTP 工具：
 
-**Using FFUF (HTTP-based, works without DNS):**
+**使用 FFUF（基于 HTTP）：**
 
 ```bash
-# FFUF tests HTTP responses directly, doesn't need DNS
+# FFUF 直接测试 HTTP 响应，不进行 DNS 枚举
 ffuf -w subdomains.txt -u http://FUZZ.lab -mc 200,301,302 -t 20
 
-# Note: This still requires subdomains to be in /etc/hosts first
-# But it's more efficient than manual testing
+# 注意：仍须先在 /etc/hosts 中添加相应主机名
+# 配置完成后可批量测试，减少手动操作
 ```
 
-**Using a Custom Script:**
+**使用自定义脚本：**
 
 ```bash
 #!/bin/bash
@@ -230,101 +230,101 @@ while read subdomain; do
 done < $WORDLIST
 ```
 
-### Step 5: Access Admin Subdomain and Retrieve Flag
+### 第 5 步：访问管理端并获取 Flag
 
-Once you've discovered the admin subdomain:
+发现管理端子域名后：
 
-1. **Verify admin subdomain is accessible:**
+1. **验证管理端可访问：**
    ```bash
    curl -I http://admin.lab
    ```
 
-   **Expected output:**
+   **预期输出：**
    ```
    HTTP/1.1 200 OK
    Server: Apache/2.4.52
    Content-Type: text/html
    ```
 
-2. **Get the main page:**
+2. **获取首页：**
    ```bash
    curl http://admin.lab
    ```
 
-3. **Retrieve the flag:**
+3. **读取 Flag：**
    ```bash
    curl http://admin.lab/flag.txt
    ```
 
-   **Expected output:**
+   **预期输出：**
    ```
    OCR{subd0m41n_d1sc0v3ry_b4s1c}
    ```
 
-4. **Alternative flag locations (if needed):**
+4. **如有需要，检查其他可能的位置：**
    ```bash
    curl http://admin.lab/flag
    curl http://admin.lab/FLAG.txt
    curl http://admin.lab/.flag.txt
    ```
 
-**Flag:**
+**Flag：**
 ```
 OCR{subd0m41n_d1sc0v3ry_b4s1c}
 ```
 
 ---
 
-## Demonstration: DNS Tools (Expected to Fail)
+## DNS 工具演示（本靶场中预期失败）
 
-The following commands demonstrate DNS-based enumeration tools, but **they will NOT work in this lab environment** because there is no DNS server.
+以下命令展示依赖 DNS 的枚举工具。由于本靶场没有 DNS 服务器，**这些命令在这里不会得到有效结果**。
 
-### Why These Commands Fail
+### 失败原因
 
-- **No DNS Server**: The lab environment has no DNS infrastructure
-- **No DNS Resolution**: Tools cannot query DNS records
-- **Expected Behavior**: These commands will fail or return no results
+- **没有 DNS 服务器**：靶场未提供 DNS 基础设施
+- **无法进行 DNS 解析**：工具无法查询 DNS 记录
+- **预期行为**：命令失败或不返回结果
 
-### dnsrecon (Demonstration Only)
+### dnsrecon（仅作演示）
 
 ```bash
-# This command will NOT work in this lab
-# It requires a DNS server, which this lab does not have
+# 此命令在本靶场中无法得到结果
+# 它需要 DNS 服务器，而本靶场没有提供
 dnsrecon -d lab -D /usr/share/wordlists/dnsmap.txt -t brt
 ```
 
-**Expected result**: Command fails or returns no results (this is normal)
+**预期结果**：命令失败或不返回结果，这是正常现象。
 
-### Gobuster DNS (Demonstration Only)
+### Gobuster DNS（仅作演示）
 
 ```bash
-# This command will NOT work in this lab
-# Newer versions of gobuster use --domain instead of -d
+# 此命令在本靶场中无法得到结果
+# 较新版本的 gobuster 使用 --domain，而不是 -d
 gobuster dns --domain lab -w /usr/share/wordlists/dnsmap.txt
 ```
 
-**Expected result**: Command fails or returns no results (this is normal)
+**预期结果**：命令失败或不返回结果，这是正常现象。
 
-**Note**: In real environments with DNS servers, these tools would work. In this lab, we use HTTP-based methods instead.
+**注意**：在有 DNS 服务器的真实环境中，这些工具可以使用。本靶场请采用基于 HTTP 的方法。
 
 ---
 
-## Alternative HTTP-Based Tools (These Work)
+## 可用的 HTTP 工具
 
-These tools test HTTP responses directly and work without DNS:
+以下工具直接测试 HTTP 响应，不需要进行 DNS 枚举：
 
 ### FFUF
 
 ```bash
-# HTTP-based subdomain brute-forcing (works without DNS)
-# Note: Subdomains must be in /etc/hosts first
+# 基于 HTTP 的子域名枚举
+# 注意：必须先在 /etc/hosts 中添加子域名映射
 ffuf -w subdomains.txt -u http://FUZZ.lab -mc 200,301,302 -t 20
 
-# With custom wordlist
+# 使用自定义字典
 ffuf -w /usr/share/wordlists/dnsmap.txt -u http://FUZZ.lab -mc 200 -t 20
 ```
 
-### Custom Bash Script
+### 自定义 Bash 脚本
 
 ```bash
 #!/bin/bash
@@ -342,97 +342,97 @@ done < $WORDLIST
 
 ---
 
-## Troubleshooting
+## 故障排查
 
-### "Could not resolve host" Error
+### 出现“Could not resolve host”错误
 
-**Cause**: Subdomain is not in `/etc/hosts` or has wrong IP
+**原因**：`/etc/hosts` 中没有该子域名，或对应 IP 有误。
 
-**Solution**:
+**解决方法**：
 ```bash
-# Add subdomain to /etc/hosts
+# 将子域名添加到 /etc/hosts
 sudo bash -c 'echo "<discovered_ip>    api.lab" >> /etc/hosts'
 
-# Verify entry
+# 检查映射
 cat /etc/hosts | grep api.lab
 
-# Test again
+# 再次测试
 curl -I http://api.lab
 ```
 
-### All Subdomains Return 404
+### 所有子域名都返回 404
 
-**Cause**: IP addresses in `/etc/hosts` are incorrect
+**原因**：`/etc/hosts` 中的 IP 地址不正确。
 
-**Solution**:
+**解决方法**：
 ```bash
-# Test IP directly first
+# 先直接测试 IP
 curl -I http://<discovered_ip>
 
-# If IP works, verify /etc/hosts entry matches
+# 如果 IP 可访问，再检查 /etc/hosts 中的映射
 cat /etc/hosts | grep <discovered_ip>
 ```
 
-### DNS Tools Not Working
+### DNS 工具没有结果
 
-**This is expected!** DNS-based tools (dnsrecon, gobuster dns) will NOT work in this lab because there is no DNS server. Use HTTP-based methods instead.
-
----
-
-## Success Criteria
-
-- ✅ Successfully added main hostname to /etc/hosts
-- ✅ Performed IP-based discovery to find active services
-- ✅ Mapped discovered IPs to hostnames in /etc/hosts
-- ✅ Successfully tested subdomains by hostname
-- ✅ Discovered admin and api subdomains
-- ✅ Successfully accessed admin subdomain
-- ✅ Retrieved flag from admin subdomain
-- ✅ Verified flag format is correct: `OCR{...}`
+**这是预期现象。**本靶场没有 DNS 服务器，`dnsrecon`、`gobuster dns` 等依赖 DNS 的工具无法得到结果。请改用 HTTP 方法。
 
 ---
 
-## Key Takeaways
+## 完成标准
 
-### Real-World vs. Lab Environment
+- ✅ 已将主站域名添加到 `/etc/hosts`
+- ✅ 通过 IP 扫描找到正在运行的服务
+- ✅ 在 `/etc/hosts` 中映射发现的 IP 地址和主机名
+- ✅ 可以通过主机名测试子域名
+- ✅ 已发现 admin 和 api 子域名
+- ✅ 可以访问管理端子域名
+- ✅ 已从管理端获取 Flag
+- ✅ 已确认 Flag 格式为 `OCR{...}`
 
-| Real-World | Lab Environment |
+---
+
+## 知识总结
+
+### 真实环境与本靶场的差异
+
+| 真实环境 | 本靶场 |
 |------------|----------------|
-| DNS servers available | No DNS infrastructure |
-| DNS-based tools work | DNS-based tools fail |
-| Automatic hostname resolution | Manual /etc/hosts required |
-| Query DNS records | Test IP addresses directly |
+| 有 DNS 服务器 | 没有 DNS 基础设施 |
+| 可以使用 DNS 枚举工具 | DNS 枚举工具无法得到结果 |
+| 主机名通常可自动解析 | 必须手动配置 `/etc/hosts` |
+| 查询 DNS 记录 | 直接测试 IP 地址 |
 
-### What You Learned
+### 本节收获
 
-1. **Concepts**: How subdomain discovery works in real environments
-2. **Simulation**: How to simulate subdomain discovery without DNS
-3. **HTTP-Based Enumeration**: Testing IPs and HTTP responses
-4. **Manual Mapping**: Mapping IPs to hostnames in /etc/hosts
-
----
-
-## Further Reading
-
-- OWASP: Testing for Subdomain Takeover
-- DNS Enumeration Techniques (for real-world environments)
-- Certificate Transparency Logs
-- HTTP-Based Subdomain Discovery
+1. **基本概念**：真实环境中如何发现子域名
+2. **模拟流程**：如何在没有 DNS 的环境中练习
+3. **HTTP 枚举**：如何测试 IP 地址及 HTTP 响应
+4. **手动映射**：如何在 `/etc/hosts` 中建立主机名映射
 
 ---
 
-## Common Mistakes
+## 延伸阅读
 
-- ❌ Trying to use DNS tools without understanding they won't work
-- ❌ Not adding subdomains to /etc/hosts before testing
-- ❌ Assuming DNS enumeration will work in lab environment
-- ❌ Not testing IP addresses directly first
-- ❌ Using incorrect IP addresses in /etc/hosts
+- OWASP：子域名接管测试
+- DNS 枚举技术（适用于真实环境）
+- 证书透明度日志
+- 基于 HTTP 的子域名发现
 
-## Hints
+---
 
-1. Start by testing IP addresses directly
-2. Map discovered IPs to hostnames in /etc/hosts
-3. Use HTTP-based tools (ffuf, curl) instead of DNS tools
-4. Admin subdomain contains the flag
-5. Flag is in /flag.txt on admin subdomain
+## 常见错误
+
+- ❌ 未注意本靶场没有 DNS 服务，却直接使用 DNS 枚举工具
+- ❌ 测试前未将子域名添加到 `/etc/hosts`
+- ❌ 误以为本靶场可以进行 DNS 枚举
+- ❌ 未先直接测试 IP 地址
+- ❌ 在 `/etc/hosts` 中填写了错误的 IP 地址
+
+## 提示
+
+1. 先直接测试 IP 地址
+2. 在 `/etc/hosts` 中为发现的 IP 地址建立主机名映射
+3. 使用 `ffuf`、`curl` 等 HTTP 工具
+4. 管理端子域名包含 Flag
+5. Flag 位于管理端的 `/flag.txt`
