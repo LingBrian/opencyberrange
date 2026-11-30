@@ -29,7 +29,10 @@ def transform_list(text, provider):
     def replace(m):
         if m['suite'] not in SUITES:
             return m.group()
-        return m['prefix'] + mirror_url(m['url'], provider) + m['gap'] + m['suite']
+        updated = mirror_url(m['url'], provider)
+        if updated != m['url'] and re.search(r'(?:\[|\s)(?:trusted|allow-insecure|allow-weak|allow-downgrade-to-insecure)=(?:yes|true|1)(?=[\s\]])', m['prefix'], re.I):
+            raise ValueError('原有软件源包含不安全的验证选项，拒绝生成候选。')
+        return m['prefix'] + updated + m['gap'] + m['suite']
     result = re.sub(pattern, replace, text, flags=re.M)
     if result == text:
         raise ValueError('没有可安全替换的传统 Ubuntu Noble 软件源条目')
@@ -55,8 +58,11 @@ def transform(text, provider):
             return replacement
         # Replace individual URI tokens without flattening continuation lines,
         # reordering fallbacks or touching fields such as inline Signed-By.
-        return re.sub(r'^(URIs:)([^\n]*(?:\n[ \t][^\n]*)*)',
+        updated = re.sub(r'^(URIs:)([^\n]*(?:\n[ \t][^\n]*)*)',
                       lambda m: m[1] + re.sub(r'\S+', token, m[2]), block, flags=re.M | re.I)
+        if updated != block and re.search(r'^(?:Trusted|Allow-Insecure|Allow-Weak|Allow-Downgrade-To-Insecure):\s*(?:yes|true|1)[ \t]*$', block, re.M | re.I):
+            raise ValueError('原有软件源包含不安全的验证选项，拒绝生成候选。')
+        return updated
     result = re.sub(r'(?:[^\n]+\n?)+', stanza, text)
     if not changed:
         raise ValueError('没有可安全替换的 Ubuntu Noble 官方 URI；请人工审核。')

@@ -58,6 +58,17 @@ class MirrorCandidates(unittest.TestCase):
             subprocess.run([sys.executable, str(SCRIPTS/'prepare-ubuntu-sources.py'), str(src), str(dest)], check=True, capture_output=True)
             self.assertEqual(dest.read_text(), first.replace('http://cn.archive.ubuntu.com', 'https://mirrors.tuna.tsinghua.edu.cn') + '\n' + mixed + '\n' + disabled)
 
+    def test_refuse_existing_signature_bypass_on_rewritten_source(self):
+        for fmt, source in [('deb822', 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nSuites: noble\nTrusted: yes\n'),
+                            ('list', 'deb [arch=amd64 allow-insecure=true] http://archive.ubuntu.com/ubuntu noble main\n')]:
+            with self.subTest(fmt=fmt), tempfile.TemporaryDirectory() as tmp:
+                src, dest = [Path(tmp) / name for name in ('original', 'candidate')]
+                src.write_text(source)
+                result = subprocess.run([sys.executable, str(SCRIPTS/'prepare-ubuntu-sources.py'), str(src), str(dest), '--format', fmt], capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(dest.exists())
+                self.assertEqual(src.read_text(), source)
+
     def test_noble_candidates_only_change_known_uri(self):
         for fmt, original in [('deb822', 'Types: deb\nURIs: http://ports.ubuntu.com/ubuntu-ports\nSuites: noble-security\nComponents: main\nSigned-By: /keys/example\n'),
                               ('list', 'deb [arch=arm64 signed-by=/keys/example] http://ports.ubuntu.com/ubuntu-ports noble main # note\n')]:
