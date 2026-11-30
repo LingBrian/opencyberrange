@@ -999,7 +999,7 @@ phase_6_firewall_ports() {
     fi
 
     # Save iptables
-    netfilter-persistent save 2>/dev/null || true
+    netfilter-persistent save || die '未能持久化当前防火墙规则。请检查 netfilter-persistent 和磁盘空间；不会报告安装成功。'
 }
 
 phase_7_platform() {
