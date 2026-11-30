@@ -18,3 +18,5 @@ sudo env OCR_PLATFORM_DIR="$OCR_PLATFORM_DIR" bash scripts/setup-range-server.sh
 默认升级会复用前后端镜像的构建层；源码或依赖清单变化时 Docker 仍会重建受影响的层。排查旧缓存时，可在上述更新命令的 `sudo env` 后加 `OCR_REBUILD_NO_CACHE=true`，仅本次跳过构建层缓存。它不清除 BuildKit 的 pip/npm 下载缓存、不删除数据卷，也不等于强制拉取最新基础镜像。
 
 若需回退，先停止新版本写入并保留现场；在隔离的恢复主机上使用升级前版本和匹配的配置，向**空的兼容数据库**试恢复完整 SQL，再恢复相应卷和密钥。验证登录、数据与 VPN 配置可读取后再切换流量。不要把旧 SQL 直接覆盖到仍在服务的数据库中。参见[故障排查](troubleshooting.md)。
+
+开发机可运行 `python3 scripts/tests/test_upgrade_dump_restore.py` 验证备份路径：它新建专用 Compose 项目，使用真实安装器生成 SQL 导出，在另一空库中以单个事务导入，核对中文测试记录和主键。需要 Bash、Docker Compose 和 PostgreSQL 15 镜像。不会读取已有平台运行目录，不使用生产数据；该检查不能替代你自己的全量恢复演练。
