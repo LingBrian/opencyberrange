@@ -25,6 +25,24 @@ const httpTraffic = new Map([
   ['Understand why HTTPS is critical for sensitive data', '理解 HTTPS 对保护敏感数据的重要性'],
 ])
 const catalogs = new Map([
+  ['network-12-1-firewall-fundamentals', new Map([
+    ['Firewall Fundamentals - Controlling Inbound Traffic', '防火墙基础：控制入站流量'],
+    ['Explain what a firewall does and why it is placed between network segments', '说明防火墙的作用，以及为何将其部署在网段之间'],
+    ['Identify the components of an iptables rule (chain, protocol, port, source, action)', '识别 iptables 规则的组成部分：链、协议、端口、来源和动作'],
+    ['Observe live network traffic flowing through a firewall using a monitoring tool', '使用监控工具观察经过防火墙的实时网络流量'],
+    ['Write iptables FORWARD chain rules to allow specific traffic and block unwanted connections', '为 iptables 的 FORWARD 链编写规则，放行指定流量并阻止不需要的连接'],
+    ['Verify firewall effectiveness by comparing traffic flow before and after rule application', '对比规则生效前后的流量，验证防火墙是否达到预期效果'],
+    ['Capture the flag', '获取 Flag'],
+  ])],
+  ['network-12-2-firewall-policy-hardening', new Map([
+    ['Firewall Policy Hardening - Defense in Depth', '防火墙策略加固：纵深防御'],
+    ['Write source-specific iptables rules to block traffic from a known hostile IP', '编写按来源匹配的 iptables 规则，阻止来自已知恶意 IP 的流量'],
+    ['Explain why source-specific blocking alone is insufficient (defense in depth)', '从纵深防御的角度说明，仅封禁特定来源为何不够'],
+    ['Build a general default-deny FORWARD policy that protects against any source', '为 FORWARD 链制定适用于所有来源的默认拒绝策略'],
+    ['Demonstrate understanding of first-match-wins rule processing order', '说明规则顺序如何影响处理结果：先匹配的规则优先生效'],
+    ['Diagnose and fix a misconfigured ruleset where rule order defeats the intended policy', '诊断并修正规则顺序错误导致策略失效的问题'],
+    ['Capture the flag', '获取 Flag'],
+  ])],
   ['network-1-3-dns-anomaly-detection', new Map([
     ['DNS Query Anomaly Detection', 'DNS 查询异常检测'],
     ['Understand DNS fundamentals and why attackers abuse DNS', '理解 DNS 的工作原理，以及它为何会被攻击者滥用'],
