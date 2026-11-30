@@ -26,6 +26,12 @@ bash -euc 'source "$1"; MIRROR_REGION=cn; ocr_mirror_defaults; [[ $PIP_INDEX_URL
 for k in "${keys[@]}"; do [[ $k == PIP_INDEX_URL || ${!k} == https://mirror.example:8443/custom/ ]]; unset "$k"; done
 MIRROR_REGION=cn; ocr_mirror_defaults
 bash -euc 'source "$1"; MIRROR_REGION=global; ocr_mirror_defaults; [[ -z $APT_KALI_MIRROR_URL && $NPM_CONFIG_REGISTRY == https://registry.npmjs.org ]]' _ "$script"
+for port in 0 00000 65536 99999; do
+    if (PIP_INDEX_URL="https://[::1]:$port/simple"; ocr_mirror_defaults) >/dev/null 2>&1; then exit 1; fi
+done
+for port in 1 8443 65535; do
+    (NPM_CONFIG_REGISTRY="https://mirror.example:$port/npm/"; ocr_mirror_defaults; [[ $NPM_CONFIG_REGISTRY == "https://mirror.example:$port/npm/" ]])
+done
 for k in "${keys[@]}" MIRROR_REGION APT_MIRROR_PROVIDER; do
     out=$( (export "$k=https://private:do-not-print@example.org/pkg"; set -x; ocr_mirror_defaults) 2>&1 ) && exit 1
     [[ $out != *do-not-print* ]]

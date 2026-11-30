@@ -38,6 +38,12 @@ _ocr_resolve_mirrors() {
         if [[ -z $value || ( -v $marker && $value == "${!marker-}" ) ]]; then
             values[i]=${defaults[i]}; generated[i]=1
         elif [[ $value =~ $base_url ]]; then
+            # The optional port capture includes ':'. Use base 10 (not shell octal).
+            local port=${BASH_REMATCH[3]#:}
+            if [[ -n $port ]] && ((10#$port < 1 || 10#$port > 65535)); then
+                printf '无效的 %s：镜像服务端口必须为 1–65535。\n' "$key" >&2
+                return 2
+            fi
             values[i]=$value; generated[i]=0
         else
             printf '无效的 %s：请提供不含凭据、查询参数或片段的 HTTP(S) 镜像地址。\n' "$key" >&2
