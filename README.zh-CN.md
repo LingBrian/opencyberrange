@@ -29,6 +29,7 @@ sudo env OCR_PLATFORM_DIR=/opt/ocr-runtime bash scripts/setup-range-server.sh \
 
 - [安装和初始化](docs/zh-CN/installation.md) · [运行配置](docs/zh-CN/configuration.md) · [WireGuard](docs/zh-CN/wireguard.md)
 - [排错](docs/zh-CN/troubleshooting.md) · [升级与恢复](docs/zh-CN/upgrade.md) · [开发与上游同步](docs/zh-CN/development.md)
+- [仓库结构与构建入口盘点](docs/zh-CN/repository-map.md)
 - [镜像源和官方回退](docs/zh-CN/mirror-configuration.md)
 - [低资源环境建议](docs/zh-CN/low-resource-mode.md)
 - [测试与未验证项目](docs/zh-CN/verification.md)
