@@ -29,6 +29,11 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      // A late response belongs to the token that sent the request. Never
+      // clear a newer login (or restored impersonation session) in another tab.
+      const used = error.config?.headers?.Authorization
+      const current = localStorage.getItem('token')
+      if (current && used !== `Bearer ${current}`) return Promise.reject(error)
       // If impersonating and token expired, restore original session
       const imp = sessionStorage.getItem('ocr_impersonating') === 'true'
       if (imp) {
