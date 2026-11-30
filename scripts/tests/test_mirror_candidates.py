@@ -28,6 +28,22 @@ class MirrorCandidates(unittest.TestCase):
             self.assertEqual(json.loads(dest.read_bytes()), expected)
             self.assertEqual(json.loads(src.read_bytes()), initial)
 
+    def test_windows_bom_backups_produce_linux_utf8_candidates(self):
+        cases = [ ('prepare-registry-mirror.py', '{"labels":["环境=学习"]}', ['https://mirror.example'], '环境=学习'),
+                  ('prepare-ubuntu-sources.py', 'deb http://archive.ubuntu.com/ubuntu noble main # 学习', ['--format','list'], 'mirrors.tuna.tsinghua.edu.cn'),
+                  ('prepare-ubuntu-sources.py', 'URIs: http://archive.ubuntu.com/ubuntu\r\nSuites: noble\r\nTypes: deb', [], 'mirrors.tuna.tsinghua.edu.cn') ]
+        for script, content, flags, marker in cases:
+            with self.subTest(script=script, flags=flags), tempfile.TemporaryDirectory() as tmp:
+                src, dest = [Path(tmp) / name for name in ('original', 'candidate')]
+                backup = (content + '\r\n').encode('utf-8-sig')
+                src.write_bytes(backup)
+                subprocess.run([sys.executable, str(SCRIPTS/script), str(src), str(dest), *flags], check=True, capture_output=True)
+                result = dest.read_bytes()
+                self.assertIn(marker, result.decode('utf-8'))
+                self.assertFalse(result.startswith(b'\xef\xbb\xbf'))
+                self.assertNotIn(b'\r\n', result)
+                self.assertEqual(src.read_bytes(), backup)
+
     def test_equivalent_https_registry_preserves_original_spelling(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, dest = [Path(tmp) / name for name in ('original', 'candidate')]

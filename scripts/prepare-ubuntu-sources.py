@@ -82,7 +82,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         convert = transform_list if args.format == 'list' else transform
-        result = convert(args.source.read_text(encoding='utf-8'), args.provider)
+        result = convert(args.source.read_text(encoding='utf-8-sig'), args.provider)
         write_candidate(args.target, result)
     except SourcePolicyError as exc:
         parser.exit(2, f'{exc}\n')

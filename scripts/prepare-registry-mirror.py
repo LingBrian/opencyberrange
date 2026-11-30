@@ -39,7 +39,9 @@ def prepare(source, target, mirror):
         raise CandidateError('请使用可信 HTTPS registry mirror 根地址')
     if source.resolve() == target.resolve():
         raise CandidateError('候选文件不能与输入相同')
-    config = json.loads(source.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+    # Backups copied or edited on Windows may carry a UTF-8 BOM. Accept it
+    # on input; Docker receives ordinary UTF-8 from write_candidate().
+    config = json.loads(source.read_text(encoding='utf-8-sig'), object_pairs_hook=unique_object)
     if not isinstance(config, dict):
         raise CandidateError('配置根节点必须是对象')
     mirrors = config.setdefault('registry-mirrors', [])
