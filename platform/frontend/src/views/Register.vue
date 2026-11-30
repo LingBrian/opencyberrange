@@ -371,7 +371,7 @@ const handleRegister = async () => {
       payload.invite_code = inviteCode
     }
 
-    const { data } = await axios.post('/api/auth/register', payload)
+    const { data } = await axios.post('/api/auth/register', payload, { timeout: 15000 })
     if (typeof data?.is_approved !== 'boolean' || data.username !== payload.username) {
       errorKey.value = 'auth.registrationUnconfirmed'
       return
@@ -391,6 +391,12 @@ const handleRegister = async () => {
       router.push('/login')
     }, 5000)
   } catch (error) {
+    // Registration may have committed before the connection dropped. Never
+    // automatically retry or claim the account was rejected without a response.
+    if (!error.response && error.request) {
+      errorKey.value = 'auth.registrationUnconfirmed'
+      return
+    }
     const detail = error.response?.data?.detail
     if (error.response?.headers?.['x-ocr-error'] === 'INVITE_REQUIRED' ||
         (typeof detail === 'string' && /invite code is required/i.test(detail))) {

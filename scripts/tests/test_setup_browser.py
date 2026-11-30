@@ -154,6 +154,8 @@ class SetupBrowser(unittest.TestCase):
                     if len(requests) == 3:
                         return req.fulfill(content_type='text/html', body='proxy fallback')
                     if len(requests) == 4:
+                        return req.abort('connectionreset')
+                    if len(requests) == 5:
                         return req.fulfill(json={'username':'probe_user','is_approved':True})
                     return req.fulfill(status=400, headers={'X-OCR-Error': 'INVITE_REQUIRED'}, json={'detail': '注册需要邀请码'})
                 return serve_frontend(req, url)
@@ -179,12 +181,17 @@ class SetupBrowser(unittest.TestCase):
             self.assertEqual(requests,['zh-CN','en-US'])
             submit.click(); expect(page.get_by_role('alert')).to_contain_text('Registration was not confirmed')
             expect(page.locator('#username')).to_have_value('probe_user')
+            with page.expect_event('requestfailed', predicate=lambda req: req.url.endswith('/api/auth/register')):
+                submit.click()
+            expect(page.get_by_role('alert')).to_contain_text('Registration was not confirmed')
+            expect(submit).to_be_enabled()
+            self.assertEqual(len(requests), 4)
             submit.click(); expect(page.get_by_role('status')).to_have_text('Account created. You can now sign in.')
             expect(page.locator('#password')).to_have_value('')
             page.locator('.language-select').select_option('zh-CN')
             expect(page.get_by_role('status')).to_have_text('账号创建成功，现在可以登录。')
             expect(submit).to_be_disabled()
-            self.assertEqual(len(requests), 4)
+            self.assertEqual(len(requests), 5)
             browser.close()
 
     def test_recovery_and_security_review(self):
