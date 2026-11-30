@@ -99,7 +99,7 @@ preflight_checks() {
     fi
     
     # Check if git repo (optional - ZIP downloads work too)
-    if [ ! -d "$REPO_DIR/.git" ]; then
+    if [ ! -e "$REPO_DIR/.git" ]; then
         log "${YELLOW}⚠ 当前目录不是 Git 仓库，按 ZIP 下载版处理${NC}"
         log "${YELLOW}  运行更新前请确认已解压最新 ZIP 包${NC}"
     fi
@@ -151,8 +151,14 @@ create_backup() {
 
 # Pull latest from git (or skip if ZIP download)
 git_pull() {
-    # Skip git pull if not a git repository (ZIP download)
-    if [ ! -d "$REPO_DIR/.git" ]; then
+    # Explicit local mode is useful for reviewed offline checkouts.
+    case ${OCR_UPDATE_SOURCE:-upstream} in
+        local) log "使用已准备的本地源码，不拉取远端。"; return 0 ;;
+        upstream) ;;
+        *) error_exit 'OCR_UPDATE_SOURCE 只接受 upstream 或 local' ;;
+    esac
+    # Worktrees use a .git file rather than a directory.
+    if [ ! -e "$REPO_DIR/.git" ]; then
         log "${YELLOW}⚠ 当前不是 Git 仓库，跳过 git pull${NC}"
         log "${YELLOW}  请确认已经解压最新 ZIP 包${NC}"
         return 0
@@ -161,7 +167,7 @@ git_pull() {
     log "${BLUE}正在从 Git 拉取最新改动…${NC}"
     
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[预览] 将运行：git pull${NC}"
+        log "${YELLOW}[预览] 将运行：git pull --ff-only${NC}"
         return 0
     fi
     
@@ -169,24 +175,11 @@ git_pull() {
     # Pull as the repo owner, not root. A root `git pull` writes root-owned
     # objects into the user's .git (and modern git refuses the pull outright as
     # "dubious ownership"), which then breaks the user's own later `git pull`.
-    local git_ok=0
-    if [ "$EUID" -eq 0 ] && [ -n "$SUDO_USER" ]; then
-        sudo -u "$SUDO_USER" git pull && git_ok=1
-    else
-        git pull && git_ok=1
-    fi
-    # Restore ownership either way, in case a partial fetch touched .git as root.
-    if [ "$EUID" -eq 0 ] && [ -n "$SUDO_USER" ]; then
-        chown -R "$SUDO_USER:$SUDO_USER" "$REPO_DIR/.git" 2>/dev/null || true
-    fi
-    if [ "$git_ok" -ne 1 ]; then
-        # A private or unreachable remote must not abort the whole update. The
-        # local tree is a valid source: rebuild and restart from what is here.
-        log "${YELLOW}⚠ git pull 失败（远端可能不可达或为私有仓库），继续使用本地文件。${NC}"
-        return 0
-    fi
-    
-    log "${GREEN}✓ Git pull successful${NC}"
+    local -a runner=(git)
+    if [[ $EUID == 0 && -n ${SUDO_USER:-} ]]; then runner=(sudo -u "$SUDO_USER" git); fi
+    "${runner[@]}" pull --ff-only || error_exit '无法快进更新。请检查网络、跟踪分支或本地改动；未继续部署。离线部署已审阅的源码请显式设置 OCR_UPDATE_SOURCE=local。'
+    log "${GREEN}✓ Git 源码更新完成${NC}"
+
 }
 
 # Apply platform update

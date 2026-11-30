@@ -10,7 +10,7 @@ sudo docker compose --project-directory "$OCR_PLATFORM_DIR" ps
 sudo env OCR_PLATFORM_DIR="$OCR_PLATFORM_DIR" bash scripts/setup-range-server.sh --update
 ```
 
-1. 执行前核对当前运行目录包含原 `.env` 与 `docker-compose.yml`，原数据库可用，磁盘足以容纳代码副本、SQL 导出和镜像构建。确认 Git 上游受信；部署脚本会尝试 `git pull`，拉取失败时可能继续使用本地文件。ZIP 安装须自行准备可信的新版本源码，保留旧版本。
+1. 执行前核对当前运行目录包含原 `.env` 与 `docker-compose.yml`，原数据库可用，磁盘足以容纳代码副本、SQL 导出和镜像构建。确认 Git 上游受信；默认只运行 `git pull --ff-only`。网络错误、未配置跟踪分支或历史分叉导致拉取失败时将停止部署，不自动合并或改用旧代码。离线时先自行核对本地提交和未提交的差异；确定使用这份源码后，在更新命令的 `sudo env` 后加 `OCR_UPDATE_SOURCE=local`。ZIP 安装须自行准备可信的新版本源码，保留旧版本。
 2. 更新入口先调用平台安装器，在运行目录 `.backups/pre-upgrade-…/` 创建备份，复制现有配置、前后端目录等，并通过运行中的 `db` 服务执行 `pg_dump`。只有命令成功且导出非空时才将临时文件改名为 `database/labdb.sql` 并继续部署。**失败即停止；不要绕过检查直接部署或使用 `.partial` 恢复。**
 3. 保存备份路径和版本，检查 SQL 文件及清单。该备份**不是主机快照**：另外保护 `workbook_data` 卷、TLS 证书、宿主机 WireGuard 与对等端管理配置等状态。备份中的 `.env` 和用户数据应与生产凭据同级保护。
 4. 更新后检查 `sudo docker compose --project-directory "$OCR_PLATFORM_DIR" ps`、后端 `/health`、页面登录、语言切换和现有用户数据。核对实际部署版本；仅看到脚本结束不足以证明升级成功。
