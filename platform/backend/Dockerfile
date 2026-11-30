@@ -32,8 +32,10 @@ RUN curl --retry 2 --max-time 45 -fsSLo /tmp/docker.asc "${DOCKER_CE_APT_URL}/gp
 # Copy requirements first for better caching
 COPY requirements.txt .
 
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+# Keep downloads in the builder cache, not in the runtime image.
+ARG TARGETARCH
+RUN --mount=type=cache,id=ocr-api-pip-${TARGETARCH},target=/root/.cache/pip,sharing=locked \
+    pip install -r requirements.txt
 
 # Copy application code
 COPY . /app/
