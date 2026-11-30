@@ -408,8 +408,14 @@ phase_4_peer_manager() {
         info "正在为对等端管理服务创建 Python 虚拟环境…"
         python3 -m venv "${PEER_MANAGER_DIR}/venv"
     fi
-    "${PEER_MANAGER_DIR}/venv/bin/pip" install --quiet flask
-    log "Flask 已安装到虚拟环境"
+    # A repeat install must not depend on contacting the index when Flask
+    # is already usable. A broken venv is not evidence that its packages work.
+    local peer_python="${PEER_MANAGER_DIR}/venv/bin/python"
+    if ! "$peer_python" -c 'from flask import Flask' >/dev/null 2>&1; then
+        "$peer_python" -m pip install --disable-pip-version-check --retries 2 --timeout 15 --quiet flask || die '对等端管理服务的 Flask 安装失败，请检查 PyPI 镜像或代理。'
+        "$peer_python" -c 'from flask import Flask' >/dev/null || die 'Flask 安装后仍无法导入，请检查虚拟环境。'
+    fi
+    log "对等端管理服务的 Flask 依赖已就绪"
 
     # Write the Peer Manager Flask API
     cat > "${PEER_MANAGER_DIR}/peer_manager.py" <<'PYEOF'
