@@ -39,3 +39,5 @@ Web 方向的 `web-1-8-traversal-scavenger-hunt`、`web-2-5-filtered-injection` 
 继续翻译了 `web-1-7-directory-traversal`、`web-2-2-insecure-api-endpoints`、`web-2-3-command-injection` 的 YAML 名称、简介、目标、场景及提示。三份配置的受保护字段对比通过；当前靶场审计仍有约 1.94 万行英文候选文本。
 
 安全辅助脚本 `scripts/security/` 中的靶场隔离规则应用与检查、探测脚本，以及 Docker 用户命名空间配置与逃逸测试脚本的操作提示已汉化；保留 `PASS` / `FAIL` / `SKIP`、命令参数和规则表达式。主安装脚本 `setup-range-server.sh` 中遗漏的状态提示也已翻译。六份脚本通过 Git Bash 的 `bash -n` 检查；没有在 Windows 本机执行会修改 Docker、iptables 或 systemd 的操作。
+
+管理员后端继续覆盖用户审核、解锁、密码重置、强制登出、删除，以及靶场重置、更新、公开审核和批量启停的成功反馈。英文请求保留原有英文消息，中文请求返回对应中文；用户名、靶场名和计数字段仍按原响应格式提供。后端 Python 测试仍待有 Python 环境的主机执行。

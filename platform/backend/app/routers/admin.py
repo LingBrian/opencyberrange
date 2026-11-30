@@ -38,6 +38,7 @@ from app.services.wireguard_manager import WireGuardManager
 from app.services.audit import log_admin_action, AuditActions
 from app.services.activity import log_activity, EventTypes
 from app.config import settings
+from app.i18n import localized_message, wants_chinese
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -248,7 +249,9 @@ async def reset_user_lab(
     
     if not completion:
         return {
-            "message": f"Lab '{lab.name}' has not been completed by user '{user.username}'. Nothing to reset.",
+            "message": (f"用户“{user.username}”尚未完成靶场“{lab.name}”，无需重置。"
+                        if wants_chinese(request) else
+                        f"Lab '{lab.name}' has not been completed by user '{user.username}'. Nothing to reset."),
             "reset": False
         }
     
@@ -304,7 +307,9 @@ async def reset_user_lab(
         )
         
         return {
-            "message": f"Lab '{lab.name}' has been reset for user '{user.username}'. They can now replay this lab.",
+            "message": (f"已为用户“{user.username}”重置靶场“{lab.name}”，现在可以重新练习。"
+                        if wants_chinese(request) else
+                        f"Lab '{lab.name}' has been reset for user '{user.username}'. They can now replay this lab."),
             "reset": True
         }
         
@@ -529,6 +534,7 @@ async def update_user(
 
 @router.post("/users/approve")
 async def approve_user(
+    request: Request,
     user_id: int,
     approved: bool = True,
     db: Session = Depends(get_db),
@@ -547,11 +553,13 @@ async def approve_user(
                       actor_id=admin.id, target_type="user",
                       target_id=user.id, target_label=user.username)
 
-    return {"message": f"User {'approved' if approved else 'rejected'}"}
+    message = ("用户已通过审核" if approved else "用户已被拒绝") if wants_chinese(request) else f"User {'approved' if approved else 'rejected'}"
+    return {"message": message}
 
 
 @router.post("/users/{user_id}/unlock")
 async def unlock_user(
+    request: Request,
     user_id: int,
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin_user)
@@ -566,7 +574,8 @@ async def unlock_user(
     user.locked_at = None
     db.commit()
     
-    return {"message": f"User {user.username} unlocked"}
+    message = f"用户 {user.username} 已解锁" if wants_chinese(request) else f"User {user.username} unlocked"
+    return {"message": message}
 
 
 @router.post("/users/{user_id}/reset-password")
@@ -606,11 +615,13 @@ async def reset_password(
         ip_address=request.client.host if request.client else None
     )
     
-    return {"message": f"Password reset for {user.username}"}
+    message = f"已重置用户 {user.username} 的密码" if wants_chinese(request) else f"Password reset for {user.username}"
+    return {"message": message}
 
 
 @router.post("/users/{user_id}/force-logout")
 async def force_logout_user(
+    request: Request,
     user_id: int,
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin_user)
@@ -624,7 +635,8 @@ async def force_logout_user(
     revoke_all_user_tokens(user.username)
 
     logger.info(f"Admin {admin.username} force-logged-out user {user.username}")
-    return {"message": f"All sessions revoked for {user.username}"}
+    message = f"已撤销用户 {user.username} 的所有会话" if wants_chinese(request) else f"All sessions revoked for {user.username}"
+    return {"message": message}
 
 
 # Relations that reference users(id) through a foreign key that predates the
@@ -766,7 +778,8 @@ async def delete_user(
         ip_address=request.client.host if request.client else None
     )
     
-    return {"message": f"User {deleted_username} deleted"}
+    message = f"用户 {deleted_username} 已删除" if wants_chinese(request) else f"User {deleted_username} deleted"
+    return {"message": message}
 
 
 # ==================== Lab Management ====================
@@ -817,6 +830,7 @@ async def list_labs(
 async def update_lab(
     lab_id: int,
     request: UpdateLabRequest,
+    http_request: Request,
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin_user)
 ):
@@ -868,7 +882,8 @@ async def update_lab(
 
     db.commit()
     db.refresh(lab)
-    return {"message": f"Lab {lab.name} updated"}
+    message = f"靶场 {lab.name} 已更新" if wants_chinese(http_request) else f"Lab {lab.name} updated"
+    return {"message": message}
 
 
 @router.post("/labs/{lab_id}/approve")
@@ -907,7 +922,8 @@ async def approve_lab(
         ip_address=http_request.client.host if http_request.client else None
     )
 
-    return {"message": f"Lab '{lab.name}' approved and now public"}
+    message = f"靶场“{lab.name}”已批准公开" if wants_chinese(http_request) else f"Lab '{lab.name}' approved and now public"
+    return {"message": message}
 
 
 @router.post("/labs/{lab_id}/reject")
@@ -946,11 +962,13 @@ async def reject_lab(
         ip_address=http_request.client.host if http_request.client else None
     )
 
-    return {"message": f"Lab '{lab.name}' rejected and moved back to course-only"}
+    message = f"靶场“{lab.name}”已驳回，恢复为仅课程可见" if wants_chinese(http_request) else f"Lab '{lab.name}' rejected and moved back to course-only"
+    return {"message": message}
 
 
 @router.post("/labs/{lab_id}/toggle")
 async def toggle_lab(
+    request: Request,
     lab_id: int,
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin_user)
@@ -963,11 +981,14 @@ async def toggle_lab(
     lab.is_active = not lab.is_active
     db.commit()
     
-    return {"message": f"Lab {lab.name} {'enabled' if lab.is_active else 'disabled'}"}
+    message = (f"靶场 {lab.name} 已{'启用' if lab.is_active else '停用'}" if wants_chinese(request)
+               else f"Lab {lab.name} {'enabled' if lab.is_active else 'disabled'}")
+    return {"message": message}
 
 
 @router.post("/labs/bulk-toggle")
 async def bulk_toggle_labs(
+    request: Request,
     body: dict,
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin_user)
@@ -976,12 +997,14 @@ async def bulk_toggle_labs(
     lab_ids = body.get("lab_ids", [])
     is_active = body.get("is_active", True)
     if not lab_ids:
-        return {"message": "No labs specified", "count": 0}
+        return {"message": localized_message("No labs specified", request), "count": 0}
     count = db.query(Lab).filter(Lab.id.in_(lab_ids)).update(
         {"is_active": is_active}, synchronize_session="fetch"
     )
     db.commit()
-    return {"message": f"{'Enabled' if is_active else 'Disabled'} {count} exercises", "count": count}
+    message = (f"已{'启用' if is_active else '停用'} {count} 个练习" if wants_chinese(request)
+               else f"{'Enabled' if is_active else 'Disabled'} {count} exercises")
+    return {"message": message, "count": count}
 
 
 # ==================== Session Management ====================

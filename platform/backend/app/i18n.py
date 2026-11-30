@@ -189,6 +189,7 @@ MESSAGES_ZH = {
     "Assignment updated": "作业已更新",
     "Assignment deleted": "作业已删除",
     "Lab removed from assignment": "已从作业移除靶场",
+    "No labs specified": "未指定靶场",
 }
 
 PREFIXES_ZH = {
