@@ -244,6 +244,17 @@ generate_fernet_key() {
 # Detect or prompt for WireGuard configuration
 # When called from setup-range-server.sh, OCR_WG_* env vars are pre-set
 # and we skip interactive prompts entirely.
+configure_public_host() {
+    local default_host=${1%%:*}
+    default_host=${default_host:-localhost}
+    if [[ -z ${SERVER_PUBLIC_HOST:-} ]]; then
+        read -rp "  客户端访问平台的主机名或 IPv4 地址 [${default_host}]：" SERVER_PUBLIC_HOST || error_exit '未收到平台主机名输入。'
+        SERVER_PUBLIC_HOST=${SERVER_PUBLIC_HOST:-$default_host}
+    fi
+    ocr_is_platform_host "$SERVER_PUBLIC_HOST" || error_exit 'SERVER_PUBLIC_HOST 必须是 IPv4 地址或 DNS 主机名，不能包含协议、路径或端口。'
+    log "${GREEN}✓ 平台主机名：${SERVER_PUBLIC_HOST}${NC}"
+}
+
 prompt_wireguard_config() {
     log ""
     log "${CYAN}=== WireGuard 配置 ===${NC}"
@@ -307,19 +318,7 @@ prompt_wireguard_config() {
         WG_NETWORK_BASE="10.100"
         WG_CLIENT_BASE="10.0.0"
 
-        # Server public hostname (skippable via SERVER_PUBLIC_HOST env var)
-        if [ -z "${SERVER_PUBLIC_HOST:-}" ]; then
-            # Try to default to the detected public IP
-            local default_host="${detected_endpoint%%:*}"
-            default_host="${default_host:-localhost}"
-            log ""
-            log "${CYAN}学员将通过哪个主机名或 IP 访问此服务器？${NC}"
-            log "${DIM}  示例：lab.yourdomain.com、203.0.113.45，或用于测试的 localhost${NC}"
-            read -p "  服务器主机名 [${default_host}]：" SERVER_PUBLIC_HOST
-            SERVER_PUBLIC_HOST=${SERVER_PUBLIC_HOST:-"$default_host"}
-        else
-            log "${GREEN}✓ 服务器主机名：${SERVER_PUBLIC_HOST}${NC}"
-        fi
+        configure_public_host "$detected_endpoint"
         return
     fi
 
@@ -374,15 +373,6 @@ prompt_wireguard_config() {
     WG_NETWORK_BASE="10.100"
     WG_CLIENT_BASE="10.0.0"
 
-    # Server hostname — default to IP from endpoint if available
-    local default_host="${WG_ENDPOINT%%:*}"
-    default_host="${default_host:-localhost}"
-    log ""
-    log "${CYAN}学员将通过哪个主机名或 IP 访问此服务器？${NC}"
-    log "${DIM}  示例：lab.yourdomain.com、203.0.113.45，或用于测试的 localhost${NC}"
-    read -p "  服务器主机名 [${default_host}]：" SERVER_PUBLIC_HOST
-    SERVER_PUBLIC_HOST=${SERVER_PUBLIC_HOST:-"$default_host"}
-
     # Validate and auto-correct swapped values
     # WireGuard public keys are 44-char base64 strings (ending in =)
     # Endpoints are IP:port (e.g. 10.0.0.1:51820)
@@ -402,6 +392,7 @@ prompt_wireguard_config() {
     if [ -n "$WG_PUBLIC_KEY" ] && ! _looks_like_wg_key "$WG_PUBLIC_KEY"; then
         error_exit 'WireGuard 公钥格式无效，请核对服务器公钥，不要输入私钥。'
     fi
+    configure_public_host "$WG_ENDPOINT"
     if [ -z "$WG_ENDPOINT" ]; then
         log "${RED}⚠ 警告：WireGuard 服务器端点为空！${NC}"
         log "${RED}  完成配置前，学员无法下载 VPN 配置。${NC}"
