@@ -1,39 +1,39 @@
-# Linux 4.3: Three-Hop Pivot
+# Linux 4.3：三级跳转
 
-## Meridian Trust Bank: Three-Hop Lateral Movement
+## Meridian Trust Bank：三级横向移动
 
-**Difficulty:** Intermediate
-**Category:** Post-Exploitation
-**Duration:** 55 minutes
-**Week:** 11
+- **难度：** 中级
+- **类别：** 后渗透
+- **时长：** 55 分钟
+- **周次：** 第 11 周
 
-## Overview
+## 场景概述
 
-Students begin with SSH credentials for a teller workstation at Meridian Trust Bank. Through systematic enumeration of configuration files, they discover credentials to pivot to an internal application server, then use API keys found there to authenticate to a core banking API. The exercise demonstrates a realistic three-hop lateral-movement chain.
+学员一开始拥有 Meridian Trust Bank 柜员工位的 SSH 凭据。通过系统枚举配置文件，可发现访问内部应用服务器的凭据；随后在该服务器上找到 API 密钥，并用它访问核心银行 API。本练习展示了一条三级横向移动路径。
 
-## Architecture
+## 架构
 
-| Host   | Role                | IP Offset | Access        |
-|--------|---------------------|-----------|---------------|
-| host-a | Teller Workstation  | 15        | SSH (port 22) |
-| host-b | Application Server  | 32        | SSH (port 22) |
-| host-c | Core Banking API    | 48        | HTTP (port 8080) |
+| 主机 | 作用 | IP 偏移量 | 访问方式 |
+|------|------|-----------|----------|
+| host-a | 柜员工位 | 15 | SSH（22 端口） |
+| host-b | 应用服务器 | 32 | SSH（22 端口） |
+| host-c | 核心银行 API | 48 | HTTP（8080 端口） |
 
-## Attack Path
+## 攻击路径
 
-1. SSH into the teller workstation (host-a) with provided credentials
-2. Find database credentials in the banking application `.env` file
-3. Collect assessment token 1 from host-a
-4. Pivot to the application server (host-b) using discovered credentials
-5. Find an API key in the gateway configuration on host-b
-6. Collect assessment token 2 from host-b
-7. Use the API key to authenticate to the core API (host-c) and retrieve token 3
-8. Assemble the flag from all three tokens
+1. 使用提供的凭据通过 SSH 登录柜员工位（host-a）。
+2. 在银行应用的 `.env` 文件中找到数据库凭据。
+3. 从 host-a 收集评估令牌 1。
+4. 使用发现的凭据登录应用服务器（host-b）。
+5. 在 host-b 的网关配置中找到 API 密钥。
+6. 从 host-b 收集评估令牌 2。
+7. 使用 API 密钥访问核心 API（host-c），取得令牌 3。
+8. 用三个令牌组合 Flag。
 
-## Skills Practiced
+## 练习技能
 
-- Lateral movement across segmented networks
-- Configuration file enumeration
-- Credential harvesting from application configs
-- API authentication and interaction
-- Multi-hop pivot chains
+- 在分段网络中进行横向移动。
+- 枚举配置文件。
+- 从应用配置中提取凭据。
+- 使用 API 进行身份认证和交互。
+- 串联多级跳转路径。

@@ -1,32 +1,27 @@
-# Linux 1.8: Service Triage
+# Linux 1.8：服务排查
 
-**Reinforcement Lab (Unguided) | Week 1 | Beginner | ~40 minutes**
+**巩固练习（无逐步指导）｜第 1 周｜初级｜约 40 分钟**
 
-## Overview
+## 场景概述
 
-This is a reinforcement lab for Week 1 reconnaissance skills. Students face
-three hosts on a simulated DMZ. Two are decoys running generic services, and
-one is the genuine Vanguard Logistics production server. Students must scan all
-three, correlate banners and page content to identify the real target, then
-interact with its services to extract a three-part composite flag.
+本练习用于巩固第 1 周的信息收集技能。模拟 DMZ 中有三台主机：两台是运行常见服务的诱饵，一台是真正的 Vanguard Logistics 生产服务器。学员需扫描全部三台主机，结合服务标识和网页内容识别真正目标，再与其服务交互，提取由三部分组成的 Flag。
 
-## Hosts
+## 主机
 
-| Host           | IP Offset | Role   | Services                        |
-|----------------|-----------|--------|---------------------------------|
-| target-alpha   | 14        | Decoy  | nginx (Under Construction), SSH |
-| target-bravo   | 29        | Decoy  | Apache (403 Forbidden), FTP     |
-| target-charlie | 43        | Target | nginx, FTP, Custom (port 9999)  |
+| 主机 | IP 偏移量 | 角色 | 服务 |
+|------|-----------|------|------|
+| target-alpha | 14 | 诱饵 | nginx（建设中）、SSH |
+| target-bravo | 29 | 诱饵 | Apache（403 Forbidden）、FTP |
+| target-charlie | 43 | 目标 | nginx、FTP、自定义服务（9999 端口） |
 
-## Skills Practiced
+## 练习技能
 
-- Multi-host network scanning with nmap
-- Service version detection and banner analysis
-- Differentiating real targets from decoys
-- HTTP, FTP, and custom protocol interaction
-- Composite flag assembly
+- 使用 nmap 扫描多台主机。
+- 检测服务版本并分析服务标识。
+- 区分真实目标与诱饵。
+- 与 HTTP、FTP 和自定义协议交互。
+- 组合多个片段，形成 Flag。
 
 ## Flag
 
-Format: `OCR{token1_token2_token3}`: three tokens collected from
-target-charlie's web page, FTP server, and custom service.
+格式：`OCR{token1_token2_token3}`。三个令牌分别来自 target-charlie 的网页、FTP 服务器和自定义服务。

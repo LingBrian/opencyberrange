@@ -1,46 +1,43 @@
-# SMB Credential Hunt
+# SMB 凭据搜索
 
-## Overview
-Hargrove Medical Group runs a Samba file server with multiple shares. Students
-must enumerate available shares using anonymous access, discover leaked
-credentials in a misconfigured share, and use those credentials to access a
-restricted clinical share containing the second flag token.
+## 场景概述
 
-## Difficulty
-Intermediate
+Hargrove Medical Group 运行一台提供多个共享目录的 Samba 文件服务器。学员需要通过匿名访问枚举共享目录，从配置错误的共享中找到泄露的凭据，再利用凭据访问受限制的临床资料共享，取得第二个 Flag 令牌。
 
-## Duration
-40 minutes
+## 难度
 
-## Objectives
-1. Enumerate SMB shares on the target using anonymous/null session access.
-2. Access the **public** share and locate the first assessment token embedded
-   in an IT notes file.
-3. Access the **records** share and extract service account credentials from a
-   backup configuration file.
-4. Authenticate to the **clinical** share with the discovered credentials and
-   retrieve the second assessment token.
-5. Assemble the complete flag from both tokens.
+中级。
 
-## Target Environment
-| Host | Role | Services |
-|------|------|----------|
-| target (offset 27) | Samba file server | SMB (445/139) |
+## 时长
 
-### Share Layout
-- **public**: Guest-accessible. Contains a corporate welcome message, IT
-  audit notes with Token 1, and a staff directory referencing the clinical
-  share and the medsvc user.
-- **records**: Guest-accessible. Contains a backup configuration file that
-  leaks the medsvc account password.
-- **clinical**: Restricted. Requires medsvc credentials. Contains the
-  assessment marker with Token 2.
+40 分钟。
 
-## Tools
-- `smbclient`: Connect to and interact with SMB shares
-- `enum4linux`: Automated SMB enumeration
-- `nmap`: Port and service discovery
+## 目标
 
-## Hints
-Hints unlock at 15, 25, and 35 minutes to support unguided reinforcement
-learning without giving away the flag.
+1. 使用匿名或空会话访问，枚举目标上的 SMB 共享。
+2. 访问 **public** 共享，从 IT 记录文件中取得第一个评估令牌。
+3. 访问 **records** 共享，从备份配置文件中提取服务账号凭据。
+4. 使用发现的凭据登录 **clinical** 共享，取得第二个评估令牌。
+5. 用两个令牌组合完整 Flag。
+
+## 目标环境
+
+| 主机 | 作用 | 服务 |
+|------|------|------|
+| target（偏移量 27） | Samba 文件服务器 | SMB（445/139） |
+
+### 共享目录结构
+
+- **public**：允许访客访问。包含公司欢迎信息、含令牌 1 的 IT 审计记录，以及提到 clinical 共享和 medsvc 用户的员工名录。
+- **records**：允许访客访问。包含泄露 medsvc 账号密码的备份配置文件。
+- **clinical**：访问受限。需要 medsvc 凭据，包含令牌 2 所在的评估标记。
+
+## 工具
+
+- `smbclient`：连接 SMB 共享并与其交互。
+- `enum4linux`：自动枚举 SMB。
+- `nmap`：发现端口和服务。
+
+## 提示
+
+提示分别在第 15、25、35 分钟解锁，供学员在独立尝试后参考。

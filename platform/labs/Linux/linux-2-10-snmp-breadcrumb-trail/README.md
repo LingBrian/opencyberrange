@@ -1,29 +1,35 @@
-# SNMP Breadcrumb Trail
+# SNMP 线索追踪
 
-## Overview
-Ridgeline Power Systems operates an ICS gateway that exposes SNMP with multiple community strings. Students must chain SNMP enumeration to uncover hidden credentials and ultimately gain SSH access.
+## 场景概述
 
-## Learning Objectives
-- Enumerate SNMP services using default community strings
-- Discover non-default community strings through careful analysis of SNMP data
-- Chain multiple enumeration techniques to progressively gain access
-- Use discovered credentials to authenticate via SSH
+Ridgeline Power Systems 的 ICS 网关开放了 SNMP 服务，并配置了多个团体字符串。学员需要连续进行 SNMP 枚举，找出隐藏凭据，最终通过 SSH 登录。
 
-## Attack Path
-1. Walk SNMP with the default `public` community string to enumerate system info
-2. Identify a hidden community string embedded in the `sysDescr` field
-3. Walk SNMP again with the discovered community string to reveal SSH credentials
-4. Log in via SSH using the extracted credentials
-5. Read the flag from the user's home directory
+## 学习目标
 
-## Services
-| Service | Port      | Purpose                        |
-|---------|-----------|--------------------------------|
-| SNMP    | 161/UDP   | Network management (two communities) |
-| SSH     | 22/TCP    | Remote administration          |
+- 使用默认团体字符串枚举 SNMP 服务。
+- 仔细分析 SNMP 数据，发现非默认团体字符串。
+- 串联多次枚举，逐步获得访问权限。
+- 使用发现的凭据通过 SSH 登录。
 
-## Difficulty
-Intermediate; requires chaining multiple enumeration steps.
+## 攻击路径
 
-## Duration
-45 minutes
+1. 使用默认团体字符串 `public` 遍历 SNMP 数据，查看系统信息。
+2. 从 `sysDescr` 字段中找出隐藏的团体字符串。
+3. 使用新发现的团体字符串再次遍历 SNMP，获取 SSH 凭据。
+4. 使用提取的凭据通过 SSH 登录。
+5. 从用户主目录读取 Flag。
+
+## 服务
+
+| 服务 | 端口 | 作用 |
+|------|------|------|
+| SNMP | 161/UDP | 网络管理（两个团体字符串） |
+| SSH | 22/TCP | 远程管理 |
+
+## 难度
+
+中级；需要串联多个枚举步骤。
+
+## 时长
+
+45 分钟。

@@ -1,42 +1,38 @@
-# Week 15: Black Box CTF
+# 第 15 周：黑盒 CTF
 
-## Titan Global Industries: Black Box Assessment
+## Titan Global Industries：黑盒评估
 
-**Difficulty:** Advanced
-**Category:** Assessment
-**Duration:** 120 minutes
-**Flag format:** `OCR{...}`
+- **难度：** 高级
+- **类别：** 评估
+- **时长：** 120 分钟
+- **Flag 格式：** `OCR{...}`
 
-## Overview
+## 场景概述
 
-This is a black box capture-the-flag exercise. Students are given no scenario
-brief, no credentials, and no documentation. Four servers are in scope, each
-containing one flag fragment. Students must chain together SQL injection,
-credential pivoting, privilege escalation, and traffic analysis to recover all
-four fragments and assemble the complete flag.
+这是一项黑盒夺旗练习。学员不会获得场景简报、凭据或文档。评估范围内有四台服务器，每台包含一个 Flag 片段。学员需串联 SQL 注入、凭据跳转、权限提升和流量分析，取得四个片段并拼出完整 Flag。
 
-## Skills Assessed
+## 考查技能
 
-- SQL injection (UNION-based)
-- Web source code analysis
-- SSH credential discovery and pivoting
-- SUID binary exploitation for privilege escalation
-- Network traffic (PCAP) analysis
-- Multi-host attack chaining
+- 基于 UNION 的 SQL 注入。
+- Web 源码分析。
+- SSH 凭据发现与横向移动。
+- 利用 SUID 程序提升权限。
+- 网络流量（PCAP）分析。
+- 串联多台主机的攻击路径。
 
-## Environment
+## 环境
 
-| Host           | IP Offset | Services       |
-|----------------|-----------|----------------|
-| server-alpha   | 11        | HTTP (Flask)   |
-| server-bravo   | 27        | HTTP, SSH      |
-| server-charlie | 41        | SSH            |
-| server-delta   | 55        | SSH            |
+| 主机 | IP 偏移量 | 服务 |
+|------|-----------|------|
+| server-alpha | 11 | HTTP（Flask） |
+| server-bravo | 27 | HTTP、SSH |
+| server-charlie | 41 | SSH |
+| server-delta | 55 | SSH |
 
-## Notes for Instructors
+## 教师说明
 
-- Hints unlock at 30, 50, and 70 minutes (assessment-level delays)
-- Students should start with network reconnaissance (nmap) to discover all hosts
-- The clue chain flows: alpha -> bravo -> charlie -> delta
-- Each server yields exactly one flag fragment
-- The flag fragments must be assembled in order (alpha, bravo, charlie, delta)
+- 提示分别在第 30、50、70 分钟解锁，间隔符合评估练习的要求。
+- 学员应先使用 nmap 进行网络信息收集，发现所有主机。
+- 线索顺序为 alpha → bravo → charlie → delta。
+- 每台服务器恰好提供一个 Flag 片段。
+- 片段必须按 alpha、bravo、charlie、delta 的顺序组合。

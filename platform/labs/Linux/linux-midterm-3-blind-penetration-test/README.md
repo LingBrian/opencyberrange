@@ -1,39 +1,40 @@
-# Apex Meridian Group: Blind Penetration Test
+# Apex Meridian Group：盲测渗透测试
 
-## Overview
-Week 9 reinforcement lab. A black-box penetration test against Apex Meridian Group's two-server infrastructure with zero step-by-step guidance.
+## 场景概述
 
-**Difficulty:** Advanced
-**Category:** Assessment
-**Duration:** 90 minutes
-**Flag format:** `OCR{...}`
+第 9 周巩固练习。对 Apex Meridian Group 的双服务器环境进行黑盒渗透测试，不提供逐步指导。
 
-## Lab Architecture
+- **难度：** 高级
+- **类别：** 评估
+- **时长：** 90 分钟
+- **Flag 格式：** `OCR{...}`
 
-| Host | Role | IP Offset | Services |
-|------|------|-----------|----------|
-| webserver | Apex corporate site with file download | 13 | Flask (HTTP/80) |
-| backend | Internal application server | 38 | OpenSSH (22) |
+## 靶场架构
 
-## Attack Path
+| 主机 | 作用 | IP 偏移量 | 服务 |
+|------|------|-----------|------|
+| webserver | 提供文件下载功能的 Apex 企业网站 | 13 | Flask（HTTP/80） |
+| backend | 内部应用服务器 | 38 | OpenSSH（22） |
 
-Students must independently discover and chain the following phases:
+## 攻击路径
 
-1. **Reconnaissance**: Enumerate both hosts to discover available services
-2. **Web Exploitation**: Identify the `/download` endpoint and exploit a directory traversal vulnerability to read sensitive configuration files
-3. **Credential Discovery**: Extract backend SSH credentials from the application environment file
-4. **Lateral Movement**: Pivot to the backend server using the discovered credentials
-5. **Privilege Escalation**: Identify a SUID misconfiguration and escalate to root
-6. **Flag Assembly**: Combine all three assessment markers into the final flag
+学员需要独立发现并串联以下阶段：
 
-## Assessment Markers
+1. **信息收集：** 枚举两台主机，发现可用服务。
+2. **Web 漏洞利用：** 找到 `/download` 接口，利用目录遍历漏洞读取敏感配置文件。
+3. **凭据发现：** 从应用环境文件中提取后端 SSH 凭据。
+4. **横向移动：** 使用发现的凭据登录后端服务器。
+5. **权限提升：** 识别 SUID 配置错误并提升至 root。
+6. **组合 Flag：** 将三个评估标记组合为最终 Flag。
 
-Three tokens are distributed across the infrastructure. Students must retrieve all three and assemble the complete flag.
+## 评估标记
 
-- **Token 1:** Located on the web server in a configuration file accessible via directory traversal
-- **Token 2:** Located in the deploy user's home directory on the backend server
-- **Token 3:** Located in /root on the backend server (requires privilege escalation)
+三个令牌分布在环境中。学员需要取得全部令牌，并拼出完整 Flag。
 
-## Hints
+- **令牌 1：** 位于 Web 服务器的配置文件中，可通过目录遍历读取。
+- **令牌 2：** 位于后端服务器上 deploy 用户的主目录。
+- **令牌 3：** 位于后端服务器的 `/root` 中，需要提升权限。
 
-Hints are delayed at assessment-level intervals (30/45/60 minutes) to encourage independent problem-solving before assistance is provided.
+## 提示
+
+提示分别在第 30、45、60 分钟解锁，让学员先独立尝试。

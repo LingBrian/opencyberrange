@@ -47,3 +47,5 @@ Web 方向的 `web-1-8-traversal-scavenger-hunt`、`web-2-5-filtered-injection` 
 Web 方向现有的 16 份 `lab.yaml` 已完成名称、简介、目标、场景、提示及测试步骤展示名称的翻译。审计中仅余 7 行英文候选，均是提示里的命令或参数示例；命令、Flag、预期结果、提示时间及其他受保护配置没有被改动。本轮修改的 11 份 Web YAML 通过 `audit:labs -- --verify-diff`。这不代表 Web 教学文档完成：大量 README 及课程手册仍有英文内容。
 
 Web 教学文档又完成 `web-2-4-api-enumeration-gauntlet/README.md` 和 `web-3-2-sql-injection-to-shell/README.md`。审计未发现这两份 README 中剩余的英文叙述候选；代码命令、接口路径、令牌和 Flag 示例保持原值。
+
+Linux 方向六份较短的 README 已汉化：SNMP 线索追踪、服务排查、盲测渗透测试、三级跳转、黑盒 CTF 和 SMB 凭据搜索。审计中仅黑盒 CTF 的主机名表格仍被标为英文候选，主机名是测试环境标识，予以保留。对应 Linux `lab.yaml` 的展示内容仍需继续处理。
