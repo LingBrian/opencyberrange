@@ -1,187 +1,187 @@
-# Lab 2.4: API Enumeration Gauntlet
+# 靶场 2.4：API 枚举挑战
 
-## Learning Objectives
-- Understand API versioning and how undocumented versions can expose sensitive data
-- Enumerate API endpoints beyond what is listed in public documentation
-- Extract authentication tokens from improperly secured user listings
-- Use discovered tokens to access restricted administrative endpoints
-- Pivot from leaked database credentials to a backend MySQL server
-- Capture the flag
+## 学习目标
+- 理解 API 版本管理，以及未公开文档的版本如何暴露敏感数据。
+- 枚举公共文档以外的 API 接口。
+- 从缺乏保护的用户列表中提取认证令牌。
+- 使用发现的令牌访问受限管理接口。
+- 利用泄露的数据库凭据访问后端 MySQL 服务器。
+- 取得 Flag。
 
-## What is API Version Enumeration?
+## 什么是 API 版本枚举？
 
-Modern APIs use versioned paths (e.g., `/api/v1/`, `/api/v2/`) to manage breaking changes and feature rollouts. A common misconfiguration occurs when newer API versions are deployed without the same authentication controls as production versions. Attackers who discover these undocumented endpoints can bypass access controls entirely.
+现代 API 使用 `/api/v1/`、`/api/v2/` 等版本化路径管理不兼容变更和功能发布。常见配置错误是新版本上线时没有沿用生产版本的身份认证控制。攻击者发现未写入文档的接口后，可能完全绕过访问控制。
 
-### Common API Enumeration Vectors
+### 常见的 API 枚举方向
 
-1. **Version Incrementing**: Testing `/api/v2/`, `/api/v3/` when only `/api/v1/` is documented
-2. **Endpoint Guessing**: Trying common paths like `/admin`, `/config`, `/debug`, `/internal`
-3. **Token Leakage**: Discovering API keys or tokens in user profiles or error responses
-4. **Configuration Exposure**: Administrative endpoints that reveal database credentials or secrets
+1. **递增版本号**：文档只列出 `/api/v1/` 时，测试 `/api/v2/`、`/api/v3/`。
+2. **猜测接口路径**：尝试 `/admin`、`/config`、`/debug`、`/internal` 等常见路径。
+3. **寻找令牌泄露**：检查用户资料或错误响应中的 API 密钥和令牌。
+4. **寻找配置泄露**：检查管理接口是否暴露数据库凭据或其他密钥。
 
-## Solution Walkthrough
+## 解题步骤
 
-### Step 1: Explore the Documented API
+### 第 1 步：探索文档中的 API
 
-Visit the application root to review the public API documentation.
+访问应用根路径，阅读公开的 API 文档。
 
-**Detailed Steps:**
+**具体步骤：**
 
-1. **Access the main page:**
+1. **访问主页：**
    ```bash
    curl -s http://<target_ip>/
    ```
 
-2. **What you should see:**
-   - A corporate landing page for Stonebridge Capital
-   - API v1 endpoints listed: `/api/v1/users`, `/api/v1/portfolios`, `/api/v1/transactions`
-   - All v1 endpoints require an API key
+2. **预期内容：**
+   - Stonebridge Capital 的公司主页。
+   - 列出的 v1 API 接口：`/api/v1/users`、`/api/v1/portfolios`、`/api/v1/transactions`。
+   - 所有 v1 接口都要求 API 密钥。
 
-3. **Confirm v1 is locked down:**
+3. **确认 v1 接口受到保护：**
    ```bash
    curl -s http://<target_ip>/api/v1/users
    ```
 
-   **Expected result:** `401 Unauthorized` with message "API key required"
+   **预期结果：** 返回 `401 Unauthorized`，消息为“API key required”。
 
-### Step 2: Discover the v2 API
+### 第 2 步：发现 v2 API
 
-Since v1 is locked, try incrementing the version number to look for undocumented endpoints.
+v1 接口需要认证。尝试递增版本号，寻找未写入文档的接口。
 
-**Detailed Steps:**
+**具体步骤：**
 
-1. **Try the v2 users endpoint:**
+1. **尝试 v2 用户接口：**
    ```bash
    curl -s http://<target_ip>/api/v2/users
    ```
 
-2. **What you should see:**
-   - A JSON response with `api_version: "v2-dev"`
-   - An array of user objects
-   - One user (the service account) has an `auth_token` field
+2. **预期内容：**
+   - JSON 响应中的 `api_version: "v2-dev"`。
+   - 用户对象数组。
+   - 一个服务账号的用户对象包含 `auth_token` 字段。
 
-3. **Extract the token:**
+3. **提取令牌：**
    ```bash
    curl -s http://<target_ip>/api/v2/users | python3 -m json.tool
    ```
 
-   Look for the `svc_internal` user; their `auth_token` field contains a Bearer token.
+   找到用户 `svc_internal`；其 `auth_token` 字段包含 Bearer 令牌。
 
-### Step 3: Access the Admin Config
+### 第 3 步：访问管理配置
 
-Use the discovered token to authenticate to the admin configuration endpoint.
+使用发现的令牌访问管理配置接口。
 
-**Detailed Steps:**
+**具体步骤：**
 
-1. **Try accessing admin config without a token (should fail):**
+1. **不带令牌访问管理配置（预期失败）：**
    ```bash
    curl -s http://<target_ip>/api/v2/admin/config
    ```
 
-   **Expected result:** `403 Forbidden`
+   **预期结果：** `403 Forbidden`。
 
-2. **Use the Bearer token:**
+2. **使用 Bearer 令牌：**
    ```bash
    curl -s -H "Authorization: Bearer SB_tk_4p1_v3rs10n" http://<target_ip>/api/v2/admin/config
    ```
 
-3. **What you should see:**
-   - Database connection details including host, username, and password
-   - Feature flags showing that authentication and rate limiting are disabled
+3. **预期内容：**
+   - 包含主机、用户名和密码的数据库连接信息。
+   - 功能开关显示身份认证和速率限制处于关闭状态。
 
-### Step 4: Connect to the Database
+### 第 4 步：连接数据库
 
-Use the leaked credentials to connect to the MySQL database server on the subnet.
+使用泄露的凭据连接子网中的 MySQL 数据库服务器。
 
-**Detailed Steps:**
+**具体步骤：**
 
-1. **Scan for the database server** (or use the hostname hint from the config):
+1. **查找数据库服务器**（也可以使用配置中的主机名提示）：
    ```bash
    mysql -h <db_ip> -u sb_app -p'St0n3br1dg3_DB#' stonebridge -e "SELECT * FROM audit_flags"
    ```
 
-2. **What you should see:**
-   - A table with an `assessment_marker` row containing the second part of the flag
+2. **预期内容：**
+   - 表中的 `assessment_marker` 行包含 Flag 的第二部分。
 
-### Step 5: Assemble the Flag
+### 第 5 步：组合 Flag
 
-Combine the two parts discovered during the assessment:
-- Part 1 comes from the token name pattern found in the v2 user listing
-- Part 2 comes from the database audit_flags table
+组合评估中发现的两部分：
+- 第一部分来自 v2 用户列表中令牌名称的模式。
+- 第二部分来自数据库的 `audit_flags` 表。
 
-The assembled flag follows the `OCR{...}` format.
+完整 Flag 使用 `OCR{...}` 格式。
 
-## Troubleshooting
+## 故障排查
 
-### v2 Endpoint Returns 404
+### v2 接口返回 404
 
-**Possible causes:**
-- Typo in the URL path
-- Missing trailing components
+**可能原因：**
+- URL 路径拼写错误。
+- 路径后段缺失。
 
-**Solutions:**
-- Ensure the path is exactly `/api/v2/users`
-- Check for case sensitivity
+**解决方法：**
+- 确认路径准确写为 `/api/v2/users`。
+- 检查大小写。
 
-### Admin Config Returns 403
+### 管理配置接口返回 403
 
-**Possible causes:**
-- Missing or malformed Authorization header
-- Incorrect token value
+**可能原因：**
+- 缺少 Authorization 请求头，或格式错误。
+- 令牌值不正确。
 
-**Solutions:**
-- Ensure the header format is `Authorization: Bearer <token>` (with a space after Bearer)
-- Copy the token exactly as shown in the user listing
+**解决方法：**
+- 确认请求头格式为 `Authorization: Bearer <token>`（Bearer 后有空格）。
+- 按用户列表显示的原值复制令牌。
 
-### Cannot Connect to MySQL
+### 无法连接 MySQL
 
-**Possible causes:**
-- Wrong database server IP
-- Incorrect credentials
-- MySQL client not installed
+**可能原因：**
+- 数据库服务器 IP 不正确。
+- 凭据不正确。
+- 未安装 MySQL 客户端。
 
-**Solutions:**
-- Scan the subnet for port 3306 if the hostname does not resolve
-- Double-check the credentials from the admin config response
-- Install the MySQL client: `apt install default-mysql-client`
+**解决方法：**
+- 如果主机名无法解析，扫描子网中的 3306 端口。
+- 重新核对管理配置响应中的凭据。
+- 安装 MySQL 客户端：`apt install default-mysql-client`。
 
-## Success Criteria
+## 完成标准
 
-- Confirmed v1 API returns 401 Unauthorized
-- Discovered undocumented v2 API endpoints
-- Extracted authentication token from user profile
-- Accessed admin config using Bearer token authentication
-- Retrieved database credentials from admin config
-- Connected to MySQL and queried the audit_flags table
-- Assembled and submitted the complete flag
+- 确认 v1 API 返回 401 Unauthorized。
+- 发现未写入文档的 v2 API 接口。
+- 从用户资料中提取认证令牌。
+- 使用 Bearer 令牌访问管理配置。
+- 从管理配置中取得数据库凭据。
+- 连接 MySQL 并查询 `audit_flags` 表。
+- 组合并提交完整 Flag。
 
-## Key Takeaways
+## 关键知识点
 
-### What You Learned
+### 本靶场所学内容
 
-1. **API Version Enumeration**: How incrementing version numbers can reveal unprotected endpoints
-2. **Token Leakage**: Service account tokens exposed in user listings
-3. **Configuration Exposure**: Admin endpoints that leak database credentials
-4. **Lateral Movement**: Pivoting from a web API to a backend database
+1. **API 版本枚举**：递增版本号可能发现缺乏保护的接口。
+2. **令牌泄露**：用户列表可能暴露服务账号令牌。
+3. **配置泄露**：管理接口可能泄露数据库凭据。
+4. **横向移动**：从 Web API 继续访问后端数据库。
 
-### Real-World Implications
+### 实际风险
 
-- **Data Breach**: Unauthenticated API endpoints can expose customer and financial data
-- **Credential Leakage**: Tokens and passwords in API responses enable further compromise
-- **Regulatory Violations**: Financial firms face SEC and SOC 2 penalties for API misconfigurations
-- **Supply Chain Risk**: Partner-facing APIs that leak internal infrastructure details
+- **数据泄露**：无需认证的 API 接口可能暴露客户和财务数据。
+- **凭据泄露**：API 响应中的令牌和密码可能让攻击者继续深入。
+- **合规风险**：金融公司可能因 API 配置错误面临监管及 SOC 2 审核问题。
+- **供应链风险**：面向合作伙伴的 API 可能泄露内部基础设施信息。
 
-### Prevention
+### 防护措施
 
-1. **Enforce authentication on all API versions**, including development previews
-2. **Never expose tokens or credentials** in user-facing API responses
-3. **Restrict admin/config endpoints** to internal networks only
-4. **Use API gateways** to control which versions are publicly accessible
-5. **Automated security scanning** of all API routes before deployment
+1. **为所有 API 版本启用认证**，包括开发预览版本。
+2. **不要在面向用户的 API 响应中暴露令牌或凭据**。
+3. **限制管理和配置接口**，只允许从内部网络访问。
+4. **使用 API 网关**控制公开访问的版本。
+5. **部署前自动扫描**所有 API 路由。
 
-## Further Reading
+## 延伸阅读
 
-- OWASP API Security Top 10
-- OWASP: Broken Object Level Authorization
-- API Security Best Practices
-- REST API Versioning Strategies
+- OWASP API 安全十大风险。
+- OWASP：对象级授权缺陷。
+- API 安全最佳实践。
+- REST API 版本管理策略。
