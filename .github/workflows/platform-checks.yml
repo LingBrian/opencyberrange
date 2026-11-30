@@ -8,9 +8,7 @@ on:
       - 'platform/db/**'
       - 'platform/docker-compose.prod.yml'
       - 'platform/.env.example'
-      - 'platform/labs/Network/network-1-2-http-traffic-analysis/lab.yaml'
-      - 'platform/labs/Network/network-1-2-log-correlation/lab.yaml'
-      - 'platform/labs/Network/network-1-4-failed-login-analysis/lab.yaml'
+      - 'platform/labs/Network/*/lab.yaml'
       - 'scripts/**'
       - '.github/workflows/platform-checks.yml'
   workflow_dispatch:

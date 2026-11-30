@@ -25,10 +25,29 @@ const httpTraffic = new Map([
   ['Understand why HTTPS is critical for sensitive data', '理解 HTTPS 对保护敏感数据的重要性'],
 ])
 const catalogs = new Map([
+  ['network-1-3-dns-anomaly-detection', new Map([
+    ['DNS Query Anomaly Detection', 'DNS 查询异常检测'],
+    ['Understand DNS fundamentals and why attackers abuse DNS', '理解 DNS 的工作原理，以及它为何会被攻击者滥用'],
+    ['Analyze DNS query logs for suspicious patterns', '分析 DNS 查询日志，识别可疑模式'],
+    ['Identify characteristics of malware C2 domains', '识别恶意软件命令与控制（C2）域名的特征'],
+    ['Differentiate normal DNS traffic from data exfiltration', '区分正常 DNS 流量与数据外泄活动'],
+    ['Extract attacker infrastructure information', '从日志中提取与攻击者基础设施有关的信息'],
+    ['Capture the flag', '获取 Flag'],
+  ])],
+  ['network-1-1-port-scan-detection', new Map([
+    ['Suspicious Port Scan Detection', '可疑端口扫描检测'],
+    ['Analyze firewall logs for suspicious patterns', '分析防火墙日志，识别可疑模式'],
+    ['Identify port scanning behavior', '识别端口扫描行为'],
+    ['Differentiate normal traffic from reconnaissance', '区分正常流量与侦察活动'],
+    ['Extract attacker information', '从日志中提取与攻击者有关的信息'],
+    ['Capture the flag', '获取 Flag'],
+  ])],
   ['network-1-2-http-traffic-analysis', httpTraffic],
   ['network-1-4-failed-login-analysis', failedLogins],
   ['network-1-2-log-correlation', logCorrelation],
 ])
+
+export const defensiveExerciseSlugs = Object.freeze([...catalogs.keys()])
 
 export function exerciseDisplayName(locale, lab) {
   return lab.display_name || localizeExerciseText(locale, lab.slug, lab.name)
