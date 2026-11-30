@@ -516,10 +516,15 @@ create_docker_compose() {
     log "${BLUE}正在创建 docker-compose.yml…${NC}"
     
     cat > "$PLATFORM_DIR/docker-compose.yml" << 'EOF'
-version: '3.8'
+x-service-logs: &service-logs
+  driver: json-file
+  options:
+    max-size: "${OCR_LOG_MAX_SIZE:-10m}"
+    max-file: "${OCR_LOG_MAX_FILES:-3}"
 
 services:
   db:
+    logging: *service-logs
     image: postgres:15-alpine
     container_name: ocr-db
     entrypoint: ["/usr/local/bin/ensure-db-password.sh"]
@@ -544,6 +549,7 @@ services:
       retries: 5
 
   backend:
+    logging: *service-logs
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -593,6 +599,7 @@ services:
     restart: unless-stopped
 
   frontend:
+    logging: *service-logs
     build:
       context: ./frontend
       dockerfile: Dockerfile
