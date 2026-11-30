@@ -50,7 +50,14 @@ VPN_INTERFACE="${VPN_INTERFACE:-wg0}"
 LAB_CIDR="${LAB_CIDR:-10.100.0.0/16}"
 
 PEER_MANAGER_PORT="${PEER_MANAGER_PORT:-5000}"
-PEER_MANAGER_BIND="${PEER_MANAGER_BIND:-0.0.0.0}"
+# Docker host-gateway resolves to the default bridge on a standard Linux daemon.
+# Never listen on the LAN interface, even when UFW is not enabled.
+peer_manager_bind() {
+    local gateway
+    gateway=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}') || return 1
+    [[ "$gateway" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ && "$gateway" != 0.0.0.0 ]] || return 1
+    printf '%s\n' "$gateway"
+}
 PEER_MANAGER_DIR="${PEER_MANAGER_DIR:-/opt/ocr-peer-manager}"
 
 # Generate a random API key if not provided
@@ -367,6 +374,7 @@ EOF
 phase_4_peer_manager() {
     header "阶段 4 — 对等端管理 API"
 
+    PEER_MANAGER_BIND=$(peer_manager_bind) || die '无法确认 Docker 默认桥接网关，不会在局域网接口启动内部管理服务。'
     mkdir -p "$PEER_MANAGER_DIR"
 
     # Create Python virtual environment and install Flask
@@ -767,7 +775,7 @@ def health():
 
 
 if __name__ == "__main__":
-    bind = os.environ.get("PEER_MANAGER_BIND", "0.0.0.0")
+    bind = os.environ.get("PEER_MANAGER_BIND", "127.0.0.1")
     port = int(os.environ.get("PEER_MANAGER_PORT", "5000"))
     log.info("Peer Manager starting on %s:%d (interface: %s)", bind, port, WG_INTERFACE)
     app.run(host=bind, port=port)
@@ -777,6 +785,7 @@ PYEOF
     log "对等端管理 API 已写入 ${PEER_MANAGER_DIR}/peer_manager.py"
 
     # Write env file for Peer Manager
+    install -m 600 /dev/null "${PEER_MANAGER_DIR}/peer_manager.env"
     cat > "${PEER_MANAGER_DIR}/peer_manager.env" <<EOF
 PEER_MANAGER_API_KEY=${PEER_MANAGER_API_KEY}
 PEER_MANAGER_BIND=${PEER_MANAGER_BIND}
@@ -791,7 +800,8 @@ EOF
     cat > /etc/systemd/system/ocr-peer-manager.service <<EOF
 [Unit]
 Description=OpenCyberRange WireGuard Peer Management API
-After=network.target wg-quick@${VPN_INTERFACE}.service
+After=network.target docker.service wg-quick@${VPN_INTERFACE}.service
+Requires=docker.service
 Wants=wg-quick@${VPN_INTERFACE}.service
 
 [Service]
@@ -918,9 +928,12 @@ phase_6_firewall_ports() {
     echo ""
 
     # If ufw is active, add rules
-    if command -v ufw &>/dev/null && ufw status | grep -q "active"; then
+    if command -v ufw &>/dev/null && LC_ALL=C ufw status | grep -q '^Status: active$'; then
         ufw allow "${VPN_LISTEN_PORT}/udp" comment "WireGuard VPN" 2>/dev/null || true
-        ufw allow 5000/tcp comment "Peer Manager API" 2>/dev/null || true
+        # Allow the backend via its Docker bridge, never via the bridged LAN NIC.
+        local bridge_ip
+        bridge_ip=$(peer_manager_bind) || die '无法确定内部管理网关'
+        ufw allow in on 'br-+' to "$bridge_ip" port "$PEER_MANAGER_PORT" proto tcp comment 'OCR internal peer API' || die '内部管理防火墙规则设置失败'
         ufw allow 80/tcp comment "HTTP" 2>/dev/null || true
         ufw allow 443/tcp comment "HTTPS" 2>/dev/null || true
         ufw allow 22/tcp comment "SSH" 2>/dev/null || true
@@ -1024,7 +1037,7 @@ phase_7_platform() {
                 chown -R "$REAL_USER":"$REAL_USER" "$PLATFORM_DIR" 2>/dev/null || true
                 log "平台安装器已完成"
             else
-                chown -R "$REAL_USER":"$REAL_USER" "$PLATFORM_DIR" 2>/dev/null || true
+                # The destination may have failed safety checks. Do not touch ownership.
                 PLATFORM_INSTALL_FAILED=1
                 err "平台安装失败，练习目录与服务尚未就绪。"
                 err "请修复上方错误后重新运行：sudo bash scripts/setup-range-server.sh --install"
@@ -1259,7 +1272,7 @@ phase_8_verification() {
         check "WireGuard 服务正在运行"              "systemctl is-active wg-quick@${VPN_INTERFACE}"
         check "WireGuard 正在监听 ${VPN_LISTEN_PORT} 端口" "ss -ulnp | grep -q :${VPN_LISTEN_PORT}"
         check "对等端管理服务正在运行"                "systemctl is-active ocr-peer-manager"
-        check "对等端管理 API 正常响应"               "curl -sf http://127.0.0.1:${PEER_MANAGER_PORT}/health"
+        check "对等端管理 API 正常响应"               "curl --noproxy '*' -sf http://$(peer_manager_bind):${PEER_MANAGER_PORT}/health"
         check "服务器密钥文件存在"                  "[ -f /etc/wireguard/server_public.key ]"
         check "VPN 防火墙服务已启用"                "systemctl is-enabled ocr-vpn-firewall"
         check "iptables raw PREROUTING 规则存在"     "iptables -t raw -C PREROUTING -i ${VPN_INTERFACE} -d ${LAB_CIDR} -j ACCEPT"
@@ -1353,7 +1366,7 @@ show_summary() {
     fi
     echo -e "  ${BOLD}服务器公钥${NC}         : ${CYAN}${SERVER_PUBKEY}${NC}"
     echo -e "  ${BOLD}对等端管理密钥${NC}     : ${DIM}（保存在 ${PEER_MANAGER_DIR}/peer_manager.env）${NC}"
-    echo -e "  ${BOLD}对等端管理地址${NC}     : ${CYAN}http://${PEER_MANAGER_BIND}:${PEER_MANAGER_PORT}${NC}"
+    echo -e "  ${BOLD}对等端管理地址${NC}     : ${CYAN}http://${PEER_MANAGER_BIND:-$(peer_manager_bind || echo unavailable)}:${PEER_MANAGER_PORT}${NC}"
     echo -e "  ${DIM}──────────────────────────────────────────${NC}"
     echo ""
     echo -e "  ${BOLD}${MAGENTA}后续步骤：${NC}"
