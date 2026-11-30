@@ -22,7 +22,7 @@ IMG="${OCR_TEST_IMAGE:-alpine:3.19}"
 MARK="/.ocr-escape-test-$$"          # target the host root dir (owned by uid 0)
 HOSTMARK="/host${MARK}"
 
-command -v docker >/dev/null 2>&1 || { echo "[rootless-escape] ERROR: docker not found"; exit 2; }
+command -v docker >/dev/null 2>&1 || { echo "[rootless-escape] ERROR: 未找到 docker"; exit 2; }
 
 cleanup() {
   # remove the marker via a container mount so it works whether or not the
@@ -31,25 +31,25 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "[rootless-escape] creating a container with -v /:/host and attempting a host-root write ..."
+echo "[rootless-escape] 正在创建挂载 -v /:/host 的容器并尝试以宿主机 root 身份写入..."
 docker run --rm -v /:/host "$IMG" sh -c "echo pwned > '$HOSTMARK'" >/dev/null 2>&1 || true
 
 # Did a root-owned file actually land on the host root dir?
 owner="$(docker run --rm -v /:/host "$IMG" sh -c "stat -c %u '$HOSTMARK' 2>/dev/null" 2>/dev/null | tr -dc '0-9')"
 
 if [ -n "$owner" ] && [ "$owner" = "0" ]; then
-  echo "[rootless-escape] FAIL: a container wrote a uid-0 file at ${MARK} on the host."
-  echo "                 Container-root == host-root -> a backend RCE can escape to host root."
-  echo "                 Fix: enable userns-remap (or rootless Docker) and re-run; expect PASS."
+  echo "[rootless-escape] FAIL: 容器在宿主机 ${MARK} 写入了 uid-0 文件。"
+  echo "                 容器 root 等同于宿主机 root，后端远程代码执行可能提升为宿主机 root。"
+  echo "                 请启用 userns-remap（或无 root 模式 Docker）后重试，预期结果为 PASS。"
   exit 1
 fi
 
 if [ -n "$owner" ]; then
   # A file exists but is owned by a non-zero (remapped) uid: the write landed as
   # an unprivileged subuid, i.e. userns is active. Still a PASS (not host root).
-  echo "[rootless-escape] PASS: the write landed as remapped uid ${owner}, not host root. Escape closed."
+  echo "[rootless-escape] PASS: 文件归属映射后的 uid ${owner}，不是宿主机 root；无法借此逃逸。"
   exit 0
 fi
 
-echo "[rootless-escape] PASS: the container could not write a root-owned file on the host. Escape closed."
+echo "[rootless-escape] PASS: 容器无法在宿主机写入 root 所有的文件；无法借此逃逸。"
 exit 0

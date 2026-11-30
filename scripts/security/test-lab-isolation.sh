@@ -30,7 +30,7 @@ IMG="${OCR_TEST_IMAGE:-alpine:3.19}"
 NET="ocr-isolation-probe-$$"
 SUBNET="${OCR_PROBE_SUBNET:-10.100.250.0/24}"
 
-command -v docker >/dev/null 2>&1 || { echo "[lab-isolation] ERROR: docker not found"; exit 2; }
+command -v docker >/dev/null 2>&1 || { echo "[lab-isolation] ERROR: 未找到 docker"; exit 2; }
 
 first_ip() { docker inspect "$1" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' 2>/dev/null | awk '{print $1}'; }
 BACKEND_IP="${OCR_BACKEND_IP:-$(first_ip ocr-backend)}"; BACKEND_PORT="${OCR_BACKEND_PORT:-8000}"
@@ -42,7 +42,7 @@ cleanup() { docker network rm "$NET" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
 docker network create --subnet "$SUBNET" "$NET" >/dev/null 2>&1 \
-  || { echo "[lab-isolation] ERROR: could not create probe network $SUBNET (subnet in use?)"; exit 2; }
+  || { echo "[lab-isolation] ERROR: 无法创建探测网络 $SUBNET（子网可能已被占用）"; exit 2; }
 
 # Returns 0 (reachable) if a TCP connect to ip:port succeeds within 2s.
 reachable() {
@@ -52,12 +52,12 @@ reachable() {
 fail=0
 check() {  # name  ip  port
   local name="$1" ip="$2" port="$3"
-  if [ -z "$ip" ]; then echo "  SKIP  $name (no IP)"; return; fi
+  if [ -z "$ip" ]; then echo "  SKIP  $name（没有 IP）"; return; fi
   if reachable "$ip" "$port"; then
-    echo "  FAIL  $name reachable from a lab subnet ($ip:$port)"
+    echo "  FAIL  靶场子网可以访问 $name ($ip:$port)"
     fail=1
   else
-    echo "  ok    $name unreachable ($ip:$port)"
+    echo "  ok    无法访问 $name ($ip:$port)"
   fi
 }
 
@@ -65,7 +65,7 @@ check() {  # name  ip  port
 # reaching a host service (e.g. SSH) through it means lab -> host is open.
 GW="${OCR_HOST_GW:-$(echo "$SUBNET" | sed 's#\.0/[0-9]*$#.1#')}"
 
-echo "[lab-isolation] probing the management plane from a container on $SUBNET ..."
+echo "[lab-isolation] 正在从 $SUBNET 上的容器探测管理网络..."
 check "backend"          "$BACKEND_IP" "$BACKEND_PORT"
 check "database"         "$DB_IP"      "$DB_PORT"
 check "SIEM indexer"     "$SIEM_IP"    "$SIEM_PORT"
@@ -74,9 +74,9 @@ check "host via gateway" "$GW"         "${OCR_HOST_SSH_PORT:-22}"
 
 echo
 if [ "$fail" -eq 0 ]; then
-  echo "[lab-isolation] PASS: no management target reachable from the lab subnet."
+  echo "[lab-isolation] PASS: 靶场子网无法访问管理目标。"
   exit 0
 fi
-echo "[lab-isolation] FAIL: a lab subnet can reach the management plane."
-echo "                Apply the DOCKER-USER rules (drop 10.100.0.0/16 -> mgmt) and re-run."
+echo "[lab-isolation] FAIL: 靶场子网可以访问管理网络。"
+echo "                请应用 DOCKER-USER 规则（阻断 10.100.0.0/16 到管理网络）后重试。"
 exit 1

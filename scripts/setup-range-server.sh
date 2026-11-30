@@ -222,7 +222,7 @@ phase_1_packages() {
 
     # iptables-persistent (non-interactive)
     if dpkg -l iptables-persistent &>/dev/null 2>&1; then
-        log "iptables-persistent already installed"
+        log "iptables-persistent 已安装"
     else
         info "正在安装 iptables-persistent…"
         DEBIAN_FRONTEND=noninteractive apt-get install -y iptables-persistent
@@ -808,7 +808,7 @@ EOF
     systemctl daemon-reload
     systemctl enable ocr-peer-manager.service
     systemctl restart ocr-peer-manager.service
-    log "ocr-peer-manager.service installed and started"
+    log "ocr-peer-manager.service 已安装并启动"
 }
 
 phase_5_firewall_rules() {
@@ -824,7 +824,7 @@ phase_5_firewall_rules() {
             iptables -t raw -I PREROUTING 1 -i "$iface" -d "$cidr" -j ACCEPT
             log "raw PREROUTING ACCEPT: ${iface} → ${cidr}"
         else
-            info "raw PREROUTING rule already present"
+            info "raw PREROUTING 规则已存在"
         fi
 
         # FORWARD inbound: VPN → lab containers
@@ -852,7 +852,7 @@ phase_5_firewall_rules() {
             iptables -t nat -I POSTROUTING 1 -s "$cidr" -o "$iface" -j RETURN
             log "nat POSTROUTING RETURN: ${cidr} → ${iface} (skip MASQUERADE)"
         else
-            info "nat POSTROUTING RETURN rule already present"
+            info "nat POSTROUTING RETURN 规则已存在"
         fi
 
         # DROP all other VPN traffic (defense-in-depth — blocks home network access)
@@ -899,7 +899,7 @@ EOF
     systemctl daemon-reload
     systemctl enable ocr-vpn-firewall.service
     systemctl start ocr-vpn-firewall.service 2>/dev/null || true
-    log "systemd ocr-vpn-firewall.service installed and enabled"
+    log "systemd ocr-vpn-firewall.service 已安装并启用"
 }
 
 phase_6_firewall_ports() {
@@ -907,9 +907,9 @@ phase_6_firewall_ports() {
 
     info "请确保服务器防火墙已开放以下端口："
     echo "  - ${VPN_LISTEN_PORT}/udp   (WireGuard VPN)"
-    echo "  - 80/tcp           (HTTP — platform frontend)"
-    echo "  - 443/tcp          (HTTPS — if using SSL)"
-    echo "  - 22/tcp           (SSH — for management)"
+    echo "  - 80/tcp           (HTTP — 平台前端)"
+    echo "  - 443/tcp          (HTTPS — 使用 SSL 时)"
+    echo "  - 22/tcp           (SSH — 管理连接)"
     echo ""
 
     # If ufw is active, add rules

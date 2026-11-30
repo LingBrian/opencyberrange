@@ -34,7 +34,7 @@ DAEMON_JSON="/etc/docker/daemon.json"
 BACKUP="${DAEMON_JSON}.ocr-bak"
 REMAP_USER="${OCR_USERNS_USER:-default}"
 
-MODE="${1:-}"; [ -n "$MODE" ] || { echo "usage: $0 [--dry-run [outfile] | apply [--restart] | rollback]"; exit 2; }
+MODE="${1:-}"; [ -n "$MODE" ] || { echo "用法：$0 [--dry-run [outfile] | apply [--restart] | rollback]"; exit 2; }
 
 # --dry-run just writes a file; everything else needs root.
 if [ "$MODE" != "--dry-run" ] && [ "$(id -u)" != 0 ]; then exec sudo -E "$0" "$@"; fi
@@ -47,8 +47,8 @@ render_config() {
     if command -v jq >/dev/null 2>&1; then
       jq --arg u "$REMAP_USER" '. + {"userns-remap":$u}' "$DAEMON_JSON"
     else
-      echo "ERROR: $DAEMON_JSON already exists and jq is not installed to merge it safely." >&2
-      echo "       Install jq, or add  \"userns-remap\": \"$REMAP_USER\"  to it by hand." >&2
+      echo "ERROR: $DAEMON_JSON 已存在，但未安装 jq，无法安全合并配置。" >&2
+      echo "       请安装 jq，或手动加入 \"userns-remap\": \"$REMAP_USER\"。" >&2
       return 1
     fi
   else
@@ -73,11 +73,11 @@ hardware_guard() {
     [ -f "$e" ] && grep -qE '"shared_vms"\s*:\s*true' "$e" && shared="yes"
   done
   if { [ "${n_priv:-0}" != 0 ] || [ "${n_kvm:-0}" != 0 ] || [ -n "$shared" ]; } && [ "${OCR_ACK_FWIDS:-0}" != 1 ]; then
-    echo "REFUSING: this host/edition needs the rootful daemon -- userns-remap will break it:" >&2
-    [ "${n_priv:-0}" != 0 ] && echo "          - $n_priv privileged (FWIDS) lab compose file(s)" >&2
-    [ "${n_kvm:-0}"  != 0 ] && echo "          - $n_kvm lab(s) using /dev/kvm passthrough" >&2
-    [ -n "$shared" ]        && echo "          - shared_vms:true (Enterprise Dockur Windows uses /dev/kvm)" >&2
-    echo "          userns-remap suits Lite / Lite-SOC (no KVM). Set OCR_ACK_FWIDS=1 to override." >&2
+    echo "已拒绝：当前主机或版本需要有 root 权限的 Docker 守护进程，userns-remap 会导致功能失效：" >&2
+    [ "${n_priv:-0}" != 0 ] && echo "          - $n_priv 个特权模式（FWIDS）靶场 Compose 文件" >&2
+    [ "${n_kvm:-0}"  != 0 ] && echo "          - $n_kvm 个使用 /dev/kvm 透传的靶场" >&2
+    [ -n "$shared" ]        && echo "          - shared_vms:true（Enterprise Dockur Windows 使用 /dev/kvm）" >&2
+    echo "          userns-remap 适用于无 KVM 的 Lite / Lite-SOC；可设置 OCR_ACK_FWIDS=1 覆盖检查。" >&2
     return 1
   fi
 }
@@ -86,36 +86,36 @@ case "$MODE" in
   --dry-run)
     OUT="${2:-/tmp/ocr-daemon.json.preview}"
     render_config > "$OUT" || exit 1
-    echo "[userns] dry-run: merged daemon.json written to $OUT (live daemon untouched)"
+    echo "[userns] 预演：合并后的 daemon.json 已写入 $OUT（未修改运行中的守护进程）"
     echo "----------------------------------------------------------------------"
     cat "$OUT"
     echo "----------------------------------------------------------------------"
-    command -v jq >/dev/null 2>&1 && { jq empty "$OUT" && echo "[userns] valid JSON"; }
+    command -v jq >/dev/null 2>&1 && { jq empty "$OUT" && echo "[userns] JSON 格式有效"; }
     ;;
   apply)
     hardware_guard || exit 1
-    [ -f "$DAEMON_JSON" ] && cp -a "$DAEMON_JSON" "$BACKUP" && echo "[userns] backed up $DAEMON_JSON -> $BACKUP"
+    [ -f "$DAEMON_JSON" ] && cp -a "$DAEMON_JSON" "$BACKUP" && echo "[userns] 已备份 $DAEMON_JSON -> $BACKUP"
     tmp="$(render_config)" || exit 1
     mkdir -p "$(dirname "$DAEMON_JSON")"
     printf '%s\n' "$tmp" > "$DAEMON_JSON"
-    echo "[userns] wrote userns-remap=$REMAP_USER to $DAEMON_JSON"
+    echo "[userns] 已将 userns-remap=$REMAP_USER 写入 $DAEMON_JSON"
     if [ "${2:-}" = "--restart" ]; then
-      echo "[userns] restarting docker (storage root changes; images will re-pull) ..."
+      echo "[userns] 正在重启 Docker（存储根目录将变化，镜像需重新拉取）..."
       systemctl restart docker
-      echo "[userns] docker restarted. Validate: scripts/security/test-rootless-escape.sh (expect PASS)"
+      echo "[userns] Docker 已重启。请运行 scripts/security/test-rootless-escape.sh 验证（预期 PASS）"
     else
-      echo "[userns] NOT restarting. In a maintenance window run: systemctl restart docker"
-      echo "         then re-pull base images / rebuild the stack, and validate with"
-      echo "         scripts/security/test-rootless-escape.sh (expect PASS)."
+      echo "[userns] 尚未重启。请在维护窗口运行：systemctl restart docker"
+      echo "         随后重新拉取基础镜像并重建服务，再运行"
+      echo "         scripts/security/test-rootless-escape.sh 验证（预期 PASS）。"
     fi
     ;;
   rollback)
     if [ -f "$BACKUP" ]; then
-      cp -a "$BACKUP" "$DAEMON_JSON"; echo "[userns] restored $DAEMON_JSON from $BACKUP"
+      cp -a "$BACKUP" "$DAEMON_JSON"; echo "[userns] 已从 $BACKUP 恢复 $DAEMON_JSON"
     else
-      rm -f "$DAEMON_JSON"; echo "[userns] no backup found; removed $DAEMON_JSON (was created by apply)"
+      rm -f "$DAEMON_JSON"; echo "[userns] 未找到备份；已移除 apply 创建的 $DAEMON_JSON"
     fi
-    echo "[userns] restart docker to revert: systemctl restart docker"
+    echo "[userns] 请重启 Docker 以完成回滚：systemctl restart docker"
     ;;
-  *) echo "usage: $0 [--dry-run [outfile] | apply [--restart] | rollback]"; exit 2 ;;
+  *) echo "用法：$0 [--dry-run [outfile] | apply [--restart] | rollback]"; exit 2 ;;
 esac

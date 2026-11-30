@@ -191,28 +191,28 @@ strip() {
 }
 show() {
   echo "== INPUT ($MARKER) =="
-  iptables -S INPUT 2>/dev/null | grep -F -- "$MARKER" || echo "  (none)"
+  iptables -S INPUT 2>/dev/null | grep -F -- "$MARKER" || echo "  （无）"
   echo "== DOCKER-USER ($MARKER) =="
-  iptables -S DOCKER-USER 2>/dev/null | grep -F -- "$MARKER" || echo "  (none)"
+  iptables -S DOCKER-USER 2>/dev/null | grep -F -- "$MARKER" || echo "  （无）"
 }
 
 case "$ACTION" in
   status) show; exit 0 ;;
-  remove) strip; echo "[lab-isolation] removed $MARKER rules."; show; exit 0 ;;
+  remove) strip; echo "[lab-isolation] 已移除 $MARKER 规则。"; show; exit 0 ;;
   apply)  ;;
-  *) echo "usage: $0 [apply|remove|status]"; exit 2 ;;
+  *) echo "用法：$0 [apply|remove|status]"; exit 2 ;;
 esac
 
 # Clean slate, then (re)install at position 1 in emit order -- idempotent.
 strip
 all_specs | while read -r chain spec; do ins "$chain" 1 "$spec"; done
 
-echo "[lab-isolation] applied."
-echo "  lab sources : $LAB_CIDRS"
-echo "  mgmt spared : ${MGMT_CIDRS:-<none detected>}"
-echo "  infra pool  : $INFRA_POOL (DOCKER-USER drop dest)"
+echo "[lab-isolation] 规则已应用。"
+echo "  靶场来源网段：$LAB_CIDRS"
+echo "  保留的管理网段：${MGMT_CIDRS:-<未检测到>}"
+echo "  基础设施网段：$INFRA_POOL（DOCKER-USER 阻断目标）"
 echo
 show
 echo
-echo "Validate with: scripts/security/test-lab-isolation.sh  (expect PASS;"
-echo "  also try OCR_PROBE_SUBNET=10.150.99.0/24 for the shared-VM range)"
+echo "验证命令：scripts/security/test-lab-isolation.sh（预期 PASS；"
+echo "  共享虚拟机网段也可设置 OCR_PROBE_SUBNET=10.150.99.0/24 进行探测）"

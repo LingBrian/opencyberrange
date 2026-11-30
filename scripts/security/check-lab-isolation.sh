@@ -55,14 +55,14 @@ fail=0
 
 static_check() {
   local input_rules docker_rules cidr ok
-  command -v iptables >/dev/null 2>&1 || { echo "[check] ERROR: iptables not found"; exit 2; }
+  command -v iptables >/dev/null 2>&1 || { echo "[check] ERROR: 未找到 iptables"; exit 2; }
   input_rules=$(iptables -S INPUT 2>/dev/null | grep -F -- "$MARKER")
   docker_rules=$(iptables -S DOCKER-USER 2>/dev/null | grep -F -- "$MARKER")
 
-  echo "[check] static rule assertions (marker: $MARKER)"
+  echo "[check] 静态规则检查（标记：$MARKER）"
   if [ -z "$input_rules" ] && [ -z "$docker_rules" ]; then
-    echo "  FAIL  no $MARKER rules installed at all."
-    echo "        Apply them: sudo bash $HERE/apply-lab-isolation.sh apply"
+    echo "  FAIL  未安装任何带 $MARKER 标记的规则。"
+    echo "        请运行：sudo bash $HERE/apply-lab-isolation.sh apply"
     fail=1
     return
   fi
@@ -70,16 +70,16 @@ static_check() {
   for cidr in $LAB_CIDRS; do
     # lab -> host block
     if echo "$input_rules" | grep -q -- "-s $cidr .*-j DROP"; then
-      echo "  ok    INPUT drops $cidr -> host"
+      echo "  ok    INPUT 已阻断 $cidr 到宿主机"
     else
-      echo "  FAIL  INPUT missing DROP for $cidr -> host"
+      echo "  FAIL  INPUT 缺少阻断 $cidr 到宿主机的规则"
       fail=1
     fi
     # lab -> management (infra bridge pool) block
     if echo "$docker_rules" | grep -q -- "-s $cidr -d $INFRA_POOL .*-j DROP"; then
-      echo "  ok    DOCKER-USER drops $cidr -> $INFRA_POOL"
+      echo "  ok    DOCKER-USER 已阻断 $cidr 到 $INFRA_POOL"
     else
-      echo "  FAIL  DOCKER-USER missing DROP for $cidr -> $INFRA_POOL"
+      echo "  FAIL  DOCKER-USER 缺少阻断 $cidr 到 $INFRA_POOL 的规则"
       fail=1
     fi
   done
@@ -89,18 +89,18 @@ static_check() {
   # so a boot with them missing is still a failed apply.
   # iptables -S may reorder the ctstate flag list, so match the pieces.
   if echo "$docker_rules" | grep -- "--ctstate" | grep -q -- "-j ACCEPT"; then
-    echo "  ok    DOCKER-USER established/related accept present"
+    echo "  ok    DOCKER-USER 已允许既有连接及相关连接"
   else
-    echo "  FAIL  DOCKER-USER established/related accept missing (partial apply)"
+    echo "  FAIL  DOCKER-USER 缺少既有连接及相关连接的允许规则（应用不完整）"
     fail=1
   fi
 }
 
 probe_check() {
   if [ ! -x "$HERE/test-lab-isolation.sh" ]; then
-    echo "[check] ERROR: $HERE/test-lab-isolation.sh not found; cannot probe."
-    echo "        This check assumes it sits next to apply-lab-isolation.sh in"
-    echo "        scripts/security/ of the install folder."
+    echo "[check] ERROR: 未找到 $HERE/test-lab-isolation.sh，无法探测。"
+    echo "        该脚本应与 apply-lab-isolation.sh 一起放在安装目录的"
+    echo "        scripts/security/ 中。"
     exit 2
   fi
   bash "$HERE/test-lab-isolation.sh" || fail=1
@@ -110,15 +110,15 @@ case "$MODE" in
   static) static_check ;;
   probe)  probe_check ;;
   full)   static_check; probe_check ;;
-  *) echo "usage: $0 [static|probe|full]"; exit 2 ;;
+  *) echo "用法：$0 [static|probe|full]"; exit 2 ;;
 esac
 
 echo
 if [ "$fail" -eq 0 ]; then
-  echo "[check] PASS: lab isolation in force ($MODE)."
+  echo "[check] PASS: 靶场隔离已生效（$MODE）。"
   exit 0
 fi
-echo "[check] FAIL: lab isolation NOT fully in force."
-echo "        Reapply: sudo bash $HERE/apply-lab-isolation.sh apply"
-echo "        Then rerun: $0 $MODE"
+echo "[check] FAIL: 靶场隔离尚未完全生效。"
+echo "        请重新应用：sudo bash $HERE/apply-lab-isolation.sh apply"
+echo "        然后重新运行：$0 $MODE"
 exit 1
