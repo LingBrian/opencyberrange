@@ -171,6 +171,10 @@ class SetupBrowser(unittest.TestCase):
             expect(page.locator('#username')).to_have_value('probe_user')
             submit.click(); expect(page.get_by_role('status')).to_have_text('Account created. You can now sign in.')
             expect(page.locator('#password')).to_have_value('')
+            page.locator('.language-select').select_option('zh-CN')
+            expect(page.get_by_role('status')).to_have_text('账号创建成功，现在可以登录。')
+            expect(submit).to_be_disabled()
+            self.assertEqual(len(requests), 4)
             browser.close()
 
     def test_recovery_and_security_review(self):

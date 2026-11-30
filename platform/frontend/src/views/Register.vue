@@ -21,8 +21,8 @@
           </div>
 
           <!-- Success Message -->
-          <div v-if="successMessage" role="status" class="success-message">
-            {{ successMessage }}
+          <div v-if="successKey" role="status" class="success-message">
+            {{ t(successKey) }}
           </div>
 
           <form @submit.prevent="handleRegister" class="register-form">
@@ -164,7 +164,7 @@
             <button
               type="submit"
               class="register-button"
-              :disabled="loading || Boolean(successMessage)"
+              :disabled="loading || Boolean(successKey)"
             >
               <span v-if="!loading">{{ t('auth.createAccount') }}</span>
               <span v-else>{{ t('auth.creatingAccount') }}</span>
@@ -268,7 +268,7 @@ const inviteRequired = ref(false)
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const errorMessage = ref('')
-const successMessage = ref('')
+const successKey = ref('')
 const loading = ref(false)
 
 
@@ -334,9 +334,9 @@ onUnmounted(() => {
 })
 
 const handleRegister = async () => {
-  if (loading.value || successMessage.value) return
+  if (loading.value || successKey.value) return
   errorMessage.value = ''
-  successMessage.value = ''
+  successKey.value = ''
 
   // Validate all fields
   validateUsername()
@@ -373,7 +373,7 @@ const handleRegister = async () => {
       errorMessage.value = t('auth.registrationUnconfirmed')
       return
     }
-    successMessage.value = data.is_approved ? t('auth.accountReady') : t('auth.accountPending')
+    successKey.value = data.is_approved ? 'auth.accountReady' : 'auth.accountPending'
 
     // Clear form
     form.username = ''
