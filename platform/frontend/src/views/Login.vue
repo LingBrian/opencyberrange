@@ -16,11 +16,11 @@
           <p class="form-subtext">{{ t('auth.signInSubtitle') }}</p>
 
           <!-- Error Message -->
-          <div v-if="errorMessage" class="error-message">
+          <div v-if="errorMessage" id="login-feedback" role="alert" class="error-message">
             {{ errorMessage }}
           </div>
 
-          <form @submit.prevent="handleLogin" class="login-form">
+          <form @submit.prevent="handleLogin" class="login-form" :aria-busy="loading" :aria-describedby="errorMessage ? 'login-feedback' : undefined">
             <div class="form-group">
               <label for="username" class="form-label">{{ t('common.username') }}</label>
               <input
@@ -148,6 +148,7 @@ const loading = ref(false)
 
 
 const handleLogin = async () => {
+  if (loading.value) return
   errorMessage.value = ''
   loading.value = true
 
