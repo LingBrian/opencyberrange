@@ -131,7 +131,7 @@
 <script setup>
 import { InvalidSessionResponse, storeSession } from '../utils/storeSession.mjs'
 import { formError } from '../utils/formError.mjs'
-import { ref, nextTick, inject } from 'vue'
+import { computed, ref, nextTick, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/public'
 import { useI18n } from 'vue-i18n'
@@ -142,13 +142,16 @@ const { t } = useI18n({ useScope: 'global' })
 
 const username = ref('')
 const password = ref('')
-const errorMessage = ref('')
+const errorKey = ref('')
+const serverError = ref('')
+const errorMessage = computed(() => errorKey.value ? t(errorKey.value) : serverError.value)
 const loading = ref(false)
 
 
 const handleLogin = async () => {
   if (loading.value) return
-  errorMessage.value = ''
+  errorKey.value = ''
+  serverError.value = ''
   loading.value = true
 
   try {
@@ -158,6 +161,7 @@ const handleLogin = async () => {
     params.append('password', password.value)
 
     const response = await axios.post('/api/auth/login', params, {
+      timeout: 15000,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
@@ -179,9 +183,12 @@ const handleLogin = async () => {
     // Redirect to dashboard
     router.push('/dashboard')
   } catch (error) {
-    errorMessage.value = error instanceof InvalidSessionResponse
-      ? t('auth.invalidSessionResponse')
-      : formError(error.response?.data?.detail, t('auth.loginFailed'))
+    if (error instanceof InvalidSessionResponse) errorKey.value = 'auth.invalidSessionResponse'
+    else if (!error.response && error.request) errorKey.value = 'auth.serverUnreachable'
+    else {
+      serverError.value = formError(error.response?.data?.detail, '')
+      if (!serverError.value) errorKey.value = 'auth.loginFailed'
+    }
   } finally {
     loading.value = false
   }

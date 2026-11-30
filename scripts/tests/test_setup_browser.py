@@ -116,6 +116,8 @@ class SetupBrowser(unittest.TestCase):
                 if url.path == '/api/setup/status':
                     return req.fulfill(json={'setup_complete': True})
                 if url.path == '/api/auth/login':
+                    if req.request.headers.get('accept-language') == 'en-US':
+                        return req.abort('connectionrefused')
                     return req.fulfill(content_type='text/html', body='<html>proxy fallback</html>')
                 return serve_frontend(req, url)
             page.route('**/*', route)
@@ -125,6 +127,12 @@ class SetupBrowser(unittest.TestCase):
             expect(page.get_by_role('alert')).to_contain_text('服务器未返回有效会话')
             expect(page.locator('.login-form')).to_have_attribute('aria-describedby', 'login-feedback')
             expect(page.locator('.login-form')).to_have_attribute('aria-busy', 'false')
+            page.locator('.language-select').select_option('en-US')
+            expect(page.get_by_role('alert')).to_contain_text('did not return a valid session')
+            page.locator('.login-form button[type=submit]').click()
+            expect(page.get_by_role('alert')).to_contain_text('No response from the sign-in service')
+            page.locator('.language-select').select_option('zh-CN')
+            expect(page.get_by_role('alert')).to_contain_text('未收到登录服务响应')
             self.assertEqual(page.url, 'http://ocr.invalid/login')
             self.assertEqual(page.evaluate("[localStorage.getItem('token'), localStorage.getItem('user')]"), [None, None])
             browser.close()

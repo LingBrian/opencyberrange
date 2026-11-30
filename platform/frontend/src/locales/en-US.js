@@ -12,6 +12,7 @@ export default {
     welcomeBack: 'Welcome back', signInSubtitle: 'Sign in to continue your training',
     enterUsername: 'Enter your username', enterPassword: 'Enter your password',
     signIn: 'Sign In', signingIn: 'Signing In...', noAccount: "Don't have an account?",
+    serverUnreachable: 'No response from the sign-in service. Check your connection and the platform address, then try again.',
     invalidSessionResponse: 'The server did not return a valid session. Check the platform address or contact the administrator.',
     registerHere: 'Register here', loginFailed: 'Login failed. Please check your credentials and try again.',
     loginHero: 'Hands-on Cybersecurity Training', loginHeroSubtitle: 'Real labs. Real tools. Real skills.',
