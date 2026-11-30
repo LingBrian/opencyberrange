@@ -11,17 +11,22 @@ platform_ready() {
         curl -q --noproxy '*' -fsS --max-time 2 http://127.0.0.1/ >/dev/null 2>&1
 }
 
+wait_for_core_platform() {
+    local attempt
+    for attempt in {1..12}; do
+        if platform_ready; then return 0; fi
+        if ((attempt < 12)); then sleep 2; fi
+    done
+    return 1
+}
+
 verify_core_platform() {
     log "${BLUE}正在等待核心平台就绪…${NC}"
     cd "$PLATFORM_DIR"
-    local attempt
-    for attempt in {1..12}; do
-        if platform_ready; then
-            log "${GREEN}✓ 三个核心服务均在运行，后端健康端点和前端入口可达${NC}"
-            return 0
-        fi
-        if ((attempt < 12)); then sleep 2; fi
-    done
+    if wait_for_core_platform; then
+        log "${GREEN}✓ 三个核心服务均在运行，后端健康端点和前端入口可达${NC}"
+        return 0
+    fi
     docker compose ps --all || true
     error_exit "平台未通过就绪检查。请查看 docker compose logs --tail 100；已有配置和数据卷已保留。"
 }

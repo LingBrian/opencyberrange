@@ -128,6 +128,7 @@ fi
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$REPO_DIR/scripts/mirror-config.sh"
 source "$REPO_DIR/scripts/compose-package.sh"
+source "$REPO_DIR/scripts/platform-readiness.sh"
 source "$REPO_DIR/scripts/network-address.sh"
 source "$REPO_DIR/scripts/host-capacity.sh"
 # Headless-friendly runtime dir (NOT ~/Desktop, absent on servers/cloud VMs).
@@ -1017,14 +1018,14 @@ phase_7_platform() {
     # actually up.
     platform_healthy() {
         [ -f "$PLATFORM_DIR/docker-compose.yml" ] || return 1
-        ( cd "$PLATFORM_DIR" && docker compose ps backend 2>/dev/null | grep -qiE "up|running|healthy" )
+        ( cd "$PLATFORM_DIR" && platform_ready )
     }
     if platform_healthy; then
         warn "在 $PLATFORM_DIR 找到运行正常的平台，跳过安装。如需升级，请选择“更新”。"
     else
         if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
             warn "已有部署未就绪，保留密钥和数据库卷，尝试按原配置启动。"
-            if ! (cd "$PLATFORM_DIR" && docker compose config --quiet && docker compose up -d --wait); then
+            if ! (cd "$PLATFORM_DIR" && docker compose config --quiet && docker compose up -d --wait --wait-timeout 120 && wait_for_core_platform); then
                 PLATFORM_INSTALL_FAILED=1
                 err "启动失败。请在平台目录查看 docker compose ps 和 docker compose logs；不要删除数据卷或重新初始化密钥。"
                 return 1
