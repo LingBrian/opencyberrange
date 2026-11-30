@@ -1,18 +1,29 @@
-FROM python:3.11-slim
-ARG PIP_INDEX_URL=https://pypi.org/simple
+FROM python:3.11-slim AS base
 ARG APT_MIRROR_URL
 # OCR_APT_MIRROR_HOOK: handles sources.list and deb822 .sources before apt update.
 RUN if [ -n "$APT_MIRROR_URL" ]; then find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i "s@http://deb.debian.org/debian\([[:space:]]\|$\)@${APT_MIRROR_URL}\1@g;s@https://deb.debian.org/debian\([[:space:]]\|$\)@${APT_MIRROR_URL}\1@g" {} +; fi
 
+# The security archive is distinct from the package mirror. Keep upstream and
+# use authenticated HTTPS (this Python base already contains CA certificates).
+RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i 's@http://deb.debian.org/debian-security@https://deb.debian.org/debian-security@g' {} +
 WORKDIR /app
 
 # UTC fallback; Compose can provide the deployment's local time zone.
 ENV TZ=UTC
 
+# Use the same Python ABI and distro in both stages. Keep gcc out of runtime.
+FROM base AS python-deps
+RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+ARG TARGETARCH
+ARG PIP_INDEX_URL=https://pypi.org/simple
+RUN --mount=type=cache,id=ocr-api-pip-${TARGETARCH},target=/root/.cache/pip,sharing=locked \
+    python -m venv /opt/ocr-venv && /opt/ocr-venv/bin/pip install -r requirements.txt
+
+FROM base AS runtime
 # Install system dependencies including Docker CLI
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    gcc \
     postgresql-client \
     curl \
     gnupg \
@@ -29,13 +40,8 @@ RUN curl --retry 2 --max-time 45 -fsSLo /tmp/docker.asc "${DOCKER_CE_APT_URL}/gp
     apt-get install -y --no-install-recommends docker-ce-cli docker-compose-plugin docker-buildx-plugin && \
     rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first for better caching
-COPY requirements.txt .
-
-# Keep downloads in the builder cache, not in the runtime image.
-ARG TARGETARCH
-RUN --mount=type=cache,id=ocr-api-pip-${TARGETARCH},target=/root/.cache/pip,sharing=locked \
-    pip install -r requirements.txt
+COPY --from=python-deps /opt/ocr-venv /opt/ocr-venv
+ENV PATH="/opt/ocr-venv/bin:${PATH}"
 
 # Copy application code
 COPY . /app/
