@@ -1,0 +1,5 @@
+# Test dependencies only; includes the exact production requirements.
+-r requirements.txt
+pytest==8.2.2
+pytest-asyncio==0.23.7
+httpx==0.26.0

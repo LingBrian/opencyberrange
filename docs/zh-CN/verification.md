@@ -20,7 +20,7 @@
 | 核心构建 | 生产 Compose 解析、前后端镜像构建成功；后端使用清华 Debian、Docker CE 和 PyPI 源。安全更新仍用 Debian 官方源。npm ci 与 Vite 编译成功。 |
 | 依赖回退 | 清华和官方 PyPI 下载的同版 pyotp wheel SHA-256 相同；npmmirror 实际下载成功；本地隔离 registry 的 npm ci 回归通过。 |
 | 本地化 | 1,370 个中英文键对齐，前端标签回归 3 项通过；无头 Edge 确认登录页中文、切换中英文并分别刷新后选择仍保留。 |
-| 后端 | Linux + 独立 PostgreSQL 完整 pytest：20 通过，0 跳过，16 条弃用警告；覆盖凭据失败响应一致性和 Flag 判题接口。 |
+| 后端 | Linux + 独立 PostgreSQL 完整 pytest：新增语言协商、错误响应和邀请码回归后，以 Python 3.11 + PostgreSQL 16 复跑：24 通过，0 跳过，18 条弃用警告，5.17 秒。未挂载 Docker Socket，不使用实际课程库。此为本地测试，不代表 GitHub Actions 已运行。 |
 | 初始化与持久化 | 隔离 Compose 不挂 Docker Socket、无真实题库；缺令牌初始化返回 403；正确令牌初始化后登录成功。三个容器均 force-recreate、更换容器 ID 后，用原密码重新登录，用户 ID 不变。测试资源已清理。 |
 | 轻量入口 | 12 核测试引擎中 `LOW_RESOURCE_MODE=true` 向 uvicorn 传入 `--workers 1`，关闭时为 9。此结果不是 8 GB 主机容量测试。 |
 | 安装器 | Git Bash 批量 `bash -n`；临时目录覆盖非空拒绝、数据库导出失败中止升级、成功导出生成清单。未在真实宿主机执行防火墙规则变更。 |
