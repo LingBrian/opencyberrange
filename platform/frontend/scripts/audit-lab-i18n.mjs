@@ -115,11 +115,11 @@ for (const path of files(labsRoot, 'README.md')) {
 }
 
 if (verifyDiff) {
-  const changed = execFileSync('git', ['diff', 'HEAD', '--name-only', '--', 'platform/labs'],
-    { cwd: repoRoot, encoding: 'utf8' }).trim().split(/\r?\n/u).filter(Boolean)
+  const changed = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', 'HEAD', '--', 'platform/labs'],
+    { cwd: repoRoot, encoding: 'utf8' }).split('\0').filter(Boolean)
   for (const name of changed.filter(name => name.endsWith('/lab.yaml'))) {
     const currentPath = resolve(repoRoot, name)
-    if (!existsSync(currentPath)) continue
+    if (!existsSync(currentPath)) throw new Error(`Cannot verify removed lab definition: ${name}`)
     const before = yaml.load(execFileSync('git', ['show', `HEAD:${name}`],
       { cwd: repoRoot, encoding: 'utf8' }))
     const after = yaml.load(readFileSync(currentPath, 'utf8'))
