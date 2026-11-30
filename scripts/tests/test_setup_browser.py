@@ -18,6 +18,35 @@ def serve_frontend(req, url):
 
 
 class SetupBrowser(unittest.TestCase):
+    def test_course_catalog_retry_distinguishes_empty_enrollment(self):
+        from urllib.parse import urlsplit
+        with sync_playwright() as runner:
+            browser = runner.chromium.launch(executable_path=os.environ.get('OCR_BROWSER_PATH') or None)
+            page = browser.new_page()
+            calls = []
+            page.add_init_script("localStorage.setItem('token','fixture-only'); localStorage.setItem('user',JSON.stringify({username:'probe',role:'student'}))")
+            def route(req):
+                url = urlsplit(req.request.url)
+                if url.hostname != 'ocr.invalid':
+                    return req.abort()
+                if url.path == '/api/setup/status':
+                    return req.fulfill(json={'setup_complete': True})
+                if url.path == '/api/courses/':
+                    calls.append(1)
+                    if len(calls) == 1:
+                        return req.fulfill(status=503, json={})
+                    return req.fulfill(json={'courses': []})
+                return serve_frontend(req, url)
+            page.route('**/*', route)
+            page.goto('http://ocr.invalid/courses')
+            expect(page.get_by_role('alert')).to_contain_text('无法加载已加入的课程')
+            expect(page.get_by_text('尚未加入课程', exact=False)).to_have_count(0)
+            page.get_by_role('button', name='重试', exact=True).click()
+            expect(page.get_by_text('尚未加入课程', exact=False)).to_be_visible()
+            expect(page.get_by_role('alert')).to_have_count(0)
+            self.assertEqual(len(calls), 2)
+            browser.close()
+
     def test_misrouted_login_does_not_persist_session(self):
         from urllib.parse import urlsplit
         with sync_playwright() as runner:
