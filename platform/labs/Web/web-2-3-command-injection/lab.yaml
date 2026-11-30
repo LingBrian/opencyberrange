@@ -1,5 +1,5 @@
-name: "CloudPing Diagnostics - Command Injection"
-description: "CloudPing's network diagnostic tool passes user input directly to a system command. Exploit OS command injection to execute arbitrary commands and extract assessment tokens."
+name: "CloudPing Diagnostics：命令注入"
+description: "CloudPing 的网络诊断工具将用户输入直接传给系统命令。利用操作系统命令注入执行命令，提取评估令牌。"
 
 difficulty: intermediate
 category: web
@@ -11,50 +11,44 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/06_Command_Injectio
 flag: "OCR{cmd_1nj3ct3d}"
 
 objectives:
-  - Identify a web application feature that interacts with the operating system
-  - Test for OS command injection using shell metacharacters
-  - Exploit command injection to execute arbitrary commands on the server
-  - Read restricted files through injected commands
-  - Capture the flag
+  - 识别与操作系统交互的 Web 应用功能
+  - 使用 Shell 元字符测试操作系统命令注入
+  - 利用命令注入在服务器上执行命令
+  - 通过注入命令读取受限文件
+  - 取得 Flag
 
 scenario: |
-  CloudPing Diagnostics offers a web-based network diagnostic tool that
-  customers use to test connectivity to their cloud infrastructure. The tool
-  accepts a hostname or IP address and runs a ping test, displaying the
-  results in the browser.
+  CloudPing Diagnostics 提供基于网页的网络诊断工具，供客户测试云基础设施的
+  连通性。工具接收主机名或 IP 地址，执行 ping 测试，并在浏览器中显示结果。
 
-  Tom Bradley (Lead Developer) built the tool as a weekend project: "It's
-  just a simple wrapper around the ping command. Takes the hostname, runs
-  ping, shows the output. Nothing fancy."
+  首席开发者 Tom Bradley 在周末开发了这个工具：“它只是 ping 命令的简单封装：
+  接收主机名、运行 ping、显示输出，没有复杂功能。”
 
-  Your assessment scope covers the diagnostic tool and the underlying server.
-  Two tokens have been placed on the system - one accessible through basic
-  command injection and one requiring deeper filesystem access.
+  评估范围包括诊断工具及其底层服务器。系统中有两个令牌：一个可通过基本命令
+  注入读取，另一个需要进一步探索文件系统才能访问。
 
 credentials: []
 
 hints:
   - text: |
-      Use the ping tool normally first. Enter a valid IP like 127.0.0.1 and
-      observe the output. The tool is running an OS command on the server.
-      What happens if you add shell metacharacters to the input? Try semicolons,
-      pipes, or backticks after the IP.
+      先正常使用 ping 工具。输入 127.0.0.1 等有效 IP 并观察输出。
+      工具会在服务器上执行操作系统命令。在 IP 后加入分号、管道符或反引号等
+      Shell 元字符会发生什么？
     unlock_after_minutes: 8
   - text: |
-      Try: 127.0.0.1; id  or  127.0.0.1 | id  or  127.0.0.1 && id
-      If you see the output of the "id" command, you have command injection.
-      Now use it to explore the filesystem and find the tokens.
+      尝试：127.0.0.1; id  或  127.0.0.1 | id  或  127.0.0.1 && id
+      如果看到 id 命令的输出，就说明存在命令注入。接着探索文件系统并寻找令牌。
     unlock_after_minutes: 16
   - text: |
-      Token 1: 127.0.0.1; cat /opt/cloudping/config/token.txt
-      Token 2: 127.0.0.1; cat /root/flag.txt
-      Assemble: OCR{token1_token2}
+      令牌 1：127.0.0.1; cat /opt/cloudping/config/token.txt
+      令牌 2：127.0.0.1; cat /root/flag.txt
+      组合格式：OCR{token1_token2}
     unlock_after_minutes: 22
 
 topology:
   nodes:
     - id: "webapp"
-      label: "CloudPing Server"
+      label: "CloudPing 服务器"
       type: "server"
       ip_offset: "18"
       ports: [80]

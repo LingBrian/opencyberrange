@@ -1,5 +1,5 @@
-name: "Metro Transit - Insecure API Endpoints"
-description: "Metro Transit Authority's public API has broken access controls. Discover hidden endpoints, bypass authorization checks, and extract sensitive data from unprotected administrative APIs."
+name: "Metro Transit：不安全的 API 接口"
+description: "Metro Transit Authority 的公共 API 存在访问控制缺陷。发现隐藏接口，绕过授权检查，从缺乏保护的管理 API 中提取敏感数据。"
 
 difficulty: intermediate
 category: web
@@ -11,50 +11,44 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/05_Insecure_API_End
 flag: "OCR{4p1_br0k3n_acc3ss}"
 
 objectives:
-  - Enumerate API endpoints through documentation and fuzzing
-  - Identify broken access control vulnerabilities in REST APIs
-  - Access administrative endpoints that should require authentication
-  - Extract sensitive data from unprotected debug/admin interfaces
-  - Capture the flag
+  - 通过文档和模糊测试枚举 API 接口
+  - 识别 REST API 中的访问控制缺陷
+  - 访问本应要求身份认证的管理接口
+  - 从缺乏保护的调试和管理接口提取敏感数据
+  - 取得 Flag
 
 scenario: |
-  Metro Transit Authority (MTA) in Seattle has launched a public-facing REST
-  API for third-party developers to build transit apps. The API provides route
-  information, schedules, and real-time arrival data.
+  西雅图的 Metro Transit Authority（MTA）上线了面向第三方开发者的公共 REST API，
+  用于开发交通应用。API 提供路线、时刻表和实时到站数据。
 
-  Lisa Park (Director of Digital Services) commissioned the assessment: "We
-  just opened the API to external developers. The public endpoints are
-  documented, but we also have internal admin endpoints for our ops team.
-  Those should require API keys. I want to make sure nobody can access the
-  admin stuff without proper credentials."
+  数字服务总监 Lisa Park 委托了本次评估：“我们刚向外部开发者开放 API。
+  公共接口有文档，运维团队还有内部管理接口，后者应当要求 API 密钥。
+  我想确认没有人能在缺少有效凭据的情况下访问管理功能。”
 
-  Your scope includes all API endpoints on the target host. Two assessment
-  tokens are hidden in endpoints that should not be publicly accessible.
+  评估范围包括目标主机上的所有 API 接口。两个评估令牌藏在本不应公开访问的接口中。
 
 credentials: []
 
 hints:
   - text: |
-      Start by reading the API documentation. Visit the root URL and /api/docs.
-      Understand the public endpoints, then look for admin or internal endpoints
-      that might not be documented. Try common API paths: /api/admin, /api/debug,
-      /api/internal, /api/config.
+      先访问根 URL 和 /api/docs 阅读 API 文档。了解公共接口后，寻找可能没有
+      写入文档的管理或内部接口。尝试常见路径：/api/admin、/api/debug、
+      /api/internal、/api/config。
     unlock_after_minutes: 8
   - text: |
-      The /api/admin/users endpoint returns user data without requiring
-      authentication - that's a broken access control vulnerability (OWASP A01).
-      The /api/debug endpoint exposes internal configuration. Both contain tokens.
+      /api/admin/users 无需身份认证就会返回用户数据，属于访问控制缺陷
+      （OWASP A01）。/api/debug 会暴露内部配置。两个接口都包含令牌。
     unlock_after_minutes: 18
   - text: |
-      Token 1: curl http://<target>/api/admin/users - look for assessment_token
-      Token 2: curl http://<target>/api/debug - look for debug_token
-      Assemble: OCR{token1_token2}
+      令牌 1：curl http://<target>/api/admin/users，查找 assessment_token
+      令牌 2：curl http://<target>/api/debug，查找 debug_token
+      组合格式：OCR{token1_token2}
     unlock_after_minutes: 24
 
 topology:
   nodes:
     - id: "webapp"
-      label: "MTA API Server"
+      label: "MTA API 服务器"
       type: "server"
       ip_offset: "20"
       ports: [80]

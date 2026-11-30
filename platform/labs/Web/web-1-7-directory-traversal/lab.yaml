@@ -1,5 +1,5 @@
-name: "Pinnacle Cloud - Directory Traversal"
-description: "Pinnacle Cloud Services has a file download feature with insufficient input validation. Exploit path traversal to read files outside the web root and extract assessment tokens."
+name: "Pinnacle Cloud：目录遍历"
+description: "Pinnacle Cloud Services 的文件下载功能缺乏充分的输入校验。利用路径遍历读取 Web 根目录以外的文件，提取评估令牌。"
 
 difficulty: beginner
 category: web
@@ -11,49 +11,44 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/04_Directory_Traver
 flag: "OCR{p4th_tr4v3rs3d}"
 
 objectives:
-  - Identify a file download feature vulnerable to path traversal
-  - Craft directory traversal payloads using ../ sequences
-  - Read system files outside the web application root
-  - Understand the impact of insufficient path validation
-  - Capture the flag
+  - 识别存在路径遍历漏洞的文件下载功能
+  - 使用 ../ 序列构造目录遍历请求
+  - 读取 Web 应用根目录以外的系统文件
+  - 理解路径校验不足的影响
+  - 取得 Flag
 
 scenario: |
-  Pinnacle Cloud Services runs a customer documentation portal where clients
-  can download product guides, API references, and release notes. The portal
-  was built quickly by a junior developer and went live without a security
-  review.
+  Pinnacle Cloud Services 运营一个客户文档门户，客户可以下载产品指南、
+  API 参考资料和版本说明。门户由初级开发者快速开发，上线前没有经过安全评审。
 
-  Marcus Reed (Engineering Manager) authorized the assessment: "The portal is
-  simple - just serves static files. I can't imagine there's much risk there.
-  But our compliance team wants a sign-off before the SOC 2 audit."
+  工程经理 Marcus Reed 授权了本次评估：“门户很简单，只提供静态文件。
+  我觉得风险不大，不过合规团队要求在 SOC 2 审计前完成安全确认。”
 
-  The documentation portal is at http://<target>. Two assessment tokens have
-  been placed on the server - one in the application directory and one that
-  requires full filesystem traversal to reach.
+  文档门户位于 http://<target>。服务器上放置了两个评估令牌：一个在应用目录中，
+  另一个需要遍历到文件系统的更深位置才能访问。
 
 credentials: []
 
 hints:
   - text: |
-      Browse the documentation portal and look at how file downloads work.
-      Check the URL structure when downloading a document. Is the filename
-      passed as a parameter? What happens if you modify it?
+      浏览文档门户，观察文件下载方式。下载文档时检查 URL 结构：
+      文件名是否作为参数传递？修改参数后会发生什么？
     unlock_after_minutes: 8
   - text: |
-      The download endpoint uses a "file" parameter like /download?file=guide.pdf.
-      Try replacing the filename with a traversal sequence: /download?file=../../../etc/passwd
-      If you can read /etc/passwd, you have path traversal. Now look for the tokens.
+      下载接口使用 file 参数，例如 /download?file=guide.pdf。
+      尝试把文件名换成遍历序列：/download?file=../../../etc/passwd。
+      如果能读取 /etc/passwd，说明存在路径遍历。接着寻找令牌。
     unlock_after_minutes: 16
   - text: |
-      Token 1: /download?file=../config/token.conf
-      Token 2: /download?file=../../../root/flag.txt
-      Assemble: OCR{token1_token2}
+      令牌 1：/download?file=../config/token.conf
+      令牌 2：/download?file=../../../root/flag.txt
+      组合格式：OCR{token1_token2}
     unlock_after_minutes: 22
 
 topology:
   nodes:
     - id: "webapp"
-      label: "Doc Portal"
+      label: "文档门户"
       type: "server"
       ip_offset: "16"
       ports: [80]
