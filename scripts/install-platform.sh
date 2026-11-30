@@ -458,51 +458,50 @@ create_env_file() {
     # Create .env file
     install -m 600 /dev/null "$PLATFORM_DIR/.env"
     cat > "$PLATFORM_DIR/.env" << EOF
-# OpenCyberRange Platform Configuration
-# Generated on $(date)
+# OpenCyberRange 平台运行配置（含密钥，请限制读取）
+# 生成时间：$(date)
 
-# JWT Secret - CHANGE THIS IN PRODUCTION
+# JWT 签名密钥：已随机生成；轮换会使现有登录令牌失效。
 JWT_SECRET=$JWT_SECRET
 
-# First-run setup token. Required by the /setup wizard to create the first
-# administrator. Safe to delete once that account exists.
+# 首次初始化令牌：创建首个管理员时在 /setup 输入，请勿公开。
 SETUP_TOKEN=$SETUP_TOKEN
 
-# WireGuard Configuration
+# WireGuard 端点与服务器公钥
 WG_SERVER_ENDPOINT=$WG_ENDPOINT
 WG_SERVER_PUBLIC_KEY=$WG_PUBLIC_KEY
 
-# Peer Manager API (for VPN peer management)
+# 对等端管理 API：仅供后端管理 VPN 节点。
 WG_API_URL=$WG_API_URL
 WG_API_KEY=$WG_API_KEY
 
-# WireGuard Key Encryption (auto-generated)
+# WireGuard 密钥加密：恢复旧数据时必须使用原值。
 WG_ENCRYPTION_KEY=$WG_ENCRYPTION_KEY
 
-# Network Configuration  
+# 虚拟网络地址
 WG_NETWORK_BASE=$WG_NETWORK_BASE
 WG_CLIENT_BASE=$WG_CLIENT_BASE
 
-# Host path for lab builds
+# 练习目录在 Docker 宿主机上的绝对路径
 LABS_HOST_PATH=$LABS_PATH
 
-# Server hostname (for VPN config generation and URLs)
+# 客户端可达的服务器主机名或地址（用于 VPN 配置及链接）
 SERVER_PUBLIC_HOST=${SERVER_PUBLIC_HOST:-localhost}
 
-# CORS — allowed frontend origins
+# 允许跨域访问的前端来源，不要设置为通配符。
 CORS_ORIGINS=http://localhost,https://localhost
 
-# JWT defaults
+# JWT 算法与登录有效期（小时）
 JWT_ALGORITHM=HS256
 JWT_EXPIRATION_HOURS=24
 
-# Database
+# PostgreSQL：连接串与账号、密码、库名必须一致。
 DATABASE_URL=postgresql://labuser:${DB_PASSWORD}@db:5432/labdb
 POSTGRES_USER=labuser
 POSTGRES_PASSWORD=${DB_PASSWORD}
 POSTGRES_DB=labdb
 
-# Deployment mode (local or internet)
+# 部署模式（local 或 internet）、时区、资源模式与已解析的镜像地址
 DEPLOYMENT_MODE=${OCR_DEPLOYMENT_MODE:-internet}
 TZ=${TZ:-Asia/Shanghai}
 LOW_RESOURCE_MODE=${LOW_RESOURCE_MODE:-false}
