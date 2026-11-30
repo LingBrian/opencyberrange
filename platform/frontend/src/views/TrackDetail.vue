@@ -93,7 +93,7 @@
               }"
               :role="(lab.is_unlocked || lab.is_completed) ? 'button' : undefined"
               :tabindex="(lab.is_unlocked || lab.is_completed) ? 0 : undefined"
-              :aria-label="(lab.is_unlocked || lab.is_completed) ? `Open details for ${lab.name}` : undefined"
+              :aria-label="(lab.is_unlocked || lab.is_completed) ? t('common.openDetailsFor', { name: lab.name }) : undefined"
               @click="(lab.is_unlocked || lab.is_completed) && openActiveLab(lab)"
               @keydown.enter.self.prevent="(lab.is_unlocked || lab.is_completed) && openActiveLab(lab)"
               @keydown.space.self.prevent="(lab.is_unlocked || lab.is_completed) && openActiveLab(lab)"
