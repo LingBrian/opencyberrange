@@ -184,10 +184,10 @@ preflight_checks() {
     # Check if git repo (optional - ZIP downloads work for both installs and updates)
     if [ ! -d "$REPO_DIR/.git" ]; then
         if [ "$UPDATE_MODE" = true ]; then
-            log "${YELLOW}⚠ Not a git repository - assuming ZIP download${NC}"
+            log "${YELLOW}⚠ 当前目录不是 Git 仓库，将按 ZIP 解压版更新${NC}"
             log "${YELLOW}  运行更新前请确认已解压最新 ZIP 包${NC}"
         else
-            log "${YELLOW}⚠ Not a git repository (this is OK for ZIP downloads)${NC}"
+            log "${YELLOW}⚠ 当前目录不是 Git 仓库；使用 ZIP 解压版时这是正常情况${NC}"
             log "${YELLOW}  后续更新可选择：${NC}"
             log "${YELLOW}    1. 下载并解压新的 ZIP 包，再次运行此脚本${NC}"
             log "${YELLOW}    2. 克隆仓库：git clone https://github.com/syntaxoverride/OpenCyberRange.git${NC}"
@@ -295,8 +295,8 @@ prompt_wireguard_config() {
     if [ -n "$detected_pubkey" ] && [ -n "$detected_endpoint" ]; then
         log "${GREEN}✓ WireGuard 公钥：${detected_pubkey}${NC}"
         log "${GREEN}✓ 服务器端点：${detected_endpoint}${NC}"
-        [ -n "$detected_api_key" ] && log "${GREEN}✓ Peer Manager API key : (detected)${NC}"
-        [ -n "$detected_api_url" ] && log "${GREEN}✓ Peer Manager API URL : ${detected_api_url}${NC}"
+        [ -n "$detected_api_key" ] && log "${GREEN}✓ 已识别对等端管理 API 密钥${NC}"
+        [ -n "$detected_api_url" ] && log "${GREEN}✓ 已识别对等端管理 API 地址${NC}"
 
         WG_PUBLIC_KEY="$detected_pubkey"
         WG_ENDPOINT="$detected_endpoint"
@@ -363,7 +363,8 @@ prompt_wireguard_config() {
         log "${YELLOW}如果通过 setup-range-server.sh 配置了 WireGuard，密钥位于：${NC}"
         log "${YELLOW}  /opt/ocr-peer-manager/peer_manager.env${NC}"
         log ""
-        read -p "对等端管理 API 密钥：" WG_API_KEY
+        read -rsp "对等端管理 API 密钥（输入不回显）：" WG_API_KEY
+        printf '\n' >&2
     fi
 
     # Network settings — use safe defaults (no prompt needed)
@@ -406,7 +407,7 @@ prompt_wireguard_config() {
         log "${RED}⚠ 警告：WireGuard 服务器端点为空！${NC}"
         log "${RED}  完成配置前，学员无法下载 VPN 配置。${NC}"
         log "${RED}  修复：编辑 $PLATFORM_DIR/.env，设置 WG_SERVER_ENDPOINT=YOUR_IP:51820${NC}"
-        log "${RED}  然后重启：docker compose -f $PLATFORM_DIR/docker-compose.yml restart backend${NC}"
+        log "${RED}  然后重启：docker compose -f $PLATFORM_DIR/docker-compose.yml up -d --no-deps --force-recreate backend${NC}"
     fi
     if [ -z "$WG_PUBLIC_KEY" ]; then
         log "${RED}⚠ 警告：WireGuard 服务器公钥为空！${NC}"
@@ -624,7 +625,7 @@ volumes:
   workbook_data:
 EOF
     
-    log "${GREEN}✓ docker-compose.yml created${NC}"
+    log "${GREEN}✓ 已创建 docker-compose.yml${NC}"
 }
 
 # Create directory structure
@@ -715,7 +716,7 @@ run_migrations() {
     if [ -f "$REPO_DIR/platform/scripts/init_database.sh" ]; then
         log "正在初始化数据库结构…"
         chmod +x "$REPO_DIR/platform/scripts/init_database.sh"
-        bash "$REPO_DIR/platform/scripts/init_database.sh" || log "${YELLOW}Warning: Database initialization may have issues${NC}"
+        bash "$REPO_DIR/platform/scripts/init_database.sh" || log "${YELLOW}警告：数据库初始化脚本未成功退出，请检查上方输出${NC}"
     fi
     
     # VPN schema is now included in the main database initialization
@@ -778,7 +779,7 @@ build_and_start() {
     if [ -d "$REPO_DIR/RangeBox" ]; then
         log "正在构建 RangeBox 镜像（Kali 桌面）…"
         if docker build --build-arg "APT_MIRROR_URL=$APT_KALI_MIRROR_URL" --build-arg "PIP_INDEX_URL=$PIP_INDEX_URL" -t opencyberrange/rangebox:lite --target lite "$REPO_DIR/RangeBox/"; then
-            log "${GREEN}✓ RangeBox image built${NC}"
+            log "${GREEN}✓ RangeBox 镜像构建完成${NC}"
         else
             warn "RangeBox 构建失败，浏览器中的攻击桌面无法启动。未连接 VPN 的学员在重新构建前无法访问靶场。"
         fi
@@ -1002,21 +1003,21 @@ create_upgrade_backup() {
     if [ -d "$PLATFORM_DIR/backend" ]; then
         log "正在备份后端目录…"
         cp -r "$PLATFORM_DIR/backend" "$backup_path/backend"
-        log "  ✓ backend/ (full directory)"
+        log "  ✓ backend/ （完整目录）"
     fi
     
     # Backup frontend directory
     if [ -d "$PLATFORM_DIR/frontend" ]; then
         log "正在备份前端目录…"
         cp -r "$PLATFORM_DIR/frontend" "$backup_path/frontend"
-        log "  ✓ frontend/ (full directory)"
+        log "  ✓ frontend/ （完整目录）"
     fi
     
     # Backup any custom scripts or configs
     if [ -d "$PLATFORM_DIR/scripts" ]; then
         log "正在备份自定义脚本…"
         cp -r "$PLATFORM_DIR/scripts" "$backup_path/scripts"
-        log "  ✓ scripts/ (if exists)"
+        log "  ✓ scripts/ （如存在）"
     fi
     
     log "正在备份数据库…"
@@ -1037,9 +1038,9 @@ Platform Directory: $PLATFORM_DIR
 Backed Up Files:
 - .env (configuration)
 - docker-compose.yml (container definitions)
-- backend/ (full directory)
-- frontend/ (full directory)
-- scripts/ (if exists)
+- backend/ （完整目录）
+- frontend/ （完整目录）
+- scripts/ （如存在）
 - database/labdb.sql (if database was accessible)
 
 To restore from this backup:
