@@ -144,6 +144,7 @@
 </template>
 
 <script setup>
+import { storeSession } from '../utils/storeSession.mjs'
 import { formError } from '../utils/formError.mjs'
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
@@ -264,8 +265,7 @@ const completeSetup = async () => {
     const { data } = await axios.post('/api/setup/complete', form)
 
     // Store token and user for immediate login
-    localStorage.setItem('token', data.access_token)
-    localStorage.setItem('user', JSON.stringify(data.user))
+    storeSession(data)
 
     // Update auth state if available
     if (window.__updateAuthState) {

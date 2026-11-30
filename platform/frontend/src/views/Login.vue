@@ -129,6 +129,7 @@
 </template>
 
 <script setup>
+import { storeSession } from '../utils/storeSession.mjs'
 import { formError } from '../utils/formError.mjs'
 import { ref, nextTick, inject } from 'vue'
 import { useRouter } from 'vue-router'
@@ -163,8 +164,7 @@ const handleLogin = async () => {
     })
 
     // Store token and user info
-    localStorage.setItem('token', response.data.access_token)
-    localStorage.setItem('user', JSON.stringify(response.data.user))
+    storeSession(response.data)
 
     // Sync the wiki_auth cookie now, in THIS tab. App.vue only refreshes it on
     // mount (token was null then) and on cross-tab storage events (which do not
