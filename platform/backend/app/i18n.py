@@ -125,6 +125,14 @@ MESSAGES_ZH = {
     "Field required": "此字段为必填项",
     "Setup complete": "初始化完成",
     "Password changed successfully": "密码修改成功",
+    "You have already completed this lab!": "你已完成此靶场！",
+    "🎉 Congratulations! Flag accepted!": "🎉 恭喜，Flag 正确！",
+    "Flags are case-sensitive and must match exactly. Check the format shown in the workbook, usually OCR{...}, with no extra spaces or quotes.": "Flag 区分大小写，必须完全一致。请检查教程中的格式（通常为 OCR{...}），不要添加空格或引号。",
+    "Check the letter case; flags are case-sensitive.": "请检查字母大小写；Flag 区分大小写。",
+    "Submit the complete flag, including the OCR{...} wrapper.": "请提交完整 Flag，包括 OCR{...} 外层格式。",
+    "Drop the surrounding quotes and submit the bare flag.": "请去掉两侧引号后提交 Flag。",
+    "No hints available for this lab": "此靶场暂无提示",
+    "No more hints available": "没有更多提示",
 }
 
 PREFIXES_ZH = {

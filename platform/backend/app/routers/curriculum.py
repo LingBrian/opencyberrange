@@ -34,6 +34,7 @@ from app.auth import get_current_active_user
 from app.services.docker_manager import DockerManager
 from app.services.activity import log_activity, EventTypes
 from app.services import settings_service
+from app.i18n import localized_message, wants_chinese
 
 
 
@@ -666,7 +667,7 @@ async def submit_flag(
             background_tasks.add_task(_cleanup_already_completed, current_user.id, lab.slug)
         return {
             "correct": True,
-            "message": "You have already completed this lab!",
+            "message": localized_message("You have already completed this lab!", request),
             "already_completed": True
         }
     
@@ -886,7 +887,7 @@ async def submit_flag(
 
         return {
             "correct": True,
-            "message": "🎉 Congratulations! Flag accepted!",
+            "message": localized_message("🎉 Congratulations! Flag accepted!", request),
             "next_lab": next_lab
         }
     else:
@@ -899,10 +900,12 @@ async def submit_flag(
         # Provide feedback based on attempt count
         hint_available = attempt_count >= 3
 
-        format_hint = _wrong_flag_hint(submitted_flag, expected_hash)
+        format_hint = localized_message(_wrong_flag_hint(submitted_flag, expected_hash), request)
         return {
             "correct": False,
-            "message": f"Incorrect flag. Attempt #{attempt_count}. {format_hint}",
+            "message": (f"Flag 错误，第 {attempt_count} 次尝试。 {format_hint}"
+                        if wants_chinese(request)
+                        else f"Incorrect flag. Attempt #{attempt_count}. {format_hint}"),
             "format_hint": format_hint,
             "attempts": attempt_count,
             "hint_available": hint_available
@@ -913,6 +916,7 @@ async def submit_flag(
 
 @router.get("/labs/{lab_id}/hint")
 async def get_hint(
+    request: Request,
     lab_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
@@ -932,7 +936,7 @@ async def get_hint(
             hints = []
 
         if not hints:
-            return {"hint": None, "message": "No hints available for this lab"}
+            return {"hint": None, "message": localized_message("No hints available for this lab", request)}
 
         # Normalize hints to object format
         normalized_hints = []
@@ -1005,7 +1009,9 @@ async def get_hint(
             seconds_until_unlock = max(0, int(minutes_until_unlock * 60))
             return {
                 "hint": None,
-                "message": f"First hint unlocks in {int(minutes_until_unlock)} minutes",
+                "message": (f"第一条提示将在 {int(minutes_until_unlock)} 分钟后解锁"
+                            if wants_chinese(request)
+                            else f"First hint unlocks in {int(minutes_until_unlock)} minutes"),
                 "next_unlock_in_minutes": int(minutes_until_unlock),
                 "next_unlock_in_seconds": seconds_until_unlock,
                 "hints_available": 0,
@@ -1031,7 +1037,9 @@ async def get_hint(
                     seconds_until_unlock = max(0, int(minutes_until_unlock * 60))
                     return {
                         "hint": None,  # Don't return a hint, just the message
-                        "message": f"All available hints have been revealed. Next hint unlocks in {int(minutes_until_unlock)} minutes",
+                        "message": (f"当前可用提示已全部显示，下一条将在 {int(minutes_until_unlock)} 分钟后解锁"
+                                    if wants_chinese(request)
+                                    else f"All available hints have been revealed. Next hint unlocks in {int(minutes_until_unlock)} minutes"),
                         "next_unlock_in_minutes": int(minutes_until_unlock),
                         "next_unlock_in_seconds": seconds_until_unlock,
                         "hints_available": len(available_hints),
@@ -1043,7 +1051,7 @@ async def get_hint(
                 "hint": None,  # Don't return a hint
                 "hint_number": len(available_hints),
                 "hints_remaining": 0,
-                "message": "No more hints available",
+                "message": localized_message("No more hints available", request),
                 "hints_available": len(available_hints),
                 "hints_total": len(normalized_hints)
             }

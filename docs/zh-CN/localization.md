@@ -19,3 +19,5 @@ npm run build
 前端 Docker 构建阶段使用 Node 22，以满足当前 Vue I18n 与 `marked` 的运行时要求。本机已实际执行 `docker build --build-arg NPM_CONFIG_REGISTRY=https://registry.npmmirror.com -t ocr-i18n-test:frontend platform/frontend` 并成功完成 Vite 编译。加入 `.dockerignore` 后，Docker 发送的前端构建上下文约为 421 kB；这是本机观测值，不代表其他环境的耗时或带宽。
 
 报告和练习测试器的本地时间由后端 `TZ` 环境变量控制。生产 Compose 默认使用 `Asia/Shanghai`，可在 `.env` 中修改；后端镜像包含 `tzdata`，未配置时回退到 UTC。前端日期使用浏览器本地时区。
+
+本轮将练习提交结果、Flag 格式提示和提示解锁倒计时等后端正常响应按 `Accept-Language` 返回中英文；学员界面区分“没有任何提示”和“提示已全部用完”。`platform/labs/Web/web-1-4-header-analysis/lab.yaml` 的名称、简介、学习目标、场景及六条提示已翻译。该文件的 Flag、测试命令与匹配条件、提示解锁时间保持原值；已用 YAML 解析及字段对比检查。靶场内容由 `lab.yaml` 导入数据库，因此已有部署需重新运行靶场发现/同步流程才能看到更新。该靶场的 README 和其他靶场、手册仍待翻译。

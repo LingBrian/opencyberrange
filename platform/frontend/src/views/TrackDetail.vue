@@ -1045,7 +1045,7 @@ const requestHint = async () => {
         hintMessage.value = t('track.nextHintIn', { time: hintUnlockTime.value })
         startHintTimer()
       } else {
-        hintMessage.value = t('track.noMoreHints')
+        hintMessage.value = data.hints_total === undefined ? t('track.noHints') : t('track.noMoreHints')
         stopHintTimer()
         hintUnlockSeconds.value = 0
       }
