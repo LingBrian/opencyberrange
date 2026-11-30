@@ -8,6 +8,7 @@ import axios from '../api/axios'
  */
 export function useVpnStatus() {
   const { t } = useI18n()
+  const statusKnown = ref(false)
   const vpnStatus = ref({
     // Platform-wide VPN switch (Admin > Settings > VPN). Assume on until the
     // first response so an admin-disabled platform is the only thing that
@@ -21,7 +22,9 @@ export function useVpnStatus() {
 
   const fetchVpnStatus = async () => {
     try {
-      const response = await axios.get('/labs/vpn-status')
+      const response = await axios.get('/labs/vpn-status', { timeout: 8000 })
+      if (typeof response.data?.has_config !== 'boolean') throw new Error('Invalid VPN status response')
+      statusKnown.value = true
       vpnStatus.value = {
         enabled: response.data?.enabled !== false,
         has_config: response.data?.has_config || false,
@@ -31,10 +34,11 @@ export function useVpnStatus() {
       }
     } catch (error) {
       console.error('Failed to fetch VPN status:', error)
-      // Reset to default on error, but keep VPN offered: a failed status call
-      // is not evidence that an admin turned VPN off.
+      // An unavailable probe proves neither that the tunnel is down nor that
+      // the administrator re-enabled a previously disabled download.
+      statusKnown.value = false
       vpnStatus.value = {
-        enabled: true,
+        enabled: vpnStatus.value.enabled,
         has_config: false,
         vpn_registered: false,
         vpn_connected: false,
@@ -47,6 +51,7 @@ export function useVpnStatus() {
   // WireGuard handshake (vpn_connected); "Registered" alone only means the
   // config was activated once, so call out the missing tunnel explicitly.
   const getVpnStatusText = () => {
+    if (!statusKnown.value) return t('vpn.statusUnknown')
     if (!vpnStatus.value.has_config) {
       return t('vpn.notDownloaded')
     }
@@ -83,6 +88,7 @@ export function useVpnStatus() {
   // usePoll composable and no view imported it. Use usePoll for refresh loops.
 
   return {
+    statusKnown,
     vpnStatus,
     fetchVpnStatus,
     getVpnStatusText,

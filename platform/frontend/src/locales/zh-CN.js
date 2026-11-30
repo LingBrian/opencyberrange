@@ -154,6 +154,7 @@ export default {
     exiting: '正在退出…', exit: '退出预览', unknown: '未知用户',
   },
   vpn: {
+    statusUnknown: '尚未确认',
     welcome: '欢迎，{username}', subtitle: '配置 VPN 连接以访问靶场环境',
     configTitle: 'VPN 配置', configDesc: '下载 WireGuard 配置，在自己的设备上连接',
     status: '状态', yourIp: '你的 VPN IP', disabledHint: '管理员已关闭本平台的 VPN 访问',

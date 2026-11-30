@@ -46,7 +46,8 @@
               <label class="info-label">{{ t('profile.vpnRegistered') }}</label>
               <div class="info-value">
                 <!-- Use shared composable logic - same as Dashboard -->
-                <span v-if="isVpnRegistered()" class="status-badge status-badge--vpn">{{ t('common.yes') }}</span>
+                <span v-if="!statusKnown" class="status-badge">{{ t('vpn.statusUnknown') }}</span>
+                <span v-else-if="isVpnRegistered()" class="status-badge status-badge--vpn">{{ t('common.yes') }}</span>
                 <span v-else class="status-badge status-badge--no-vpn">{{ t('common.no') }}</span>
               </div>
             </div>
@@ -310,7 +311,7 @@ const route = useRoute()
 const { t, locale } = useI18n()
 const { exerciseAuthoring, fetchModules } = useModules()
 const user = ref(null)
-const { vpnStatus, fetchVpnStatus, isVpnRegistered } = useVpnStatus()
+const { statusKnown, vpnStatus, fetchVpnStatus, isVpnRegistered } = useVpnStatus()
 const loading = ref(true)
 
 // Exercise Studio LLM connections (instructor/admin)

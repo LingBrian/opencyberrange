@@ -158,6 +158,7 @@ export default {
     exiting: 'Exiting...', exit: 'Exit Preview', unknown: 'Unknown',
   },
   vpn: {
+    statusUnknown: 'Not yet confirmed',
     welcome: 'Welcome, {username}', subtitle: 'Configure your VPN connection to access lab environments',
     configTitle: 'VPN Configuration', configDesc: 'Download your WireGuard config to connect from your own machine',
     status: 'Status', yourIp: 'Your VPN IP', disabledHint: 'An administrator has turned VPN access off for this platform',
