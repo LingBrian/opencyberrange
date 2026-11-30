@@ -1087,6 +1087,7 @@ async def session_history(
 
 @router.post("/sessions/terminate/{session_id}")
 async def terminate_session(
+    request: Request,
     session_id: int,
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin_user)
@@ -1104,7 +1105,7 @@ async def terminate_session(
         session.status = "stopped"
         session.stopped_at = datetime.now(timezone.utc)
         db.commit()
-        return {"message": "Session terminated"}
+        return {"message": localized_message("Session terminated", request)}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -1150,7 +1151,9 @@ async def reset_stale_session(
     )
 
     return {
-        "message": f"Stale session reset for {session.user.username}. They can now start a new lab.",
+        "message": (f"已重置用户 {session.user.username} 的失效会话，现在可以启动新靶场。"
+                    if wants_chinese(request) else
+                    f"Stale session reset for {session.user.username}. They can now start a new lab."),
         "session_id": session_id,
     }
 
@@ -1205,7 +1208,9 @@ async def resync_session_vpn(
     )
 
     return {
-        "message": f"VPN re-synced for {user.username}. Peer re-registered and firewall rules refreshed.",
+        "message": (f"已为用户 {user.username} 重新同步 VPN：对等节点已重新注册，防火墙规则已刷新。"
+                    if wants_chinese(request) else
+                    f"VPN re-synced for {user.username}. Peer re-registered and firewall rules refreshed."),
         "session_id": session_id,
     }
 
@@ -1263,12 +1268,20 @@ async def reconcile_vpn_peers(
         )
 
     verb = "Pruned" if apply else "Would prune"
-    report["message"] = (
-        f"{verb} {len(report['removed'])} dead and {len(report['repaired'])} "
-        f"stale peer(s); {report['kept']} correct, {len(report['missing'])} "
-        f"config(s) with no live peer."
-        + ("" if apply else " Dry run: pass apply=true to make changes.")
-    )
+    if wants_chinese(request):
+        report["message"] = (
+            f"{'已清理' if apply else '计划清理'} {len(report['removed'])} 个失效对等节点、"
+            f"{len(report['repaired'])} 个过期对等节点；{report['kept']} 个状态正常，"
+            f"{len(report['missing'])} 份配置没有在线对等节点。"
+            + ("" if apply else " 当前为预演，传入 apply=true 才会执行更改。")
+        )
+    else:
+        report["message"] = (
+            f"{verb} {len(report['removed'])} dead and {len(report['repaired'])} "
+            f"stale peer(s); {report['kept']} correct, {len(report['missing'])} "
+            f"config(s) with no live peer."
+            + ("" if apply else " Dry run: pass apply=true to make changes.")
+        )
     return report
 
 
@@ -1306,7 +1319,8 @@ async def terminate_all_sessions(
         ip_address=request.client.host if request.client else None
     )
     
-    return {"message": f"Terminated {terminated} sessions"}
+    message = f"已终止 {terminated} 个会话" if wants_chinese(request) else f"Terminated {terminated} sessions"
+    return {"message": message}
 
 
 @router.delete("/sessions/history")
@@ -1337,7 +1351,8 @@ async def clear_session_history(
         ip_address=request.client.host if request.client else None
     )
     
-    return {"message": f"Cleared {deleted_count} session records", "deleted_count": deleted_count}
+    message = f"已清除 {deleted_count} 条会话记录" if wants_chinese(request) else f"Cleared {deleted_count} session records"
+    return {"message": message, "deleted_count": deleted_count}
 
 
 @router.get("/sessions/health")
