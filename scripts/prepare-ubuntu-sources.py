@@ -41,6 +41,9 @@ def transform(text, provider):
     def stanza(match):
         nonlocal changed
         block = match.group()
+        # Disabled archives often document an operator's fallback; keep them intact.
+        if re.search(r'^Enabled:[ \t]*no[ \t]*$', block, re.M | re.I):
+            return block
         suites = re.findall(r'^Suites:([^\n]*(?:\n[ \t][^\n]*)*)', block, re.M | re.I)
         if len(suites) != 1 or not suites[0].split() or not set(suites[0].split()) <= SUITES:
             return block

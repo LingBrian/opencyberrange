@@ -43,11 +43,12 @@ class MirrorCandidates(unittest.TestCase):
         first = ('Types: deb\nURIs: https://fallback.example/ubuntu\n  http://cn.archive.ubuntu.com/ubuntu\n'
                  'Suites: noble\n noble-updates noble-security\nComponents: main\nSigned-By: /keys/example\n')
         mixed = first.replace('noble-updates noble-security', 'jammy')
+        disabled = first + 'Enabled: no\n'
         with tempfile.TemporaryDirectory() as tmp:
             src, dest = [Path(tmp) / name for name in ('original', 'candidate')]
-            src.write_text(first + '\n' + mixed)
+            src.write_text(first + '\n' + mixed + '\n' + disabled)
             subprocess.run([sys.executable, str(SCRIPTS/'prepare-ubuntu-sources.py'), str(src), str(dest)], check=True, capture_output=True)
-            self.assertEqual(dest.read_text(), first.replace('http://cn.archive.ubuntu.com', 'https://mirrors.tuna.tsinghua.edu.cn') + '\n' + mixed)
+            self.assertEqual(dest.read_text(), first.replace('http://cn.archive.ubuntu.com', 'https://mirrors.tuna.tsinghua.edu.cn') + '\n' + mixed + '\n' + disabled)
 
     def test_noble_candidates_only_change_known_uri(self):
         for fmt, original in [('deb822', 'Types: deb\nURIs: http://ports.ubuntu.com/ubuntu-ports\nSuites: noble-security\nComponents: main\nSigned-By: /keys/example\n'),
