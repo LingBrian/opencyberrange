@@ -14,7 +14,7 @@ REQUIRED = ('POSTGRES_PASSWORD', 'DATABASE_URL', 'JWT_SECRET', 'WG_ENCRYPTION_KE
 class ComposeCredentials(unittest.TestCase):
     def test_missing_or_empty_credentials_rejected(self):
         script = (ROOT / 'scripts/install-platform.sh').read_text(encoding='utf-8')
-        template = re.search(r'''cat > "\$PLATFORM_DIR/docker-compose.yml" << 'EOF'\n(.*?)\nEOF''', script, re.S)[1]
+        template = re.search(r"^x-service-logs:.*?(?=\nEOF$)", script, re.S | re.M)[0]
         with tempfile.TemporaryDirectory() as tmp:
             generated = Path(tmp) / 'compose.yml'
             generated.write_text(template, encoding='utf-8')

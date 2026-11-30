@@ -511,7 +511,11 @@ EOF
 create_docker_compose() {
     log "${BLUE}正在创建 docker-compose.yml…${NC}"
     
-    cat > "$PLATFORM_DIR/docker-compose.yml" << 'EOF'
+    (
+    local draft
+    draft=$(mktemp "$PLATFORM_DIR/.ocr-compose-XXXXXX.yml") || exit 1
+    trap 'rm -f -- "$draft"' EXIT
+    cat > "$draft" << 'EOF' || exit 1
 x-service-logs: &service-logs
   driver: json-file
   options:
@@ -619,6 +623,9 @@ volumes:
   postgres_data:
   workbook_data:
 EOF
+    (cd "$PLATFORM_DIR" && docker compose -p ocr-config-check -f "$draft" config --quiet) || exit 1
+    ln -T -- "$draft" "$PLATFORM_DIR/docker-compose.yml"
+    ) || error_exit '无法发布新 Compose 配置。请检查运行变量及目录；已有 Compose 文件不会被覆盖。'
     
     log "${GREEN}✓ 已创建 docker-compose.yml${NC}"
 }
