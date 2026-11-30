@@ -43,7 +43,7 @@ class UpgradeDumpRestore(unittest.TestCase):
             try:
                 compose('up','-d','--wait','--wait-timeout','60')
                 sql('restore_source', "CREATE TABLE check_row(id int PRIMARY KEY, note text); INSERT INTO check_row VALUES(17,'恢复测试')")
-                subprocess.run([os.environ.get('TEST_BASH') or 'bash','-ec', 'source source/scripts/install-platform.sh; create_upgrade_backup'],
+                subprocess.run([os.environ.get('TEST_BASH') or 'bash','-ec', 'export OCR_PLATFORM_DIR="$(pwd)/runtime"; source source/scripts/install-platform.sh; create_upgrade_backup'],
                                cwd=root, env=env, check=True, capture_output=True, timeout=60)
                 backup, = (runtime / '.backups').glob('pre-upgrade-*')
                 dump = backup / 'database/labdb.sql'
