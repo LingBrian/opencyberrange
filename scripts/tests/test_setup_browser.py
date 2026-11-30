@@ -18,6 +18,29 @@ def serve_frontend(req, url):
 
 
 class SetupBrowser(unittest.TestCase):
+    def test_misrouted_login_does_not_persist_session(self):
+        from urllib.parse import urlsplit
+        with sync_playwright() as runner:
+            browser = runner.chromium.launch(executable_path=os.environ.get('OCR_BROWSER_PATH') or None)
+            page = browser.new_page()
+            def route(req):
+                url = urlsplit(req.request.url)
+                if url.hostname != 'ocr.invalid':
+                    return req.abort()
+                if url.path == '/api/setup/status':
+                    return req.fulfill(json={'setup_complete': True})
+                if url.path == '/api/auth/login':
+                    return req.fulfill(content_type='text/html', body='<html>proxy fallback</html>')
+                return serve_frontend(req, url)
+            page.route('**/*', route)
+            page.goto('http://ocr.invalid/login')
+            page.locator('#username').fill('probe'); page.locator('#password').fill('fixture-only')
+            page.locator('.login-form button[type=submit]').click()
+            expect(page.locator('.error-message')).to_contain_text('服务器未返回有效会话')
+            self.assertEqual(page.url, 'http://ocr.invalid/login')
+            self.assertEqual(page.evaluate("[localStorage.getItem('token'), localStorage.getItem('user')]"), [None, None])
+            browser.close()
+
     def test_registration_invite_and_language_switch(self):
         from urllib.parse import urlsplit
         with sync_playwright() as runner:

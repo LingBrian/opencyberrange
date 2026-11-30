@@ -129,7 +129,7 @@
 </template>
 
 <script setup>
-import { storeSession } from '../utils/storeSession.mjs'
+import { InvalidSessionResponse, storeSession } from '../utils/storeSession.mjs'
 import { formError } from '../utils/formError.mjs'
 import { ref, nextTick, inject } from 'vue'
 import { useRouter } from 'vue-router'
@@ -185,7 +185,9 @@ const handleLogin = async () => {
     // Redirect to dashboard
     router.push('/dashboard')
   } catch (error) {
-    errorMessage.value = formError(error.response?.data?.detail, t('auth.loginFailed'))
+    errorMessage.value = error instanceof InvalidSessionResponse
+      ? t('auth.invalidSessionResponse')
+      : formError(error.response?.data?.detail, t('auth.loginFailed'))
   } finally {
     loading.value = false
   }
