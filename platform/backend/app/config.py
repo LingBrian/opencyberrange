@@ -9,6 +9,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     # Database - MUST be set via environment variable in production
     DATABASE_URL: str = ""
+    LOW_RESOURCE_MODE: bool = False
     
     # JWT - MUST be set via environment variable (generate with: python3 -c "import secrets; print(secrets.token_urlsafe(64))")
     JWT_SECRET: str = ""
