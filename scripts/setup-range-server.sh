@@ -981,8 +981,9 @@ phase_6_firewall_ports() {
     echo ""
 
     # If ufw is active, add rules
-    local ufw_state=''
+    local ufw_state='' has_ufw=false
     if command -v ufw &>/dev/null; then
+        has_ufw=true
         ufw_state=$(LC_ALL=C ufw status) || die '无法查询 UFW 状态；不将查询失败视为防火墙未启用。'
     fi
     if grep -qx 'Status: active' <<< "$ufw_state"; then
@@ -994,8 +995,12 @@ phase_6_firewall_ports() {
         ufw allow 80/tcp comment "HTTP" || die 'HTTP 端口规则未能应用，已停止安装。'
         ufw allow 443/tcp comment "HTTPS" || die 'HTTPS 端口规则未能应用，已停止安装。'
         log "UFW 规则已添加"
+    elif [[ $has_ufw == false ]]; then
+        info '未安装 UFW，跳过 UFW 配置。'
+    elif grep -qx 'Status: inactive' <<< "$ufw_state"; then
+        info 'UFW 未启用，跳过 UFW 配置。'
     else
-        info "UFW 未启用，跳过"
+        die '无法识别 UFW 状态，未继续设置或保存规则。请先在宿主机检查 sudo ufw status。'
     fi
 
     # Save iptables

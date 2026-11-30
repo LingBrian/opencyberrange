@@ -12,4 +12,9 @@ for state in active inactive; do
     save_rc=1; rc=0; (phase_6_firewall_ports) >/dev/null || rc=$?
     [[ $rc == 9 ]]
 done
-printf 'OK: persistence failure is never reported as a successful installation\n'
+for state in '' unknown; do
+    save_rc=0; rc=0
+    (netfilter-persistent(){ exit 42; }; phase_6_firewall_ports) >/dev/null || rc=$?
+    [[ $rc == 9 ]]
+done
+printf 'OK: invalid UFW status and failed rule persistence halt installation\n'
