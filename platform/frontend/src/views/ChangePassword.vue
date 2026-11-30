@@ -198,7 +198,7 @@ const changePassword = async () => {
       current_password: form.currentPassword,
       new_password: form.newPassword,
       confirm_password: form.confirmPassword
-    })
+    }, { timeout: 15000 })
     if (typeof data?.message !== 'string' || !data.message.trim()) {
       if (localStorage.getItem('token') === submittingToken) errorMessage.value = t('passwordChange.unconfirmed')
       return
@@ -224,8 +224,10 @@ const changePassword = async () => {
       if (localStorage.getItem('token') === submittingToken) router.push('/dashboard')
     }, 1500)
   } catch (error) {
-    const detail = error.response?.data?.detail
-    errorMessage.value = formError(detail, t('passwordChange.failed'))
+    if (localStorage.getItem('token') !== submittingToken) return
+    errorMessage.value = !error.response && error.request
+      ? t('passwordChange.unconfirmed')
+      : formError(error.response?.data?.detail, t('passwordChange.failed'))
   } finally {
     loading.value = false
   }

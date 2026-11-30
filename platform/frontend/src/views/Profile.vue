@@ -503,7 +503,7 @@ const changePassword = async () => {
       current_password: passwordForm.currentPassword,
       new_password: passwordForm.newPassword,
       confirm_password: passwordForm.confirmPassword
-    })
+    }, { timeout: 15000 })
     if (typeof data?.message !== 'string' || !data.message.trim()) {
       if (localStorage.getItem('token') === submittingToken) passwordErrorMessage.value = t('passwordChange.unconfirmed')
       return
@@ -527,7 +527,9 @@ const changePassword = async () => {
     }
   } catch (error) {
     if (localStorage.getItem('token') === submittingToken) {
-      passwordErrorMessage.value = formError(error.response?.data?.detail, t('passwordChange.failed'))
+      passwordErrorMessage.value = !error.response && error.request
+        ? t('passwordChange.unconfirmed')
+        : formError(error.response?.data?.detail, t('passwordChange.failed'))
     }
   } finally {
     passwordLoading.value = false
