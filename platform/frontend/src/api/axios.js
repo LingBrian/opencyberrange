@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { currentLocale } from '../utils/localePreference.mjs'
 
 // Create axios instance with default config
 const api = axios.create({
@@ -11,7 +12,7 @@ const api = axios.create({
 // Request interceptor to add auth token
 api.interceptors.request.use(
   (config) => {
-    config.headers['Accept-Language'] = localStorage.getItem('ocr_locale') === 'en-US' ? 'en-US' : 'zh-CN'
+    config.headers['Accept-Language'] = currentLocale()
     const token = localStorage.getItem('token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`

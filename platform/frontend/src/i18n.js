@@ -3,9 +3,9 @@ import enUS from './locales/en-US'
 import zhCN from './locales/zh-CN'
 import axios from 'axios'
 
-export const LOCALE_STORAGE_KEY = 'ocr_locale'
-const saved = localStorage.getItem(LOCALE_STORAGE_KEY)
-const initialLocale = saved === 'en-US' ? 'en-US' : 'zh-CN'
+import { currentLocale, selectLocale } from './utils/localePreference.mjs'
+export { LOCALE_STORAGE_KEY } from './utils/localePreference.mjs'
+const initialLocale = currentLocale()
 
 export const i18n = createI18n({
   legacy: false,
@@ -15,9 +15,8 @@ export const i18n = createI18n({
 })
 
 export function setLocale(locale) {
-  if (locale !== 'zh-CN' && locale !== 'en-US') return
+  if (!selectLocale(locale)) return
   i18n.global.locale.value = locale
-  localStorage.setItem(LOCALE_STORAGE_KEY, locale)
   document.documentElement.lang = locale
   document.title = i18n.global.t('common.pageTitle')
   axios.defaults.headers.common['Accept-Language'] = locale
