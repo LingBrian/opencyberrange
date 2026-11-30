@@ -202,7 +202,6 @@ preflight_checks() {
         sudo apt-get update -qq
         sudo apt-get install -y docker.io
         sudo systemctl enable --now docker
-        sudo usermod -aG docker "$USER"
         log "${GREEN}✓ Docker 已安装${NC}"
     else
         log "${GREEN}✓ Docker 已安装（$(docker --version)）${NC}"
@@ -222,7 +221,7 @@ preflight_checks() {
 
     # Check if user can run docker
     if ! docker ps &> /dev/null; then
-        error_exit "无法访问 Docker。可能需要运行：\n  sudo usermod -aG docker $USER\n  （然后注销并重新登录）"
+        error_exit "无法访问 Docker。请检查 sudo docker info 和 systemctl status docker。不要将 Docker Socket 开放给局域网，也不要放宽其文件权限。"
     fi
 
     if command -v curl >/dev/null; then

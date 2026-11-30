@@ -206,7 +206,6 @@ phase_1_packages() {
         info "正在安装 Docker…"
         apt-get install -y docker.io
         systemctl enable --now docker
-        usermod -aG docker "$REAL_USER"
         log "Docker 安装完成"
     fi
 
