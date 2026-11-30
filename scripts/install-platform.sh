@@ -83,6 +83,7 @@ source "$REPO_DIR/scripts/compose-package.sh"
 source "$REPO_DIR/scripts/network-address.sh"
 source "$REPO_DIR/scripts/platform-readiness.sh"
 source "$REPO_DIR/scripts/platform-seed.sh"
+source "$REPO_DIR/scripts/core-context.sh"
 ocr_mirror_defaults
 LOG_FILE="$REPO_DIR/scripts/install.log"
 
@@ -644,16 +645,6 @@ create_directory_structure() {
     
     log "${GREEN}✓ 目录结构已创建${NC}"
 }
-
-# Stage the two core build contexts, including .dockerignore, without copying
-# local dependencies, build products or developer credentials to the server.
-copy_core_context() (
-    set -o pipefail
-    tar -C "$1" --exclude=node_modules --exclude=dist --exclude=.git --exclude=.venv --exclude=venv \
-        --exclude=__pycache__ --exclude=.pytest_cache --exclude=.env --exclude='.env.*' \
-        --exclude=.npmrc --exclude=.netrc --exclude=.pypirc --exclude=pip.ini --exclude=pip.conf \
-        -cf - . | tar -C "$2" -xf -
-)
 
 # Copy platform files
 copy_platform_files() {

@@ -37,6 +37,7 @@ PLATFORM_DIR="${OCR_PLATFORM_DIR:-$ACTUAL_HOME/opencyberrange}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$REPO_DIR/scripts/platform-readiness.sh"
 source "$REPO_DIR/scripts/platform-seed.sh"
+source "$REPO_DIR/scripts/core-context.sh"
 BACKUP_DIR="$PLATFORM_DIR/.backups"
 LOG_FILE="$REPO_DIR/scripts/deploy.log"
 STATE_FILE="$REPO_DIR/scripts/.update-state"
@@ -196,11 +197,7 @@ apply_platform_update() {
     # created by Docker containers. Do not grant write access to runtime code.
     if [ -d "$REPO_DIR/platform/backend" ]; then
         log "正在复制后端文件…"
-        if command -v rsync &> /dev/null; then
-            rsync -rlpt --delete --exclude='__pycache__' "$REPO_DIR/platform/backend/" "$PLATFORM_DIR/backend/"
-        else
-            find "$REPO_DIR/platform/backend" -mindepth 1 -maxdepth 1 -exec cp -r {} "$PLATFORM_DIR/backend/" \;
-        fi
+        copy_core_context "$REPO_DIR/platform/backend" "$PLATFORM_DIR/backend" update || error_exit "更新 backend 构建目录失败。"
     else
         error_exit "未找到平台后端目录"
     fi
@@ -208,22 +205,7 @@ apply_platform_update() {
     # Copy frontend files
     if [ -d "$REPO_DIR/platform/frontend" ]; then
         log "正在复制前端文件…"
-        if command -v rsync &> /dev/null; then
-            # Never sync wiki/ from the repo. The deployed build context holds
-            # the real wiki tree, built by platform/scripts/deploy-wiki.sh from
-            # wikis.yaml and courses.json. The copy in the repo is a stale
-            # fragment with no course/ or range/ subdirectory, so --delete would
-            # take out every course and range wiki and the next image build
-            # would bake the loss in. Course workbooks vanished this way once
-            # already and it surfaced as a student unable to open a workbook.
-            rsync -rlpt --delete --exclude='__pycache__' --exclude='wiki' \
-                "$REPO_DIR/platform/frontend/" "$PLATFORM_DIR/frontend/"
-        else
-            # Same exclusion as the rsync path above: the repo's wiki/ is a
-            # stale fragment and must not land on top of the built tree.
-            find "$REPO_DIR/platform/frontend" -mindepth 1 -maxdepth 1 \
-                -name wiki -prune -o -exec cp -r {} "$PLATFORM_DIR/frontend/" \;
-        fi
+        copy_core_context "$REPO_DIR/platform/frontend" "$PLATFORM_DIR/frontend" update-frontend || error_exit "更新 frontend 构建目录失败。"
     else
         error_exit "未找到平台前端目录"
     fi

@@ -13,6 +13,11 @@ mkdir -p "$src/nested/node_modules" "$src/dist" "$dst"
 touch "$src/.dockerignore" "$src/nested/keep" "$src/nested/.env.local" "$src/nested/.npmrc" "$src/dist/asset"
 copy_core_context "$src" "$dst"
 [[ -f $dst/.dockerignore && -f $dst/nested/keep && ! -e $dst/nested/.env.local && ! -e $dst/nested/.npmrc && ! -e $dst/nested/node_modules && ! -e $dst/dist ]]
+mkdir -p "$src/wiki" "$dst/wiki"
+printf 'source\n' > "$src/wiki/index.html"; printf 'deployed\n' > "$dst/wiki/index.html"
+printf 'development\n' > "$src/.env"; printf 'deployment\n' > "$dst/.env"
+copy_core_context "$src" "$dst" update-frontend
+[[ $(<"$dst/wiki/index.html") == deployed && $(<"$dst/.env") == deployment ]]
 if copy_core_context "$tmp/missing" "$dst" 2>/dev/null; then exit 1; fi
 check_fresh_destination
 mkdir -p "$PLATFORM_DIR"
