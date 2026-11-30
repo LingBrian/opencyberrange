@@ -117,7 +117,7 @@
         <p v-if="errorMessage" role="alert" class="error-message">{{ errorMessage }}</p>
         <p v-if="successMessage" role="status" class="success-message">{{ successMessage }}</p>
 
-        <button type="submit" :disabled="loading" class="btn btn--primary">
+        <button type="submit" :disabled="loading || Boolean(successMessage)" class="btn btn--primary">
           <span v-if="loading">{{ t('passwordChange.changing') }}</span>
           <span v-else>{{ t('passwordChange.submit') }}</span>
         </button>
@@ -129,7 +129,7 @@
 <script setup>
 import { newPasswordError } from '../utils/passwordValidation.mjs'
 import { formError } from '../utils/formError.mjs'
-import { ref, reactive } from 'vue'
+import { ref, reactive, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/axios'
 import { useI18n } from 'vue-i18n'
@@ -168,7 +168,13 @@ const validateConfirmPassword = () => {
   }
 }
 
+let redirectTimer
+let leftPage = false
+onUnmounted(() => { leftPage = true; clearTimeout(redirectTimer) })
+
 const changePassword = async () => {
+  if (loading.value || successMessage.value) return
+  const submittingToken = localStorage.getItem('token')
   errorMessage.value = ''
   successMessage.value = ''
   
@@ -194,6 +200,8 @@ const changePassword = async () => {
       confirm_password: form.confirmPassword
     })
     
+    form.currentPassword = form.newPassword = form.confirmPassword = ''
+    if (localStorage.getItem('token') !== submittingToken) return
     successMessage.value = t('passwordChange.success')
     
     // Update localStorage user object to clear must_change_password flag
@@ -207,8 +215,9 @@ const changePassword = async () => {
     }
     
     // Redirect after short delay
-    setTimeout(() => {
-      router.push('/dashboard')
+    if (leftPage) return
+    redirectTimer = setTimeout(() => {
+      if (localStorage.getItem('token') === submittingToken) router.push('/dashboard')
     }, 1500)
   } catch (error) {
     const detail = error.response?.data?.detail
