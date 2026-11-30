@@ -91,7 +91,7 @@ for (const path of files(labsRoot, 'lab.yaml')) {
   for (const [field, value] of learnerFields(lab)) {
     // Only count fields whose learner UI actually applies the overlay. Raw YAML
     // stays available for the protected-data comparison and English fallback.
-    const shown = field === 'name' || field.startsWith('objectives[')
+    const shown = field === 'name' || field === 'description' || field.startsWith('objectives[')
       ? localizeExerciseText('zh-CN', lab.slug || basename(dirname(path)), value) : value
     if (shown !== value) displayOverrides++
     for (const line of untranslatedLines(shown)) {
@@ -136,7 +136,7 @@ for (const finding of findings) {
   byFile.set(name, (byFile.get(name) || 0) + 1)
 }
 console.log(`Scanned ${yamlCount} lab.yaml and ${readmeCount} README.md files; ${findings.length} untranslated text candidates in ${byFile.size} files`)
-console.log(`Matched ${displayOverrides} display-only Chinese title/objective translations; source YAML unchanged by this scan`)
+console.log(`Matched ${displayOverrides} display-only Chinese title/description/objective translations; source YAML unchanged by this scan`)
 if (details) {
   for (const finding of findings) console.log(finding)
 } else {

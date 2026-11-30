@@ -65,6 +65,16 @@ const catalogs = new Map([
   ['network-1-2-log-correlation', logCorrelation],
 ])
 
+for (const [slug, source, translation] of [
+  ["network-1-4-failed-login-analysis", "MediCare Regional Hospital's SSH server is experiencing unusual authentication failures. As a SOC analyst, investigate the SSH authentication logs to identify potential brute-force attacks and document your findings.", "MediCare 地区医院的 SSH 服务器出现了异常数量的认证失败。你将以安全运营中心分析员的身份检查认证日志，识别可能的暴力猜测密码行为，并记录调查结果。"],
+  ["network-1-2-log-correlation", "Correlate evidence across a PCAP capture, authentication logs, and web server access logs to trace an attacker's lateral movement, identify the compromised account, and determine what was exfiltrated.", "综合分析 PCAP 抓包、认证日志和 Web 服务器访问日志，重建攻击者的横向移动过程，确定失陷账号及外泄数据。"],
+  ["network-1-2-http-traffic-analysis", "MediCare Regional Hospital captured suspicious network traffic showing cleartext HTTP authentication. Analyze the packet capture in Wireshark to find credentials transmitted insecurely.", "MediCare 地区医院捕获的可疑流量中出现了明文 HTTP 认证。请在 Wireshark 中分析抓包，找出未受加密保护的凭据。"],
+  ["network-1-3-dns-anomaly-detection", "MediCare Regional Hospital suspects malware on a workstation based on unusual network behavior. As a SOC analyst, analyze DNS query logs to identify suspicious domain lookups that indicate command-and-control (C2) communication.", "异常网络行为使 MediCare 地区医院怀疑一台工作站感染了恶意软件。请分析 DNS 查询日志，查找可能与命令与控制（C2）通信有关的域名查询。"],
+  ["network-1-1-port-scan-detection", "MediCare Regional Hospital's firewall is logging unusual connection attempts. As a junior SOC analyst, identify the port scanning activity and determine the attacker's pattern.", "MediCare 地区医院的防火墙记录了异常连接请求。作为初级安全运营分析员，你需要识别端口扫描活动，并归纳其行为模式。"],
+  ["network-12-1-firewall-fundamentals", "A third-party contractor's development server is sending suspicious traffic to your internal web server. SSH into the firewall, observe live traffic, and write iptables rules to allow only legitimate HTTP/HTTPS while blocking everything else.", "第三方承包商的开发服务器正在向内部 Web 服务器发送可疑流量。通过 SSH 登录防火墙观察实时流量，并编写 iptables 规则，仅放行正常的 HTTP 和 HTTPS 流量。"],
+  ["network-12-2-firewall-policy-hardening", "The Apex contractor situation has escalated. Write source-specific blocks, then build a comprehensive default-deny firewall policy that protects the web server from any source, not just the known bad actor. Learn why rule order determines whether your policy actually works.", "Apex 承包商相关事件进一步升级。先按来源阻止已知威胁，再为 Web 服务器建立默认拒绝策略，使防护不局限于已知来源。比较规则顺序如何影响策略的实际效果。"],
+]) catalogs.get(slug).set(source, translation)
+
 export const defensiveExerciseSlugs = Object.freeze([...catalogs.keys()])
 
 export function exerciseDisplayName(locale, lab) {

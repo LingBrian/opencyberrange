@@ -270,6 +270,9 @@
 
         <div class="active-lab-panel__body">
           <div class="active-lab-grid">
+            <p v-if="activeLab.lab.description" class="panel-section panel-section--full">
+              {{ exerciseText(activeLab.lab, activeLab.lab.description) }}
+            </p>
             <!-- Scenario (spans full width of grid) -->
             <div v-if="activeLab.lab.scenario" class="panel-section panel-section--full panel-section--scenario">
               <h3 class="section-title">
