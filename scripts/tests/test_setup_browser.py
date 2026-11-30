@@ -110,6 +110,37 @@ class SetupBrowser(unittest.TestCase):
             self.assertEqual(len(calls), 5)
             browser.close()
 
+    def test_login_storage_failure_cleans_partial_session(self):
+        from urllib.parse import urlsplit
+        with sync_playwright() as runner:
+            browser = runner.chromium.launch(executable_path=os.environ.get('OCR_BROWSER_PATH') or None)
+            page = browser.new_page()
+            page.add_init_script('''const write = Storage.prototype.setItem;
+                Storage.prototype.setItem = function(key, value) {
+                    if (key === 'token') throw new DOMException('test quota', 'QuotaExceededError');
+                    return write.call(this, key, value);
+                };''')
+            def route(req):
+                url = urlsplit(req.request.url)
+                if url.hostname != 'ocr.invalid':
+                    return req.abort()
+                if url.path == '/api/setup/status':
+                    return req.fulfill(json={'setup_complete': True})
+                if url.path == '/api/auth/login':
+                    return req.fulfill(json={'access_token':'fixture-only','user':{'username':'probe'}})
+                return serve_frontend(req, url)
+            page.route('**/*', route)
+            page.goto('http://ocr.invalid/login')
+            page.locator('#username').fill('probe'); page.locator('#password').fill('fixture-only')
+            page.locator('.login-form button[type=submit]').click()
+            expect(page.get_by_role('alert')).to_contain_text('浏览器无法保存登录会话')
+            expect(page.locator('.login-form')).to_have_attribute('aria-busy', 'false')
+            self.assertEqual(page.url, 'http://ocr.invalid/login')
+            self.assertEqual(page.evaluate("[localStorage.getItem('token'), localStorage.getItem('user')]"), [None, None])
+            page.locator('.language-select').select_option('en-US')
+            expect(page.get_by_role('alert')).to_contain_text('Your browser could not save the session')
+            browser.close()
+
     def test_misrouted_login_does_not_persist_session(self):
         from urllib.parse import urlsplit
         with sync_playwright() as runner:
