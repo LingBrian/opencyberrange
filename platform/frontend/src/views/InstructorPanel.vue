@@ -1001,6 +1001,7 @@
 </template>
 
 <script setup>
+import { apiTimestamp } from '../utils/apiTimestamp.mjs'
 import { courseWindow } from '../utils/courseWindow.mjs'
 import { exerciseDisplayName, matchesExerciseSearch } from '../locales/defensiveContent.mjs'
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
@@ -1237,7 +1238,8 @@ function copyToClipboard(text) {
 
 function formatDateShort(dt) {
   if (!dt) return '—'
-  const d = new Date(dt.endsWith('Z') || dt.includes('+') ? dt : dt + 'Z')
+  const d = new Date(apiTimestamp(dt))
+  if (Number.isNaN(d.getTime())) return '—'
   return d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 

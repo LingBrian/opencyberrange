@@ -315,6 +315,7 @@
 </template>
 
 <script setup>
+import { apiTimestamp } from '../utils/apiTimestamp.mjs'
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -654,7 +655,8 @@ async function saveLabOrder() {
 
 function formatDateShort(dt) {
   if (!dt) return '—'
-  const d = new Date(dt.endsWith('Z') || dt.includes('+') ? dt : dt + 'Z')
+  const d = new Date(apiTimestamp(dt))
+  if (Number.isNaN(d.getTime())) return '—'
   return d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 

@@ -304,6 +304,7 @@
 </template>
 
 <script setup>
+import { apiTimestamp } from '../utils/apiTimestamp.mjs'
 import { newPasswordError } from '../utils/passwordValidation.mjs'
 import { formError } from '../utils/formError.mjs'
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
@@ -451,7 +452,8 @@ const passwordSuccessMessage = ref('')
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '-'
-  const d = new Date(dateStr.endsWith('Z') || dateStr.includes('+') ? dateStr : dateStr + 'Z')
+  const d = new Date(apiTimestamp(dateStr))
+  if (Number.isNaN(d.getTime())) return '—'
   return d.toLocaleString(locale.value)
 }
 
