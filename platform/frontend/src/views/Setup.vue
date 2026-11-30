@@ -11,15 +11,15 @@
       </div>
 
       <!-- Progress Steps -->
-      <div class="steps-indicator">
-        <div v-for="s in 4" :key="s" class="step" :class="{ 'step--active': step === s, 'step--done': step > s }">
+      <div class="steps-indicator" role="list" :aria-label="t('setup.title')">
+        <div v-for="s in 4" :key="s" role="listitem" :aria-current="step === s ? 'step' : undefined" class="step" :class="{ 'step--active': step === s, 'step--done': step > s }">
           <div class="step-circle">{{ step > s ? '✓' : s }}</div>
           <span class="step-label">{{ t(stepLabels[s - 1]) }}</span>
         </div>
       </div>
 
       <!-- Error -->
-      <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
+      <div v-if="errorMessage" role="alert" class="error-message">{{ errorMessage }}</div>
 
       <!-- Step 1: Admin Account -->
       <div v-if="setupStatus !== 'ready'" class="setup-card">
