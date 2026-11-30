@@ -123,6 +123,13 @@ MESSAGES_ZH = {
     "Module is not enabled": "模块未启用",
     "Action blocked: you are viewing as another user": "当前正在以其他用户身份查看，不能执行此操作",
     "Field required": "此字段为必填项",
+    "Input should be a valid integer": "请输入整数",
+    "Input should be a valid integer, unable to parse string as an integer": "输入的文本无法解析为整数",
+    "Input should be a valid boolean": "请输入布尔值",
+    "Input should be a valid boolean, unable to interpret input": "输入内容无法识别为布尔值",
+    "Input should be a valid string": "请输入文本",
+    "Input should be a valid list": "请输入列表",
+    "Input should be a valid dictionary": "请输入键值对象",
     "Setup complete": "初始化完成",
     "Password changed successfully": "密码修改成功",
     "You have already completed this lab!": "你已完成此靶场！",
@@ -235,6 +242,9 @@ def wants_chinese(request) -> bool:
 
 
 def _translate_message(message: str) -> str:
+    length = re.fullmatch(r'String should have at (least|most) (\d+) characters?', message)
+    if length:
+        return f"文本长度{'至少' if length[1] == 'least' else '最多'}为 {length[2]} 个字符"
     updated_match = re.fullmatch(r"Updated (\d+) settings", message)
     if updated_match:
         return f"已更新 {updated_match.group(1)} 项设置"
