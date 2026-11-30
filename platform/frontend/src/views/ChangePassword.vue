@@ -14,6 +14,7 @@
             <input
               id="currentPassword"
               v-model="form.currentPassword"
+              autocomplete="current-password"
               :type="showCurrentPassword ? 'text' : 'password'"
               :placeholder="t('passwordChange.currentPlaceholder')"
               class="form-input"
@@ -44,6 +45,9 @@
             <input
               id="newPassword"
               v-model="form.newPassword"
+              autocomplete="new-password"
+              :aria-invalid="Boolean(errors.newPassword)"
+              :aria-describedby="errors.newPassword ? 'newPassword-error' : undefined"
               :type="showNewPassword ? 'text' : 'password'"
               :placeholder="t('passwordChange.newPlaceholder')"
               class="form-input"
@@ -68,7 +72,7 @@
               </svg>
             </button>
           </div>
-          <p v-if="errors.newPassword" class="error-message">{{ errors.newPassword }}</p>
+          <p v-if="errors.newPassword" id="newPassword-error" class="error-message">{{ t(errors.newPassword) }}</p>
           <p v-else-if="form.newPassword && !errors.newPassword" class="help-text">
             {{ t('passwordChange.hint') }}
           </p>
@@ -80,6 +84,9 @@
             <input
               id="confirmPassword"
               v-model="form.confirmPassword"
+              autocomplete="new-password"
+              :aria-invalid="Boolean(errors.confirmPassword)"
+              :aria-describedby="errors.confirmPassword ? 'confirmPassword-error' : undefined"
               :type="showConfirmPassword ? 'text' : 'password'"
               :placeholder="t('passwordChange.confirmPlaceholder')"
               class="form-input"
@@ -104,11 +111,11 @@
               </svg>
             </button>
           </div>
-          <p v-if="errors.confirmPassword" class="error-message">{{ errors.confirmPassword }}</p>
+          <p v-if="errors.confirmPassword" id="confirmPassword-error" class="error-message">{{ t(errors.confirmPassword) }}</p>
         </div>
 
-        <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
-        <p v-if="successMessage" class="success-message">{{ successMessage }}</p>
+        <p v-if="errorMessage" role="alert" class="error-message">{{ errorMessage }}</p>
+        <p v-if="successMessage" role="status" class="success-message">{{ successMessage }}</p>
 
         <button type="submit" :disabled="loading" class="btn btn--primary">
           <span v-if="loading">{{ t('passwordChange.changing') }}</span>
@@ -152,19 +159,19 @@ const validateNewPassword = () => {
   if (!form.newPassword) return
   
   if (form.newPassword.length < 8) {
-    errors.newPassword = t('validation.passwordLength')
+    errors.newPassword = 'validation.passwordLength'
     return
   }
   if (!/[A-Z]/.test(form.newPassword)) {
-    errors.newPassword = t('validation.passwordUpper')
+    errors.newPassword = 'validation.passwordUpper'
     return
   }
   if (!/[a-z]/.test(form.newPassword)) {
-    errors.newPassword = t('validation.passwordLower')
+    errors.newPassword = 'validation.passwordLower'
     return
   }
   if (!/[0-9]/.test(form.newPassword)) {
-    errors.newPassword = t('validation.passwordNumber')
+    errors.newPassword = 'validation.passwordNumber'
     return
   }
 }
@@ -174,7 +181,7 @@ const validateConfirmPassword = () => {
   if (!form.confirmPassword) return
   
   if (form.newPassword !== form.confirmPassword) {
-    errors.confirmPassword = t('validation.passwordsMismatch')
+    errors.confirmPassword = 'validation.passwordsMismatch'
   }
 }
 
