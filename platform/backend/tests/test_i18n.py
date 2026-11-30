@@ -10,6 +10,22 @@ def test_default_chinese_and_english_override():
     assert not wants_chinese(SimpleNamespace(headers={"accept-language": "en-US,en;q=0.9"}))
 
 
+def test_language_preference_weights_and_fallbacks():
+    cases = {
+        'fr, en-GB;q=0.8, zh-CN;q=0.5': False,
+        'en;q=0.2, zh-Hans;q=1': True,
+        'en;q=0, *': True,
+        'zh;q=0, *': False,
+        'en;q=invalid, zh-CN': True,
+        'english': True,
+        'fr-FR': True,
+        'EN-us, zh-CN': False,
+        'zh-CN, en-US': True,
+    }
+    for header, expected in cases.items():
+        assert wants_chinese(SimpleNamespace(headers={'accept-language': header})) is expected, header
+
+
 def test_error_shape_and_codes_remain_unchanged():
     payload = {
         "detail": [{"type": "value_error", "loc": ["body", "username"],

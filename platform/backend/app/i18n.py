@@ -219,8 +219,19 @@ PREFIXES_ZH = {
 
 
 def wants_chinese(request) -> bool:
-    language = request.headers.get("accept-language", "").strip().lower()
-    return not (language.startswith("en") or language.startswith("en-us"))
+    # Select among the two supported languages; explicit ranges override '*'.
+    # Equal weights retain header order. No usable preference keeps zh-CN.
+    preferences = {}
+    for index, item in enumerate(request.headers.get("accept-language", "").lower().split(",")):
+        match = re.fullmatch(r"\s*(en|zh|\*)(?:-([a-z0-9]+(?:-[a-z0-9]+)*))?\s*(?:;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?\s*", item)
+        if not match or (match[1] == "*" and match[2]):
+            continue
+        score = (float(match[3] or 1), -index)
+        preferences[match[1]] = max(score, preferences.get(match[1], (-1, 0)))
+    fallback = preferences.get("*", (0, 0))
+    zh = preferences.get("zh", fallback)
+    en = preferences.get("en", fallback)
+    return en[0] == 0 or zh >= en
 
 
 def _translate_message(message: str) -> str:
