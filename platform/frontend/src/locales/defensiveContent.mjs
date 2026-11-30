@@ -16,7 +16,16 @@ const logCorrelation = new Map([
   ['Trace exfiltrated data through web server access logs', '查阅 Web 服务器访问日志，追踪外泄的数据'],
   ['Assemble the composite flag from evidence tokens embedded across PCAP traffic', '从 PCAP 流量中收集证据片段，拼出完整的 Flag'],
 ])
+const httpTraffic = new Map([
+  ['HTTP Traffic Analysis', 'HTTP 流量分析'],
+  ['Download and open PCAP files in Wireshark', '下载 PCAP 文件并在 Wireshark 中打开'],
+  ['Apply display filters to isolate HTTP traffic', '使用显示过滤器筛选 HTTP 流量'],
+  ['Analyze HTTP POST requests for form data', '分析 HTTP POST 请求中的表单数据'],
+  ['Extract cleartext credentials from unencrypted traffic', '从未加密流量中找出以明文传输的凭据'],
+  ['Understand why HTTPS is critical for sensitive data', '理解 HTTPS 对保护敏感数据的重要性'],
+])
 const catalogs = new Map([
+  ['network-1-2-http-traffic-analysis', httpTraffic],
   ['network-1-4-failed-login-analysis', failedLogins],
   ['network-1-2-log-correlation', logCorrelation],
 ])
