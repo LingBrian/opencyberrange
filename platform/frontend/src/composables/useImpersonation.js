@@ -80,13 +80,17 @@ export function useImpersonation() {
     try { saved = JSON.parse(sessionStorage.getItem(ORIGINAL_SESSION_KEY)) } catch { /* Invalid snapshot. */ }
     let session = null
     if (currentToken) {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 10000)
       try {
         const res = await fetch('/api/auth/impersonate/exit', {
           method: 'POST',
+          signal: controller.signal,
           headers: { Authorization: `Bearer ${currentToken}`, 'Content-Type': 'application/json' },
         })
         if (res.ok) session = await res.json()
       } catch { /* If the session is still current, try its saved snapshot. */ }
+      finally { clearTimeout(timer) }
     }
     // Another tab may have signed out or replaced the session during the request.
     const unchanged = currentToken === localStorage.getItem('token')
