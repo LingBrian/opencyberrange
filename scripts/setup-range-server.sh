@@ -91,6 +91,7 @@ fi
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$REPO_DIR/scripts/mirror-config.sh"
 source "$REPO_DIR/scripts/network-address.sh"
+source "$REPO_DIR/scripts/host-capacity.sh"
 # Headless-friendly runtime dir (NOT ~/Desktop, absent on servers/cloud VMs).
 # Override with OCR_PLATFORM_DIR; exported in phase_7 so install-platform.sh agrees.
 PLATFORM_DIR="${OCR_PLATFORM_DIR:-$REAL_HOME/opencyberrange}"
@@ -187,6 +188,7 @@ echo ""
 
 phase_1_packages() {
     header "阶段 1 — 系统依赖"
+    ocr_report_capacity "$PLATFORM_DIR"
 
     apt-get update -qq
 
