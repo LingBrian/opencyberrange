@@ -22,11 +22,11 @@
               class="join-input"
               @keyup.enter="joinCourse"
             />
-            <button @click="joinCourse" :disabled="!inviteCode || joining" class="join-btn">
+            <button @click="joinCourse" :disabled="!inviteCode.trim() || joining" class="join-btn">
               {{ joining ? t('profile.joining') : t('profile.join') }}
             </button>
           </div>
-          <p v-if="joinMessage" :class="['join-message', joinError ? 'error' : 'success']">
+          <p v-if="joinMessage" :role="joinError ? 'alert' : 'status'" :class="['join-message', joinError ? 'error' : 'success']">
             {{ joinMessage }}
           </p>
         </div>
@@ -75,6 +75,7 @@
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
+import { formError } from '../utils/formError.mjs'
 
 const { t } = useI18n()
 
@@ -115,17 +116,18 @@ async function fetchCourses() {
 }
 
 async function joinCourse() {
-  if (!inviteCode.value) return
+  const code = inviteCode.value.trim()
+  if (!code || joining.value) return
   joining.value = true
   joinMessage.value = ''
   try {
-    await axios.post('/courses/join', { invite_code: inviteCode.value })
+    await axios.post('/courses/join', { invite_code: code })
     joinMessage.value = t('profile.enrolled')
     joinError.value = false
     inviteCode.value = ''
     fetchCourses()
   } catch (e) {
-    joinMessage.value = e.response?.data?.detail || t('profile.joinFailed')
+    joinMessage.value = formError(e.response?.data?.detail, t('profile.joinFailed'))
     joinError.value = true
   } finally {
     joining.value = false
