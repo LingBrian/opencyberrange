@@ -40,13 +40,20 @@ NC='\033[0m'
 
 # ── Parse CLI arguments ──────────────────────────────────────────────────────
 ACTION=""
+select_action() {
+    if [[ -n $ACTION && $ACTION != "$1" ]]; then
+        printf '不能同时指定多个操作：--%s 与 --%s。未执行任何操作。\n' "$ACTION" "$1" >&2
+        exit 2
+    fi
+    ACTION=$1
+}
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --install|-i)   ACTION="install"; shift ;;
-        --update|-u)    ACTION="update"; shift ;;
-        --platform|-p)  ACTION="platform"; shift ;;
-        --fix|-f)       ACTION="fix"; shift ;;
-        --status|-s)    ACTION="status"; shift ;;
+        --install|-i)   select_action install; shift ;;
+        --update|-u)    select_action update; shift ;;
+        --platform|-p)  select_action platform; shift ;;
+        --fix|-f)       select_action fix; shift ;;
+        --status|-s)    select_action status; shift ;;
         --low-resource) export LOW_RESOURCE_MODE=true; shift ;;
         --mirror)       MIRROR_REGION="${2:?--mirror 需要 cn 或 global}"; shift 2 ;;
         --server-ip)    SERVER_IP="${2:?--server-ip 需要 IPv4 地址}"; shift 2 ;;
