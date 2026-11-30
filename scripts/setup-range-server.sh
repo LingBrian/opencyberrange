@@ -998,8 +998,23 @@ phase_6_firewall_ports() {
 }
 
 phase_7_platform() {
-    resolve_peer_api_key || die '无法取得对等端管理 API 密钥，已停止该阶段。'
     header "阶段 7 — OpenCyberRange 平台"
+    if [[ -f $PLATFORM_DIR/docker-compose.yml ]]; then
+        # Do not regenerate credentials, contact an IP discovery service or override
+        # saved Compose settings when resuming an already configured installation.
+        if (cd "$PLATFORM_DIR" && platform_ready); then
+            log "已有平台运行正常，跳过安装。如需升级，请选择“更新”。"
+            return 0
+        fi
+        warn "已有部署未就绪，将保留密钥和数据卷，按原配置启动。"
+        if ! (cd "$PLATFORM_DIR" && docker compose config --quiet && docker compose up -d --wait --wait-timeout 120 && wait_for_core_platform); then
+            PLATFORM_INSTALL_FAILED=1
+            err "启动失败。请在平台目录查看 docker compose ps 和 docker compose logs；不要删除数据卷或重新初始化密钥。"
+            return 1
+        fi
+        return 0
+    fi
+    resolve_peer_api_key || die '无法取得对等端管理 API 密钥，已停止该阶段。'
 
     # Export deployment mode for install-platform.sh
     export OCR_VPN_ENABLED="true"
@@ -1054,44 +1069,22 @@ phase_7_platform() {
         export SERVER_PUBLIC_HOST="${public_ip:-localhost}"
     fi
 
-    # A docker-compose.yml is written before images are built, so its presence
-    # alone does not mean a good install: a Phase 7 build failure leaves the
-    # compose behind, and skipping on that basis reports "Setup Complete" over a
-    # half-install with an empty catalogue. Skip only when the platform is
-    # actually up.
-    platform_healthy() {
-        [ -f "$PLATFORM_DIR/docker-compose.yml" ] || return 1
-        ( cd "$PLATFORM_DIR" && platform_ready )
-    }
-    if platform_healthy; then
-        warn "在 $PLATFORM_DIR 找到运行正常的平台，跳过安装。如需升级，请选择“更新”。"
-    else
-        if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-            warn "已有部署未就绪，保留密钥和数据库卷，尝试按原配置启动。"
-            if ! (cd "$PLATFORM_DIR" && docker compose config --quiet && docker compose up -d --wait --wait-timeout 120 && wait_for_core_platform); then
-                PLATFORM_INSTALL_FAILED=1
-                err "启动失败。请在平台目录查看 docker compose ps 和 docker compose logs；不要删除数据卷或重新初始化密钥。"
-                return 1
-            fi
-            return 0
-        fi
-        if [ -f "$REPO_DIR/scripts/install-platform.sh" ]; then
-            info "正在运行平台安装器…"
-            echo ""
-            # Run directly (not via sudo -u) so SUDO_USER from the outer
-            # invocation is preserved.
-            if bash "$REPO_DIR/scripts/install-platform.sh" --fresh; then
-                log "平台安装器已完成"
-            else
-                # The destination may have failed safety checks. Do not touch ownership.
-                PLATFORM_INSTALL_FAILED=1
-                err "平台安装失败，练习目录与服务尚未就绪。"
-                err "请修复上方错误后重新运行：sudo bash scripts/setup-range-server.sh --install"
-                return 1
-            fi
+    if [ -f "$REPO_DIR/scripts/install-platform.sh" ]; then
+        info "正在运行平台安装器…"
+        echo ""
+        # Run directly (not via sudo -u) so SUDO_USER from the outer
+        # invocation is preserved.
+        if bash "$REPO_DIR/scripts/install-platform.sh" --fresh; then
+            log "平台安装器已完成"
         else
-            die "install-platform.sh not found at $REPO_DIR/scripts/"
+            # The destination may have failed safety checks. Do not touch ownership.
+            PLATFORM_INSTALL_FAILED=1
+            err "平台安装失败，练习目录与服务尚未就绪。"
+            err "请修复上方错误后重新运行：sudo bash scripts/setup-range-server.sh --install"
+            return 1
         fi
+    else
+        die "install-platform.sh not found at $REPO_DIR/scripts/"
     fi
 }
 
