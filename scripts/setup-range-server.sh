@@ -1396,8 +1396,13 @@ show_summary() {
     echo ""
     echo -e "  ${BOLD}${MAGENTA}后续步骤：${NC}"
     echo -e "    ${CYAN}1.${NC} 检查 VPN：${DIM}sudo wg show${NC}"
-    echo -e "    ${CYAN}2.${NC} 访问平台：${BOLD}https://localhost${NC}"
-    echo -e "    ${CYAN}3.${NC} 将服务器 IP 告知学员"
+    local access_host=${SERVER_PUBLIC_HOST:-${SERVER_IP:-}}
+    if [[ -n $access_host && $access_host != localhost && $access_host != 127.* ]]; then
+        printf '    2. 从客户端访问已验证的 HTTPS 入口：https://%s/setup\n' "$access_host"
+    else
+        printf '    2. 从客户端使用可达的服务器地址访问已验证的 HTTPS 入口 /setup；不要使用客户端自己的 localhost。\n'
+    fi
+    echo -e "    ${CYAN}3.${NC} 核对证书并完成管理员初始化后，再将平台地址告知学员。"
     echo ""
     echo -e "  ${DIM}WireGuard 配置：/etc/wireguard/${VPN_INTERFACE}.conf${NC}"
     echo -e "  ${DIM}防火墙服务：ocr-vpn-firewall.service${NC}"
