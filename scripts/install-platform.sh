@@ -988,7 +988,7 @@ update_mode() {
     # Use existing deploy script with appropriate flags
     if [ -f "$REPO_DIR/scripts/deploy-updates.sh" ]; then
         log "正在运行更新部署脚本…"
-        bash "$REPO_DIR/scripts/deploy-updates.sh" --all
+        OCR_PRE_UPGRADE_BACKUP="$LAST_UPGRADE_BACKUP" bash "$REPO_DIR/scripts/deploy-updates.sh" --all
     else
         error_exit "未找到 deploy-updates.sh"
     fi

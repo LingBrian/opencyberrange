@@ -623,6 +623,14 @@ from pathlib import Path
 
 path = Path(sys.argv[1])
 state = dict(last_deployment=sys.argv[2], platform_applied=sys.argv[3] == 'true', backup_path=sys.argv[4])
+# This is a locator, not permission to restore. Never infer it by mtime.
+pre = os.environ.get('OCR_PRE_UPGRADE_BACKUP')
+if pre:
+    source = Path(pre)
+    if (source.is_absolute() and source.parent.resolve() == Path(sys.argv[4]).parent.resolve()
+            and source.name.startswith('pre-upgrade-') and not source.is_symlink()
+            and (source/'database/labdb.sql').is_file() and (source/'DATABASE_SHA256SUMS').is_file()):
+        state['database_backup_path'] = str(source)
 with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as tmp:
     try:
         json.dump(state, tmp, indent=2, ensure_ascii=False)
