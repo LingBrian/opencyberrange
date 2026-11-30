@@ -471,6 +471,8 @@ const validateConfirmPassword = () => {
 }
 
 const changePassword = async () => {
+  if (passwordLoading.value) return
+  const submittingToken = localStorage.getItem('token')
   passwordErrorMessage.value = ''
   passwordSuccessMessage.value = ''
   
@@ -496,13 +498,13 @@ const changePassword = async () => {
       confirm_password: passwordForm.confirmPassword
     })
     
-    passwordSuccessMessage.value = t('profile.passwordChanged')
-    
-    // Clear form
+    // Clear credentials even if another tab switched accounts in flight.
     passwordForm.currentPassword = ''
     passwordForm.newPassword = ''
     passwordForm.confirmPassword = ''
     
+    if (localStorage.getItem('token') !== submittingToken) return
+    passwordSuccessMessage.value = t('profile.passwordChanged')
     // Update localStorage user object to clear must_change_password flag if set
     const userObj = JSON.parse(localStorage.getItem('user') || '{}')
     userObj.must_change_password = false
@@ -513,7 +515,9 @@ const changePassword = async () => {
       window.__updateAuthState()
     }
   } catch (error) {
-    passwordErrorMessage.value = formError(error.response?.data?.detail, t('passwordChange.failed'))
+    if (localStorage.getItem('token') === submittingToken) {
+      passwordErrorMessage.value = formError(error.response?.data?.detail, t('passwordChange.failed'))
+    }
   } finally {
     passwordLoading.value = false
   }
