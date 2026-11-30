@@ -732,20 +732,10 @@ seed_database() {
     
     cd "$PLATFORM_DIR"
     
-    # Copy seed script
-    if [ -f "$REPO_DIR/platform/scripts/seed_curriculum.py" ]; then
-        mkdir -p "$PLATFORM_DIR/backend/app/scripts"
-        cp "$REPO_DIR/platform/scripts/seed_curriculum.py" "$PLATFORM_DIR/backend/app/scripts/" 2>/dev/null || true
-        
-        # Wait for backend to be ready
-    log "正在等待后端容器就绪…"
-        sleep 10
-        
-        # Run seed script
-        docker compose exec -T backend python /app/scripts/seed_curriculum.py 2>/dev/null || \
-        docker compose exec -T backend python /app/app/scripts/seed_curriculum.py 2>/dev/null || \
-        log "${YELLOW}提示：初始数据脚本可能已执行过${NC}"
-    fi
+    # Run exactly the checked-out seed once, never an older container copy.
+    local seed="$REPO_DIR/platform/scripts/seed_curriculum.py"
+    [[ -r $seed ]] || error_exit "找不到可读的课程初始数据脚本。"
+    docker compose exec -T backend python - < "$seed" || error_exit "课程数据导入失败。请检查上方错误和数据库连接，不要删除数据卷。"
     
     log "${GREEN}✓ 数据库初始数据导入完成${NC}"
 }

@@ -14,7 +14,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 # Database connection
-DATABASE_URL = os.environ.get('DATABASE_URL', 'postgresql://labuser:labpass@db:5432/labdb')
+DATABASE_URL = os.environ.get('DATABASE_URL')
+if not DATABASE_URL:
+    sys.exit('无法导入课程：未配置 DATABASE_URL。')
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

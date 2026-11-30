@@ -50,4 +50,12 @@ mock_services=$'db\nbackend\nfrontend'
 for broken in http://127.0.0.1:8000/health http://127.0.0.1/; do
     if (verify_installation); then exit 1; fi
 done
-printf 'OK: install safety, backups, registry probes, lightweight install, platform readiness\n'
+mkdir -p "$tmp/source/platform/scripts"
+printf 'sample seed contents\n' > "$tmp/source/platform/scripts/seed_curriculum.py"
+docker() { printf '%s\n' "$*" >> "$tmp/seed-calls"; cmp - "$tmp/source/platform/scripts/seed_curriculum.py" || return 1; return "$seed_status"; }
+for seed_status in 0 1; do
+    : > "$tmp/seed-calls"
+    if (REPO_DIR="$tmp/source"; seed_database); then [[ $seed_status == 0 ]]; else [[ $seed_status == 1 ]]; fi
+    [[ $(<"$tmp/seed-calls") == 'compose exec -T backend python -' ]]
+done
+printf 'OK: install safety, backups, registry probes, lightweight install, readiness and seed failure propagation\n'
