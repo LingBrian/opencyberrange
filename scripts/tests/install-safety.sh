@@ -39,4 +39,15 @@ mkdir -p "$tmp/source/RangeBox" "$tmp/source/UbuntuBox"
 docker() { printf '%s\n' "$*" >> "$tmp/docker-calls"; }
 (REPO_DIR="$tmp/source"; LOW_RESOURCE_MODE=true; build_and_start)
 [[ $(<"$tmp/docker-calls") == $'compose build\ncompose up -d' ]]
-printf 'OK: install safety, database backups, bounded registry probes, core-only lightweight install\n'
+docker() { printf '%s\n' "$mock_services"; }
+curl() { [[ ${!#} != "$broken" ]]; }
+mock_services=$'db\nbackend\nfrontend'; broken=''; (verify_installation)
+for missing in db backend frontend; do
+    mock_services=$(printf '%s\n' db backend frontend | grep -vx "$missing")
+    if (verify_installation); then exit 1; fi
+done
+mock_services=$'db\nbackend\nfrontend'
+for broken in http://127.0.0.1:8000/health http://127.0.0.1/; do
+    if (verify_installation); then exit 1; fi
+done
+printf 'OK: install safety, backups, registry probes, lightweight install, platform readiness\n'
