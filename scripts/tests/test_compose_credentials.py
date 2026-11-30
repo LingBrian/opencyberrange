@@ -1,4 +1,5 @@
 """Validate both deployment paths with Docker Compose; no daemon or real secrets."""
+import json
 import os
 from pathlib import Path
 import re
@@ -24,6 +25,12 @@ class ComposeCredentials(unittest.TestCase):
             for file in [generated, ROOT / 'platform/docker-compose.prod.yml']:
                 args = ['docker', 'compose', '-p', 'credential-check', '--env-file', str(env_file), '-f', str(file), 'config', '--quiet']
                 subprocess.run(args, cwd=tmp, env=base, check=True, capture_output=True)
+                overrides = {'SERVER_PUBLIC_HOST': 'range.example.org', 'CORS_ORIGINS': 'https://ui.example.org:9443,https://admin.example.org'}
+                resolved = subprocess.check_output(args[:-1] + ['--format', 'json'], cwd=tmp, env=dict(base, **overrides), stderr=subprocess.PIPE)
+                backend = json.loads(resolved)['services']['backend']
+                for key, value in overrides.items():
+                    self.assertEqual(backend['environment'][key], value)
+                self.assertTrue(all(port['host_ip'] == '127.0.0.1' for port in backend['ports']))
                 for key in REQUIRED:
                     for blank in [True, False]:
                         with self.subTest(file=file.name, key=key, blank=blank):

@@ -55,6 +55,8 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       TZ: ${TZ:-Asia/Shanghai}
+      SERVER_PUBLIC_HOST: ${SERVER_PUBLIC_HOST:-localhost}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,https://localhost}
       LOW_RESOURCE_MODE: ${LOW_RESOURCE_MODE:-false}
       DATABASE_URL: ${DATABASE_URL:?请在运行目录配置 DATABASE_URL}
       JWT_SECRET: ${JWT_SECRET:?请在运行目录配置 JWT_SECRET}
