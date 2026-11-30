@@ -118,17 +118,14 @@ preflight_checks() {
 
 # Create backup
 create_backup() {
-    local timestamp=$(date +%Y%m%d_%H%M%S)
-    local backup_path="$BACKUP_DIR/$timestamp"
-    
-    log "${BLUE}正在 $backup_path 创建备份…${NC}"
-    
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[预览] 将在 $backup_path 创建备份${NC}"
+        log "${YELLOW}[预览] 将在 $BACKUP_DIR 下创建独立备份${NC}"
         return 0
     fi
-    
-    mkdir -p "$backup_path"
+    mkdir -p -- "$BACKUP_DIR"
+    LAST_DEPLOY_BACKUP=$(mktemp -d "$BACKUP_DIR/deploy-$(date +%Y%m%d_%H%M%S)-XXXXXX")
+    local backup_path=$LAST_DEPLOY_BACKUP
+    log "${BLUE}正在 $backup_path 创建备份…${NC}"
     
     # Backup critical files
     if [ -f "$PLATFORM_DIR/.env" ]; then
@@ -144,7 +141,6 @@ create_backup() {
     fi
     
     log "${GREEN}✓ 备份已创建${NC}"
-    echo "$backup_path"
 }
 
 # Pull latest from git (or skip if ZIP download)
@@ -692,7 +688,7 @@ main() {
     preflight_checks
     log ""
     
-    local backup_path=$(create_backup)
+    create_backup
     log ""
     
     git_pull
@@ -735,11 +731,11 @@ main() {
     log "${GREEN}部署更新完成！${NC}"
     log "${GREEN}========================================${NC}"
     log ""
-    log "备份位置：$backup_path"
+    if [ "$DRY_RUN" != true ]; then log "备份位置：$LAST_DEPLOY_BACKUP"; fi
     log "日志文件：$LOG_FILE"
     log "状态文件：$STATE_FILE"
 }
 
 # Run main function
-main "$@"
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then main "$@"; fi
 
