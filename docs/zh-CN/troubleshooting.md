@@ -20,4 +20,17 @@ sudo docker compose logs --tail=50 db backend frontend
 | VPN 无法下载或连接 | 分清配置生成、UDP 可达性与实际握手三个环节，参见 [WireGuard 检查顺序](wireguard.md)。 |
 | 升级在数据库备份处停止 | 让原数据库恢复健康、检查磁盘及目录权限，确认运行路径后重新升级。未完成的 `.partial` 不是备份。见[升级指南](upgrade.md)。 |
 
+## 自签名 HTTPS：区分证书、服务和客户端信任
+
+在运行目录执行下列只读检查；示例只读取**公开证书**，不会打印私钥：
+
+```bash
+sudo openssl x509 -in certs/selfsigned.crt -noout -dates -sha256 -fingerprint -ext subjectAltName
+sudo curl --noproxy '*' --cacert certs/selfsigned.crt --connect-timeout 3 --max-time 8 -fsS -o /dev/null https://127.0.0.1/
+```
+
+- 第一条失败：先核对证书路径、权限和格式。若仅有证书或仅有私钥，前端会拒绝降级到 HTTP。请从受保护备份恢复匹配的一对，不要覆盖幸存的文件，也不要将私钥发送给客户端。
+- 第二条失败：`Connection refused` 通常表示 443 未监听；证书验证错误则应检查有效期、服务器时间、SAN 及前端实际加载的证书。在计划内更换完整证书后，在运行目录用 `sudo docker compose up -d --no-deps --force-recreate frontend` 重新加载，再次验证。
+- 本机验证成功、客户端仍告警：用客户端**实际访问的主机名或 IP** 对照 SAN。通过独立可信通道核对 SHA-256 指纹，并按客户端策略信任公开证书；不要以 `curl -k` 或点击忽略告警作为验收通过。若由外部反向代理终止 TLS，应检查代理实际提供的证书，本机自签名证书不代表外部入口。
+
 不要以 `docker compose down -v`、清理所有卷、重新生成密钥或关闭防火墙作为通用修复。报告问题时附上版本、首条错误、服务状态和时间；先删去令牌、密码、密钥、个人 VPN 配置和可识别用户的信息。
