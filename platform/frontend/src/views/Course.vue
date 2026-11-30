@@ -919,7 +919,7 @@ async function fetchAssignments() {
 function asnDueClass(dueDate) {
   if (!dueDate) return 'asn-due--none'
   const now = new Date()
-  const due = new Date(dueDate)
+  const due = new Date(apiTimestamp(dueDate))
   const diffDays = (due - now) / (1000 * 60 * 60 * 24)
   if (diffDays < 0) return 'asn-due--ended'
   if (diffDays <= 3) return 'asn-due--soon'
@@ -928,12 +928,12 @@ function asnDueClass(dueDate) {
 
 function asnDueText(dueDate) {
   if (!dueDate) return t('course.noDueDate')
-  const due = new Date(dueDate)
+  const due = new Date(apiTimestamp(dueDate))
   const now = new Date()
   const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate())
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const diffDays = Math.round((dueDay - today) / (1000 * 60 * 60 * 24))
-  if (diffDays < 0) return t('courseList.ended')
+  if (due < now) return t('courseList.ended')
   if (diffDays === 0) return t('course.dueToday')
   if (diffDays === 1) return t('course.dueTomorrow')
   if (diffDays <= 7) return t('course.dueInDays', { days: diffDays })
@@ -942,12 +942,13 @@ function asnDueText(dueDate) {
 
 function asnStartText(startDate) {
   if (!startDate) return ''
-  const start = new Date(startDate)
+  const start = new Date(apiTimestamp(startDate))
   const now = new Date()
   const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate())
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const diffDays = Math.round((startDay - today) / (1000 * 60 * 60 * 24))
-  if (diffDays <= 0) return t('course.availableNow')
+  if (start <= now) return t('course.availableNow')
+  if (diffDays === 0) return t('instructor.opensToday')
   if (diffDays === 1) return t('course.opensTomorrow')
   if (diffDays <= 7) return t('course.opensInDays', { days: diffDays })
   return t('course.opensDate', { date: start.toLocaleDateString(locale.value) })

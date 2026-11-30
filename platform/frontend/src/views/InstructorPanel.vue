@@ -1972,7 +1972,7 @@ function openLabDirect(lab) {
 function dueBadgeClass(dueDate) {
   if (!dueDate) return 'due-badge--none'
   const now = new Date()
-  const due = new Date(dueDate)
+  const due = new Date(apiTimestamp(dueDate))
   const diffDays = (due - now) / (1000 * 60 * 60 * 24)
   if (diffDays < 0) return 'due-badge--ended'
   if (diffDays <= 3) return 'due-badge--soon'
@@ -1981,12 +1981,12 @@ function dueBadgeClass(dueDate) {
 
 function dueBadgeText(dueDate) {
   if (!dueDate) return t('instructor.noDueDate')
-  const due = new Date(dueDate)
+  const due = new Date(apiTimestamp(dueDate))
   const now = new Date()
   const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate())
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const diffDays = Math.round((dueDay - today) / (1000 * 60 * 60 * 24))
-  if (diffDays < 0) return t('instructor.dueEnded', { date: due.toLocaleDateString(locale.value) })
+  if (due < now) return t('instructor.dueEnded', { date: due.toLocaleDateString(locale.value) })
   if (diffDays === 0) return t('instructor.dueToday')
   if (diffDays === 1) return t('instructor.dueTomorrow')
   if (diffDays <= 7) return t('instructor.dueInDays', { count: diffDays })
@@ -1996,14 +1996,14 @@ function dueBadgeText(dueDate) {
 function startBadgeClass(startDate) {
   if (!startDate) return 'due-badge--none'
   const now = new Date()
-  const start = new Date(startDate)
+  const start = new Date(apiTimestamp(startDate))
   if (start <= now) return 'due-badge--ok'
   return 'due-badge--soon'
 }
 
 function startBadgeText(startDate) {
   if (!startDate) return ''
-  const start = new Date(startDate)
+  const start = new Date(apiTimestamp(startDate))
   const now = new Date()
   if (start <= now) return t('instructor.availableSince', { date: start.toLocaleDateString(locale.value) })
   // Compare calendar dates to avoid rounding issues
