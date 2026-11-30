@@ -71,6 +71,9 @@ class SetupBrowser(unittest.TestCase):
                     if len(calls) == 1:
                         return req.fulfill(status=503, json={})
                     return req.fulfill(json={'courses': []})
+                if url.path == '/api/courses/join':
+                    calls.append(req.request.post_data_json)
+                    return req.fulfill(status=400, json={'detail':'邀请码无效'})
                 return serve_frontend(req, url)
             page.route('**/*', route)
             page.goto('http://ocr.invalid/courses')
@@ -80,6 +83,13 @@ class SetupBrowser(unittest.TestCase):
             expect(page.get_by_text('尚未加入课程', exact=False)).to_be_visible()
             expect(page.get_by_role('alert')).to_have_count(0)
             self.assertEqual(len(calls), 2)
+            invite = page.locator('.join-form').get_by_role('textbox')
+            await_name = invite.get_attribute('aria-label')
+            self.assertTrue(await_name)
+            invite.fill('  test-only  '); invite.press('Enter')
+            expect(page.get_by_role('alert')).to_have_text('邀请码无效')
+            expect(invite).to_have_attribute('aria-describedby', 'course-invite-hint course-join-feedback')
+            self.assertEqual(calls[2:], [{'invite_code': 'test-only'}])
             browser.close()
 
     def test_misrouted_login_does_not_persist_session(self):

@@ -13,20 +13,21 @@
       <div class="join-section">
         <div class="join-card">
           <h3>{{ t('profile.joinCourse') }}</h3>
-          <p>{{ t('courseList.inviteHint') }}</p>
-          <div class="join-form">
+          <p id="course-invite-hint">{{ t('courseList.inviteHint') }}</p>
+          <form class="join-form" @submit.prevent="joinCourse" :aria-busy="joining">
             <input
               v-model="inviteCode"
               type="text"
               :placeholder="t('profile.inviteCode')"
               class="join-input"
-              @keyup.enter="joinCourse"
+              :aria-label="t('profile.inviteCode')"
+              :aria-describedby="joinMessage ? 'course-invite-hint course-join-feedback' : 'course-invite-hint'"
             />
-            <button @click="joinCourse" :disabled="!inviteCode.trim() || joining" class="join-btn">
+            <button type="submit" :disabled="!inviteCode.trim() || joining" class="join-btn">
               {{ joining ? t('profile.joining') : t('profile.join') }}
             </button>
-          </div>
-          <p v-if="joinMessage" :role="joinError ? 'alert' : 'status'" :class="['join-message', joinError ? 'error' : 'success']">
+          </form>
+          <p v-if="joinMessage" id="course-join-feedback" :role="joinError ? 'alert' : 'status'" :class="['join-message', joinError ? 'error' : 'success']">
             {{ joinMessage }}
           </p>
         </div>
