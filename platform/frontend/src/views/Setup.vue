@@ -204,8 +204,9 @@ onMounted(loadSetup)
 
 const validateStep2 = () => {
   errorMessage.value = ''
-  if (!form.admin_username || form.admin_username.length < 3) {
-    errorMessage.value = t('validation.usernameMin')
+  const usernameLength = Array.from(form.admin_username || '').length
+  if (usernameLength < 3 || usernameLength > 50) {
+    errorMessage.value = t('validation.usernameLength')
     return
   }
   // Mirror the backend's email rule (pydantic EmailStr) so a bad address is
@@ -225,7 +226,12 @@ const validateStep2 = () => {
   }
   // Password complexity validation
   const pw = form.admin_password || ''
-  if (pw.length < 8) {
+  const passwordLength = Array.from(pw).length
+  if (passwordLength > 128) {
+    errorMessage.value = t('validation.passwordMaxLength')
+    return
+  }
+  if (passwordLength < 8) {
     errorMessage.value = t('validation.passwordLength')
     return
   }

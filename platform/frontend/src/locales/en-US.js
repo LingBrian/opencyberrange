@@ -32,6 +32,7 @@ export default {
     fixFields: 'Please fix the highlighted fields before creating your account.',
   },
   validation: {
+    passwordMaxLength: 'Password must not exceed 128 characters',
     usernameLength: 'Username must be between 3 and 50 characters',
     usernameSpaces: 'Username cannot contain spaces',
     usernameFormat: 'Username must start with a letter and contain only letters, numbers, underscores, and hyphens',

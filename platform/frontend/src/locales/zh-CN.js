@@ -32,6 +32,7 @@ export default {
     fixFields: '请先修正标记的表单字段。',
   },
   validation: {
+    passwordMaxLength: '密码长度不能超过 128 个字符',
     usernameLength: '用户名长度须为 3–50 个字符', usernameSpaces: '用户名不能包含空格',
     usernameFormat: '用户名须以字母开头，只能包含字母、数字、下划线和连字符',
     emailFormat: '电子邮箱格式无效', passwordLength: '密码至少需要 8 个字符',
