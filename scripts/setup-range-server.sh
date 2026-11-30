@@ -340,12 +340,20 @@ phase_3_wireguard() {
         log "服务器密钥已生成"
     fi
 
+    if [[ -L $WG_CONF || ( -e $WG_CONF && ! -f $WG_CONF ) ]]; then
+        die 'WireGuard 配置路径不是普通文件，已停止；请核对路径，不会覆盖现有配置。'
+    fi
     if [ -f "$WG_CONF" ]; then
         warn "WireGuard 配置已存在于 $WG_CONF，跳过生成"
         warn "如需变更，请先备份配置和密钥并安排维护窗口；不要删除现有配置来排错。"
     else
-        # Build config
-        cat > "$WG_CONF" <<EOF
+        # Write privately; publish only the complete file and never overwrite a raced path.
+        (
+        umask 077
+        local draft
+        draft=$(mktemp "$WG_KEYDIR/.ocr-wg-XXXXXX") || exit 1
+        trap 'rm -f -- "$draft"' EXIT
+        cat > "$draft" <<EOF
 # OpenCyberRange — WireGuard VPN Server
 # Generated: $(date -Iseconds)
 #
@@ -366,7 +374,8 @@ PostDown = iptables -D FORWARD -i %i -d ${LAB_CIDR} -j ACCEPT; iptables -D FORWA
 # Do not add them manually.
 EOF
 
-        chmod 600 "$WG_CONF"
+        ln -T -- "$draft" "$WG_CONF"
+        )
         log "WireGuard 配置已写入 $WG_CONF"
     fi
 
