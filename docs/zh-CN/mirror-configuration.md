@@ -23,7 +23,7 @@ MIRROR_REGION=cn bash scripts/prebuild-labs.sh --lab windows-1-1-basic-port-scan
 
 ### Ubuntu 24.04 宿主机：从备份生成软件源候选
 
-安装器不自动改写宿主机。管理员决定换源时，先将 `/etc/apt/sources.list.d/ubuntu.sources` 备份到源目录以外的受保护位置；在备份副本上运行 `python3 scripts/prepare-ubuntu-sources.py ubuntu.sources.backup ubuntu.candidate.sources --provider tuna`（或 `ustc`）。工具只在新文件中改写识别出的 Noble 官方 URI，区分 `/ubuntu` 和 `/ubuntu-ports`，保留组件与 Signed-By。它不处理传统 `.list`、Ubuntu 以外发行版或复杂多 URI 配置。审核候选与备份之差后，才由授权管理员替换原文件，并用 `sudo apt-get update --error-on=any` 核查所有索引。失败时恢复原备份并重新刷新，不关闭 TLS 或签名验证。
+安装器不自动改写宿主机。管理员决定换源时，先将 `/etc/apt/sources.list.d/ubuntu.sources` 备份到源目录以外的受保护位置；在备份副本上运行 `python3 scripts/prepare-ubuntu-sources.py ubuntu.sources.backup ubuntu.candidate.sources --provider tuna`（或 `ustc`）。工具只在新文件中改写识别出的 Noble 官方 URI，区分 `/ubuntu` 和 `/ubuntu-ports`，保留组件与 Signed-By。若该主机仍使用传统 `sources.list`，对其备份运行 `python3 scripts/prepare-ubuntu-sources.py sources.list.backup candidate.list --format list`；保留 `deb-src`、架构限制、签名选项与行尾注释。两种模式均不替换其他发行版、不同代号或第三方源。审核候选与备份之差后，才由授权管理员替换原文件，并用 `sudo apt-get update --error-on=any` 核查所有索引。失败时恢复原备份并重新刷新，不关闭 TLS 或签名验证。
 
 ### 离线准备自有 Docker Hub 镜像配置
 

@@ -8,26 +8,47 @@ from urllib.parse import urlsplit
 HOSTS = {'tuna': 'mirrors.tuna.tsinghua.edu.cn', 'ustc': 'mirrors.ustc.edu.cn'}
 
 
+SUITES = {'noble', 'noble-updates', 'noble-backports', 'noble-security'}
+
+
+def mirror_url(value, provider):
+    url = urlsplit(value)
+    origins = {'archive.ubuntu.com': '/ubuntu', 'security.ubuntu.com': '/ubuntu', 'ports.ubuntu.com': '/ubuntu-ports'}
+    repo = origins.get(url.netloc)
+    if url.scheme in ('http', 'https') and repo and url.path.rstrip('/') == repo and not url.query and not url.fragment:
+        return 'https://' + HOSTS[provider] + repo
+    return value
+
+
+def transform_list(text, provider):
+    # Preserve deb/deb-src, options, whitespace, suites, components and comments.
+    pattern = r'^(?P<prefix>[ \t]*deb(?:-src)?[ \t]+(?:\[[^\]\n]+\][ \t]+)?)(?P<url>\S+)(?P<gap>[ \t]+)(?P<suite>[^\s#]+)'
+    def replace(m):
+        if m['suite'] not in SUITES:
+            return m.group()
+        return m['prefix'] + mirror_url(m['url'], provider) + m['gap'] + m['suite']
+    result = re.sub(pattern, replace, text, flags=re.M)
+    if result == text:
+        raise ValueError('没有可安全替换的传统 Ubuntu Noble 软件源条目')
+    return result
+
+
 def transform(text, provider):
     changed = 0
     def stanza(match):
         nonlocal changed
         block = match.group()
         suites = re.findall(r'^Suites:[ \t]*([^\n]+)$', block, re.M | re.I)
-        if len(suites) != 1 or not set(suites[0].split()) <= {'noble', 'noble-updates', 'noble-backports', 'noble-security'}:
+        if len(suites) != 1 or not suites[0].split() or not set(suites[0].split()) <= SUITES:
             return block
         # Conservative: do not rewrite multivalue/continued URIs or suites.
         if re.search(r'^(?:Suites|URIs):[^\n]*\n[ \t]', block, re.M | re.I):
             return block
         def uri(m):
             nonlocal changed
-            url = urlsplit(m[2])
-            origins = {'archive.ubuntu.com': '/ubuntu', 'security.ubuntu.com': '/ubuntu', 'ports.ubuntu.com': '/ubuntu-ports'}
-            repo = origins.get(url.netloc)
-            if url.scheme not in ('https', 'http') or not repo or url.path.rstrip('/') != repo or url.query or url.fragment:
-                return m.group()
-            changed += 1
-            return m[1] + 'https://' + HOSTS[provider] + repo + m[3]
+            replacement = mirror_url(m[2], provider)
+            changed += int(replacement != m[2])
+            return m[1] + replacement + m[3]
         return re.sub(r'^(URIs:[ \t]*)(\S+)([ \t]*)$', uri, block, flags=re.M | re.I)
     result = re.sub(r'(?:[^\n]+\n?)+', stanza, text)
     if not changed:
@@ -40,9 +61,11 @@ if __name__ == '__main__':
     parser.add_argument('source', type=Path)
     parser.add_argument('target', type=Path)
     parser.add_argument('--provider', choices=HOSTS, default='tuna')
+    parser.add_argument('--format', choices=['deb822', 'list'], default='deb822', help='备份文件格式，默认 deb822')
     args = parser.parse_args()
     try:
-        result = transform(args.source.read_text(encoding='utf-8'), args.provider)
+        convert = transform_list if args.format == 'list' else transform
+        result = convert(args.source.read_text(encoding='utf-8'), args.provider)
         with os.fdopen(os.open(args.target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w', encoding='utf-8') as output:
             output.write(result)
     except (ValueError, OSError) as exc:
