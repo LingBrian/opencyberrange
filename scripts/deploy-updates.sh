@@ -122,6 +122,8 @@ preflight_checks() {
         error_exit "在 $PLATFORM_DIR 中未找到 docker-compose.yml"
     fi
     
+    [[ -s $PLATFORM_DIR/.env ]] || error_exit '运行配置缺失或为空。请核对部署目录并恢复原配置，不要重新生成密钥。'
+    (cd "$PLATFORM_DIR" && docker compose config --quiet) || error_exit '现有 Compose 配置未通过解析，未开始更新。'
     log "${GREEN}✓ 更新前检查通过${NC}"
 }
 
