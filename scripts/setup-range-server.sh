@@ -1285,6 +1285,7 @@ phase_8_verification() {
 
     # ── Platform checks ──
     if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
+        check "运行环境配置文件存在" test -f "$PLATFORM_DIR/.env"
         check "后端容器正在运行" running_service backend
         check "前端容器正在运行" running_service frontend
         check "数据库容器正在运行" running_service db
@@ -1292,6 +1293,8 @@ phase_8_verification() {
         check "后端时区配置有效" docker compose -f "$PLATFORM_DIR/docker-compose.yml" exec -T backend python3 -c 'import os, zoneinfo; zoneinfo.ZoneInfo(os.environ.get("TZ", "UTC"))'
         check "后端 API 健康检查正常" curl -q --noproxy '*' --max-time 5 -fsS http://127.0.0.1:8000/health
         if ! docker image inspect opencyberrange/rangebox:lite >/dev/null 2>&1; then info '未发现可选 RangeBox 镜像（不影响核心平台）。'; fi
+    else
+        check "平台部署配置存在：$PLATFORM_DIR/docker-compose.yml" false
     fi
     if [[ -f $PLATFORM_DIR/.env ]]; then
         local key
@@ -1538,6 +1541,7 @@ run_action() {
             fi
             phase_8_verification
             restore_clone_ownership
+            (( FAIL == 0 )) || die '安装后的状态检查未全部通过，请按上方失败项排查。'
             show_summary
             ;;
         update)
@@ -1567,6 +1571,7 @@ run_action() {
 # If a CLI flag was provided, run once and exit
 if [ -n "$ACTION" ]; then
     run_action
+    if [[ $ACTION == status ]]; then (( FAIL == 0 )) || exit 1; fi
 else
     # Interactive mode — loop back to the menu after each action
     while true; do

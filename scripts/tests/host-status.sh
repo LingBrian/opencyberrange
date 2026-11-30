@@ -17,4 +17,8 @@ grep(){ if [[ ${!#} == /proc/sys/net/ipv4/ip_forward ]]; then return 0; fi; comm
 phase_8_verification >/dev/null; [[ $FAIL == 0 ]]
 printf 'JWT_SECRET=\nDATABASE_URL=test\n' > "$PLATFORM_DIR/.env"
 phase_8_verification >/dev/null; [[ $FAIL == 1 ]]
-echo 'OK: quoted runtime path, absent optional desktop, empty secret detection'
+mv "$PLATFORM_DIR/.env" "$tmp/saved-env"
+phase_8_verification >/dev/null; [[ $FAIL == 1 ]]
+mv "$PLATFORM_DIR/docker-compose.yml" "$tmp/saved-compose"
+phase_8_verification >/dev/null; [[ $FAIL == 1 ]]
+echo 'OK: quoted path, optional desktop, empty secret, missing environment and absent deployment'
