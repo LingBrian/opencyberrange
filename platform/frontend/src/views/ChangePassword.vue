@@ -194,11 +194,15 @@ const changePassword = async () => {
   loading.value = true
   
   try {
-    await axios.post('/auth/change-password', {
+    const { data } = await axios.post('/auth/change-password', {
       current_password: form.currentPassword,
       new_password: form.newPassword,
       confirm_password: form.confirmPassword
     })
+    if (typeof data?.message !== 'string' || !data.message.trim()) {
+      if (localStorage.getItem('token') === submittingToken) errorMessage.value = t('passwordChange.unconfirmed')
+      return
+    }
     
     form.currentPassword = form.newPassword = form.confirmPassword = ''
     if (localStorage.getItem('token') !== submittingToken) return

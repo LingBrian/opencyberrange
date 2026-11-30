@@ -100,6 +100,7 @@ export default {
     notice: '。尚未构建的练习可能会在几分钟内显示“准备中”。', dismiss: '关闭',
   },
   passwordChange: {
+    unconfirmed: '未收到改密确认，请先核实账号状态，再决定是否重试。',
     title: '修改密码', required: '继续使用前必须修改密码。',
     current: '当前密码', currentPlaceholder: '请输入当前密码',
     new: '新密码', newPlaceholder: '请输入新密码', confirmNew: '确认新密码',

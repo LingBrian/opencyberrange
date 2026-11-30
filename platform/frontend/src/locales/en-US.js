@@ -104,6 +104,7 @@ export default {
     notice: '. Exercises not yet built will show “preparing” for a few minutes.', dismiss: 'Dismiss',
   },
   passwordChange: {
+    unconfirmed: 'No confirmation was received. Verify the account status before trying again.',
     title: 'Change Your Password', required: 'Your password must be changed before you can continue.',
     current: 'Current Password', currentPlaceholder: 'Enter current password',
     new: 'New Password', newPlaceholder: 'Enter new password', confirmNew: 'Confirm New Password',

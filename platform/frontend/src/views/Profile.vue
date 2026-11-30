@@ -492,11 +492,15 @@ const changePassword = async () => {
   passwordLoading.value = true
   
   try {
-    await axios.post('/auth/change-password', {
+    const { data } = await axios.post('/auth/change-password', {
       current_password: passwordForm.currentPassword,
       new_password: passwordForm.newPassword,
       confirm_password: passwordForm.confirmPassword
     })
+    if (typeof data?.message !== 'string' || !data.message.trim()) {
+      if (localStorage.getItem('token') === submittingToken) passwordErrorMessage.value = t('passwordChange.unconfirmed')
+      return
+    }
     
     // Clear credentials even if another tab switched accounts in flight.
     passwordForm.currentPassword = ''
