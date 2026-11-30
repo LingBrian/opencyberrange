@@ -138,6 +138,8 @@ source "$REPO_DIR/scripts/host-capacity.sh"
 # Headless-friendly runtime dir (NOT ~/Desktop, absent on servers/cloud VMs).
 # Override with OCR_PLATFORM_DIR; exported in phase_7 so install-platform.sh agrees.
 PLATFORM_DIR="${OCR_PLATFORM_DIR:-$REAL_HOME/opencyberrange}"
+source "$REPO_DIR/scripts/platform-unit.sh"
+ocr_validate_runtime_dir "$PLATFORM_DIR" || exit 2
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 log()   { echo -e "${GREEN}[+]${NC} $1"; }

@@ -85,6 +85,7 @@ source "$REPO_DIR/scripts/platform-readiness.sh"
 source "$REPO_DIR/scripts/platform-seed.sh"
 source "$REPO_DIR/scripts/core-context.sh"
 source "$REPO_DIR/scripts/platform-unit.sh"
+ocr_validate_runtime_dir "$PLATFORM_DIR" || exit 2
 ocr_mirror_defaults
 LOG_FILE="$REPO_DIR/scripts/install.log"
 

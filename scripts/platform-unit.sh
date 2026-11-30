@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 # Render only; never send a partial or invalid path into a privileged unit file.
+ocr_validate_runtime_dir() {
+    local dir=$1
+    if [[ $dir != /* || $dir =~ ^/+$ || $dir =~ [[:cntrl:]] || $dir == *\\* || $dir == *[[:space:]] || /${dir#/}/ == */../* || /${dir#/}/ == */./* ]]; then
+        printf 'OCR_PLATFORM_DIR 必须是明确的绝对部署目录，不能使用根目录、相对路径组件、控制字符、反斜杠或尾随空白。\n' >&2
+        return 2
+    fi
+}
+
 ocr_render_platform_unit() {
     local dir=$1
-    [[ $dir == /* && ! $dir =~ [[:cntrl:]] && $dir != *\\* && $dir != *[[:space:]] ]] || return 2
+    ocr_validate_runtime_dir "$dir" || return 2
     cat << SVCEOF
 [Unit]
 Description=OpenCyberRange Docker Compose Platform
