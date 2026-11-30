@@ -133,6 +133,7 @@ create_backup() {
         log "${YELLOW}[预览] 将在 $BACKUP_DIR 下创建独立备份${NC}"
         return 0
     fi
+    [[ ! -L $BACKUP_DIR ]] || error_exit '备份根目录不能是符号链接。未复制运行配置。'
     mkdir -p -- "$BACKUP_DIR"
     LAST_DEPLOY_BACKUP=$(mktemp -d "$BACKUP_DIR/deploy-$(date +%Y%m%d_%H%M%S)-XXXXXX")
     local backup_path=$LAST_DEPLOY_BACKUP

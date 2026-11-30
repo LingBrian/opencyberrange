@@ -893,6 +893,7 @@ fresh_install() {
 # Create comprehensive backup before upgrade
 create_upgrade_backup() {
     local backup_path
+    [[ ! -L $PLATFORM_DIR/.backups ]] || error_exit '备份根目录不能是符号链接。未写入凭据或数据库导出。'
     mkdir -p "$PLATFORM_DIR/.backups"
     backup_path=$(mktemp -d "$PLATFORM_DIR/.backups/pre-upgrade-$(date +%Y%m%d_%H%M%S)-XXXXXX")
     LAST_UPGRADE_BACKUP="$backup_path"
