@@ -981,14 +981,18 @@ phase_6_firewall_ports() {
     echo ""
 
     # If ufw is active, add rules
-    if command -v ufw &>/dev/null && LC_ALL=C ufw status | grep -q '^Status: active$'; then
-        ufw allow "${VPN_LISTEN_PORT}/udp" comment "WireGuard VPN" 2>/dev/null || true
+    local ufw_state=''
+    if command -v ufw &>/dev/null; then
+        ufw_state=$(LC_ALL=C ufw status) || die '无法查询 UFW 状态；不将查询失败视为防火墙未启用。'
+    fi
+    if grep -qx 'Status: active' <<< "$ufw_state"; then
+        ufw allow "${VPN_LISTEN_PORT}/udp" comment "WireGuard VPN" || die 'WireGuard UDP 端口规则未能应用，已停止安装。'
         # Allow the backend via its Docker bridge, never via the bridged LAN NIC.
         local bridge_ip
         bridge_ip=$(peer_manager_bind) || die '无法确定内部管理网关'
         ufw allow in on 'br-+' to "$bridge_ip" port "$PEER_MANAGER_PORT" proto tcp comment 'OCR internal peer API' || die '内部管理防火墙规则设置失败'
-        ufw allow 80/tcp comment "HTTP" 2>/dev/null || true
-        ufw allow 443/tcp comment "HTTPS" 2>/dev/null || true
+        ufw allow 80/tcp comment "HTTP" || die 'HTTP 端口规则未能应用，已停止安装。'
+        ufw allow 443/tcp comment "HTTPS" || die 'HTTPS 端口规则未能应用，已停止安装。'
         log "UFW 规则已添加"
     else
         info "UFW 未启用，跳过"
