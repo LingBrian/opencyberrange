@@ -198,7 +198,7 @@ phase_1_packages() {
     header "阶段 1 — 系统依赖"
     ocr_report_capacity "$PLATFORM_DIR"
 
-    apt-get update -qq
+    ocr_refresh_host_indexes apt-get || die 'APT 索引未完整刷新。请分别检查主仓库与安全仓库的连通性，保留签名验证后重试。'
 
     # Docker
     if command -v docker &>/dev/null; then
