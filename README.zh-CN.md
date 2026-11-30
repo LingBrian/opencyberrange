@@ -16,9 +16,14 @@ sudo env OCR_PLATFORM_DIR=/opt/ocr-runtime bash scripts/setup-range-server.sh \
   --install --mirror cn --low-resource --server-ip 192.168.0.111
 ```
 
-安装器仍会交互询问本地网络或公网部署、WireGuard 参数、靶场发现和预构建。局域网模式请选择本地网络。默认不预构建全部靶场。完成后访问 `https://<服务器 IP>`，按页面初始化管理员、下载 WireGuard 配置并启动练习。
+上述命令仍是交互式安装。单桥接个人环境请选择局域网部署；`--server-ip` 不会替你设置网卡。`--low-resource` 跳过全量预构建和两个可选桌面镜像，核心后端使用一个 worker。完成后先核对服务状态及 HTTPS 证书，再从客户端访问 `https://<服务器 IP>/setup` 创建首位管理员。不要通过局域网明文 HTTP 提交初始化令牌。
 
-当前中文界面和教学内容尚未全部翻译；本分支主要完成镜像配置链路。不要把此分支视作已经通过 Ubuntu 实机验收的发布版本。
+## 当前可用范围
+
+- **语言：** 平台默认简体中文，可切换英语。登录页语言持久化已在浏览器中验证；部分页面和教学内容仍待翻译，键名对齐不代表全站翻译完成。
+- **中国大陆构建：** 核心镜像已使用国内 APT、PyPI 和 npm 源实际构建；支持切回上游。换源工具默认只生成供审核的候选文件，不会覆盖宿主机配置。见[镜像指南](docs/zh-CN/mirror-configuration.md)。
+- **验证：** Docker Desktop Linux/amd64 上，瘦身后的后端镜像通过全部 24 项后端测试。部署脚本的 12 组回归通过；其中包含模拟故障，不等同于 12 次实际部署。具体测量值见[验收记录](docs/zh-CN/verification.md)。
+- **仍待目标机验收：** Ubuntu 24.04 VirtualBox 单桥接整机安装、真实 WireGuard 客户端握手及隔离、旧实例升级恢复、4 vCPU / 8 GB 条件下的容量上限。不要把此分支当作已通过这些验收的发布版本。
 
 ## 文档
 
