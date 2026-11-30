@@ -637,13 +637,24 @@ update_state() {
     fi
     
     # Try to write state file, but don't fail if we can't
-    if cat > "$STATE_FILE" << EOF 2>/dev/null; then
-{
-    "last_deployment": "$timestamp",
-    "platform_applied": $DEPLOY_PLATFORM,
-    "backup_path": "$BACKUP_DIR"
-}
-EOF
+    if python3 - "$STATE_FILE" "$timestamp" "$DEPLOY_PLATFORM" "$LAST_DEPLOY_BACKUP" <<'PY'
+import json, os, sys, tempfile
+from pathlib import Path
+
+path = Path(sys.argv[1])
+state = dict(last_deployment=sys.argv[2], platform_applied=sys.argv[3] == 'true', backup_path=sys.argv[4])
+with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as tmp:
+    try:
+        json.dump(state, tmp, indent=2, ensure_ascii=False)
+        tmp.write('\n')
+        tmp.flush()
+        os.fsync(tmp.fileno())
+        tmp.close()
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+PY
+    then
         log "${GREEN}✓ 状态文件已更新${NC}"
     else
         log "${YELLOW}提示：无法写入状态文件，可能是权限问题${NC}"
