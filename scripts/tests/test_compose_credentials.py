@@ -31,6 +31,16 @@ class ComposeCredentials(unittest.TestCase):
                 for key, value in overrides.items():
                     self.assertEqual(backend['environment'][key], value)
                 self.assertTrue(all(port['host_ip'] == '127.0.0.1' for port in backend['ports']))
+                # Production requires the token even after setup: Compose cannot inspect DB state.
+                # The generated template explicitly permits post-bootstrap removal.
+                without_token = base.copy()
+                del without_token['SETUP_TOKEN']
+                token_check = subprocess.run(args, cwd=tmp, env=without_token, capture_output=True)
+                if file == generated:
+                    self.assertEqual(token_check.returncode, 0)
+                else:
+                    self.assertNotEqual(token_check.returncode, 0)
+                    self.assertIn(b'SETUP_TOKEN', token_check.stderr)
                 for key in REQUIRED:
                     for blank in [True, False]:
                         with self.subTest(file=file.name, key=key, blank=blank):
