@@ -7,7 +7,53 @@ from playwright.sync_api import sync_playwright, expect
 DIST = Path(__file__).resolve().parents[2] / 'platform/frontend/dist'
 
 
+def serve_frontend(req, url):
+    from urllib.parse import unquote
+    if url.path.startswith('/api/'):
+        return req.fulfill(status=404, json={})
+    path = (DIST / unquote(url.path).lstrip('/')).resolve()
+    if not path.is_relative_to(DIST):
+        return req.abort()
+    return req.fulfill(path=str(path if path.is_file() else DIST / 'index.html'))
+
+
 class SetupBrowser(unittest.TestCase):
+    def test_registration_invite_and_language_switch(self):
+        from urllib.parse import urlsplit
+        with sync_playwright() as runner:
+            browser = runner.chromium.launch(executable_path=os.environ.get('OCR_BROWSER_PATH') or None)
+            page = browser.new_page()
+            requests = []
+            def route(req):
+                url = urlsplit(req.request.url)
+                if url.hostname != 'ocr.invalid':
+                    return req.abort()
+                if url.path == '/api/setup/status':
+                    return req.fulfill(json={'setup_complete': True})
+                if url.path == '/api/auth/register':
+                    requests.append(req.request.headers['accept-language'])
+                    return req.fulfill(status=400, headers={'X-OCR-Error': 'INVITE_REQUIRED'}, json={'detail': '注册需要邀请码'})
+                return serve_frontend(req, url)
+            page.route('**/*', route)
+            page.goto('http://ocr.invalid/register')
+            for field, value in [('username','probe_user'), ('email','probe@example.org'), ('password','ExamplePassword42'), ('confirmPassword','ExamplePassword42')]:
+                page.locator('#' + field).fill(value)
+            invite = page.locator('#inviteCode')
+            expect(invite).to_have_count(0)
+            submit = page.locator('.register-form button[type=submit]')
+            submit.click(); expect(invite).to_be_visible()
+            invite.fill('x'); invite.blur()
+            field_error = page.locator('#inviteCode-error')
+            expect(invite).to_have_attribute('aria-describedby','inviteCode-error')
+            expect(field_error).to_be_visible(); original = field_error.inner_text()
+            page.locator('.language-select').select_option('en-US')
+            expect(field_error).not_to_have_text(original)
+            submit.click(); self.assertEqual(requests,['zh-CN'])
+            invite.fill('fixture-code'); submit.click()
+            expect(page.locator('.error-message')).to_contain_text('invite', ignore_case=True)
+            self.assertEqual(requests,['zh-CN','en-US'])
+            browser.close()
+
     def test_recovery_and_security_review(self):
         self.assertTrue((DIST / 'index.html').is_file(), 'Build platform/frontend first')
         with sync_playwright() as runner:
@@ -17,7 +63,7 @@ class SetupBrowser(unittest.TestCase):
             submitted = []
 
             def route(req):
-                from urllib.parse import urlsplit, unquote
+                from urllib.parse import urlsplit
                 url = urlsplit(req.request.url)
                 if url.hostname != 'ocr.invalid':
                     return req.abort()
@@ -31,12 +77,7 @@ class SetupBrowser(unittest.TestCase):
                 if url.path == '/api/setup/complete':
                     submitted.append(req.request.post_data_json)
                     return req.fulfill(status=403, json={'detail': '初始化令牌无效或缺失'})
-                if url.path.startswith('/api/'):
-                    return req.fulfill(status=404, json={})
-                path = (DIST / unquote(url.path).lstrip('/')).resolve()
-                if not path.is_relative_to(DIST):
-                    return req.abort()
-                return req.fulfill(path=str(path if path.is_file() else DIST / 'index.html'))
+                return serve_frontend(req, url)
 
             page.route('**/*', route)
             page.goto('http://ocr.invalid/setup')
