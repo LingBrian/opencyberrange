@@ -56,7 +56,7 @@
               <span v-else class="status-circle"></span>
             </div>
             <div class="lab-info">
-              <div :class="['lab-name', { 'lab-name--locked': lab.locked }]">{{ lab.name }}</div>
+              <div :class="['lab-name', { 'lab-name--locked': lab.locked }]">{{ exerciseName(lab) }}</div>
               <div class="lab-meta">
                 <span v-if="lab.slug && lab.slug.match(/^pentest-D\d/)" class="drill-badge">{{ t('track.drill') }}</span>
                 <span :class="['difficulty-badge', `difficulty-${lab.difficulty}`]">
@@ -128,7 +128,7 @@
                     <span v-else class="status-circle"></span>
                   </div>
                   <div class="lab-info">
-                    <div class="lab-name">{{ lab.name }}</div>
+                    <div class="lab-name">{{ exerciseName(lab) }}</div>
                     <div class="lab-meta">
                       <span v-if="lab.slug && lab.slug.match(/^pentest-D\d/)" class="drill-badge">{{ t('track.drill') }}</span>
                       <span :class="['difficulty-badge', `difficulty-${lab.difficulty}`]">{{ difficultyLabel(lab.difficulty) }}</span>
@@ -252,7 +252,7 @@
                       >
                         <span v-if="entry.lab_scores[String(lab.id)]?.completed" class="sb-lab-status sb-lab-done">✓</span>
                         <span v-else class="sb-lab-status sb-lab-pending">○</span>
-                        <span class="sb-lab-name">{{ lab.name }}</span>
+                        <span class="sb-lab-name">{{ exerciseName(lab) }}</span>
                         <span v-if="entry.lab_scores[String(lab.id)]?.completed" class="sb-lab-score">
                           {{ entry.lab_scores[String(lab.id)].score }}
                         </span>
@@ -313,10 +313,12 @@ import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'
+import { localizeExerciseText } from '../locales/defensiveContent.mjs'
 import { usePrivacy } from '../composables/usePrivacy'
 
 const route = useRoute()
 const { t, locale } = useI18n()
+const exerciseName = lab => lab.display_name || localizeExerciseText(locale.value, lab.slug, lab.name)
 const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
 const { maskUsername, maskEmail } = usePrivacy()
 const router = useRouter()
@@ -514,7 +516,7 @@ const assignLabsByTrackLevel = computed(() => {
   const grouped = {}
   for (const lab of availableLabs.value) {
     if (assigned.has(lab.id)) continue
-    if (q && !(lab.name || '').toLowerCase().includes(q) && !(lab.description || '').toLowerCase().includes(q)) continue
+    if (q && ![lab.name, exerciseName(lab), lab.description].some(value => (value || '').toLowerCase().includes(q))) continue
     const trackName = lab.track_name || 'Uncategorized'
     const levelName = lab.level_name || 'Uncategorized'
     const levelKey = `${trackName}::${levelName}`
