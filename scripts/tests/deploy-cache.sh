@@ -24,4 +24,11 @@ printf 'LOW_RESOURCE_MODE=true=invalid\n' > "$PLATFORM_DIR/.env"
 if (rebuild_containers); then exit 1; fi
 LOW_RESOURCE_MODE=false; preview=$(rebuild_containers); [[ $preview == *'docker compose build backend frontend'* ]]
 if (OCR_REBUILD_NO_CACHE=invalid; rebuild_containers); then exit 1; fi
-echo 'OK: cached upgrade, explicit no-cache, preview and invalid override'
+DRY_RUN=false
+systemctl() { case $1 in is-enabled) return 0 ;; restart) return "$restart_rc" ;; is-active) return "$active_rc" ;; esac; }
+for failure in '1 0' '0 1'; do
+    read -r restart_rc active_rc <<< "$failure"
+    if (rebuild_containers); then exit 1; fi
+done
+restart_rc=0; active_rc=0; rebuild_containers >/dev/null
+echo 'OK: build modes, preview, invalid override and firewall restart failure handling'

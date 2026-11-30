@@ -485,9 +485,9 @@ rebuild_containers() {
 
     # Re-apply VPN firewall rules (Docker restart can clobber iptables)
     if systemctl is-enabled ocr-vpn-firewall.service &>/dev/null; then
-        systemctl restart ocr-vpn-firewall.service 2>/dev/null && \
-            log "${GREEN}✓ VPN firewall rules re-applied${NC}" || \
-            log "${YELLOW}⚠ 无法重启 VPN 防火墙服务${NC}"
+        systemctl restart ocr-vpn-firewall.service || error_exit '容器已启动，但 VPN 防火墙服务重启失败，不能确认隔离已恢复。请检查服务日志；不要开放访问或关闭防火墙。'
+        systemctl is-active --quiet ocr-vpn-firewall.service || error_exit 'VPN 防火墙服务未处于活动状态，已停止后续升级步骤。'
+        log "${GREEN}✓ VPN 防火墙服务已重新启动${NC}"
     fi
 }
 
