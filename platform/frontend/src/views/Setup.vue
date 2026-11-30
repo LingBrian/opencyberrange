@@ -47,7 +47,7 @@
         </div>
         <div class="form-group" v-if="tokenRequired">
           <label class="form-label" for="setup-setup_token">{{ t('setup.setupToken') }}</label>
-          <input v-model="form.setup_token" type="text" id="setup-setup_token" class="form-input" :placeholder="t('setup.tokenPlaceholder')" autocomplete="off" />
+          <input v-model="form.setup_token" type="password" id="setup-setup_token" class="form-input" :placeholder="t('setup.tokenPlaceholder')" autocomplete="off" />
           <p class="form-hint">{{ t('setup.tokenHint') }}</p>
         </div>
         <div class="card-actions">
@@ -245,7 +245,11 @@ const validateStep2 = () => {
     errorMessage.value = t('validation.passwordsMismatch')
     return
   }
-  step.value = 3
+  if (tokenRequired.value && !form.setup_token.trim()) {
+    errorMessage.value = t('setup.tokenPlaceholder')
+    return
+  }
+  step.value = 2
 }
 
 /** Extract readable error from API response (handles Pydantic 422 array details) */
