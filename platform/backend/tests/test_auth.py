@@ -8,24 +8,20 @@ from app.config import settings
 pytestmark = pytest.mark.db
 
 
-def test_login_rejects_wrong_password(client, test_user):
-    resp = client.post(
-        "/api/auth/login",
-        data={"username": test_user.username, "password": "definitely-wrong-pw"},
-    )
-    assert resp.status_code == 401
-    assert resp.json()["detail"] == "Incorrect username or password"
-
-
-def test_login_rejects_unknown_user(client, db_schema):
-    resp = client.post(
-        "/api/auth/login",
-        data={"username": "pytest_no_such_user", "password": "whatever123"},
-    )
-    assert resp.status_code == 401
-    # Same generic message as a wrong password, so usernames cannot be
-    # enumerated from the login endpoint.
-    assert resp.json()["detail"] == "Incorrect username or password"
+@pytest.mark.parametrize(("headers", "expected_detail"), [
+    pytest.param({}, "用户名或密码错误", id="default-zh"),
+    pytest.param({"Accept-Language": "en"}, "Incorrect username or password", id="explicit-en"),
+])
+def test_login_rejects_bad_credentials_without_revealing_user(client, test_user, headers, expected_detail):
+    # Known and unknown users must get the same generic failure in either locale.
+    for username in (test_user.username, "pytest_no_such_user"):
+        resp = client.post(
+            "/api/auth/login",
+            data={"username": username, "password": "definitely-wrong-pw"},
+            headers=headers,
+        )
+        assert resp.status_code == 401
+        assert resp.json()["detail"] == expected_detail
 
 
 def test_login_issues_jwt_on_good_creds(client, test_user, test_password):

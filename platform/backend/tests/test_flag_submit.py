@@ -17,13 +17,17 @@ def _submit(client, headers, lab_id, flag):
     )
 
 
-def test_wrong_flag_rejected(client, auth_headers, test_lab):
-    resp = _submit(client, auth_headers, test_lab.id, "OCR{completely_wrong}")
+@pytest.mark.parametrize(("locale_headers", "expected_message"), [
+    pytest.param({}, "Flag 错误，第 1 次尝试。", id="default-zh"),
+    pytest.param({"Accept-Language": "en"}, "Incorrect", id="explicit-en"),
+])
+def test_wrong_flag_rejected(client, auth_headers, test_lab, locale_headers, expected_message):
+    resp = _submit(client, {**auth_headers, **locale_headers}, test_lab.id, "OCR{completely_wrong}")
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body["correct"] is False
     assert body["attempts"] == 1
-    assert "Incorrect" in body["message"]
+    assert expected_message in body["message"]
 
 
 def test_correct_flag_accepted(client, auth_headers, test_lab, test_flag):
