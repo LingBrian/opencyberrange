@@ -319,7 +319,7 @@ import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'
-import { exerciseDisplayName } from '../locales/defensiveContent.mjs'
+import { exerciseDisplayName, matchesExerciseSearch } from '../locales/defensiveContent.mjs'
 import { usePrivacy } from '../composables/usePrivacy'
 
 const route = useRoute()
@@ -522,7 +522,7 @@ const assignLabsByTrackLevel = computed(() => {
   const grouped = {}
   for (const lab of availableLabs.value) {
     if (assigned.has(lab.id)) continue
-    if (q && ![lab.name, exerciseName(lab), lab.description].some(value => (value || '').toLowerCase().includes(q))) continue
+    if (q && !matchesExerciseSearch(locale.value, lab, q)) continue
     const trackName = lab.track_name || 'Uncategorized'
     const levelName = lab.level_name || 'Uncategorized'
     const levelKey = `${trackName}::${levelName}`

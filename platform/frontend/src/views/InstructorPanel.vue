@@ -1001,7 +1001,7 @@
 </template>
 
 <script setup>
-import { exerciseDisplayName } from '../locales/defensiveContent.mjs'
+import { exerciseDisplayName, matchesExerciseSearch } from '../locales/defensiveContent.mjs'
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -2054,9 +2054,7 @@ const filteredLabs = computed(() => {
   if (labSearch.value.trim()) {
     const q = labSearch.value.toLowerCase()
     result = result.filter(lab =>
-      (exerciseName(lab) || '').toLowerCase().includes(q) ||
-      lab.name.toLowerCase().includes(q) ||
-      (lab.description || '').toLowerCase().includes(q)
+      matchesExerciseSearch(locale.value, lab, q)
     )
   }
   result = [...result].sort((a, b) => {

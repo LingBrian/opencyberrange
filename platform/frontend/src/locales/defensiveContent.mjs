@@ -81,6 +81,14 @@ export function exerciseDisplayName(locale, lab) {
   return lab.display_name || localizeExerciseText(locale, lab.slug, lab.name)
 }
 
+export function matchesExerciseSearch(locale, lab, query) {
+  const term = query.trim().toLowerCase()
+  if (!term) return true
+  return [lab.name, lab.display_name, localizeExerciseText(locale, lab.slug, lab.name),
+    lab.description, localizeExerciseText(locale, lab.slug, lab.description)]
+    .some(value => typeof value === 'string' && value.toLowerCase().includes(term))
+}
+
 export function localizeExerciseText(locale, slug, text) {
   return locale === 'zh-CN' ? (catalogs.get(slug)?.get(text) ?? text) : text
 }

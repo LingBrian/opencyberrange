@@ -2561,7 +2561,7 @@ import InfoTip from '../components/InfoTip.vue'
 import Toast, { showToast } from '../components/Toast.vue'
 import AdminPendingTab from '../components/AdminPendingTab.vue'
 import { ref, reactive, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
-import { exerciseDisplayName } from '../locales/defensiveContent.mjs'
+import { exerciseDisplayName, matchesExerciseSearch } from '../locales/defensiveContent.mjs'
 import { platformLabel, timeRangePresets } from '../utils/platformLabels.mjs'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -5065,8 +5065,7 @@ const adminFilteredLabs = computed(() => {
   if (selectedTrack.value) result = result.filter(lab => (lab.track_slug || '__uncategorized__') === selectedTrack.value)
   if (labSearch.value.trim()) {
     const q = labSearch.value.toLowerCase()
-    result = result.filter(lab => [exerciseDisplayName(locale.value, lab), lab.name, lab.description]
-      .some(value => (value || '').toLowerCase().includes(q)))
+    result = result.filter(lab => matchesExerciseSearch(locale.value, lab, q))
   }
   if (difficultyFilter.value) result = result.filter(lab => lab.difficulty === difficultyFilter.value)
   if (labInstructorFilter.value) result = result.filter(lab => lab.created_by === labInstructorFilter.value)
