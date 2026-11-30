@@ -151,6 +151,7 @@
                 :aria-invalid="Boolean(errors.inviteCode)"
                 :aria-describedby="errors.inviteCode ? 'inviteCode-error' : undefined"
                 :placeholder="t('auth.invitePlaceholder')"
+                :required="inviteRequired"
                 autocomplete="one-time-code"
                 @blur="validateInviteCode"
               />
@@ -327,14 +328,15 @@ const validateConfirmPassword = () => {
   }
 }
 
-// The server accepts invite_code as optional and enforces whether one is
-// actually required (the require_invite_code setting), so a blank value is
-// valid here. A non-blank value still has to satisfy the server's length
-// bounds, and catching that client-side beats a 422 with no useful text.
+// Leave the first registration attempt optional. Once the API reports its
+// invite gate, avoid resubmitting an empty/whitespace-only code.
 const validateInviteCode = () => {
   errors.inviteCode = ''
   const code = form.inviteCode.trim()
-  if (!code) return
+  if (!code) {
+    if (inviteRequired.value) errors.inviteCode = 'auth.inviteRequired'
+    return
+  }
   if (code.length < 4 || code.length > 64) {
     errors.inviteCode = 'validation.inviteLength'
   }
