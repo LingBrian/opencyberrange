@@ -1441,22 +1441,22 @@ show_main_menu() {
     echo -e "    ${CYAN}7)${NC} ${BOLD}状态检查${NC} — 检查系统健康状态"
     echo -e "    ${CYAN}8)${NC} ${BOLD}退出${NC}"
     echo ""
-    read -rp "  请选择 [1-8]：" choice || choice="8"
-    case "$choice" in
-        1) ACTION="install" ;;
-        2) ACTION="update" ;;
-        3) ACTION="load_labs" ;;
-        4) ACTION="wstunnel" ;;
-        5) ACTION="platform" ;;
-        6) ACTION="fix" ;;
-        7) ACTION="status" ;;
-        8) echo ""; log "再见！"; exit 0 ;;
-        *)
-            warn "无效选项，请输入 1–8。"
-            echo ""
-            show_main_menu
-            ;;
-    esac
+    local choice
+    while true; do
+        read -rp "  请选择 [1-8]：" choice || choice=8
+        case "$choice" in
+            1) ACTION="install" ;;
+            2) ACTION="update" ;;
+            3) ACTION="load_labs" ;;
+            4) ACTION="wstunnel" ;;
+            5) ACTION="platform" ;;
+            6) ACTION="fix" ;;
+            7) ACTION="status" ;;
+            8) echo ""; log "再见！"; exit 0 ;;
+            *) warn "无效选项，请输入 1–8。"; continue ;;
+        esac
+        return 0
+    done
 }
 
 run_fix_menu() {
