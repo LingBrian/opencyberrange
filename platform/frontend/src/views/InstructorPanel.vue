@@ -349,7 +349,7 @@
                         <button @click="cancelRenameLab" class="btn btn--secondary btn--xs">{{ t('admin.cancel') }}</button>
                       </template>
                       <template v-else>
-                        <span class="lab-checkbox-name" :class="{ 'lab-name--custom': lab.display_name }" :title="lab.display_name ? t('instructor.customNameHint') : ''">{{ lab.name }}</span>
+                        <span class="lab-checkbox-name" :class="{ 'lab-name--custom': lab.display_name }" :title="lab.display_name ? t('instructor.customNameHint') : ''">{{ exerciseName(lab) }}</span>
                         <span class="lab-checkbox-diff">{{ difficultyLabel(lab.difficulty) }}</span>
                         <button @click.stop="openLab(lab)" class="btn btn--outline btn--xs" :title="t('instructor.launchTest')">&#9654;</button>
                         <button @click.stop="startRenameLab(lab)" class="btn btn--outline btn--xs" :title="t('instructor.rename')">&#9998;</button>
@@ -402,7 +402,7 @@
                   <div v-show="expandedAssignCategories[levelKey]" class="assign-group__body">
                     <label v-for="lab in assignLabsByTrackLevel[levelKey].labs" :key="lab.id" class="lab-checkbox-label">
                       <input type="checkbox" :value="lab.id" v-model="selectedLabIds" />
-                      <span class="lab-checkbox-name">{{ lab.name }}</span>
+                      <span class="lab-checkbox-name">{{ exerciseName(lab) }}</span>
                       <span class="lab-checkbox-diff">{{ difficultyLabel(lab.difficulty) }}</span>
                     </label>
                   </div>
@@ -521,7 +521,7 @@
                 <div class="assignment-labs-list">
                   <div v-if="asn.labs.length === 0" class="empty-hint">{{ t('instructor.noAssignmentExercises') }}</div>
                   <div v-for="lab in asn.labs" :key="lab.id" class="assignment-lab-row">
-                    <span class="assignment-lab-name">{{ lab.name }}</span>
+                    <span class="assignment-lab-name">{{ exerciseName(lab) }}</span>
                     <span :class="['difficulty-badge', `difficulty-${lab.difficulty}`]">{{ difficultyLabel(lab.difficulty) }}</span>
                     <button @click="openLab(lab)" class="action-btn action-btn--view action-btn--xs" :title="t('instructor.launchTest')">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -573,7 +573,7 @@
                       <div v-show="asnPickerExpanded[levelKey]" class="assign-group__body">
                         <label v-for="lab in asnLabsByTrackLevel(asn)[levelKey].labs" :key="lab.id" class="checkbox-row">
                           <input type="checkbox" :value="lab.id" v-model="assignmentLabSelection" />
-                          <span>{{ lab.name }}</span>
+                          <span>{{ exerciseName(lab) }}</span>
                           <span :class="['difficulty-badge', `difficulty-${lab.difficulty}`]">{{ difficultyLabel(lab.difficulty) }}</span>
                         </label>
                       </div>
@@ -759,7 +759,7 @@
                 <tr v-for="lab in filteredLabs" :key="lab.id">
                   <td>
                     <div class="lab-name lab-name--link" @click="openLabDirect(lab)">
-                      {{ lab.name }}
+                      {{ exerciseName(lab) }}
                       <span v-if="lab.created_by === currentUser.id" class="mine-badge">{{ t('instructor.mine') }}</span>
                     </div>
                   </td>
@@ -1001,6 +1001,7 @@
 </template>
 
 <script setup>
+import { exerciseDisplayName } from '../locales/defensiveContent.mjs'
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -1019,6 +1020,7 @@ const currentUser = (() => { try { return JSON.parse(localStorage.getItem('user'
 const route = useRoute()
 const router = useRouter()
 const { t, tm, locale } = useI18n()
+const exerciseName = lab => exerciseDisplayName(locale.value, lab)
 const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
 const visibilityLabel = value => ({ draft: t('admin.draft'), course: t('instructor.courseVisibility'), pending_public: t('instructor.pendingPublic'), public: t('admin.public') })[value || 'public'] || value
 const testStatusLabel = value => ({ running: t('instructor.testRunning'), passed: t('instructor.testPassed'), failed: t('instructor.testFailed'), skipped: t('instructor.testSkipped') })[value] || value
@@ -2052,6 +2054,7 @@ const filteredLabs = computed(() => {
   if (labSearch.value.trim()) {
     const q = labSearch.value.toLowerCase()
     result = result.filter(lab =>
+      (exerciseName(lab) || '').toLowerCase().includes(q) ||
       lab.name.toLowerCase().includes(q) ||
       (lab.description || '').toLowerCase().includes(q)
     )

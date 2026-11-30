@@ -21,6 +21,10 @@ const catalogs = new Map([
   ['network-1-2-log-correlation', logCorrelation],
 ])
 
+export function exerciseDisplayName(locale, lab) {
+  return lab.display_name || localizeExerciseText(locale, lab.slug, lab.name)
+}
+
 export function localizeExerciseText(locale, slug, text) {
   return locale === 'zh-CN' ? (catalogs.get(slug)?.get(text) ?? text) : text
 }

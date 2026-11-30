@@ -319,12 +319,12 @@ import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '../api/axios'
-import { localizeExerciseText } from '../locales/defensiveContent.mjs'
+import { exerciseDisplayName } from '../locales/defensiveContent.mjs'
 import { usePrivacy } from '../composables/usePrivacy'
 
 const route = useRoute()
 const { t, locale } = useI18n()
-const exerciseName = lab => lab.display_name || localizeExerciseText(locale.value, lab.slug, lab.name)
+const exerciseName = lab => exerciseDisplayName(locale.value, lab)
 const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
 const { maskUsername, maskEmail } = usePrivacy()
 const router = useRouter()
