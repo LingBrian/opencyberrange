@@ -448,7 +448,11 @@ rebuild_containers() {
     local lightweight=${LOW_RESOURCE_MODE:-} svc
     if [[ -z $lightweight && -f $PLATFORM_DIR/.env ]]; then
         # Only inspect the installer's boolean assignment; never source credentials.
-        lightweight=$(awk -F= '$1=="LOW_RESOURCE_MODE" {v=$2} END {sub(/\r$/, "", v); print v}' "$PLATFORM_DIR/.env")
+        lightweight=$(awk '/^[[:blank:]]*(export[[:blank:]]+)?LOW_RESOURCE_MODE[[:blank:]]*=/ {
+            v=$0; sub(/^[^=]*=[[:blank:]]*/, "", v); sub(/\r$/, "", v)
+            sub(/[[:blank:]]+#.*$/, "", v); sub(/[[:blank:]]+$/, "", v)
+            if (v ~ /^"(true|false)"$/ || v ~ /^\047(true|false)\047$/) v=substr(v,2,length(v)-2)
+        } END {print v}' "$PLATFORM_DIR/.env")
     fi
     case ${lightweight:-false} in true|false) ;; *) error_exit 'LOW_RESOURCE_MODE 只接受 true 或 false' ;; esac
     if [ "$DRY_RUN" = true ]; then

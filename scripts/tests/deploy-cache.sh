@@ -18,5 +18,10 @@ OCR_REBUILD_NO_CACHE=false; DRY_RUN=false; result=$(rebuild_containers)
 [[ $result == *'CALL:compose build backend'*'CALL:compose build frontend'*'CALL:compose up -d'* ]]
 DRY_RUN=true; preview=$(rebuild_containers)
 [[ $preview == *'docker compose build backend'*'docker compose build frontend'* && $preview != *CALL:* ]]
+printf 'export LOW_RESOURCE_MODE = "true"  # limited VM\r\n' > "$PLATFORM_DIR/.env"
+preview=$(rebuild_containers); [[ $preview == *'docker compose build backend'*'docker compose build frontend'* ]]
+printf 'LOW_RESOURCE_MODE=true=invalid\n' > "$PLATFORM_DIR/.env"
+if (rebuild_containers); then exit 1; fi
+LOW_RESOURCE_MODE=false; preview=$(rebuild_containers); [[ $preview == *'docker compose build backend frontend'* ]]
 if (OCR_REBUILD_NO_CACHE=invalid; rebuild_containers); then exit 1; fi
 echo 'OK: cached upgrade, explicit no-cache, preview and invalid override'
