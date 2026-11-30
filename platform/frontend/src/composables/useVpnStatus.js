@@ -20,7 +20,7 @@ export function useVpnStatus() {
     client_ip: null
   })
 
-  const fetchVpnStatus = async () => {
+  const loadVpnStatus = async () => {
     try {
       const response = await axios.get('/labs/vpn-status', { timeout: 8000 })
       if (typeof response.data?.has_config !== 'boolean') throw new Error('Invalid VPN status response')
@@ -45,6 +45,14 @@ export function useVpnStatus() {
         client_ip: null
       }
     }
+  }
+
+  // Focus, visibility changes and the polling timer can request the same
+  // snapshot. Share only the in-flight request, scoped to this view instance.
+  let pending = null
+  const fetchVpnStatus = () => {
+    if (!pending) pending = loadVpnStatus().finally(() => { pending = null })
+    return pending
   }
 
   // Get VPN status text - same logic for both pages. "Connected" means a live
