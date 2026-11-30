@@ -15,6 +15,9 @@ class LogRotation(unittest.TestCase):
         name = 'ocr-logs-' + uuid.uuid4().hex
         env = dict(os.environ, OCR_LOG_MAX_SIZE='8k', OCR_LOG_MAX_FILES='2',
                    SETUP_TOKEN=secrets.token_hex(16), LABS_HOST_PATH='/tmp/test-only')
+        # Config validation only: supply isolated values instead of relying on template credentials.
+        for key in ('JWT_SECRET', 'WG_ENCRYPTION_KEY', 'POSTGRES_PASSWORD', 'DATABASE_URL'):
+            env[key] = secrets.token_hex(24)
         template = root / 'platform/docker-compose.prod.yml'
         with tempfile.TemporaryDirectory() as tmp:
             def compose(*args, **opts):
