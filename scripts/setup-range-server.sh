@@ -1417,12 +1417,19 @@ show_summary() {
 
 show_main_menu() {
     # Show quick platform status indicator
-    local platform_status=""
+    local platform_status running service count=0
     if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-        if docker compose -f "$PLATFORM_DIR/docker-compose.yml" ps backend 2>/dev/null | grep -qi "up\|running"; then
-            platform_status="${GREEN}● 运行中${NC}"
+        if running=$(docker compose -f "$PLATFORM_DIR/docker-compose.yml" ps --status running --services 2>/dev/null); then
+            for service in db backend frontend; do
+                if grep -Fxq "$service" <<< "$running"; then count=$((count + 1)); fi
+            done
+            case $count in
+                3) platform_status="${GREEN}● 核心容器运行中（健康状态见状态检查）${NC}" ;;
+                0) platform_status="${RED}● 核心容器已停止${NC}" ;;
+                *) platform_status="${YELLOW}● 部分核心容器运行中（$count/3）${NC}" ;;
+            esac
         else
-            platform_status="${RED}● 已停止${NC}"
+            platform_status="${YELLOW}● 无法查询容器状态${NC}"
         fi
     else
         platform_status="${YELLOW}● 未安装${NC}"
