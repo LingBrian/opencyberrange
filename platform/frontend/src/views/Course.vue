@@ -49,6 +49,10 @@
         <div v-else class="labs-list">
           <div v-for="lab in labs" :key="lab.id"
             :class="['lab-row', lab.locked ? 'lab-row--locked' : 'lab-row--clickable']"
+            :role="lab.locked ? undefined : 'button'" :tabindex="lab.locked ? undefined : 0"
+            :aria-label="lab.locked ? undefined : t('common.openDetailsFor', { name: exerciseName(lab) })"
+            @keydown.enter.self.prevent="!lab.locked && openLab(lab)"
+            @keydown.space.self.prevent="!lab.locked && openLab(lab)"
             @click="lab.locked ? null : openLab(lab)">
             <div class="lab-status-icon">
               <svg v-if="lab.locked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="opacity:0.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -122,7 +126,9 @@
             >
               <h3 class="asn-detail__title">{{ asn.name }}</h3>
               <div class="labs-list">
-                <div v-for="lab in asn.labs" :key="lab.id" class="lab-row lab-row--clickable" @click.stop="openLab(lab)">
+                <div v-for="lab in asn.labs" :key="lab.id" class="lab-row lab-row--clickable" role="button" tabindex="0"
+                  :aria-label="t('common.openDetailsFor', { name: exerciseName(lab) })"
+                  @keydown.enter.self.prevent="openLab(lab)" @keydown.space.self.prevent="openLab(lab)" @click.stop="openLab(lab)">
                   <div class="lab-status-icon">
                     <span v-if="lab.is_completed" class="status-bar status-bar--completed"></span>
                     <span v-else class="status-circle"></span>
