@@ -120,11 +120,11 @@ rule_exists() {
 add_rule() {
     local iface="$1" net="$2" label="$3"
     if rule_exists "$iface" "$net"; then
-        echo "  [SKIP] $iface → $net ($label) — already exists"
+        echo "  [跳过] $iface → $net ($label) — 规则已存在"
     else
         iptables -I DOCKER-USER 1 -i "$iface" -d "$net" -j DROP \
             -m comment --comment "OCR: block $iface->$label"
-        echo "  [ADD]  $iface → $net ($label)"
+        echo "  [添加] $iface → $net ($label)"
     fi
 }
 
@@ -141,23 +141,23 @@ subnet_label() {
 
 # --- Main --------------------------------------------------------------------
 
-echo "=== OpenCyberRange Firewall Hardening ==="
+echo "=== OpenCyberRange 防火墙加固 ==="
 echo ""
 
 # Detect or use provided external interfaces
 if [ -n "$OCR_EXTERNAL_IFACES" ]; then
     EXT_IFACES="$OCR_EXTERNAL_IFACES"
-    echo "External interfaces (from OCR_EXTERNAL_IFACES): $EXT_IFACES"
+    echo "外部网卡（来自 OCR_EXTERNAL_IFACES）：$EXT_IFACES"
 elif [ "$OCR_BLOCK_ALL_EXTERNAL" = "1" ]; then
     EXT_IFACES=$(detect_all_external_ifaces)
-    echo "External interfaces (auto-detected, block-all mode): $EXT_IFACES"
+    echo "外部网卡（自动检测，全部阻断模式）：$EXT_IFACES"
 else
     EXT_IFACES=$(detect_default_route_iface)
-    echo "Default-route interface (auto-detected): $EXT_IFACES"
+    echo "默认路由网卡（自动检测）：$EXT_IFACES"
 fi
 
 if [ -z "$EXT_IFACES" ]; then
-    echo "WARNING: No external interfaces detected. Nothing to do."
+    echo "警告：未检测到外部网卡，无需处理。"
     exit 0
 fi
 
@@ -165,7 +165,7 @@ fi
 BLOCKED_IFACES=""
 for iface in $EXT_IFACES; do
     if is_allowed "$iface"; then
-        echo "  [EXEMPT] $iface (in OCR_ALLOWED_IFACES)"
+        echo "  [豁免] $iface（位于 OCR_ALLOWED_IFACES 中）"
     else
         BLOCKED_IFACES="$BLOCKED_IFACES $iface"
     fi
@@ -173,13 +173,13 @@ done
 BLOCKED_IFACES=$(echo "$BLOCKED_IFACES" | xargs)
 
 if [ -z "$BLOCKED_IFACES" ]; then
-    echo "WARNING: All external interfaces are exempted. Nothing to block."
+    echo "警告：所有外部网卡均已豁免，没有需要阻断的网卡。"
     exit 0
 fi
 
 echo ""
-echo "Blocking forwarding from: $BLOCKED_IFACES"
-echo "Protected subnets: $OCR_PROTECTED_NETS"
+echo "正在阻断以下网卡的转发：$BLOCKED_IFACES"
+echo "受保护子网：$OCR_PROTECTED_NETS"
 echo ""
 
 # Add rules
@@ -191,17 +191,17 @@ done
 
 # Save rules
 echo ""
-echo "Saving rules to /etc/iptables/rules.v4 ..."
+echo "正在将规则保存到 /etc/iptables/rules.v4…"
 if [ -d /etc/iptables ]; then
     iptables-save > /etc/iptables/rules.v4
-    echo "Saved."
+    echo "已保存。"
 else
-    echo "WARNING: /etc/iptables/ not found — rules are active but will not"
-    echo "         persist across reboot. Mount -v /etc/iptables:/etc/iptables"
+    echo "警告：未找到 /etc/iptables/；规则当前生效，但重启后不会保留。"
+    echo "      请挂载 -v /etc/iptables:/etc/iptables"
 fi
 
 echo ""
-echo "=== Current DOCKER-USER rules (first 20) ==="
+echo "=== 当前 DOCKER-USER 规则（前 20 条）==="
 iptables -L DOCKER-USER -n -v --line-numbers 2>/dev/null | head -22
 echo ""
-echo "=== Done ==="
+echo "=== 完成 ==="

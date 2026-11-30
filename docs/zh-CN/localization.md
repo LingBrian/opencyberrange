@@ -29,3 +29,5 @@ npm run build
 新增 `cd platform/frontend && npm run audit:labs -- --verify-diff`：扫描 121 个 `lab.yaml` 与 99 份靶场 README，列出仍需人工核对的英文候选行，并比较当前改动与 HEAD，检查 Flag、命令、匹配条件、解锁时间及其他非展示字段是否保持原值。`--details` 显示逐条位置，`--strict` 在发现候选行时返回非零状态。该检查以文字特征筛选，技术术语和代码示例可能产生误报，不能仅凭候选数认定完成。新增脚本所需的 `js-yaml` 已声明为前端开发依赖。Web 入门靶场 1.1、1.2、1.3 的 YAML 展示内容已翻译，受保护配置对比通过。其 README 和大量其他教学内容仍待处理。
 
 安装链路继续汉化了 `setup-wstunnel.sh`、`generate-self-signed-cert.sh`、`prebuild-labs.sh`、`install-platform.sh` 和 `deploy-updates.sh` 的主要交互、进度、错误及结果信息；保留服务名、命令参数、环境变量及预构建进度 JSON 字段。相关脚本已通过 Git Bash 语法检查，预构建脚本的 `--help` 输出已实际检查。后端 `main.py` 中由中间件直接返回的文档访问、模块开关和身份预览限制错误已按请求语言本地化。尚未在目标 Linux/Docker 环境执行完整安装与更新。
+
+平台侧 `platform/scripts/deploy-wiki.sh`、`init_database.sh`、`harden-firewall.sh`、`manage-users.sh` 的主要交互提示也已汉化，并通过 Git Bash 语法检查。用户管理脚本不再向日志输出新密码明文。其余安全检查等辅助脚本及后端动态提示仍需逐项核对。

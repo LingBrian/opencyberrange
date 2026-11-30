@@ -26,10 +26,10 @@ PLAN="$(mktemp)"
 trap 'rm -f "$PLAN"' EXIT
 
 build_tree() {
-  echo "[*] regenerating artifacts from wikis.yaml"
+  echo "[*] 正在根据 wikis.yaml 重新生成文件"
   python3 "$GEN/generate.py" emit --out "$GEN/generated" >/dev/null
 
-  echo "[*] planning builds (tracks + courses)"
+  echo "[*] 正在规划构建（学习方向和课程）"
   python3 - "$DEV_REPO" > "$PLAN" <<'PY'
 import yaml, json, sys
 repo = sys.argv[1]
@@ -41,14 +41,14 @@ rows += [("course", c["slug"], c["config"])
 print("\n".join("\t".join(r) for r in rows))
 PY
 
-  echo "[*] building namespaced tree"
+  echo "[*] 正在构建带命名空间的目录树"
   rm -rf "$FRONTEND/wiki.new"
   mkdir -p "$FRONTEND/wiki.new/range" "$FRONTEND/wiki.new/course" "$FRONTEND/wiki.new/reference"
   while IFS=$'\t' read -r ns slug config; do
     [ -z "${ns:-}" ] && continue
-    echo "    build $ns/$slug ($config)"
+    echo "    正在构建 $ns/$slug（$config）"
     ( cd "$DEV_REPO" && mkdocs build -f "$config" --site-dir "$FRONTEND/wiki.new/$ns/$slug" --clean ) \
-      >/dev/null 2>&1 || { echo "    BUILD FAILED: $config"; return 1; }
+      >/dev/null 2>&1 || { echo "    构建失败：$config"; return 1; }
   done < "$PLAN"
 
   cp "$GEN/generated/index.html" "$FRONTEND/wiki.new/index.html"
@@ -56,7 +56,7 @@ PY
   rm -rf "$FRONTEND/wiki.prev"
   [ -d "$FRONTEND/wiki" ] && mv "$FRONTEND/wiki" "$FRONTEND/wiki.prev"
   mv "$FRONTEND/wiki.new" "$FRONTEND/wiki"
-  echo "[*] tree ready: range=$(ls "$FRONTEND/wiki/range" | wc -l) reference=$(ls "$FRONTEND/wiki/reference" | wc -l) course=$(ls "$FRONTEND/wiki/course" | wc -l)"
+  echo "[*] 目录树就绪：靶场=$(ls "$FRONTEND/wiki/range" | wc -l) 参考=$(ls "$FRONTEND/wiki/reference" | wc -l) 课程=$(ls "$FRONTEND/wiki/course" | wc -l)"
 
   # Refuse to bake an image the database already disagrees with. A course whose
   # wiki_slug has no built output 404s for every enrolled student, and nothing
@@ -66,16 +66,15 @@ PY
   # Advisory when the database cannot be reached, because building a wiki tree
   # on a machine with no platform database is a normal thing to do.
   if [ -n "${SKIP_WIKI_COVERAGE:-}" ]; then
-    echo "[*] wiki coverage check skipped (SKIP_WIKI_COVERAGE set)"
+    echo "[*] 已跳过 Wiki 覆盖检查（设置了 SKIP_WIKI_COVERAGE）"
   else
-    echo "[*] checking course coverage against the database"
+    echo "[*] 正在对照数据库检查课程 Wiki 覆盖情况"
     if ! python3 "$GEN/check_wiki_coverage.py" \
          --build-context "$FRONTEND" \
          --courses-json "$GEN/courses.json" \
          --psql "${WIKI_COVERAGE_PSQL:-docker exec ocr-db psql -U labuser -d labdb}"; then
-      echo "    Refusing to build the image. Fix the gap above, or set"
-      echo "    SKIP_WIKI_COVERAGE=1 if you know this deployment serves those"
-      echo "    courses from somewhere else."
+      echo "    已停止镜像构建。请修复上方缺失项；若确认这些课程"
+      echo "    从其他位置提供内容，可设置 SKIP_WIKI_COVERAGE=1。"
       return 1
     fi
   fi
@@ -90,15 +89,15 @@ case "${1:-deploy}" in
     ;;
   deploy)
     build_tree
-    echo "[*] rebuilding + recreating frontend"
+    echo "[*] 正在重新构建并创建前端容器"
     ( cd "$DESKTOP" && docker compose build frontend && docker compose up -d frontend )
     sleep 4
-    echo "[*] nginx config test:"
+    echo "[*] nginx 配置检查："
     docker exec ocr-frontend nginx -t
-    echo "[*] done. Run tools/wiki-gen/wiki_doctor.py to verify routes."
+    echo "[*] 已完成。运行 tools/wiki-gen/wiki_doctor.py 可验证路由。"
     ;;
   *)
-    echo "usage: deploy-wiki.sh [list|build|deploy]" >&2
+    echo "用法：deploy-wiki.sh [list|build|deploy]" >&2
     exit 1
     ;;
 esac

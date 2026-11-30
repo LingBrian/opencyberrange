@@ -18,20 +18,20 @@ if [ -z "$PLATFORM_DIR" ]; then
 fi
 
 if [ ! -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-    echo "Error: docker-compose.yml not found at $PLATFORM_DIR"
-    echo "Please run this script from the platform directory or set PLATFORM_DIR environment variable."
+    echo "错误：在 $PLATFORM_DIR 中未找到 docker-compose.yml"
+    echo "请在平台目录中运行此脚本，或设置 PLATFORM_DIR 环境变量。"
     exit 1
 fi
 
 cd "$PLATFORM_DIR"
 
 echo "=========================================="
-echo "OpenCyberRange - Database Initialization"
+echo "OpenCyberRange - 数据库初始化"
 echo "=========================================="
 echo ""
 
 # Wait for database to be ready
-echo "Waiting for database to be ready..."
+echo "正在等待数据库就绪…"
 for i in {1..30}; do
     if docker compose exec -T db pg_isready -U labuser > /dev/null 2>&1; then
         break
@@ -39,7 +39,7 @@ for i in {1..30}; do
     sleep 1
 done
 
-echo "Syncing database password with environment..."
+echo "正在将数据库密码与环境配置同步…"
 # POSTGRES_PASSWORD only takes effect on initial initdb. If the data volume
 # persists across reinstalls, the stored password can diverge from .env.
 # This ALTER USER ensures they stay in sync.
@@ -48,13 +48,13 @@ if [ -f "$PLATFORM_DIR/.env" ]; then
     if [ -n "$DB_PASS" ]; then
         docker compose exec -T db psql -U labuser -d labdb -tAc \
             "ALTER USER labuser WITH PASSWORD '${DB_PASS}';" >/dev/null 2>&1 && \
-            echo "✓ Database password synced" || \
-            echo "⚠ Could not sync password (non-fatal, entrypoint wrapper will handle it)"
+            echo "✓ 数据库密码已同步" || \
+            echo "⚠ 无法同步密码（非致命错误，入口脚本会继续处理）"
     fi
 fi
 echo ""
 
-echo "Initializing database schema..."
+echo "正在初始化数据库结构…"
 echo ""
 
 docker compose exec -T db psql -U labuser -d labdb << 'EOSQL'
@@ -265,19 +265,19 @@ ALTER TABLE lab_sessions ADD COLUMN IF NOT EXISTS kali_activity_heartbeat TIMEST
 EOSQL
 
 if [ $? -eq 0 ]; then
-    echo "✓ Database schema initialized successfully"
+    echo "✓ 数据库结构初始化成功"
 else
-    echo "✗ Failed to initialize database schema"
+    echo "✗ 数据库结构初始化失败"
     exit 1
 fi
 
 echo ""
-echo "Verifying schema..."
+echo "正在验证数据库结构…"
 docker compose exec -T db psql -U labuser -d labdb -c "\dt" > /dev/null
 
 echo ""
 echo "=========================================="
-echo "Database initialization complete!"
+echo "数据库初始化完成！"
 echo "=========================================="
 echo ""
 
