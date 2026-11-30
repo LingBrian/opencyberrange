@@ -36,6 +36,7 @@ fi
 PLATFORM_DIR="${OCR_PLATFORM_DIR:-$ACTUAL_HOME/opencyberrange}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$REPO_DIR/scripts/platform-readiness.sh"
+source "$REPO_DIR/scripts/platform-seed.sh"
 BACKUP_DIR="$PLATFORM_DIR/.backups"
 LOG_FILE="$REPO_DIR/scripts/deploy.log"
 STATE_FILE="$REPO_DIR/scripts/.update-state"
@@ -528,15 +529,8 @@ run_database_scripts() {
     
     cd "$PLATFORM_DIR"
     
-    # Run seed script if needed (check if tracks table is empty)
-    if [ -f "$PLATFORM_DIR/backend/app/scripts/seed_curriculum.py" ]; then
-        log "Checking if seed data is needed..."
-        # Run seed script inside container
-        docker compose exec -T backend python /app/scripts/seed_curriculum.py 2>/dev/null || \
-        docker compose exec -T backend python /app/app/scripts/seed_curriculum.py 2>/dev/null || \
-        log "${YELLOW}提示：初始数据脚本可能已执行过${NC}"
-    fi
-    
+    seed_database
+
     # Run lab discovery script to update labs and flags from lab.yaml files
     log "正在扫描靶场并更新 Flag…"
     
