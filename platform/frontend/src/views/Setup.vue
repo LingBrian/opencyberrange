@@ -61,11 +61,12 @@
         <p class="card-desc">{{ t('setup.securityDesc') }}</p>
         <div class="toggle-row">
           <div class="toggle-info">
-            <span class="toggle-label">{{ t('setup.requireApproval') }}</span>
-            <span class="toggle-desc">{{ t('setup.approvalDesc') }}</span>
+            <span id="approval-label" class="toggle-label">{{ t('setup.requireApproval') }}</span>
+            <span id="approval-desc" class="toggle-desc">{{ t('setup.approvalDesc') }}</span>
           </div>
           <button
             class="toggle-btn"
+            role="switch" :aria-checked="form.require_approval" aria-labelledby="approval-label" aria-describedby="approval-desc"
             :class="form.require_approval ? 'toggle-btn--on' : 'toggle-btn--off'"
             @click="form.require_approval = !form.require_approval"
           >
@@ -90,11 +91,13 @@
           :style="i < availableModules.length - 1 ? 'margin-bottom: 0.75rem;' : ''"
         >
           <div class="toggle-info">
-            <span class="toggle-label">{{ m.label }} {{ t('common.module') }}</span>
-            <span class="toggle-desc">{{ m.description }}</span>
+            <span :id="`module-label-${i}`" class="toggle-label">{{ m.label }} {{ t('common.module') }}</span>
+            <span :id="`module-desc-${i}`" class="toggle-desc">{{ m.description }}</span>
           </div>
           <button
             class="toggle-btn"
+            role="switch" :aria-checked="Boolean(form['module_' + m.id])"
+            :aria-labelledby="`module-label-${i}`" :aria-describedby="`module-desc-${i}`"
             :class="form['module_' + m.id] ? 'toggle-btn--on' : 'toggle-btn--off'"
             @click="form['module_' + m.id] = !form['module_' + m.id]"
           >
