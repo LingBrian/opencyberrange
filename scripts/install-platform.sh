@@ -290,10 +290,13 @@ prompt_wireguard_config() {
         detected_api_url="http://host.docker.internal:$peer_port"
     fi
 
+    if [[ -n $detected_endpoint ]]; then ocr_is_vpn_endpoint "$detected_endpoint" || error_exit '服务器端点格式无效，请使用 IPv4 或 DNS 主机名加端口。'; fi
+    if [[ -n $detected_pubkey && ! $detected_pubkey =~ ^[A-Za-z0-9+/]{43}=$ ]]; then error_exit 'WireGuard 公钥格式无效，请核对服务器公钥。'; fi
+
     # ── If all critical values were detected, skip prompts ──────────────────
     if [ -n "$detected_pubkey" ] && [ -n "$detected_endpoint" ]; then
-        log "${GREEN}✓ WireGuard 公钥：${detected_pubkey}${NC}"
-        log "${GREEN}✓ 服务器端点：${detected_endpoint}${NC}"
+        log "${GREEN}✓ 已识别 WireGuard 公钥${NC}"
+        log "${GREEN}✓ 已识别服务器端点${NC}"
         [ -n "$detected_api_key" ] && log "${GREEN}✓ 已识别对等端管理 API 密钥${NC}"
         [ -n "$detected_api_url" ] && log "${GREEN}✓ 已识别对等端管理 API 地址${NC}"
 
@@ -326,7 +329,7 @@ prompt_wireguard_config() {
         log "${GREEN}✓ 已自动识别 WireGuard 公钥${NC}"
     fi
     if [ -n "$detected_endpoint" ]; then
-        log "${GREEN}✓ 已自动识别服务器端点：${detected_endpoint}${NC}"
+        log "${GREEN}✓ 已自动识别服务器端点${NC}"
     fi
     if [ -n "$detected_api_key" ]; then
         log "${GREEN}✓ 已自动识别对等端管理 API 密钥${NC}"
@@ -345,7 +348,7 @@ prompt_wireguard_config() {
     fi
 
     if [ -n "$detected_pubkey" ]; then
-        read -p "WireGuard 服务器公钥 [${detected_pubkey}]：" WG_PUBLIC_KEY
+        read -p "WireGuard 服务器公钥 [回车使用检测值]：" WG_PUBLIC_KEY
         WG_PUBLIC_KEY=${WG_PUBLIC_KEY:-"$detected_pubkey"}
     else
         log "${DIM}  可使用以下命令查看：sudo cat /etc/wireguard/server_public.key${NC}"
@@ -383,8 +386,8 @@ prompt_wireguard_config() {
     # Validate and auto-correct swapped values
     # WireGuard public keys are 44-char base64 strings (ending in =)
     # Endpoints are IP:port (e.g. 10.0.0.1:51820)
-    _looks_like_wg_key() { [[ "$1" =~ ^[A-Za-z0-9+/]{42,43}=$ ]]; }
-    _looks_like_endpoint() { [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+$ ]]; }
+    _looks_like_wg_key() { [[ "$1" =~ ^[A-Za-z0-9+/]{43}=$ ]]; }
+    _looks_like_endpoint() { ocr_is_vpn_endpoint "$1"; }
 
     if _looks_like_wg_key "$WG_ENDPOINT" && _looks_like_endpoint "$WG_PUBLIC_KEY"; then
         log "${YELLOW}⚠ 服务器端点与公钥似乎填反了，正在自动更正${NC}"
@@ -394,14 +397,10 @@ prompt_wireguard_config() {
     fi
 
     if [ -n "$WG_ENDPOINT" ] && ! _looks_like_endpoint "$WG_ENDPOINT"; then
-        log "${RED}⚠ 警告：服务器端点格式不像 IP:端口，当前值：${WG_ENDPOINT}${NC}"
-        log "${RED}  预期格式：203.0.113.45:${wg_port}${NC}"
-        log "${RED}  可稍后在 $PLATFORM_DIR/.env 中修改 WG_SERVER_ENDPOINT${NC}"
+        error_exit '服务器端点格式无效，请使用 IPv4 或 DNS 主机名加端口。'
     fi
     if [ -n "$WG_PUBLIC_KEY" ] && ! _looks_like_wg_key "$WG_PUBLIC_KEY"; then
-        log "${RED}⚠ 警告：公钥格式不像 WireGuard 密钥，当前值：${WG_PUBLIC_KEY}${NC}"
-        log "${RED}  WireGuard 公钥是以 = 结尾的 44 字符 Base64 字符串${NC}"
-        log "${RED}  可稍后在 $PLATFORM_DIR/.env 中修改 WG_SERVER_PUBLIC_KEY${NC}"
+        error_exit 'WireGuard 公钥格式无效，请核对服务器公钥，不要输入私钥。'
     fi
     if [ -z "$WG_ENDPOINT" ]; then
         log "${RED}⚠ 警告：WireGuard 服务器端点为空！${NC}"

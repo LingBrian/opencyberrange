@@ -31,6 +31,17 @@ ocr_default_interface() {
     printf '%s\n' "$name"
 }
 
+# IPv4 or DNS name (including ASCII IDNA form) for this IPv4 deployment.
+ocr_is_platform_host() {
+    local LC_ALL=C host=$1
+    if [[ $host =~ ^[0-9.]+$ ]]; then ocr_is_ipv4 "$host"; return; fi
+    [[ ${#host} -le 253 && $host =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$ ]]
+}
+
+ocr_is_vpn_endpoint() {
+    [[ $1 == *:* ]] && ocr_is_platform_host "${1%:*}" && ocr_is_port "${1##*:}"
+}
+
 ocr_detect_lan_ipv4() {
     local address
     # Route lookup uses the local kernel table; it does not send traffic.

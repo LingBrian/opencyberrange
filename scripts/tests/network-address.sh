@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source "$(dirname "$0")/../network-address.sh"
+for endpoint in 192.0.2.1:51820 vpn.example.org:51999; do ocr_is_vpn_endpoint "$endpoint"; done
+for endpoint in 192.0.2.256:80 vpn.example:65536 https://vpn.example:443 a..b:80 'user@vpn.example:80' $'host:80\nX=1'; do
+    if ocr_is_vpn_endpoint "$endpoint"; then exit 1; fi
+done
 for prefix in '10.0.0.1/24' '10.100.0.0/16' '192.0.2.9/32'; do ocr_is_ipv4_prefix "$prefix"; done
 for prefix in '0.0.0.0/0' '10.0.0.1' '10.0.0.256/24' '10.0.0.1/033' '10.0.0.1/33' '10.0.0.0/8,192.0.2.0/24' $'10.0.0.1/24\nX=1'; do
     if ocr_is_ipv4_prefix "$prefix"; then exit 1; fi
