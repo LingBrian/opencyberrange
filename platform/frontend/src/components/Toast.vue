@@ -14,6 +14,8 @@
 
 <script>
 import { reactive } from 'vue'
+import { i18n } from '../i18n'
+import { formError } from '../utils/formError.mjs'
 
 // Global toast channel, modeled on InstructorPanel's showAlert banner.
 // Any view imports { showToast } to raise a message; the <Toast /> instance
@@ -26,17 +28,8 @@ let timer = null
 // Normalizing here keeps every caller free to pass e.response?.data?.detail
 // straight through.
 function normalizeMessage(message) {
-  if (Array.isArray(message)) {
-    return message.map(err => {
-      const field = err.loc?.[err.loc.length - 1] || 'field'
-      const msg = err.msg?.replace(/^value is not /i, 'Not ').replace(/^Value error, /i, '') || 'Invalid value'
-      return `${field.charAt(0).toUpperCase() + field.slice(1)}: ${msg}`
-    }).join('. ')
-  }
-  if (typeof message === 'object' && message !== null) {
-    return message.msg || message.detail || JSON.stringify(message)
-  }
-  return message
+  const detail = message?.detail ?? message?.msg ?? message
+  return formError(detail, i18n.global.t('common.unavailableMessage'))
 }
 
 export function showToast(message, type = 'success', duration = 4000) {
