@@ -6,6 +6,7 @@
  */
 
 import { ref, computed } from 'vue'
+import { storeSession } from '../utils/storeSession.mjs'
 
 const ORIGINAL_SESSION_KEY = 'ocr_original_session'
 const IMPERSONATION_KEY = 'ocr_impersonating'
@@ -69,32 +70,31 @@ export function useImpersonation() {
   async function exitImpersonation(router) {
     const currentToken = localStorage.getItem('token')
 
-    // Call exit endpoint to get a fresh token for original user
-    try {
-      const res = await fetch('/api/auth/impersonate/exit', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${currentToken}`,
-          'Content-Type': 'application/json',
-        },
-      })
-
-      if (res.ok) {
-        const data = await res.json()
-        localStorage.setItem('token', data.access_token)
-        localStorage.setItem('user', JSON.stringify(data.user))
-      } else {
-        // Fallback: restore from saved session
-        _restoreFromSaved()
-      }
-    } catch {
-      // Fallback: restore from saved session
-      _restoreFromSaved()
+    let saved = null
+    try { saved = JSON.parse(sessionStorage.getItem(ORIGINAL_SESSION_KEY)) } catch { /* Invalid snapshot. */ }
+    let session = null
+    if (currentToken) {
+      try {
+        const res = await fetch('/api/auth/impersonate/exit', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${currentToken}`, 'Content-Type': 'application/json' },
+        })
+        if (res.ok) session = await res.json()
+      } catch { /* If the session is still current, try its saved snapshot. */ }
     }
-
-    // Get the return path before clearing
-    const saved = JSON.parse(sessionStorage.getItem(ORIGINAL_SESSION_KEY) || '{}')
-    const returnPath = saved.returnPath || '/dashboard'
+    // Another tab may have signed out or replaced the session during the request.
+    const unchanged = currentToken === localStorage.getItem('token')
+    let restored = false
+    if (unchanged && currentToken) {
+      try {
+        storeSession(session ?? { access_token: saved?.token, user: JSON.parse(saved?.user ?? 'null') })
+        restored = true
+      } catch {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+      }
+    }
+    const returnPath = restored ? (saved?.returnPath || '/dashboard') : '/login'
 
     // Clean up impersonation state
     sessionStorage.removeItem(ORIGINAL_SESSION_KEY)
@@ -108,18 +108,8 @@ export function useImpersonation() {
     if (window.__updateAuthState) window.__updateAuthState()
 
     // Navigate back
-    if (router) {
+    if (router && unchanged) {
       router.push(returnPath)
-    }
-  }
-
-  function _restoreFromSaved() {
-    const saved = JSON.parse(sessionStorage.getItem(ORIGINAL_SESSION_KEY) || '{}')
-    if (saved.token) {
-      localStorage.setItem('token', saved.token)
-    }
-    if (saved.user) {
-      localStorage.setItem('user', saved.user)
     }
   }
 
