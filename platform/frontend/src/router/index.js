@@ -132,15 +132,26 @@ let setupChecked = false
 let setupComplete = true
 
 router.beforeEach(async (to, from, next) => {
+  // The wizard checks server status itself; a stale local token must not cause
+  // a /setup -> /dashboard loop while the status endpoint is unavailable.
+  if (to.path === '/setup') return next()
   // Check setup status once per session
-  if (!setupChecked && to.path !== '/setup') {
+  if (!setupChecked) {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 10000)
     try {
-      const res = await fetch('/api/setup/status')
+      const res = await fetch('/api/setup/status', { signal: controller.signal, cache: 'no-store' })
+      if (!res.ok) throw new Error('Setup status unavailable')
       const data = await res.json()
+      if (typeof data?.setup_complete !== 'boolean') throw new Error('Invalid setup status')
       setupComplete = data.setup_complete
       setupChecked = true
     } catch {
-      setupChecked = true
+      // Do not remember a transient error as a completed installation. The
+      // public wizard has a localized retry state and needs no auth token.
+      return next('/setup')
+    } finally {
+      clearTimeout(timeout)
     }
   }
 
