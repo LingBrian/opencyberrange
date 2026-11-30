@@ -144,16 +144,6 @@ header(){ echo -e "\n${CYAN}═══ $1 ═══${NC}\n"; }
 
 die() { err "$1"; exit 1; }
 
-# Hand the git clone back to the invoking user. The install runs as root and
-# writes into the clone (logs, build outputs, and the platform dir when it
-# defaults under the clone), leaving root-owned files that would otherwise
-# break the user's own `git pull` and edits. No-op when run as literal root.
-restore_clone_ownership() {
-    [ "$(id -u)" -eq 0 ] || return 0
-    [ -n "${SUDO_USER:-}" ] || return 0
-    chown -R "$REAL_USER":"$REAL_USER" "$REPO_DIR" 2>/dev/null || true
-}
-
 # ── Root check ────────────────────────────────────────────────────────────────
 if [ "$(id -u)" -ne 0 ]; then
     die "请以 root 权限运行：sudo bash $0"
@@ -1040,7 +1030,6 @@ phase_7_platform() {
             # Run directly (not via sudo -u) so SUDO_USER from the outer
             # invocation is preserved.
             if bash "$REPO_DIR/scripts/install-platform.sh" --fresh; then
-                chown -R "$REAL_USER":"$REAL_USER" "$PLATFORM_DIR" 2>/dev/null || true
                 log "平台安装器已完成"
             else
                 # The destination may have failed safety checks. Do not touch ownership.
@@ -1540,7 +1529,6 @@ run_action() {
                 phase_7d_self_signed_cert
             fi
             phase_8_verification
-            restore_clone_ownership
             (( FAIL == 0 )) || die '安装后的状态检查未全部通过，请按上方失败项排查。'
             show_summary
             ;;

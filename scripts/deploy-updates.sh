@@ -193,16 +193,13 @@ apply_platform_update() {
     
     # Copy backend files
     # NOTE: rsync runs as root to handle root-owned __pycache__ files
-    # created by Docker containers, then chown restores real user ownership.
+    # created by Docker containers. Do not grant write access to runtime code.
     if [ -d "$REPO_DIR/platform/backend" ]; then
         log "正在复制后端文件…"
         if command -v rsync &> /dev/null; then
             rsync -rlpt --delete --exclude='__pycache__' "$REPO_DIR/platform/backend/" "$PLATFORM_DIR/backend/"
         else
             find "$REPO_DIR/platform/backend" -mindepth 1 -maxdepth 1 -exec cp -r {} "$PLATFORM_DIR/backend/" \;
-        fi
-        if [ "$EUID" -eq 0 ] && [ -n "$SUDO_USER" ]; then
-            chown -R "$SUDO_USER:$SUDO_USER" "$PLATFORM_DIR/backend/"
         fi
     else
         error_exit "未找到平台后端目录"
@@ -227,9 +224,6 @@ apply_platform_update() {
             find "$REPO_DIR/platform/frontend" -mindepth 1 -maxdepth 1 \
                 -name wiki -prune -o -exec cp -r {} "$PLATFORM_DIR/frontend/" \;
         fi
-        if [ "$EUID" -eq 0 ] && [ -n "$SUDO_USER" ]; then
-            chown -R "$SUDO_USER:$SUDO_USER" "$PLATFORM_DIR/frontend/"
-        fi
     else
         error_exit "未找到平台前端目录"
     fi
@@ -244,9 +238,6 @@ apply_platform_update() {
             cp -r "$REPO_DIR/platform/db/"* "$PLATFORM_DIR/db/" 2>/dev/null || true
         fi
         chmod +x "$PLATFORM_DIR/db/"*.sh 2>/dev/null || true
-        if [ "$EUID" -eq 0 ] && [ -n "$SUDO_USER" ]; then
-            chown -R "$SUDO_USER:$SUDO_USER" "$PLATFORM_DIR/db/"
-        fi
     fi
     
     # Initialize database schema (idempotent - safe to run multiple times)
@@ -255,11 +246,6 @@ apply_platform_update() {
         cd "$PLATFORM_DIR"
         chmod +x "$REPO_DIR/platform/scripts/init_database.sh"
         bash "$REPO_DIR/platform/scripts/init_database.sh" || error_exit "Database initialization failed"
-    fi
-    
-    # Fix ownership if scripts were previously created by root/Docker
-    if [ -d "$PLATFORM_DIR/backend/app/scripts" ] && [ -n "$SUDO_USER" ]; then
-        chown -R "$SUDO_USER:$SUDO_USER" "$PLATFORM_DIR/backend/app/scripts" 2>/dev/null || true
     fi
     
     log "${GREEN}✓ 平台更新已应用${NC}"
