@@ -127,16 +127,15 @@ const router = createRouter({
   routes
 })
 
-// Navigation guard with setup check
-let setupChecked = false
-let setupComplete = true
+// Completion is monotonic within a deployment; an incomplete result isn't.
+// Another tab or administrator may complete setup while this page is open.
+let setupComplete = false
 
 router.beforeEach(async (to, from, next) => {
   // The wizard checks server status itself; a stale local token must not cause
   // a /setup -> /dashboard loop while the status endpoint is unavailable.
   if (to.path === '/setup') return next()
-  // Check setup status once per session
-  if (!setupChecked) {
+  if (!setupComplete) {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 10000)
     try {
@@ -145,7 +144,6 @@ router.beforeEach(async (to, from, next) => {
       const data = await res.json()
       if (typeof data?.setup_complete !== 'boolean') throw new Error('Invalid setup status')
       setupComplete = data.setup_complete
-      setupChecked = true
     } catch {
       // Do not remember a transient error as a completed installation. The
       // public wizard has a localized retry state and needs no auth token.

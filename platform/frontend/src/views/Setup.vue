@@ -272,10 +272,7 @@ const completeSetup = async () => {
       window.__updateAuthState()
     }
 
-    // Full-page navigation, not router.push: the navigation guard checks
-    // setup status once per load and caches it. At this point it still has the
-    // stale "setup incomplete" flag from app start, so a soft route would bounce
-    // back to /setup. A hard load re-runs the guard with fresh state.
+    // Start a fresh application session after creating the first administrator.
     window.location.href = '/admin'
   } catch (error) {
     errorMessage.value = parseSetupError(error)
