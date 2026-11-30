@@ -953,8 +953,9 @@ EOF
 
     systemctl daemon-reload
     systemctl enable ocr-vpn-firewall.service
-    systemctl start ocr-vpn-firewall.service 2>/dev/null || true
-    log "systemd ocr-vpn-firewall.service 已安装并启用"
+    systemctl start ocr-vpn-firewall.service || die 'VPN 防火墙服务启动失败。请检查该服务日志，平台安装未继续。'
+    systemctl is-active --quiet ocr-vpn-firewall.service || die 'VPN 防火墙服务未处于活动状态，无法确认隔离规则已加载。'
+    log "VPN 防火墙服务已启用并启动"
 }
 
 phase_6_firewall_ports() {
@@ -1303,6 +1304,7 @@ phase_8_verification() {
         check "对等端管理 API 正常响应" curl -q --noproxy '*' --max-time 5 -fsS "http://$(peer_manager_bind):${PEER_MANAGER_PORT}/health"
         check "服务器密钥文件存在" [ -f /etc/wireguard/server_public.key ]
         check "VPN 防火墙服务已启用" systemctl is-enabled ocr-vpn-firewall
+        check "VPN 防火墙服务已启动" systemctl is-active --quiet ocr-vpn-firewall
         check "iptables raw PREROUTING 规则存在" iptables -t raw -C PREROUTING -i "${VPN_INTERFACE}" -d "${LAB_CIDR}" -j ACCEPT
         check "iptables FORWARD 入站规则存在" iptables -C FORWARD -i "${VPN_INTERFACE}" -d "${LAB_CIDR}" -j ACCEPT
         check "iptables FORWARD 出站规则存在" iptables -C FORWARD -o "${VPN_INTERFACE}" -s "${LAB_CIDR}" -j ACCEPT
