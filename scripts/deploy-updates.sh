@@ -210,17 +210,8 @@ apply_platform_update() {
         error_exit "未找到平台前端目录"
     fi
 
-    # Copy db files (ensure-db-password entrypoint wrapper)
-    if [ -d "$REPO_DIR/platform/db" ]; then
-        log "正在复制数据库文件…"
-        mkdir -p "$PLATFORM_DIR/db"
-        if command -v rsync &> /dev/null; then
-            rsync -rlpt "$REPO_DIR/platform/db/" "$PLATFORM_DIR/db/"
-        else
-            cp -r "$REPO_DIR/platform/db/"* "$PLATFORM_DIR/db/" 2>/dev/null || true
-        fi
-        chmod +x "$PLATFORM_DIR/db/"*.sh 2>/dev/null || true
-    fi
+    log "正在校验并复制数据库入口…"
+    copy_db_entrypoint "$REPO_DIR/platform/db/ensure-db-password.sh" "$PLATFORM_DIR/db" || error_exit '数据库入口缺失、不可用或复制失败，已停止。'
     
     # Initialize database schema (idempotent - safe to run multiple times)
     if [ -f "$REPO_DIR/platform/scripts/init_database.sh" ]; then

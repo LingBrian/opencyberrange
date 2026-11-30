@@ -1,5 +1,16 @@
 #!/usr/bin/env bash
 # Shared rules for core platform service trees (not the lab build system).
+# Stage a complete executable before replacing the entrypoint. A failed update
+# leaves the previous copy usable; never traverse a custom symlinked db directory.
+copy_db_entrypoint() (
+    local src=$1 dst=$2 tmp
+    [[ -f $src && -s $src && ! -L $src && ! -L $dst ]] || return 1
+    mkdir -p -- "$dst" || return 1
+    tmp=$(mktemp "$dst/.db-entrypoint-XXXXXX") || return 1
+    trap 'rm -f -- "$tmp"' EXIT
+    install -m 0755 -- "$src" "$tmp" && bash -n "$tmp" && mv -fT -- "$tmp" "$dst/ensure-db-password.sh"
+)
+
 copy_core_context() (
     set -o pipefail
     local src=$1 dst=$2 mode=${3:-fresh} entry

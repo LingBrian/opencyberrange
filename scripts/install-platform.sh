@@ -666,13 +666,8 @@ copy_platform_files() {
         error_exit "未找到平台前端目录"
     fi
 
-    # Copy db files (ensure-db-password entrypoint wrapper)
-    if [ -d "$REPO_DIR/platform/db" ]; then
-        log "正在复制数据库文件…"
-        mkdir -p "$PLATFORM_DIR/db"
-        cp -r "$REPO_DIR/platform/db/"* "$PLATFORM_DIR/db/" 2>/dev/null || true
-        chmod +x "$PLATFORM_DIR/db/"*.sh 2>/dev/null || true
-    fi
+    log "正在校验并复制数据库入口…"
+    copy_db_entrypoint "$REPO_DIR/platform/db/ensure-db-password.sh" "$PLATFORM_DIR/db" || error_exit '数据库入口缺失、不可用或复制失败，已停止。'
 
     # Copy the Exercise Studio template catalog (legitimate app data) next to the
     # compose file so the backend can mount it. The publish-gate linters are
