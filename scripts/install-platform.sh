@@ -204,10 +204,12 @@ preflight_checks() {
         fi
     fi
 
+    local indexes_ready=false
     # Install Docker if missing
     if ! command -v docker &> /dev/null; then
         log "${YELLOW}未找到 Docker，正在安装…${NC}"
         ocr_refresh_host_indexes sudo apt-get || error_exit 'APT 索引未完整刷新。请检查主仓库与安全仓库的连通性后重试。'
+        indexes_ready=true
         sudo apt-get install -y docker.io
         sudo systemctl enable --now docker
         log "${GREEN}✓ Docker 已安装${NC}"
@@ -218,7 +220,9 @@ preflight_checks() {
     # Install Docker Compose if missing
     if ! docker compose version &> /dev/null; then
         log "${YELLOW}未找到 Docker Compose，正在安装…${NC}"
-        ocr_refresh_host_indexes sudo apt-get || error_exit 'APT 索引未完整刷新。请检查主仓库与安全仓库的连通性后重试。'
+        if [[ $indexes_ready != true ]]; then
+            ocr_refresh_host_indexes sudo apt-get || error_exit 'APT 索引未完整刷新。请检查主仓库与安全仓库的连通性后重试。'
+        fi
         ocr_install_compose_plugin sudo apt-get || error_exit '无法安装可用的 Docker Compose 插件，请检查当前发行版的软件源。'
         log "${GREEN}✓ Docker Compose 已安装${NC}"
     else
