@@ -102,10 +102,12 @@ PEER_MANAGER_API_KEY="${PEER_MANAGER_API_KEY:-}"
 
 # Reuse existing API key if Peer Manager is already configured
 if [ -z "$PEER_MANAGER_API_KEY" ] && [ -f "${PEER_MANAGER_DIR}/peer_manager.env" ]; then
-    EXISTING_KEY=$(grep "^PEER_MANAGER_API_KEY=" "${PEER_MANAGER_DIR}/peer_manager.env" 2>/dev/null | cut -d'=' -f2) || true
-    if [ -n "${EXISTING_KEY:-}" ]; then
-        PEER_MANAGER_API_KEY="$EXISTING_KEY"
-    fi
+    # Keep the complete value, including '=' padding. Never silently rotate a
+    # missing or ambiguous deployed key, which would desynchronize the backend.
+    PEER_MANAGER_API_KEY=$(awk '/^PEER_MANAGER_API_KEY=/ {n++; sub(/^PEER_MANAGER_API_KEY=/, ""); key=$0} END {if(n!=1 || !length(key)) exit 1; print key}' "${PEER_MANAGER_DIR}/peer_manager.env") || {
+        printf '错误：已有对等端管理配置中缺少唯一有效的 API 密钥。请检查备份，未生成替代密钥。\n' >&2
+        exit 1
+    }
 fi
 
 # If still empty, generate a new one
