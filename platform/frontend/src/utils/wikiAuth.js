@@ -13,11 +13,11 @@
 // nginx then reads an arbitrary one. One helper keeps the scope consistent.
 export function setWikiAuthCookie() {
   const token = localStorage.getItem('token')
-  if (!token) return
   const host = window.location.hostname
   const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host)
   // Bind to the app's own host (covers only this instance's subdomains).
   const domainAttr = (!isIp && host !== 'localhost' && host.includes('.'))
     ? `; Domain=${host}` : ''
-  document.cookie = `wiki_auth=${token}; path=/; SameSite=Lax; max-age=86400${domainAttr}`
+  const secureAttr = window.location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `wiki_auth=${token || ''}; path=/; SameSite=Lax; max-age=${token ? 86400 : 0}${domainAttr}${secureAttr}`
 }

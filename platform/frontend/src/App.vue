@@ -167,6 +167,7 @@ const logout = () => {
   localStorage.removeItem('token')
   localStorage.removeItem('user')
   updateAuthState() // Update reactive state immediately
+  refreshWikiAuthCookie() // Expire the same scoped credential in this tab too.
   resetModules()
   router.push('/login')
 }
