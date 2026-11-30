@@ -4476,9 +4476,9 @@ const showAlert = (message, type = 'success') => showToast(message, type, 5000)
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '-'
-  // Backend stores naive UTC — append 'Z' so JS knows it's UTC, then display in CST
+  // Backend stores naive UTC — append 'Z' so JS knows it's UTC, then display in the browser's time zone
   const d = new Date(dateStr.endsWith('Z') || dateStr.includes('+') ? dateStr : dateStr + 'Z')
-  return d.toLocaleString(locale.value, { timeZone: 'America/Chicago' })
+  return d.toLocaleString(locale.value)
 }
 
 const isDiagnosticEvent = (event) => {
@@ -5775,7 +5775,7 @@ const copyToClipboard = (text) => {
 const formatDateShort = (dt) => {
   if (!dt) return ''
   const d = new Date(dt.endsWith('Z') || dt.includes('+') ? dt : dt + 'Z')
-  return d.toLocaleDateString(locale.value, { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' })
+  return d.toLocaleDateString(locale.value, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 // Fetch tab-specific data when switching tabs (immediate: true ensures it

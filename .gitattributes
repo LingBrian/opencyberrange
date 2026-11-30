@@ -1,0 +1,2 @@
+# Linux shebangs must work in bind mounts and Docker COPY from Windows clones.
+*.sh text eol=lf
