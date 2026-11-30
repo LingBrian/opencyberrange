@@ -8,6 +8,10 @@ ocr_is_ipv4() {
     for n in "${octets[@]}"; do ((n <= 255)) || return 1; done
 }
 
+ocr_is_port() {
+    [[ $1 =~ ^[1-9][0-9]{0,4}$ ]] && (( $1 <= 65535 ))
+}
+
 ocr_detect_lan_ipv4() {
     local address
     # Route lookup uses the local kernel table; it does not send traffic.

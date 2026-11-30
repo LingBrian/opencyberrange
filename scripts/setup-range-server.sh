@@ -159,6 +159,8 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 ocr_mirror_defaults
+ocr_is_port "$VPN_LISTEN_PORT" || die 'VPN_LISTEN_PORT 必须是 1–65535 的十进制端口号。'
+ocr_is_port "$PEER_MANAGER_PORT" || die 'PEER_MANAGER_PORT 必须是 1–65535 的十进制端口号。'
 case "${LOW_RESOURCE_MODE:-false}" in true|false) ;; *) die 'LOW_RESOURCE_MODE 必须为 true 或 false' ;; esac
 if [ -n "${SERVER_IP:-}" ]; then
     ocr_is_ipv4 "$SERVER_IP" || die '无效的服务器 IPv4 地址'

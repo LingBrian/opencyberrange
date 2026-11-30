@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source "$(dirname "$0")/../network-address.sh"
+for port in 1 5000 51820 65535; do ocr_is_port "$port"; done
+for port in '' 0 65536 999999 080 +80 '80/tcp' $'80\n80'; do
+    if ocr_is_port "$port"; then exit 1; fi
+done
 for bad in '192.168.0.001' '256.0.0.1' $'192.0.2.1\nX=1' 'abc' '::1'; do
     if ocr_is_ipv4 "$bad"; then exit 1; fi
 done
