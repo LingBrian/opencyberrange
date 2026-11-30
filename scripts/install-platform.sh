@@ -251,13 +251,17 @@ prompt_wireguard_config() {
 
     # VPN is always enabled — detect keys and endpoint for both local and internet modes
 
+    local wg_port=${VPN_LISTEN_PORT:-51820} wg_iface=${VPN_INTERFACE:-wg0}
+    ocr_is_port "$wg_port" || error_exit 'VPN_LISTEN_PORT 必须为有效端口号。'
+    ocr_is_interface_name "$wg_iface" || error_exit 'VPN_INTERFACE 不是有效的接口名。'
+
     # ── 1. Server public key ────────────────────────────────────────────────
     local detected_pubkey="${OCR_WG_SERVER_PUBKEY:-}"
     if [ -z "$detected_pubkey" ] && [ -f "/etc/wireguard/server_public.key" ]; then
         detected_pubkey=$(cat /etc/wireguard/server_public.key 2>/dev/null)
     fi
     if [ -z "$detected_pubkey" ] && command -v wg &> /dev/null; then
-        detected_pubkey=$(sudo wg show wg0 public-key 2>/dev/null || echo "")
+        detected_pubkey=$(sudo wg show "$wg_iface" public-key 2>/dev/null || echo "")
     fi
 
     # ── 2. Server endpoint (public IP + port) ───────────────────────────────
@@ -270,7 +274,7 @@ prompt_wireguard_config() {
             detected_ip=$(ocr_detect_external_ipv4) || detected_ip=''
         fi
         if [ -n "$detected_ip" ]; then
-            detected_endpoint="${detected_ip}:51820"
+            detected_endpoint="${detected_ip}:${wg_port}"
         fi
     fi
 
@@ -330,10 +334,11 @@ prompt_wireguard_config() {
         read -p "WireGuard 服务器端点 [${detected_endpoint}]：" WG_ENDPOINT
         WG_ENDPOINT=${WG_ENDPOINT:-"$detected_endpoint"}
     else
-        log "${YELLOW}无法自动识别此服务器的公网 IP。${NC}"
-        log "${DIM}  请填写服务器公网 IP 和 WireGuard 端口（例如 203.0.113.45:51820）${NC}"
-        log "${DIM}  可使用以下命令查询：curl -4 ifconfig.me${NC}"
-        read -p "WireGuard 服务器端点 (IP:51820)：" WG_ENDPOINT
+        log "${YELLOW}无法自动识别服务器端点。请填写客户端可达的地址和 WireGuard 端口。${NC}"
+        if [[ ${OCR_DEPLOYMENT_MODE:-internet} == local ]]; then
+            log "${DIM}  局域网部署请使用桥接网卡上的地址，不需要查询公网 IP。${NC}"
+        fi
+        read -rp "WireGuard 服务器端点 (IP:${wg_port})：" WG_ENDPOINT
     fi
 
     if [ -n "$detected_pubkey" ]; then
