@@ -237,7 +237,7 @@
                   </svg>
                 </button>
               </div>
-              <p v-if="passwordErrors.newPassword" class="error-text">{{ passwordErrors.newPassword }}</p>
+              <p v-if="passwordErrors.newPassword" class="error-text">{{ t(passwordErrors.newPassword) }}</p>
               <p v-else-if="passwordForm.newPassword && !passwordErrors.newPassword" class="help-text">
                 {{ t('passwordChange.hint') }}
               </p>
@@ -273,7 +273,7 @@
                   </svg>
                 </button>
               </div>
-              <p v-if="passwordErrors.confirmPassword" class="error-text">{{ passwordErrors.confirmPassword }}</p>
+              <p v-if="passwordErrors.confirmPassword" class="error-text">{{ t(passwordErrors.confirmPassword) }}</p>
             </div>
 
             <p v-if="passwordErrorMessage" class="error-message">{{ passwordErrorMessage }}</p>
@@ -293,6 +293,8 @@
 </template>
 
 <script setup>
+import { newPasswordError } from '../utils/passwordValidation.mjs'
+import { formError } from '../utils/formError.mjs'
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -437,25 +439,7 @@ const formatDate = (dateStr) => {
 }
 
 const validateNewPassword = () => {
-  passwordErrors.newPassword = ''
-  if (!passwordForm.newPassword) return
-  
-  if (passwordForm.newPassword.length < 8) {
-    passwordErrors.newPassword = t('validation.passwordLength')
-    return
-  }
-  if (!/[A-Z]/.test(passwordForm.newPassword)) {
-    passwordErrors.newPassword = t('validation.passwordUpper')
-    return
-  }
-  if (!/[a-z]/.test(passwordForm.newPassword)) {
-    passwordErrors.newPassword = t('validation.passwordLower')
-    return
-  }
-  if (!/[0-9]/.test(passwordForm.newPassword)) {
-    passwordErrors.newPassword = t('validation.passwordNumber')
-    return
-  }
+  passwordErrors.newPassword = passwordForm.newPassword ? newPasswordError(passwordForm.newPassword) : ''
 }
 
 const validateConfirmPassword = () => {
@@ -463,7 +447,7 @@ const validateConfirmPassword = () => {
   if (!passwordForm.confirmPassword) return
   
   if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-    passwordErrors.confirmPassword = t('validation.passwordsMismatch')
+    passwordErrors.confirmPassword = 'validation.passwordsMismatch'
   }
 }
 
@@ -510,11 +494,7 @@ const changePassword = async () => {
       window.__updateAuthState()
     }
   } catch (error) {
-    if (error.response?.data?.detail) {
-      passwordErrorMessage.value = error.response.data.detail
-    } else {
-      passwordErrorMessage.value = t('passwordChange.failed')
-    }
+    passwordErrorMessage.value = formError(error.response?.data?.detail, t('passwordChange.failed'))
   } finally {
     passwordLoading.value = false
   }
