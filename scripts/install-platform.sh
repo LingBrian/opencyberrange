@@ -827,41 +827,15 @@ migrate_wireguard_keys() {
     
     cd "$PLATFORM_DIR"
     
-    # Check if migration script exists
-    if [ ! -f "$REPO_DIR/platform/scripts/migrate_wg_keys.py" ]; then
-        log "${YELLOW}提示：未找到迁移脚本，已跳过${NC}"
+    local script="$REPO_DIR/platform/scripts/migrate_wg_keys.py"
+    if [[ ! -f $script ]]; then
+        log "${YELLOW}当前版本未提供可选密钥迁移脚本；未执行迁移。${NC}"
         return 0
     fi
-    
-    # Copy migration script to backend (same pattern as seed_curriculum)
-    if [ -f "$REPO_DIR/platform/scripts/migrate_wg_keys.py" ]; then
-        mkdir -p "$PLATFORM_DIR/backend/app/scripts" 2>/dev/null || true
-        cp "$REPO_DIR/platform/scripts/migrate_wg_keys.py" "$PLATFORM_DIR/backend/app/scripts/" 2>/dev/null || true
-        
-        # Wait for backend to be ready
-        log "${YELLOW}正在等待后端就绪…${NC}"
-        for i in {1..30}; do
-            if docker compose exec -T backend python3 -c "import sys; sys.exit(0)" > /dev/null 2>&1; then
-                break
-            fi
-            if [ $i -eq 30 ]; then
-                log "${YELLOW}警告：后端尚未就绪，跳过密钥迁移${NC}"
-                return 0
-            fi
-            sleep 1
-        done
-        
-        # Run migration script (safe for fresh installs - will find 0 keys and complete successfully)
-        log "正在迁移密钥加密方式…"
-        if docker compose exec -T backend python3 /app/scripts/migrate_wg_keys.py 2>/dev/null || \
-           docker compose exec -T backend python3 /app/app/scripts/migrate_wg_keys.py 2>/dev/null; then
-            log "${GREEN}✓ WireGuard 密钥迁移完成${NC}"
-        else
-            log "${YELLOW}提示：密钥迁移已完成（全新安装没有需要迁移的旧密钥）${NC}"
-        fi
-    else
-        log "${YELLOW}提示：未找到迁移脚本，已跳过${NC}"
-    fi
+    # Run only the script shipped by this checkout, once. Never treat an
+    # execution error as proof that there were no legacy records to migrate.
+    docker compose exec -T backend python3 - < "$script" || error_exit 'WireGuard 密钥迁移未完成。请保存现有加密密钥并检查后端和数据库状态，不要重新生成密钥。'
+    log "${GREEN}✓ WireGuard 密钥迁移脚本执行成功${NC}"
 }
 
 # Fresh installation workflow

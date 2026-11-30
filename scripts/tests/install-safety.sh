@@ -82,4 +82,12 @@ for seed_status in 0 1; do
     if (REPO_DIR="$tmp/source"; seed_database); then [[ $seed_status == 0 ]]; else [[ $seed_status == 1 ]]; fi
     [[ $(<"$tmp/seed-calls") == 'compose exec -T backend python -' ]]
 done
-printf 'OK: install safety, backups, registry probes, lightweight install, readiness and seed failure propagation\n'
+(REPO_DIR="$tmp/source"; docker(){ exit 9; }; migrate_wireguard_keys)
+migration="$tmp/source/platform/scripts/migrate_wg_keys.py"; printf 'fixture only\n' > "$migration"
+docker(){ printf '%s\n' "$*" >> "$tmp/migration-calls"; cmp - "$migration" || return 1; return "$migration_status"; }
+for migration_status in 0 1; do
+    : > "$tmp/migration-calls"
+    if (REPO_DIR="$tmp/source"; migrate_wireguard_keys); then [[ $migration_status == 0 ]]; else [[ $migration_status == 1 ]]; fi
+    [[ $(<"$tmp/migration-calls") == 'compose exec -T backend python3 -' ]]
+done
+printf 'OK: install safety, backups, registry, build, readiness, seed and migration handling\n'
