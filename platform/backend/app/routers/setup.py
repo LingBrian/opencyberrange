@@ -79,7 +79,7 @@ async def complete_setup(
     # the users>0 guard below is the control.
     expected_token = os.environ.get("SETUP_TOKEN")
     if expected_token:
-        if not secrets.compare_digest(payload.setup_token or "", expected_token):
+        if not secrets.compare_digest((payload.setup_token or "").encode("utf-8"), expected_token.encode("utf-8")):
             raise HTTPException(status_code=403, detail="Invalid or missing setup token")
 
     # Acquire an advisory lock (ID 1) to serialize setup attempts.
