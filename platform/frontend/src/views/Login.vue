@@ -137,6 +137,7 @@ import { setWikiAuthCookie } from '../utils/wikiAuth'
 import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
+const updateAuthState = inject('updateAuthState', null)
 const { t } = useI18n({ useScope: 'global' })
 
 const username = ref('')
@@ -172,7 +173,6 @@ const handleLogin = async () => {
     setWikiAuthCookie()
 
     // Trigger App.vue reactivity update immediately
-    const updateAuthState = inject('updateAuthState', null)
     if (updateAuthState) {
       updateAuthState()
     } else if (window.__updateAuthState) {
@@ -181,9 +181,6 @@ const handleLogin = async () => {
 
     // Wait for next tick to ensure Vue reactivity updates
     await nextTick()
-
-    // Small delay to ensure navbar renders before navigation
-    await new Promise(resolve => setTimeout(resolve, 100))
 
     // Redirect to dashboard
     router.push('/dashboard')
