@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source "$(dirname "$0")/../network-address.sh"
+for prefix in '10.0.0.1/24' '10.100.0.0/16' '192.0.2.9/32'; do ocr_is_ipv4_prefix "$prefix"; done
+for prefix in '0.0.0.0/0' '10.0.0.1' '10.0.0.256/24' '10.0.0.1/033' '10.0.0.1/33' '10.0.0.0/8,192.0.2.0/24' $'10.0.0.1/24\nX=1'; do
+    if ocr_is_ipv4_prefix "$prefix"; then exit 1; fi
+done
 for iface in wg0 enp0s3 bond0.42 br-lan abcdefghijklmno; do ocr_is_interface_name "$iface"; done
 for iface in '' -option 'wg 0' ../wg0 $'wg0\nfoo' abcdefghijklmnop; do
     if ocr_is_interface_name "$iface"; then exit 1; fi

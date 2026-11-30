@@ -8,6 +8,12 @@ ocr_is_ipv4() {
     for n in "${octets[@]}"; do ((n <= 255)) || return 1; done
 }
 
+# Accept only explicit IPv4 prefixes; reject /0 (would match all destinations).
+ocr_is_ipv4_prefix() {
+    local value=$1 address=${1%/*} prefix=${1##*/}
+    [[ $value == */* && $prefix =~ ^[1-9][0-9]?$ ]] && ((prefix <= 32)) && ocr_is_ipv4 "$address"
+}
+
 # Safe subset for names embedded in WireGuard paths and service configuration.
 ocr_is_interface_name() {
     local LC_ALL=C

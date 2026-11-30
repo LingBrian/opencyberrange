@@ -154,6 +154,8 @@ ocr_is_interface_name "$VPN_INTERFACE" || die 'VPN_INTERFACE 必须是有效的�
 if [[ -n $PRIMARY_IFACE ]]; then
     ocr_is_interface_name "$PRIMARY_IFACE" || die 'PRIMARY_IFACE 不是支持的接口名称，请核对桥接网卡。'
 fi
+ocr_is_ipv4_prefix "$VPN_SERVER_ADDRESS" || die 'VPN_SERVER_ADDRESS 必须是带 /1 至 /32 前缀的 IPv4 接口地址。'
+ocr_is_ipv4_prefix "$LAB_CIDR" || die 'LAB_CIDR 必须是明确的 IPv4 网段，不能使用 /0 或多个地址。'
 ocr_is_port "$VPN_LISTEN_PORT" || die 'VPN_LISTEN_PORT 必须是 1–65535 的十进制端口号。'
 ocr_is_port "$PEER_MANAGER_PORT" || die 'PEER_MANAGER_PORT 必须是 1–65535 的十进制端口号。'
 case "${LOW_RESOURCE_MODE:-false}" in true|false) ;; *) die 'LOW_RESOURCE_MODE 必须为 true 或 false' ;; esac
