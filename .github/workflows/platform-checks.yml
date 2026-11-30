@@ -60,6 +60,8 @@ jobs:
           node-version: '22'
       - name: Run deployment checks with disposable fixtures
         run: bash scripts/tests/check-deploy.sh --compose
+      - name: Verify offline APT and registry candidate generation
+        run: python3 scripts/tests/test_mirror_candidates.py
       - name: Validate production Compose credentials without starting services
         run: python3 scripts/tests/test_compose_credentials.py
       - name: Verify locked dependencies against an isolated registry

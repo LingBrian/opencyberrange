@@ -1,0 +1,45 @@
+"""Offline CLI regression for host configuration candidates (never touch host settings)."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+
+
+class MirrorCandidates(unittest.TestCase):
+    def test_registry_merge_and_rejected_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, dest = [Path(tmp) / name for name in ('original', 'candidate')]
+            initial = {'log-driver':'local', 'registry-mirrors':['https://first.example']}
+            src.write_text(json.dumps(initial))
+            args = [sys.executable, str(SCRIPTS/'prepare-registry-mirror.py'), str(src), str(dest)]
+            invalid = 'https://user:do-not-print@mirror.example'
+            error = subprocess.run(args + [invalid], capture_output=True)
+            self.assertNotEqual(error.returncode, 0)
+            self.assertNotIn(b'do-not-print', error.stderr + error.stdout)
+            self.assertFalse(dest.exists())
+            subprocess.run(args + ['https://second.example'], check=True, capture_output=True)
+            expected = dict(initial, **{'registry-mirrors': initial['registry-mirrors'] + ['https://second.example']})
+            self.assertEqual(json.loads(dest.read_bytes()), expected)
+            self.assertNotEqual(subprocess.run(args + ['https://third.example'], capture_output=True).returncode, 0)
+            self.assertEqual(json.loads(dest.read_bytes()), expected)
+            self.assertEqual(json.loads(src.read_bytes()), initial)
+
+    def test_noble_candidates_only_change_known_uri(self):
+        for fmt, original in [('deb822', 'Types: deb\nURIs: http://ports.ubuntu.com/ubuntu-ports\nSuites: noble-security\nComponents: main\nSigned-By: /keys/example\n'),
+                              ('list', 'deb [arch=arm64 signed-by=/keys/example] http://ports.ubuntu.com/ubuntu-ports noble main # note\n')]:
+            with self.subTest(fmt=fmt), tempfile.TemporaryDirectory() as tmp:
+                src, dest = [Path(tmp) / name for name in ('original', 'candidate')]
+                src.write_text(original)
+                args = [sys.executable, str(SCRIPTS/'prepare-ubuntu-sources.py'), str(src), str(dest), '--format', fmt, '--provider', 'ustc']
+                subprocess.run(args, check=True, capture_output=True)
+                self.assertEqual(dest.read_text(), original.replace('http://ports.ubuntu.com', 'https://mirrors.ustc.edu.cn'))
+                self.assertEqual(src.read_text(), original)
+                self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
+
+
+if __name__ == '__main__':
+    unittest.main()
