@@ -213,6 +213,8 @@ phase_1_packages() {
         log "Docker 安装完成"
     fi
 
+    ocr_report_docker_disk
+
     # Docker Compose (v2 plugin check)
     if docker compose version &>/dev/null; then
         log "Docker Compose 可用"

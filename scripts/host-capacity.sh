@@ -17,5 +17,25 @@ ocr_report_capacity() {
     if [[ $disk =~ ^[0-9]+$ ]] && ((disk < 10240)); then
         printf '警告：部署目录所在文件系统剩余空间不足 10 GiB，请先核对磁盘余量。\n' >&2
     fi
-    printf '这些数值不是容量保证。Docker 数据目录可能位于另一文件系统，请另行核对。\n'
+    printf '这些数值不是容量保证。Docker 数据目录可能位于另一文件系统。\n'
+}
+
+ocr_report_docker_disk() {
+    local endpoint root disk
+    endpoint=${DOCKER_HOST:-}
+    if [[ -z $endpoint || -n ${DOCKER_CONTEXT:-} ]]; then
+        endpoint=$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null) || endpoint=''
+    fi
+    if [[ $endpoint == unix://* ]]; then
+        root=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null) || root=''
+        if [[ $root == /* && -d $root ]]; then
+            disk=$(LC_ALL=C df -Pk -- "$root" | awk 'NR==2 {print int($4/1024)}') || disk=''
+            if [[ $disk =~ ^[0-9]+$ ]]; then
+                printf 'Docker 数据目录 %s 所在文件系统剩余：%s MiB\n' "$root" "$disk"
+                if ((disk < 10240)); then printf '警告：Docker 数据目录余量不足 10 GiB，请先核对镜像与缓存占用。\n' >&2; fi
+                return 0
+            fi
+        fi
+    fi
+    printf '未确认本地 Docker 数据目录余量，请在守护进程所在主机检查。\n'
 }
