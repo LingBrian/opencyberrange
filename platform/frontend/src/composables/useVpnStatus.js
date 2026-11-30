@@ -23,7 +23,11 @@ export function useVpnStatus() {
   const loadVpnStatus = async () => {
     try {
       const response = await axios.get('/labs/vpn-status', { timeout: 8000 })
-      if (typeof response.data?.has_config !== 'boolean') throw new Error('Invalid VPN status response')
+      const data = response.data
+      if (typeof data?.has_config !== 'boolean' ||
+          ['enabled', 'vpn_registered', 'vpn_connected'].some(key => key in data && typeof data[key] !== 'boolean')) {
+        throw new Error('Invalid VPN status response')
+      }
       statusKnown.value = true
       vpnStatus.value = {
         enabled: response.data?.enabled !== false,
@@ -32,8 +36,8 @@ export function useVpnStatus() {
         vpn_connected: response.data?.vpn_connected || false,
         client_ip: response.data?.client_ip || null
       }
-    } catch (error) {
-      console.error('Failed to fetch VPN status:', error)
+    } catch {
+      // Axios errors can contain bearer headers; do not log the request object.
       // An unavailable probe proves neither that the tunnel is down nor that
       // the administrator re-enabled a previously disabled download.
       statusKnown.value = false
