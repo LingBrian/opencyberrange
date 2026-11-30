@@ -159,7 +159,7 @@ def seed_curriculum():
         levels_updated = 0
         
         for track_data in TRACKS:
-            levels = track_data.pop('levels')
+            levels = track_data['levels']
             track_slug = track_data['slug']
             
             # Check if track exists
@@ -184,7 +184,7 @@ def seed_curriculum():
                     """),
                     {**track_data, "slug": track_slug}
                 )
-                print(f"✓ Updated track: {track_data['name']} (id={track_id})")
+                print(f"✓ 已更新学习方向： {track_data['name']} (id={track_id})")
                 tracks_updated += 1
             else:
                 # Insert new track
@@ -197,7 +197,7 @@ def seed_curriculum():
                     {**track_data, "slug": track_slug}
                 )
                 track_id = result.fetchone()[0]
-                print(f"✓ Created track: {track_data['name']} (id={track_id})")
+                print(f"✓ 已创建学习方向： {track_data['name']} (id={track_id})")
                 tracks_created += 1
             
             # Process levels for this track
@@ -232,7 +232,7 @@ def seed_curriculum():
                             "sort_order": level_data["level_number"]
                         }
                     )
-                    print(f"  ✓ Updated level {level_data['level_number']}: {level_data['name']}")
+                    print(f"  ✓ 已更新级别 {level_data['level_number']}: {level_data['name']}")
                     levels_updated += 1
                 else:
                     # Insert new level
@@ -249,7 +249,7 @@ def seed_curriculum():
                             "sort_order": level_data["level_number"]
                         }
                     )
-                    print(f"  ✓ Created level {level_data['level_number']}: {level_data['name']}")
+                    print(f"  ✓ 已创建级别 {level_data['level_number']}: {level_data['name']}")
                     levels_created += 1
         
         # Process extra levels (e.g., midterm assessments at non-sequential positions)
@@ -259,7 +259,7 @@ def seed_curriculum():
                 {"slug": extra["track_slug"]}
             ).fetchone()
             if not track_id:
-                print(f"  ⚠ Skipping extra level: track '{extra['track_slug']}' not found")
+                print(f"  ⚠ 找不到学习方向 {extra['track_slug']}，跳过附加级别")
                 continue
             track_id = track_id[0]
 
@@ -273,24 +273,24 @@ def seed_curriculum():
                     text("UPDATE levels SET name = :name, description = :desc, sort_order = :so WHERE id = :id"),
                     {"name": extra["name"], "desc": extra["description"], "so": 0, "id": existing[0]}
                 )
-                print(f"  ✓ Updated extra level {extra['track_slug']}/{extra['level_number']}: {extra['name']}")
+                print(f"  ✓ 已更新附加级别 {extra['track_slug']}/{extra['level_number']}: {extra['name']}")
                 levels_updated += 1
             else:
                 db.execute(
                     text("INSERT INTO levels (track_id, level_number, name, description, sort_order) VALUES (:tid, :ln, :name, :desc, :so)"),
                     {"tid": track_id, "ln": extra["level_number"], "name": extra["name"], "desc": extra["description"], "so": 0}
                 )
-                print(f"  ✓ Created extra level {extra['track_slug']}/{extra['level_number']}: {extra['name']}")
+                print(f"  ✓ 已创建附加级别 {extra['track_slug']}/{extra['level_number']}: {extra['name']}")
                 levels_created += 1
 
         db.commit()
-        print(f"\n✓ Curriculum seeding complete!")
-        print(f"  Tracks: {tracks_created} created, {tracks_updated} updated")
-        print(f"  Levels: {levels_created} created, {levels_updated} updated")
+        print(f"\n✓ 课程初始数据导入完成")
+        print(f"  学习方向：新增 {tracks_created}，更新 {tracks_updated}")
+        print(f"  级别：新增 {levels_created}，更新 {levels_updated}")
         
     except Exception as e:
         db.rollback()
-        print(f"✗ Error seeding curriculum: {e}")
+        print(f"✗ 课程数据导入失败： {e}")
         raise
     finally:
         db.close()
