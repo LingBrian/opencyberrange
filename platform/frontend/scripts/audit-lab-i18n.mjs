@@ -1,10 +1,11 @@
 // Report learner-facing lab text that still needs Chinese localization.
 // Usage: npm run audit:labs -- [--details] [--strict] [--verify-diff]
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { resolve, relative, dirname } from 'node:path'
+import { resolve, relative, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import yaml from 'js-yaml'
+import { localizeExerciseText } from '../src/locales/defensiveContent.mjs'
 
 const platformRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const repoRoot = resolve(platformRoot, '..')
@@ -83,11 +84,17 @@ function protectedData(lab) {
 
 const findings = []
 let yamlCount = 0
+let displayOverrides = 0
 for (const path of files(labsRoot, 'lab.yaml')) {
   const lab = yaml.load(readFileSync(path, 'utf8'))
   yamlCount++
   for (const [field, value] of learnerFields(lab)) {
-    for (const line of untranslatedLines(value)) {
+    // Only count fields whose learner UI actually applies the overlay. Raw YAML
+    // stays available for the protected-data comparison and English fallback.
+    const shown = field === 'name' || field.startsWith('objectives[')
+      ? localizeExerciseText('zh-CN', lab.slug || basename(dirname(path)), value) : value
+    if (shown !== value) displayOverrides++
+    for (const line of untranslatedLines(shown)) {
       findings.push(`${relative(repoRoot, path)}: ${field}${value.includes('\n') ? ` line ${line}` : ''}`)
     }
   }
@@ -129,6 +136,7 @@ for (const finding of findings) {
   byFile.set(name, (byFile.get(name) || 0) + 1)
 }
 console.log(`Scanned ${yamlCount} lab.yaml and ${readmeCount} README.md files; ${findings.length} untranslated text candidates in ${byFile.size} files`)
+console.log(`Matched ${displayOverrides} display-only Chinese title/objective translations; source YAML unchanged by this scan`)
 if (details) {
   for (const finding of findings) console.log(finding)
 } else {
