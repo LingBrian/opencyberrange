@@ -645,6 +645,16 @@ create_directory_structure() {
     log "${GREEN}✓ 目录结构已创建${NC}"
 }
 
+# Stage the two core build contexts, including .dockerignore, without copying
+# local dependencies, build products or developer credentials to the server.
+copy_core_context() (
+    set -o pipefail
+    tar -C "$1" --exclude=node_modules --exclude=dist --exclude=.git --exclude=.venv --exclude=venv \
+        --exclude=__pycache__ --exclude=.pytest_cache --exclude=.env --exclude='.env.*' \
+        --exclude=.npmrc --exclude=.netrc --exclude=.pypirc --exclude=pip.ini --exclude=pip.conf \
+        -cf - . | tar -C "$2" -xf -
+)
+
 # Copy platform files
 copy_platform_files() {
     log "${BLUE}正在复制平台文件…${NC}"
@@ -652,7 +662,7 @@ copy_platform_files() {
     # Copy backend
     if [ -d "$REPO_DIR/platform/backend" ]; then
         log "正在复制后端文件…"
-        cp -r "$REPO_DIR/platform/backend/"* "$PLATFORM_DIR/backend/" 2>/dev/null || true
+        copy_core_context "$REPO_DIR/platform/backend" "$PLATFORM_DIR/backend" || error_exit '复制后端构建目录失败，已停止安装。'
     else
         error_exit "未找到平台后端目录"
     fi
@@ -660,7 +670,7 @@ copy_platform_files() {
     # Copy frontend
     if [ -d "$REPO_DIR/platform/frontend" ]; then
         log "正在复制前端文件…"
-        cp -r "$REPO_DIR/platform/frontend/"* "$PLATFORM_DIR/frontend/" 2>/dev/null || true
+        copy_core_context "$REPO_DIR/platform/frontend" "$PLATFORM_DIR/frontend" || error_exit '复制前端构建目录失败，已停止安装。'
     else
         error_exit "未找到平台前端目录"
     fi

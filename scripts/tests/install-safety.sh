@@ -8,6 +8,12 @@ export OCR_PLATFORM_DIR="$tmp/runtime"
 unset SUDO_USER
 source "$repo/scripts/install-platform.sh"
 LOG_FILE="$tmp/install.log"
+src="$tmp/build input"; dst="$tmp/staged"
+mkdir -p "$src/nested/node_modules" "$src/dist" "$dst"
+touch "$src/.dockerignore" "$src/nested/keep" "$src/nested/.env.local" "$src/nested/.npmrc" "$src/dist/asset"
+copy_core_context "$src" "$dst"
+[[ -f $dst/.dockerignore && -f $dst/nested/keep && ! -e $dst/nested/.env.local && ! -e $dst/nested/.npmrc && ! -e $dst/nested/node_modules && ! -e $dst/dist ]]
+if copy_core_context "$tmp/missing" "$dst" 2>/dev/null; then exit 1; fi
 check_fresh_destination
 mkdir -p "$PLATFORM_DIR"
 check_fresh_destination
