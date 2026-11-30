@@ -19,6 +19,9 @@ class UpgradeDumpRestore(unittest.TestCase):
             shutil.copytree(scripts, root / 'source/scripts', ignore=shutil.ignore_patterns('*.log', '__pycache__'))
             runtime = root / 'runtime'
             runtime.mkdir()
+            (runtime/'db').mkdir()
+            entrypoint = runtime/'db/ensure-db-password.sh'
+            entrypoint.write_bytes(b'#!/bin/sh\n# previous deployment version\n')
             (runtime / '.env').write_text('POSTGRES_PASSWORD=' + secrets.token_hex(20) + '\n')
             (runtime / 'docker-compose.yml').write_text('''services:
   db:
@@ -48,6 +51,8 @@ class UpgradeDumpRestore(unittest.TestCase):
                 backup, = (runtime / '.backups').glob('pre-upgrade-*')
                 dump = backup / 'database/labdb.sql'
                 self.assertTrue(dump.is_file())
+                self.assertEqual((backup/'db/ensure-db-password.sh').read_bytes(), entrypoint.read_bytes())
+                self.assertIn('db/ensure-db-password.sh', (backup/'BACKUP_MANIFEST.txt').read_text(encoding='utf-8'))
                 checksum, relative_name = (backup/'DATABASE_SHA256SUMS').read_text().split()
                 self.assertEqual(relative_name, '*database/labdb.sql')  # GNU binary-mode marker
                 self.assertEqual(checksum, hashlib.sha256(dump.read_bytes()).hexdigest())

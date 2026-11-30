@@ -914,6 +914,14 @@ create_upgrade_backup() {
         log "  ✓ docker-compose.yml"
     fi
     
+    # The database container bind-mounts its entrypoint from the runtime tree.
+    # Upgrade replaces that file, so preserve the matching version with Compose.
+    if [[ -f $PLATFORM_DIR/db/ensure-db-password.sh ]]; then
+        mkdir -p -- "$backup_path/db"
+        cp -p -- "$PLATFORM_DIR/db/ensure-db-password.sh" "$backup_path/db/ensure-db-password.sh" || error_exit '数据库入口备份失败，已停止升级。'
+        log '  ✓ db/ensure-db-password.sh'
+    fi
+
     # Backup backend directory
     if [ -d "$PLATFORM_DIR/backend" ]; then
         log "正在备份后端目录…"
@@ -949,7 +957,7 @@ create_upgrade_backup() {
     {
         printf 'OpenCyberRange 升级前备份\n时间：%s\n备份位置：%s\n运行目录：%s\n\n已备份：\n' "$(date -Is)" "$backup_path" "$PLATFORM_DIR"
         local entry
-        for entry in .env docker-compose.yml backend frontend scripts database/labdb.sql; do
+        for entry in .env docker-compose.yml db/ensure-db-password.sh backend frontend scripts database/labdb.sql; do
             if [[ -e $backup_path/$entry ]]; then printf '  - %s\n' "$entry"; fi
         done
         printf '\n在备份根目录执行 sha256sum -c DATABASE_SHA256SUMS 核对 SQL 完整性。校验值不等于可信签名。\n'
