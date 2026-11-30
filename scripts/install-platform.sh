@@ -279,13 +279,16 @@ prompt_wireguard_config() {
     fi
 
     # ── 3. Peer Manager API key ─────────────────────────────────────────────
-    local detected_api_key="${OCR_WG_API_KEY:-}"
-    if [ -z "$detected_api_key" ] && [ -f "/opt/ocr-peer-manager/peer_manager.env" ]; then
-        detected_api_key=$(grep -oP 'PEER_MANAGER_API_KEY=\K.*' /opt/ocr-peer-manager/peer_manager.env 2>/dev/null || echo "")
+    local detected_api_key="${OCR_WG_API_KEY:-}" peer_env="${PEER_MANAGER_DIR:-/opt/ocr-peer-manager}/peer_manager.env"
+    if [[ -z $detected_api_key && -f $peer_env ]]; then
+        detected_api_key=$(awk '/^PEER_MANAGER_API_KEY=/ {n++; sub(/^PEER_MANAGER_API_KEY=/, ""); key=$0} END {if(n!=1 || !length(key)) exit 1; print key}' "$peer_env") || error_exit '已有对等端管理配置缺少唯一有效的 API 密钥。请核对配置或备份。'
     fi
 
-    # ── 4. Peer Manager API URL ─────────────────────────────────────────────
-    local detected_api_url="${OCR_WG_API_URL:-}"
+    local detected_api_url="${OCR_WG_API_URL:-}" peer_port="${PEER_MANAGER_PORT:-5000}"
+    if [[ -z $detected_api_url ]]; then
+        ocr_is_port "$peer_port" || error_exit 'PEER_MANAGER_PORT 必须为有效端口号。'
+        detected_api_url="http://host.docker.internal:$peer_port"
+    fi
 
     # ── If all critical values were detected, skip prompts ──────────────────
     if [ -n "$detected_pubkey" ] && [ -n "$detected_endpoint" ]; then
@@ -297,7 +300,7 @@ prompt_wireguard_config() {
         WG_PUBLIC_KEY="$detected_pubkey"
         WG_ENDPOINT="$detected_endpoint"
         WG_API_KEY="${detected_api_key:-}"
-        WG_API_URL="${detected_api_url:-http://host.docker.internal:5000}"
+        WG_API_URL="$detected_api_url"
         WG_NETWORK_BASE="10.100"
         WG_CLIENT_BASE="10.0.0"
 
@@ -350,7 +353,7 @@ prompt_wireguard_config() {
     fi
 
     # Peer Manager API URL — internal, no need to prompt
-    WG_API_URL="${detected_api_url:-http://host.docker.internal:5000}"
+    WG_API_URL="$detected_api_url"
 
     if [ -n "$detected_api_key" ]; then
         log "${GREEN}✓ 已自动识别对等端管理 API 密钥${NC}"
@@ -358,7 +361,7 @@ prompt_wireguard_config() {
     else
         log "${YELLOW}无法自动识别对等端管理 API 密钥。${NC}"
         log "${YELLOW}如果通过 setup-range-server.sh 配置了 WireGuard，密钥位于：${NC}"
-        log "${YELLOW}  /opt/ocr-peer-manager/peer_manager.env${NC}"
+        log "${YELLOW}  $peer_env${NC}"
         log ""
         read -rsp "对等端管理 API 密钥（输入不回显）：" WG_API_KEY
         printf '\n' >&2
@@ -392,7 +395,7 @@ prompt_wireguard_config() {
 
     if [ -n "$WG_ENDPOINT" ] && ! _looks_like_endpoint "$WG_ENDPOINT"; then
         log "${RED}⚠ 警告：服务器端点格式不像 IP:端口，当前值：${WG_ENDPOINT}${NC}"
-        log "${RED}  预期格式：203.0.113.45:51820${NC}"
+        log "${RED}  预期格式：203.0.113.45:${wg_port}${NC}"
         log "${RED}  可稍后在 $PLATFORM_DIR/.env 中修改 WG_SERVER_ENDPOINT${NC}"
     fi
     if [ -n "$WG_PUBLIC_KEY" ] && ! _looks_like_wg_key "$WG_PUBLIC_KEY"; then
@@ -403,7 +406,7 @@ prompt_wireguard_config() {
     if [ -z "$WG_ENDPOINT" ]; then
         log "${RED}⚠ 警告：WireGuard 服务器端点为空！${NC}"
         log "${RED}  完成配置前，学员无法下载 VPN 配置。${NC}"
-        log "${RED}  修复：编辑 $PLATFORM_DIR/.env，设置 WG_SERVER_ENDPOINT=YOUR_IP:51820${NC}"
+        log "${RED}  修复：编辑 $PLATFORM_DIR/.env，设置 WG_SERVER_ENDPOINT=YOUR_IP:${wg_port}${NC}"
         log "${RED}  然后重启：docker compose -f $PLATFORM_DIR/docker-compose.yml up -d --no-deps --force-recreate backend${NC}"
     fi
     if [ -z "$WG_PUBLIC_KEY" ]; then
