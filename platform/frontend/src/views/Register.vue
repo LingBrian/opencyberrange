@@ -220,6 +220,7 @@
 </template>
 
 <script setup>
+import { formError } from '../utils/formError.mjs'
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/public'
@@ -386,13 +387,7 @@ const handleRegister = async () => {
       errorMessage.value = t('auth.inviteRequired')
       return
     }
-    if (Array.isArray(detail)) {
-      errorMessage.value = detail.map(err => err.msg || JSON.stringify(err)).join('. ')
-    } else if (detail) {
-      errorMessage.value = detail
-    } else {
-      errorMessage.value = t('auth.registerFailed')
-    }
+    errorMessage.value = formError(detail, t('auth.registerFailed'))
   } finally {
     loading.value = false
   }

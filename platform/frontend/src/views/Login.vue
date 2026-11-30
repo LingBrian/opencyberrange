@@ -129,6 +129,7 @@
 </template>
 
 <script setup>
+import { formError } from '../utils/formError.mjs'
 import { ref, nextTick, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/public'
@@ -187,11 +188,7 @@ const handleLogin = async () => {
     // Redirect to dashboard
     router.push('/dashboard')
   } catch (error) {
-    if (error.response?.data?.detail) {
-      errorMessage.value = error.response.data.detail
-    } else {
-      errorMessage.value = t('auth.loginFailed')
-    }
+    errorMessage.value = formError(error.response?.data?.detail, t('auth.loginFailed'))
   } finally {
     loading.value = false
   }

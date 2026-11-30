@@ -120,6 +120,7 @@
 </template>
 
 <script setup>
+import { formError } from '../utils/formError.mjs'
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/axios'
@@ -221,13 +222,7 @@ const changePassword = async () => {
     }, 1500)
   } catch (error) {
     const detail = error.response?.data?.detail
-    if (Array.isArray(detail)) {
-      errorMessage.value = detail.map(err => err.msg || JSON.stringify(err)).join('. ')
-    } else if (detail) {
-      errorMessage.value = detail
-    } else {
-      errorMessage.value = t('passwordChange.failed')
-    }
+    errorMessage.value = formError(detail, t('passwordChange.failed'))
   } finally {
     loading.value = false
   }

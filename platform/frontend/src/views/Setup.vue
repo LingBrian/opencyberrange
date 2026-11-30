@@ -137,6 +137,7 @@
 </template>
 
 <script setup>
+import { formError } from '../utils/formError.mjs'
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/public'
@@ -238,12 +239,7 @@ const validateStep2 = () => {
 /** Extract readable error from API response (handles Pydantic 422 array details) */
 const parseSetupError = (error) => {
   const detail = error.response?.data?.detail
-  if (!detail) return t('setup.failed')
-  if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) {
-    return detail.map(err => err.msg || JSON.stringify(err)).join('. ')
-  }
-  return t('setup.failed')
+  return formError(detail, t('setup.failed'))
 }
 
 const completeSetup = async () => {
