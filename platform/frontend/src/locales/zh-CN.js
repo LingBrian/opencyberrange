@@ -140,6 +140,7 @@ export default {
     joinFailed: '加入课程失败', passwordChanged: '密码修改成功！',
   },
   courseList: {
+    loadFailed: '无法加载已加入的课程。请检查连接后重试。',
     title: '课程', subtitle: '已加入的课程与课堂',
     inviteHint: '请输入教师提供的邀请码',
     loading: '正在加载课程…', empty: '尚未加入课程，请输入上方的邀请码。',

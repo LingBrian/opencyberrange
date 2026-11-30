@@ -144,6 +144,7 @@ export default {
     joinFailed: 'Failed to join course', passwordChanged: 'Password changed successfully!',
   },
   courseList: {
+    loadFailed: 'Could not load your courses. Check the connection and try again.',
     title: 'Courses', subtitle: 'Your enrolled courses and classrooms',
     inviteHint: 'Enter the invite code provided by your instructor',
     loading: 'Loading courses...', empty: 'You are not enrolled in any courses. Enter an invite code above to join.',

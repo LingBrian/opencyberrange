@@ -149,7 +149,12 @@
             <p v-if="joinMessage" :class="joinError ? 'error-message' : 'success-message'" style="margin-top: 0.75rem;">{{ joinMessage }}</p>
           </div>
 
-          <div v-if="enrolledCourses.length > 0" class="enrolled-courses">
+          <p v-if="courseListState === 'loading'" role="status">{{ t('courseList.loading') }}</p>
+          <div v-else-if="courseListState === 'failed'">
+            <p role="alert" class="error-message">{{ t('courseList.loadFailed') }}</p>
+            <button type="button" class="btn btn--secondary" @click="fetchEnrolledCourses">{{ t('common.retry') }}</button>
+          </div>
+          <div v-else-if="enrolledCourses.length > 0" class="enrolled-courses">
             <h4 class="enrolled-courses__title">{{ t('profile.myCourses') }}</h4>
             <div class="enrolled-courses__list">
               <router-link
@@ -400,13 +405,19 @@ const joiningCourse = ref(false)
 const joinMessage = ref('')
 const joinError = ref(false)
 const enrolledCourses = ref([])
-
+const courseListState = ref('loading')
+let courseRequest = 0
 const fetchEnrolledCourses = async () => {
+  const id = ++courseRequest
+  courseListState.value = 'loading'
   try {
-    const res = await axios.get('/courses/')
-    enrolledCourses.value = res.data.courses || []
-  } catch (e) {
-    console.error('Failed to fetch courses:', e)
+    const res = await axios.get('/courses/', { timeout: 10000 })
+    if (id !== courseRequest) return
+    if (!Array.isArray(res.data?.courses)) throw new Error('Invalid course list')
+    enrolledCourses.value = res.data.courses
+    courseListState.value = 'ready'
+  } catch {
+    if (id === courseRequest) courseListState.value = 'failed'
   }
 }
 
