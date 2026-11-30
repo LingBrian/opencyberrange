@@ -318,8 +318,12 @@ phase_3_wireguard() {
     local WG_CONF="/etc/wireguard/${VPN_INTERFACE}.conf"
     local WG_KEYDIR="/etc/wireguard"
 
-    # Generate server keys if they don't exist
-    if [ -f "${WG_KEYDIR}/server_private.key" ] && [ -f "${WG_KEYDIR}/server_public.key" ]; then
+    # Never silently rotate a deployed identity after a partial restore.
+    local priv="${WG_KEYDIR}/server_private.key" pub="${WG_KEYDIR}/server_public.key" derived
+    if [[ -e $priv || -L $priv || -e $pub || -L $pub || -e $WG_CONF ]]; then
+        [[ -f $priv && -s $priv && ! -L $priv && -f $pub && -s $pub && ! -L $pub ]] || die '已有 WireGuard 配置或密钥不完整，已停止。请从备份恢复匹配密钥，不要重新初始化。'
+        derived=$(wg pubkey < "$priv") || die '无法校验已有 WireGuard 私钥，未修改文件。'
+        [[ $derived == "$(<"$pub")" ]] || die 'WireGuard 公钥与私钥不匹配，请核对备份。'
         log "服务器密钥已存在"
         SERVER_PRIVKEY=$(cat "${WG_KEYDIR}/server_private.key")
         SERVER_PUBKEY=$(cat "${WG_KEYDIR}/server_public.key")
@@ -338,7 +342,7 @@ phase_3_wireguard() {
 
     if [ -f "$WG_CONF" ]; then
         warn "WireGuard 配置已存在于 $WG_CONF，跳过生成"
-        warn "如需重新生成，请删除 $WG_CONF 后重新运行脚本"
+        warn "如需变更，请先备份配置和密钥并安排维护窗口；不要删除现有配置来排错。"
     else
         # Build config
         cat > "$WG_CONF" <<EOF
