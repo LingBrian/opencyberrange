@@ -14,6 +14,12 @@ copy_db_entrypoint() (
 copy_core_context() (
     set -o pipefail
     local src=$1 dst=$2 mode=${3:-fresh} entry
+    # Refuse overlapping trees: tar could recursively archive its own output,
+    # and rsync --delete must never target the source or one of its parents.
+    [[ -d $src && -d $dst && ! -L $src && ! -L $dst ]] || return 1
+    src=$(cd -- "$src" && pwd -P) || return 1
+    dst=$(cd -- "$dst" && pwd -P) || return 1
+    [[ $src != / && $dst != / && $src != "$dst" && $src != "$dst/"* && $dst != "$src/"* ]] || return 1
     local -a rules=() excluded=(node_modules dist .git .venv venv __pycache__ .pytest_cache .env '.env.*' .npmrc .netrc .pypirc pip.ini pip.conf)
     case $mode in fresh|update) ;; update-frontend) excluded+=(wiki) ;; *) return 2 ;; esac
     for entry in "${excluded[@]}"; do rules+=("--exclude=$entry"); done

@@ -39,6 +39,12 @@ LOG_FILE="$tmp/install.log"
 src="$tmp/build input"; dst="$tmp/staged"
 mkdir -p "$src/nested/node_modules" "$src/dist" "$dst"
 touch "$src/.dockerignore" "$src/nested/keep" "$src/nested/.env.local" "$src/nested/.npmrc" "$src/dist/asset"
+for mode in fresh update; do
+    # Stub writers to prove even a permissive writer is never reached.
+    for overlap in "$src" "$src/nested" "$tmp"; do
+        if (tar(){ exit 0; }; rsync(){ exit 0; }; copy_core_context "$src" "$overlap" "$mode"); then exit 1; fi
+    done
+done
 copy_core_context "$src" "$dst"
 [[ -f $dst/.dockerignore && -f $dst/nested/keep && ! -e $dst/nested/.env.local && ! -e $dst/nested/.npmrc && ! -e $dst/nested/node_modules && ! -e $dst/dist ]]
 mkdir -p "$src/wiki" "$dst/wiki"
