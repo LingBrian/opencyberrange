@@ -17,10 +17,12 @@ def inventory(base, head):
     start, end = commit(base), commit(head)
     ancestor = git('merge-base', start, end).strip()
     fields = git('diff', '--no-renames', '--name-status', '-z', ancestor, end).split('\0')[:-1]
-    hashes = git('rev-list', '--reverse', ancestor + '..' + end).splitlines()
+    # NUL-delimit both records and fields: subjects can contain tabs or quotes.
+    log = git('log', '--reverse', '-z', '--format=%H%x00%s', ancestor + '..' + end)
+    records = log.split('\0')[:-1]
     return dict(base=start, merge_base=ancestor, head=end,
                 files=[dict(status=status, path=path) for status, path in zip(fields[::2], fields[1::2])],
-                commits=[dict(hash=h, subject=git('show', '-s', '--format=%s', h).rstrip('\n')) for h in hashes])
+                commits=[dict(hash=h, subject=title) for h, title in zip(records[::2], records[1::2])])
 
 
 if __name__ == '__main__':
