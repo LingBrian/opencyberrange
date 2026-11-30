@@ -272,7 +272,7 @@ apply_platform_update() {
 # Patch docker-compose.yml to add the db password sync entrypoint
 # This is a one-time migration for installations created before this fix.
 patch_docker_compose() {
-    local compose_file="$PLATFORM_DIR/docker-compose.yml"
+    local compose_file="${PATCH_COMPOSE_FILE:-$PLATFORM_DIR/docker-compose.yml}"
 
     if [ ! -f "$compose_file" ]; then
         return 0
@@ -303,7 +303,7 @@ patch_docker_compose() {
 # Patch docker-compose.yml to add workbook/wiki shared volumes.
 # Enables the backend to build the wiki (mkdocs) and share output with nginx.
 patch_workbook_volumes() {
-    local compose_file="$PLATFORM_DIR/docker-compose.yml"
+    local compose_file="${PATCH_COMPOSE_FILE:-$PLATFORM_DIR/docker-compose.yml}"
 
     if [ ! -f "$compose_file" ]; then
         return 0
@@ -329,7 +329,7 @@ patch_workbook_volumes() {
     sed -i '/container_name: ocr-frontend/a\    volumes:\n      - wiki_html:/usr/share/nginx/wiki' "$compose_file"
 
     # Add named volumes at the end (after postgres_data:)
-    sed -i '/postgres_data:/a\  workbook_data:\n  wiki_html:' "$compose_file"
+    sed -i '/^  postgres_data:[[:space:]]*$/a\  workbook_data:\n  wiki_html:' "$compose_file"
 
     log "${GREEN}✓ 已向 docker-compose.yml 添加学习手册和 Wiki 数据卷${NC}"
 }
@@ -338,7 +338,7 @@ patch_workbook_volumes() {
 # Enables per-course wiki builds (admin, winpt, linpt, etc.) shared between
 # the backend builder and the nginx frontend.
 patch_wiki_courses_volume() {
-    local compose_file="$PLATFORM_DIR/docker-compose.yml"
+    local compose_file="${PATCH_COMPOSE_FILE:-$PLATFORM_DIR/docker-compose.yml}"
 
     if [ ! -f "$compose_file" ]; then
         return 0
@@ -368,6 +368,27 @@ patch_wiki_courses_volume() {
 
     log "${GREEN}✓ 已向 docker-compose.yml 添加 wiki_courses 数据卷${NC}"
 }
+
+# Validate all legacy edits together before replacing the live Compose file.
+patch_runtime_compose() (
+    local original="$PLATFORM_DIR/docker-compose.yml" PATCH_COMPOSE_FILE
+    if [[ $DRY_RUN == true ]]; then
+        PATCH_COMPOSE_FILE=$original
+    else
+        [[ -f $original && ! -L $original ]] || error_exit '部署 Compose 必须是普通文件；自定义符号链接请手动迁移。'
+        PATCH_COMPOSE_FILE=$(mktemp "$PLATFORM_DIR/.compose-patch-XXXXXX.yml")
+        trap 'rm -f -- "$PATCH_COMPOSE_FILE"' EXIT
+        cp -p -- "$original" "$PATCH_COMPOSE_FILE"
+    fi
+    patch_docker_compose
+    patch_workbook_volumes
+    patch_wiki_courses_volume
+    [[ $DRY_RUN != true ]] || return 0
+    (cd "$PLATFORM_DIR" && docker compose -f "$PATCH_COMPOSE_FILE" config --quiet) || error_exit 'Compose 迁移未通过验证，已保留原配置。'
+    if ! cmp -s -- "$original" "$PATCH_COMPOSE_FILE"; then
+        mv -- "$PATCH_COMPOSE_FILE" "$original"
+    fi
+)
 
 # Seed the workbook volume with source files and build all wikis.
 # Copies Workbook/, mkdocs.yml, and all mkdocs-*.yml configs into the
@@ -698,11 +719,7 @@ main() {
     fi
 
     if [ "$DEPLOY_PLATFORM" = true ]; then
-        patch_docker_compose
-        log ""
-        patch_workbook_volumes
-        log ""
-        patch_wiki_courses_volume
+        patch_runtime_compose
         log ""
         rebuild_containers
         log ""
