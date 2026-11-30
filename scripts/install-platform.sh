@@ -192,8 +192,8 @@ preflight_checks() {
     log "${BLUE}正在执行安装前检查…${NC}"
 
     # Check if git repo (optional - ZIP downloads work for both installs and updates)
-    if [ ! -d "$REPO_DIR/.git" ]; then
-        if [ "$UPDATE_MODE" = true ]; then
+    if [ ! -e "$REPO_DIR/.git" ]; then
+        if [ "$UPDATE_PLATFORM" = true ]; then
             log "${YELLOW}⚠ 当前目录不是 Git 仓库，将按 ZIP 解压版更新${NC}"
             log "${YELLOW}  运行更新前请确认已解压最新 ZIP 包${NC}"
         else

@@ -8,6 +8,15 @@ export OCR_PLATFORM_DIR="$tmp/runtime"
 unset SUDO_USER
 source "$repo/scripts/install-platform.sh"
 LOG_FILE="$tmp/install.log"
+# Linked Git worktrees use a .git file. ZIP users should see the correct mode.
+(
+    REPO_DIR="$tmp/archive"; mkdir "$REPO_DIR"
+    docker(){ :; }; probe_registry(){ :; }; unset UPDATE_MODE
+    UPDATE_PLATFORM=true; preflight_checks > "$tmp/update-msg"; grep -q '按 ZIP 解压版更新' "$tmp/update-msg"
+    UPDATE_PLATFORM=false; preflight_checks > "$tmp/install-msg"; grep -q '使用 ZIP 解压版时这是正常情况' "$tmp/install-msg"
+    touch "$REPO_DIR/.git"; preflight_checks > "$tmp/worktree-msg"
+    if grep -q 'ZIP' "$tmp/worktree-msg"; then exit 1; fi
+)
 src="$tmp/build input"; dst="$tmp/staged"
 mkdir -p "$src/nested/node_modules" "$src/dist" "$dst"
 touch "$src/.dockerignore" "$src/nested/keep" "$src/nested/.env.local" "$src/nested/.npmrc" "$src/dist/asset"
