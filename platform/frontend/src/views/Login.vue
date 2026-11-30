@@ -134,7 +134,6 @@ import { formError } from '../utils/formError.mjs'
 import { ref, nextTick, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/public'
-import { setWikiAuthCookie } from '../utils/wikiAuth'
 import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
@@ -166,12 +165,6 @@ const handleLogin = async () => {
 
     // Store token and user info
     storeSession(response.data)
-
-    // Sync the wiki_auth cookie now, in THIS tab. App.vue only refreshes it on
-    // mount (token was null then) and on cross-tab storage events (which do not
-    // fire in the tab that logged in), so without this a fresh login cannot open
-    // the gated course wikis until a full page reload.
-    setWikiAuthCookie()
 
     // Trigger App.vue reactivity update immediately
     if (updateAuthState) {

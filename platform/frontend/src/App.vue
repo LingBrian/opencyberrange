@@ -72,6 +72,7 @@ const updateAuthState = () => {
     token: localStorage.getItem('token'),
     user: localStorage.getItem('user')
   }
+  setWikiAuthCookie()
 }
 
 // Provide updateAuthState and module helpers to child components
@@ -84,7 +85,6 @@ let storageListener = null
 // Keep the wiki_auth cookie in sync with the current JWT so nginx auth_request
 // gates (wikis and the SO console) always have a valid token. Scope logic is in
 // the shared helper.
-const refreshWikiAuthCookie = () => setWikiAuthCookie()
 
 onMounted(() => {
   storageListener = event => {
@@ -94,13 +94,12 @@ onMounted(() => {
       setLocale(localStorage.getItem(LOCALE_STORAGE_KEY) === 'en-US' ? 'en-US' : 'zh-CN', false)
     }
     if (event.key === 'token' || event.key === 'user' || event.key === null) {
-      updateAuthState(); refreshWikiAuthCookie()
+      updateAuthState()
     }
   }
   window.addEventListener('storage', storageListener)
   // Initial update
   updateAuthState()
-  refreshWikiAuthCookie()
   // Fetch module status if authenticated
   if (authState.value.token) {
     fetchModules()
@@ -167,7 +166,6 @@ const logout = () => {
   localStorage.removeItem('token')
   localStorage.removeItem('user')
   updateAuthState() // Update reactive state immediately
-  refreshWikiAuthCookie() // Expire the same scoped credential in this tab too.
   resetModules()
   router.push('/login')
 }
