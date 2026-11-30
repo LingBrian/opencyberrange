@@ -19,7 +19,7 @@ npm run build
 
 在仓库根目录运行 `bash scripts/tests/check-deploy.sh`。它按明确的测试清单执行 12 组离线检查，覆盖镜像模式、地址选择、密钥格式、安装保护、宿主依赖与健康状态、TLS 中断恢复、防火墙规则持久化失败、更新预览、备份和更新来源等。需要 Bash、Git、OpenSSL 和可执行的 `python3`（Python 3.8+）；不需要 root，不会对宿主机执行真实安装。若本机有 Docker Compose CLI，可加 `--compose`，以真实 Compose 解析器检查旧配置迁移，共 13 组。部分用例故意触发错误；以最终退出码为准，任何一组失败都会立即停止。
 
-GitHub Actions 的 [Platform localization and deployment checks](../../.github/workflows/platform-checks.yml) 在涉及前端或部署脚本的拉取请求上运行，也支持手动触发。任务使用 Ubuntu 24.04、Node.js 22 和只读仓库权限，检查安装脚本、独立 npm registry、双语资源及前端生产构建；不使用部署密钥，不启动靶场，也不发布镜像。CI 通过不等价于目标虚拟机验收。
+GitHub Actions 的 [Platform localization and deployment checks](../../.github/workflows/platform-checks.yml) 在涉及前端或部署脚本的拉取请求上运行，也支持手动触发。任务使用 Ubuntu 24.04、Node.js 22 和只读仓库权限，检查安装脚本、独立 npm registry、双语资源及前端生产构建，并用仅测试环境安装的 Playwright/Chromium 运行生产页面回归。浏览器请求由本地测试夹具接管，不连接线上平台。后端测试单独使用 Python 3.11 和临时 PostgreSQL 16；不使用部署密钥，不启动靶场，也不发布镜像。CI 通过不等价于目标虚拟机验收。
 
 ## 交付清单与上游同步
 
