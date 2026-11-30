@@ -478,6 +478,8 @@ POSTGRES_DB=labdb
 
 # Deployment mode (local or internet)
 DEPLOYMENT_MODE=${OCR_DEPLOYMENT_MODE:-internet}
+TZ=${TZ:-Asia/Shanghai}
+LOW_RESOURCE_MODE=${LOW_RESOURCE_MODE:-false}
 MIRROR_REGION=$MIRROR_REGION
 APT_UBUNTU_MIRROR_URL=$APT_UBUNTU_MIRROR_URL
 APT_DEBIAN_MIRROR_URL=$APT_DEBIAN_MIRROR_URL
@@ -553,7 +555,8 @@ services:
       PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
       SERVER_PUBLIC_HOST: ${SERVER_PUBLIC_HOST:-localhost}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,https://localhost}
-      TZ: UTC
+      TZ: ${TZ:-Asia/Shanghai}
+      LOW_RESOURCE_MODE: ${LOW_RESOURCE_MODE:-false}
     volumes:
       - ./backend:/app
       - /var/run/docker.sock:/var/run/docker.sock

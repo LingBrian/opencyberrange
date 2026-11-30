@@ -19,6 +19,7 @@ services:
     image: postgres:15-alpine
     container_name: ocr-db
     entrypoint: ["/usr/local/bin/ensure-db-password.sh"]
+    command: ["postgres"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -48,7 +49,8 @@ services:
     environment:
       TZ: ${TZ:-Asia/Shanghai}
       DATABASE_URL: ${DATABASE_URL}
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?请设置 JWT_SECRET}
+      SETUP_TOKEN: ${SETUP_TOKEN:?请设置首次初始化令牌}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
       JWT_EXPIRATION_HOURS: ${JWT_EXPIRATION_HOURS:-24}
       WG_SERVER_ENDPOINT: ${WG_SERVER_ENDPOINT}

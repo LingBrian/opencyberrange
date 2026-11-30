@@ -40,4 +40,4 @@ EXPOSE 8000
 
 # Run the application
 # Workers auto-scale: (2 × CPU cores) + 1, capped at 9 to leave headroom for lab containers
-CMD ["sh", "-c", "CORES=$(nproc); W=$(( (CORES * 2) + 1 )); [ $W -gt 9 ] && W=9; echo \"Starting uvicorn with $W workers ($CORES cores)\"; exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers $W"]
+CMD ["sh", "-c", "CORES=$(nproc); W=$(( (CORES * 2) + 1 )); [ $W -gt 9 ] && W=9; [ \"${LOW_RESOURCE_MODE:-false}\" = true ] && W=1; echo \"Starting uvicorn with $W workers ($CORES cores)\"; exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers $W"]

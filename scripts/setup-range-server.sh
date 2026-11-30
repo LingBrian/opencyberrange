@@ -120,10 +120,11 @@ while [[ $# -gt 0 ]]; do
         --platform|-p)  ACTION="platform"; shift ;;
         --fix|-f)       ACTION="fix"; shift ;;
         --status|-s)    ACTION="status"; shift ;;
+        --low-resource) export LOW_RESOURCE_MODE=true; shift ;;
         --mirror)       MIRROR_REGION="${2:?--mirror 需要 cn 或 global}"; shift 2 ;;
         --server-ip)    SERVER_IP="${2:?--server-ip 需要 IPv4 地址}"; shift 2 ;;
         --help|-h)
-            echo "用法: sudo bash $0 [--install|--update|--platform|--fix|--status] [--mirror cn|global] [--server-ip IPv4]"
+            echo "用法: sudo bash $0 [--install|--update|--platform|--fix|--status] [--mirror cn|global] [--server-ip IPv4] [--low-resource]"
             echo ""
             echo "  --install, -i    完整安装服务器"
             echo "  --update, -u     更新平台并重建容器"
@@ -131,6 +132,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --fix, -f        修复指定组件"
             echo "  --status, -s     检查系统健康状态"
             echo "  --mirror         镜像模式：cn 或 global"
+            echo "  --low-resource   全新部署使用单个 API worker，跳过全量镜像预构建"
             echo "  --server-ip      指定服务器 IPv4 地址"
             echo "  --help, -h       显示帮助"
             echo "  无参数时显示交互菜单"
@@ -140,8 +142,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 ocr_mirror_defaults
-if [ -n "${SERVER_IP:-}" ] && ! [[ "$SERVER_IP" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
-    die "无效的服务器 IPv4 地址: $SERVER_IP"
+case "${LOW_RESOURCE_MODE:-false}" in true|false) ;; *) die 'LOW_RESOURCE_MODE 必须为 true 或 false' ;; esac
+if [ -n "${SERVER_IP:-}" ]; then
+    [[ "$SERVER_IP" =~ ^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){3}$ ]] || die "无效的服务器 IPv4 地址: $SERVER_IP"
+    IFS=. read -ra octets <<< "$SERVER_IP"
+    for octet in "${octets[@]}"; do (( octet <= 255 )) || die "无效的服务器 IPv4 地址: $SERVER_IP"; done
 fi
 
 # ── Banner ────────────────────────────────────────────────────────────────────
@@ -1112,6 +1117,10 @@ phase_7b_load_labs() {
         info "已跳过。稍后可在管理后台扫描：管理员 → 练习 → 扫描练习"
     fi
 
+    if [[ ${LOW_RESOURCE_MODE:-false} == true ]]; then
+        info "轻量模式：不预构建整套镜像。"
+        return 0
+    fi
     # ── Step 2: Pre-build lab Docker images ──────────────────────────────────
     echo ""
     echo -e "  ${BOLD}步骤 2 — 预构建靶场镜像${NC}"
@@ -1189,15 +1198,15 @@ phase_7d_self_signed_cert() {
         return
     fi
 
-    local SERVER_IP
-    SERVER_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
-    if [ -z "$SERVER_IP" ]; then
+    local cert_ip="${SERVER_IP:-${SERVER_PUBLIC_HOST:-}}"
+    if [ -z "$cert_ip" ]; then cert_ip=$(hostname -I 2>/dev/null | awk '{print $1}'); fi
+    if [ -z "$cert_ip" ]; then
         warn "无法检测服务器 IP，跳过证书生成"
         info "稍后可手动生成：sudo bash scripts/generate-self-signed-cert.sh <IP>"
         return
     fi
 
-    OCR_CERT_DIR="$PLATFORM_DIR/certs" bash "$REPO_DIR/scripts/generate-self-signed-cert.sh" "$SERVER_IP"
+    OCR_CERT_DIR="$PLATFORM_DIR/certs" bash "$REPO_DIR/scripts/generate-self-signed-cert.sh" "$cert_ip"
     if [ ! -f "$PLATFORM_DIR/certs/selfsigned.crt" ]; then
         warn "证书未写入 $PLATFORM_DIR/certs，HTTPS 尚未启用；平台仍可通过 HTTP 访问。"
         return
@@ -1211,7 +1220,7 @@ phase_7d_self_signed_cert() {
     }
     sleep 3
     if curl -ksS -o /dev/null "https://127.0.0.1/" 2>/dev/null; then
-        log "HTTPS 已在 443 端口启用（$SERVER_IP 的自签名证书）"
+        log "HTTPS 已在 443 端口启用（$cert_ip 的自签名证书）"
     else
         warn "443 端口上的 HTTPS 未就绪（证书已存在但服务未响应）。平台仍可通过 HTTP 访问；请检查 docker compose logs frontend。"
     fi
