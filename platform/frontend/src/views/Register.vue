@@ -368,9 +368,12 @@ const handleRegister = async () => {
       payload.invite_code = inviteCode
     }
 
-    await axios.post('/api/auth/register', payload)
-
-    successMessage.value = t('auth.accountPending')
+    const { data } = await axios.post('/api/auth/register', payload)
+    if (typeof data?.is_approved !== 'boolean' || data.username !== payload.username) {
+      errorMessage.value = t('auth.registrationUnconfirmed')
+      return
+    }
+    successMessage.value = data.is_approved ? t('auth.accountReady') : t('auth.accountPending')
 
     // Clear form
     form.username = ''

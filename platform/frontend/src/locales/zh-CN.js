@@ -27,6 +27,8 @@ export default {
     networksConfigured: '已配置靶场网络', targetsDeployed: '已部署练习目标',
     pathsReady: '准备就绪，共有 4 条学习路径。', scanStarting: '正在启动 Nmap 扫描…',
     hostsFound: '在网络中发现 3 台主机', connected: '连接已建立。',
+    registrationUnconfirmed: '未收到注册确认。请先核实账号状态，再决定是否重新注册。',
+    accountReady: '账号创建成功，现在可以登录。',
     accountPending: '账号创建成功，正在等待管理员审核。审核通过后即可登录。',
     inviteRequired: '注册需要邀请码，请输入收到的邀请码后再次提交。',
     registerFailed: '注册失败，请检查填写的信息后重试。',

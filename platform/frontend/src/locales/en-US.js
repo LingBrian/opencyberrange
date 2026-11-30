@@ -27,6 +27,8 @@ export default {
     networksConfigured: 'Lab networks configured', targetsDeployed: 'Practice targets deployed',
     pathsReady: 'Ready. 4 learning paths available.', scanStarting: 'Starting Nmap scan...',
     hostsFound: 'Discovered 3 hosts on network', connected: 'Connection established.',
+    registrationUnconfirmed: 'Registration was not confirmed. Check your account status before registering again.',
+    accountReady: 'Account created. You can now sign in.',
     accountPending: 'Account created successfully! Your account is pending administrator approval. You will be able to log in once approved.',
     inviteRequired: 'Registration here needs an invite code. Enter the code you were given and submit again.',
     registerFailed: 'Registration failed. Please check your information and try again.',

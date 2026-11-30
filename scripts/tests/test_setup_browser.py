@@ -143,6 +143,10 @@ class SetupBrowser(unittest.TestCase):
                     return req.fulfill(json={'setup_complete': True})
                 if url.path == '/api/auth/register':
                     requests.append(req.request.headers['accept-language'])
+                    if len(requests) == 3:
+                        return req.fulfill(content_type='text/html', body='proxy fallback')
+                    if len(requests) == 4:
+                        return req.fulfill(json={'username':'probe_user','is_approved':True})
                     return req.fulfill(status=400, headers={'X-OCR-Error': 'INVITE_REQUIRED'}, json={'detail': '注册需要邀请码'})
                 return serve_frontend(req, url)
             page.route('**/*', route)
@@ -163,6 +167,10 @@ class SetupBrowser(unittest.TestCase):
             invite.fill('fixture-code'); submit.click()
             expect(page.locator('.error-message')).to_contain_text('invite', ignore_case=True)
             self.assertEqual(requests,['zh-CN','en-US'])
+            submit.click(); expect(page.get_by_role('alert')).to_contain_text('Registration was not confirmed')
+            expect(page.locator('#username')).to_have_value('probe_user')
+            submit.click(); expect(page.get_by_role('status')).to_have_text('Account created. You can now sign in.')
+            expect(page.locator('#password')).to_have_value('')
             browser.close()
 
     def test_recovery_and_security_review(self):
