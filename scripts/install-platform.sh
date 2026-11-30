@@ -238,15 +238,15 @@ generate_secret() {
 
 # Generate Fernet encryption key for WireGuard
 generate_fernet_key() {
-    # Try Python3 with cryptography library
-    if command -v python3 &> /dev/null; then
-        python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())" 2>/dev/null || \
-        python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())" 2>/dev/null || \
-        generate_secret
-    else
-        # Fallback to random hex if Python not available
-        generate_secret
+    # Fernet requires 32 random bytes encoded as padded URL-safe Base64, not hex.
+    local key
+    if ! key=$(python3 -c 'import base64, secrets; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode("ascii"))' 2>/dev/null) ||
+        ! [[ $key =~ ^[A-Za-z0-9_-]{43}=$ ]]; then
+        key=$(openssl rand -base64 32 2>/dev/null) || return 1
+        key=${key//+/-}; key=${key//\//_}
     fi
+    [[ $key =~ ^[A-Za-z0-9_-]{43}=$ ]] || return 1
+    printf '%s\n' "$key"
 }
 
 # Detect or prompt for WireGuard configuration
@@ -428,7 +428,7 @@ create_env_file() {
 
     # Generate WireGuard encryption key
     log "正在生成 WireGuard 加密密钥…"
-    WG_ENCRYPTION_KEY=$(generate_fernet_key)
+    WG_ENCRYPTION_KEY=$(generate_fernet_key) || error_exit "无法生成 WireGuard 加密密钥。请检查 Python 3 或 OpenSSL，安装已停止。"
 
     # Generate the first-run setup token. The /setup wizard creates the very
     # first administrator, and the backend only enforces its token check when
