@@ -145,7 +145,7 @@
 
 <script setup>
 import { newPasswordError } from '../utils/passwordValidation.mjs'
-import { InvalidSessionResponse, storeSession } from '../utils/storeSession.mjs'
+import { InvalidSessionResponse, SessionStorageUnavailable, storeSession } from '../utils/storeSession.mjs'
 import { formError } from '../utils/formError.mjs'
 import { computed, ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
@@ -263,7 +263,8 @@ const completeSetup = async () => {
     // Start a fresh application session after creating the first administrator.
     window.location.href = '/admin'
   } catch (error) {
-    if (error instanceof InvalidSessionResponse || (!error.response && error.request)) {
+    if (error instanceof SessionStorageUnavailable) validationKey.value = 'auth.storageUnavailable'
+    else if (error instanceof InvalidSessionResponse || (!error.response && error.request)) {
       // The server may already have committed setup. Do not retry automatically.
       validationKey.value = 'setup.sessionUnavailable'
     } else {

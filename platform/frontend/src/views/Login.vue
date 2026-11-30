@@ -129,7 +129,7 @@
 </template>
 
 <script setup>
-import { InvalidSessionResponse, storeSession } from '../utils/storeSession.mjs'
+import { InvalidSessionResponse, SessionStorageUnavailable, storeSession } from '../utils/storeSession.mjs'
 import { formError } from '../utils/formError.mjs'
 import { computed, ref, nextTick, inject } from 'vue'
 import { useRouter } from 'vue-router'
@@ -183,7 +183,8 @@ const handleLogin = async () => {
     // Redirect to dashboard
     router.push('/dashboard')
   } catch (error) {
-    if (error instanceof InvalidSessionResponse) errorKey.value = 'auth.invalidSessionResponse'
+    if (error instanceof SessionStorageUnavailable) errorKey.value = 'auth.storageUnavailable'
+    else if (error instanceof InvalidSessionResponse) errorKey.value = 'auth.invalidSessionResponse'
     else if (!error.response && error.request) errorKey.value = 'auth.serverUnreachable'
     else {
       serverError.value = formError(error.response?.data?.detail, '')

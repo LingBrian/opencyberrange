@@ -14,6 +14,7 @@ export default {
     enterUsername: '请输入用户名', enterPassword: '请输入密码',
     signIn: '登录', signingIn: '正在登录…', noAccount: '还没有账号？',
     serverUnreachable: '未收到登录服务响应。请检查网络连接和平台地址后重试。',
+    storageUnavailable: '浏览器无法保存登录会话。请检查此站点的存储权限或可用空间，再登录。',
     invalidSessionResponse: '服务器未返回有效会话。请核对平台地址，或联系管理员。',
     registerHere: '立即注册', loginFailed: '登录失败，请检查用户名和密码后重试。',
     loginHero: '动手实践网络安全', loginHeroSubtitle: '真实靶场、真实工具、真实技能。',
