@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Print only validated addresses; never interpolate an external response into .env.
+ocr_is_ipv4() {
+    local value=$1 n
+    local -a octets
+    [[ $value =~ ^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){3}$ ]] || return 1
+    IFS=. read -ra octets <<< "$value"
+    for n in "${octets[@]}"; do ((n <= 255)) || return 1; done
+}
+
+ocr_detect_lan_ipv4() {
+    local address
+    # Route lookup uses the local kernel table; it does not send traffic.
+    address=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<NF;i++) if ($i=="src") {print $(i+1); exit}}') || address=''
+    if ocr_is_ipv4 "$address"; then printf '%s\n' "$address"; return 0; fi
+    for address in $(hostname -I 2>/dev/null); do
+        if ocr_is_ipv4 "$address" && [[ $address != 127.* ]]; then printf '%s\n' "$address"; return 0; fi
+    done
+    return 1
+}
+
+ocr_detect_external_ipv4() {
+    local url address
+    for url in https://api.ipify.org https://icanhazip.com https://ifconfig.me/ip; do
+        address=$(curl -q -4fsS --connect-timeout 3 --max-time 5 --max-filesize 128 "$url" 2>/dev/null) || continue
+        if ocr_is_ipv4 "$address"; then printf '%s\n' "$address"; return 0; fi
+    done
+    return 1
+}

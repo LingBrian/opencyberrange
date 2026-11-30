@@ -56,6 +56,7 @@ fi
 PLATFORM_DIR="${OCR_PLATFORM_DIR:-$ACTUAL_HOME/opencyberrange}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$REPO_DIR/scripts/mirror-config.sh"
+source "$REPO_DIR/scripts/network-address.sh"
 ocr_mirror_defaults
 LOG_FILE="$REPO_DIR/scripts/install.log"
 
@@ -271,10 +272,11 @@ prompt_wireguard_config() {
     local detected_endpoint="${OCR_WG_SERVER_ENDPOINT:-}"
     if [ -z "$detected_endpoint" ]; then
         local detected_ip=""
-        detected_ip=$(curl -4 -s --connect-timeout 5 ifconfig.me 2>/dev/null || \
-                      curl -4 -s --connect-timeout 5 icanhazip.com 2>/dev/null || \
-                      curl -4 -s --connect-timeout 5 api.ipify.org 2>/dev/null || \
-                      echo "")
+        if [[ ${OCR_DEPLOYMENT_MODE:-internet} == local ]]; then
+            detected_ip=$(ocr_detect_lan_ipv4) || detected_ip=''
+        else
+            detected_ip=$(ocr_detect_external_ipv4) || detected_ip=''
+        fi
         if [ -n "$detected_ip" ]; then
             detected_endpoint="${detected_ip}:51820"
         fi

@@ -90,6 +90,7 @@ fi
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$REPO_DIR/scripts/mirror-config.sh"
+source "$REPO_DIR/scripts/network-address.sh"
 # Headless-friendly runtime dir (NOT ~/Desktop, absent on servers/cloud VMs).
 # Override with OCR_PLATFORM_DIR; exported in phase_7 so install-platform.sh agrees.
 PLATFORM_DIR="${OCR_PLATFORM_DIR:-$REAL_HOME/opencyberrange}"
@@ -151,9 +152,7 @@ done
 ocr_mirror_defaults
 case "${LOW_RESOURCE_MODE:-false}" in true|false) ;; *) die 'LOW_RESOURCE_MODE 必须为 true 或 false' ;; esac
 if [ -n "${SERVER_IP:-}" ]; then
-    [[ "$SERVER_IP" =~ ^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){3}$ ]] || die "无效的服务器 IPv4 地址: $SERVER_IP"
-    IFS=. read -ra octets <<< "$SERVER_IP"
-    for octet in "${octets[@]}"; do (( octet <= 255 )) || die "无效的服务器 IPv4 地址: $SERVER_IP"; done
+    ocr_is_ipv4 "$SERVER_IP" || die '无效的服务器 IPv4 地址'
 fi
 
 # ── Banner ────────────────────────────────────────────────────────────────────
@@ -963,15 +962,12 @@ phase_7_platform() {
         # ── Local mode: use LAN IP as VPN endpoint ───────────────────────
         local lan_ip=""
         lan_ip="${SERVER_IP:-}"
-        if [ -z "$lan_ip" ]; then lan_ip=$(ip -4 route get 1 2>/dev/null | awk '{print $7; exit}') || \
-        lan_ip=$(hostname -I 2>/dev/null | awk '{print $1}') || \
-        lan_ip=""; fi
+        if [ -z "$lan_ip" ]; then lan_ip=$(ocr_detect_lan_ipv4) || lan_ip=''; fi
 
         if [ -n "$lan_ip" ]; then
             log "检测到局域网 IP：${lan_ip}"
         else
-            lan_ip="localhost"
-            warn "无法检测局域网 IP，改用 localhost"
+            die '无法检测局域网 IPv4。请使用 --server-ip 指定客户端可达的服务器地址。'
         fi
 
         export OCR_WG_SERVER_PUBKEY="$server_pubkey"
@@ -982,10 +978,8 @@ phase_7_platform() {
     else
         # ── Internet mode: use public IP as VPN endpoint ─────────────────
         local public_ip=""
-        public_ip=$(curl -4 -s --connect-timeout 5 ifconfig.me 2>/dev/null || \
-                    curl -4 -s --connect-timeout 5 icanhazip.com 2>/dev/null || \
-                    curl -4 -s --connect-timeout 5 api.ipify.org 2>/dev/null || \
-                    echo "")
+        public_ip=${SERVER_IP:-}
+        if [[ -z $public_ip ]]; then public_ip=$(ocr_detect_external_ipv4) || public_ip=''; fi
 
         if [ -z "$public_ip" ]; then
             warn "无法自动检测服务器公网 IP。"
@@ -993,7 +987,7 @@ phase_7_platform() {
             echo -e "  ${YELLOW}可手动查询：curl -4 ifconfig.me${NC}"
             echo ""
             read -rp "  请输入服务器公网 IP 地址：" public_ip
-            public_ip="${public_ip// /}"  # strip spaces
+            if [[ -n $public_ip ]]; then ocr_is_ipv4 "$public_ip" || die '请输入有效的 IPv4 地址。'; fi
             if [ -z "$public_ip" ]; then
                 warn "未提供 IP，稍后需要手动设置 VPN 端点。"
                 warn "请编辑 $PLATFORM_DIR/.env，设置 WG_SERVER_ENDPOINT=YOUR_IP:51820"

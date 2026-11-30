@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname "$0")/../network-address.sh"
+for bad in '192.168.0.001' '256.0.0.1' $'192.0.2.1\nX=1' 'abc' '::1'; do
+    if ocr_is_ipv4 "$bad"; then exit 1; fi
+done
+ip() { echo '1.1.1.1 dev enp0s3 src 192.0.2.10 uid 0'; }
+hostname() { echo '::1 127.0.0.1 198.51.100.1'; }
+[[ $(ocr_detect_lan_ipv4) == 192.0.2.10 ]]
+ip() { return 1; }
+[[ $(ocr_detect_lan_ipv4) == 198.51.100.1 ]]
+curl() { case ${!#} in https://api.ipify.org) echo '<html>denied</html>' ;; https://icanhazip.com) return 28 ;; https://ifconfig.me/ip) echo 203.0.113.42 ;; *) return 1 ;; esac; }
+[[ $(ocr_detect_external_ipv4) == 203.0.113.42 ]]
+curl() { printf '203.0.113.42\nX=1\n'; }
+if ocr_detect_external_ipv4; then exit 1; fi
+printf 'OK: IPv4 validation, local route selection, bounded external lookup fallbacks\n'
