@@ -1,0 +1,18 @@
+# 升级、备份与恢复边界
+
+**已有平台使用 `--update`，不要使用 `--fresh`。** 安排维护窗口，记录当前源码版本、运行目录和服务状态，暂停用户写入。确认管理员有带外访问，并在独立位置保有最近测试过的加密备份；同机备份不能抵御磁盘丢失。
+
+从源码仓库根目录执行，路径须与首次安装完全一致：
+
+```bash
+export OCR_PLATFORM_DIR=/opt/ocr-runtime
+sudo docker compose --project-directory "$OCR_PLATFORM_DIR" ps
+sudo env OCR_PLATFORM_DIR="$OCR_PLATFORM_DIR" bash scripts/setup-range-server.sh --update
+```
+
+1. 执行前核对当前运行目录包含原 `.env` 与 `docker-compose.yml`，原数据库可用，磁盘足以容纳代码副本、SQL 导出和镜像构建。确认 Git 上游受信；部署脚本会尝试 `git pull`，拉取失败时可能继续使用本地文件。ZIP 安装须自行准备可信的新版本源码，保留旧版本。
+2. 更新入口先调用平台安装器，在运行目录 `.backups/pre-upgrade-…/` 创建备份，复制现有配置、前后端目录等，并通过运行中的 `db` 服务执行 `pg_dump`。只有命令成功且导出非空时才将临时文件改名为 `database/labdb.sql` 并继续部署。**失败即停止；不要绕过检查直接部署或使用 `.partial` 恢复。**
+3. 保存备份路径和版本，检查 SQL 文件及清单。该备份**不是主机快照**：另外保护 `workbook_data` 卷、TLS 证书、宿主机 WireGuard 与对等端管理配置等状态。备份中的 `.env` 和用户数据应与生产凭据同级保护。
+4. 更新后检查 `sudo docker compose --project-directory "$OCR_PLATFORM_DIR" ps`、后端 `/health`、页面登录、语言切换和现有用户数据。核对实际部署版本；仅看到脚本结束不足以证明升级成功。
+
+若需回退，先停止新版本写入并保留现场；在隔离的恢复主机上使用升级前版本和匹配的配置，向**空的兼容数据库**试恢复完整 SQL，再恢复相应卷和密钥。验证登录、数据与 VPN 配置可读取后再切换流量。不要把旧 SQL 直接覆盖到仍在服务的数据库中。参见[故障排查](troubleshooting.md)。

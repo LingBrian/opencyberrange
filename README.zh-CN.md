@@ -12,7 +12,8 @@ OpenCyberRange 是基于 Docker 和 WireGuard 的自托管网络安全练习平�
 
 ```bash
 cd opencyberrange
-sudo bash scripts/setup-range-server.sh --install --mirror cn --server-ip 192.168.0.111
+sudo env OCR_PLATFORM_DIR=/opt/ocr-runtime bash scripts/setup-range-server.sh \
+  --install --mirror cn --low-resource --server-ip 192.168.0.111
 ```
 
 安装器仍会交互询问本地网络或公网部署、WireGuard 参数、靶场发现和预构建。局域网模式请选择本地网络。默认不预构建全部靶场。完成后访问 `https://<服务器 IP>`，按页面初始化管理员、下载 WireGuard 配置并启动练习。
@@ -21,6 +22,8 @@ sudo bash scripts/setup-range-server.sh --install --mirror cn --server-ip 192.16
 
 ## 文档
 
+- [安装和初始化](docs/zh-CN/installation.md) · [运行配置](docs/zh-CN/configuration.md) · [WireGuard](docs/zh-CN/wireguard.md)
+- [排错](docs/zh-CN/troubleshooting.md) · [升级与恢复](docs/zh-CN/upgrade.md) · [开发与上游同步](docs/zh-CN/development.md)
 - [镜像源和官方回退](docs/zh-CN/mirror-configuration.md)
 - [低资源环境建议](docs/zh-CN/low-resource-mode.md)
 - [测试与未验证项目](docs/zh-CN/verification.md)
