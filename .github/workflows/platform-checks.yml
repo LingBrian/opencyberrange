@@ -5,6 +5,11 @@ on:
     paths:
       - 'platform/frontend/**'
       - 'platform/backend/**'
+      - 'platform/db/**'
+      - 'platform/docker-compose.prod.yml'
+      - 'platform/.env.example'
+      - 'platform/labs/Network/network-1-2-log-correlation/lab.yaml'
+      - 'platform/labs/Network/network-1-4-failed-login-analysis/lab.yaml'
       - 'scripts/**'
       - '.github/workflows/platform-checks.yml'
   workflow_dispatch:
@@ -56,6 +61,8 @@ jobs:
           node-version: '22'
       - name: Run deployment checks with disposable fixtures
         run: bash scripts/tests/check-deploy.sh --compose
+      - name: Validate production Compose credentials without starting services
+        run: python3 scripts/tests/test_compose_credentials.py
       - name: Verify locked dependencies against an isolated registry
         run: python3 scripts/tests/test_frontend_mirror.py
       - name: Install locked frontend dependencies
