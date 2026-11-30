@@ -534,7 +534,7 @@ services:
     command: ["postgres"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-labuser}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-labpass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在运行目录配置 POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-labdb}
       TZ: UTC
       PGTZ: UTC
@@ -563,8 +563,8 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://labuser:labpass@db:5432/labdb}
-      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: ${DATABASE_URL:?请在运行目录配置 DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET:?请在运行目录配置 JWT_SECRET}
       SETUP_TOKEN: ${SETUP_TOKEN:-}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
       JWT_EXPIRATION_HOURS: ${JWT_EXPIRATION_HOURS:-24}
@@ -572,7 +572,7 @@ services:
       WG_SERVER_PUBLIC_KEY: ${WG_SERVER_PUBLIC_KEY}
       WG_API_URL: ${WG_API_URL}
       WG_API_KEY: ${WG_API_KEY}
-      WG_ENCRYPTION_KEY: ${WG_ENCRYPTION_KEY}
+      WG_ENCRYPTION_KEY: ${WG_ENCRYPTION_KEY:?请在运行目录配置 WG_ENCRYPTION_KEY}
       WG_NETWORK_BASE: ${WG_NETWORK_BASE:-10.100}
       WG_CLIENT_BASE: ${WG_CLIENT_BASE:-10.0.0}
       LABS_HOST_PATH: ${LABS_HOST_PATH}
