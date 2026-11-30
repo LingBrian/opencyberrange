@@ -33,19 +33,27 @@ api.interceptors.response.use(
       // clear a newer login (or restored impersonation session) in another tab.
       const used = error.config?.headers?.Authorization
       const current = localStorage.getItem('token')
-      if (current && used !== `Bearer ${current}`) return Promise.reject(error)
+      if (used !== (current ? `Bearer ${current}` : undefined)) return Promise.reject(error)
       // If impersonating and token expired, restore original session
       const imp = sessionStorage.getItem('ocr_impersonating') === 'true'
       if (imp) {
-        const saved = JSON.parse(sessionStorage.getItem('ocr_original_session') || '{}')
-        if (saved.token) {
+        let saved
+        try {
+          saved = JSON.parse(sessionStorage.getItem('ocr_original_session') || 'null')
+          if (!current || typeof saved?.token !== 'string' || !saved.token.trim() ||
+              typeof JSON.parse(saved.user)?.username !== 'string') saved = null
+        } catch { saved = null }
+        if (saved) {
+          localStorage.setItem('user', saved.user)
           localStorage.setItem('token', saved.token)
-          if (saved.user) localStorage.setItem('user', saved.user)
+        } else {
+          localStorage.removeItem('token')
+          localStorage.removeItem('user')
         }
         sessionStorage.removeItem('ocr_impersonating')
         sessionStorage.removeItem('ocr_original_session')
         sessionStorage.removeItem('ocr_imp_meta')
-        window.location.href = '/dashboard'
+        window.location.href = saved ? '/dashboard' : '/login'
       } else {
         // Token expired or invalid - redirect to login
         localStorage.removeItem('token')
