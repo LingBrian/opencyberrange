@@ -244,20 +244,13 @@ const validateStep2 = () => {
   step.value = 2
 }
 
-/** Extract readable error from API response (handles Pydantic 422 array details) */
-const parseSetupError = (error) => {
-  if (error instanceof InvalidSessionResponse) return t('setup.sessionUnavailable')
-  const detail = error.response?.data?.detail
-  return formError(detail, t('setup.failed'))
-}
-
 const completeSetup = async () => {
   if (loading.value) return
   loading.value = true
   validationKey.value = ''
   serverError.value = ''
   try {
-    const { data } = await axios.post('/api/setup/complete', form)
+    const { data } = await axios.post('/api/setup/complete', form, { timeout: 15000 })
 
     // Store token and user for immediate login
     storeSession(data)
@@ -270,7 +263,13 @@ const completeSetup = async () => {
     // Start a fresh application session after creating the first administrator.
     window.location.href = '/admin'
   } catch (error) {
-    serverError.value = parseSetupError(error)
+    if (error instanceof InvalidSessionResponse || (!error.response && error.request)) {
+      // The server may already have committed setup. Do not retry automatically.
+      validationKey.value = 'setup.sessionUnavailable'
+    } else {
+      serverError.value = formError(error.response?.data?.detail, '')
+      if (!serverError.value) validationKey.value = 'setup.failed'
+    }
   } finally {
     loading.value = false
   }

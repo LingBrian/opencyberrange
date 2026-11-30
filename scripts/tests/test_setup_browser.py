@@ -218,6 +218,8 @@ class SetupBrowser(unittest.TestCase):
                     submitted.append(req.request.post_data_json)
                     if len(submitted) == 2:
                         return req.fulfill(content_type='text/html', body='proxy fallback')
+                    if len(submitted) == 3:
+                        return req.abort('connectionreset')
                     return req.fulfill(status=403, json={'detail': '初始化令牌无效或缺失'})
                 return serve_frontend(req, url)
 
@@ -249,6 +251,12 @@ class SetupBrowser(unittest.TestCase):
             self.assertIs(submitted[0]['require_approval'],False)
             next_btn.click()
             expect(page.locator('.error-message')).to_contain_text('未收到有效的管理员会话')
+            with page.expect_event('requestfailed', predicate=lambda r: r.url.endswith('/api/setup/complete')):
+                next_btn.click()
+            expect(next_btn).to_be_enabled()
+            page.locator('.language-select').select_option('en-US')
+            expect(page.get_by_role('alert')).to_contain_text('No valid administrator session was returned')
+            self.assertEqual(len(submitted), 3)
             self.assertEqual(page.url, 'http://ocr.invalid/setup')
             self.assertEqual(page.evaluate("[localStorage.getItem('token'), localStorage.getItem('user')]"), [None, None])
             browser.close()
