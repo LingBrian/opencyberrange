@@ -21,6 +21,10 @@ npm run build
 
 GitHub Actions 的 [Platform localization and deployment checks](../../.github/workflows/platform-checks.yml) 在涉及前端或部署脚本的拉取请求上运行，也支持手动触发。任务使用 Ubuntu 24.04、Node.js 22 和只读仓库权限，检查安装脚本、独立 npm registry、双语资源及前端生产构建；不使用部署密钥，不启动靶场，也不发布镜像。CI 通过不等价于目标虚拟机验收。
 
+## 交付清单与上游同步
+
+从仓库根目录运行 `python3 scripts/export-change-inventory.py --base 597bc41 --head HEAD > change-inventory.json`，导出本地初始公开版以来的已提交文件清单和提交记录。清单含基线、共同祖先和目标的完整提交哈希；在另一份保留历史的工作区可用相同哈希复核。重命名按删除和新增列出。它不读取未提交文件内容，也不是测试报告或源码归档。
+
 同步上游时先确认 `git status` 和 `git remote -v`。保留自己的 `origin`；如尚无上游远端，可执行 `git remote add upstream https://github.com/syntaxoverride/opencyberrange.git`。`git fetch upstream` 后用 `git remote show upstream` 核实默认分支，在独立集成分支审阅并合并差异；不要覆盖本地未提交内容、强推或自动发布。重点复核迁移、Compose 生成逻辑和双语资源。
 
 改动后分别切换中英文，复查普通用户和管理员页面的表单标签、错误提示及键盘操作。进一步约定见[本地化说明](localization.md)和[验证说明](verification.md)。
