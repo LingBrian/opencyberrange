@@ -26,12 +26,12 @@ for existing in "$CERT_DIR/selfsigned.key" "$CERT_DIR/selfsigned.crt"; do
     fi
 done
 
-# Determine hostname / IP
+source "$(dirname "$0")/network-address.sh"
+# Select the same LAN interface used by platform/VPN configuration.
 if [ -n "${1:-}" ]; then
     HOSTNAME="$1"
 else
-    HOSTNAME=$(hostname -I 2>/dev/null | awk '{print $1}')
-    if [ -z "$HOSTNAME" ]; then
+    if ! HOSTNAME=$(ocr_detect_lan_ipv4); then
         echo "错误：无法自动检测服务器 IP，请作为参数传入：" >&2
         echo "  sudo bash scripts/generate-self-signed-cert.sh 192.168.1.50" >&2
         exit 1
@@ -39,7 +39,6 @@ else
 fi
 
 # Do not interpolate arbitrary config directives into the OpenSSL template.
-source "$(dirname "$0")/network-address.sh"
 if ! ocr_is_ipv4 "$HOSTNAME"; then
     if [[ $HOSTNAME =~ ^[0-9.]+$ || ${#HOSTNAME} -gt 253 || ! $HOSTNAME =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$ ]]; then
         echo '无效的证书名称，请指定 IPv4 地址或 DNS 主机名。' >&2; exit 2
@@ -60,7 +59,7 @@ distinguished_name = dn
 x509_extensions    = v3_ext
 
 [dn]
-CN = $HOSTNAME
+CN = ${HOSTNAME:0:64}
 O  = OpenCyberRange
 OU = Self-Signed
 
@@ -71,15 +70,14 @@ keyUsage            = digitalSignature, keyEncipherment
 extendedKeyUsage    = serverAuth
 
 [alt_names]
-DNS.1 = $HOSTNAME
-DNS.2 = localhost
-IP.1  = $HOSTNAME
-IP.2  = 127.0.0.1
+DNS.1 = localhost
+IP.1  = 127.0.0.1
 SSLEOF
 
-# If HOSTNAME is not an IP, remove the IP.1 line to avoid openssl error
-if ! echo "$HOSTNAME" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'; then
-    sed -i '/^IP\.1/d' "$OPENSSL_CNF"
+if ocr_is_ipv4 "$HOSTNAME"; then
+    printf 'IP.2 = %s\n' "$HOSTNAME" >> "$OPENSSL_CNF"
+else
+    printf 'DNS.2 = %s\n' "$HOSTNAME" >> "$OPENSSL_CNF"
 fi
 
 openssl req -x509 -nodes -days 365 \
