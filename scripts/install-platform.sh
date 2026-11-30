@@ -240,7 +240,12 @@ preflight_checks() {
 
 # Generate secure random string
 generate_secret() {
-    openssl rand -hex 32 2>/dev/null || head -c 32 /dev/urandom | base64 | tr -d '\n'
+    local value
+    if ! value=$(openssl rand -hex 32 2>/dev/null) || ! [[ $value =~ ^[a-f0-9]{64}$ ]]; then
+        value=$(python3 -c 'import secrets; print(secrets.token_hex(32))' 2>/dev/null) || return 1
+    fi
+    [[ $value =~ ^[a-f0-9]{64}$ ]] || return 1
+    printf '%s\n' "$value"
 }
 
 # Generate Fernet encryption key for WireGuard
@@ -429,10 +434,10 @@ create_env_file() {
     log "${BLUE}正在创建 .env 文件…${NC}"
     
     # Generate JWT secret
-    JWT_SECRET=$(generate_secret)
+    JWT_SECRET=$(generate_secret) || error_exit 'JWT 签名密钥生成失败，未写入配置。'
 
     # Generate database password
-    DB_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=' | head -c 24)
+    DB_PASSWORD=$(generate_secret) || error_exit '数据库密码生成失败，未写入配置。'
 
     # Generate WireGuard encryption key
     log "正在生成 WireGuard 加密密钥…"
@@ -444,7 +449,7 @@ create_env_file() {
     # between "compose up" and the operator opening a browser can claim the
     # admin account, which is survivable on an isolated lab box and is not on
     # an internet-facing one. Generate it always; the installer prints it.
-    SETUP_TOKEN=$(generate_secret)
+    SETUP_TOKEN=$(generate_secret) || error_exit '初始化令牌生成失败，未写入配置。'
     
     # Prompt for WireGuard config
     prompt_wireguard_config
