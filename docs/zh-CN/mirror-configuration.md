@@ -21,4 +21,15 @@ MIRROR_REGION=cn bash scripts/prebuild-labs.sh --lab windows-1-1-basic-port-scan
 
 基础镜像拉取仍由 Docker daemon 负责。此仓库没有写入未经验证的公共 Docker Hub/GHCR 代理。若需使用自己的可信 registry mirror 或 HTTP 代理，请备份 `/etc/docker/daemon.json`，按 Docker 官方说明合并现有配置，再重启 daemon。不要在构建参数中放代理密码，避免进入镜像历史或日志。
 
+### 离线准备自有 Docker Hub 镜像配置
+
+仅在管理员明确授权后，先在受限目录备份现有 daemon 配置（可能包含代理凭据）。使用下列工具处理**备份副本**，不要把输出路径设为系统配置；如果确认主机从未配置 daemon，可用仅含 `{}` 的输入文件。
+
+```bash
+python3 scripts/prepare-registry-mirror.py daemon.backup.json daemon.candidate.json https://mirror.example.org
+sudo dockerd --validate --config-file daemon.candidate.json
+```
+
+替换示例域名为管理员确认可信的地址。工具保留已有键和镜像顺序，不覆盖现有文件，不访问网络，也不安装配置或重启服务。审核通过后才由管理员在维护窗口应用，并保留原备份供回滚。此设置针对 Docker Hub，不会自动加速 GHCR；不要公开候选文件或含凭据的差异输出。
+
 镜像站说明：[清华 Ubuntu](https://mirrors.tuna.tsinghua.edu.cn/help/ubuntu/)、[Debian](https://mirrors.tuna.tsinghua.edu.cn/help/debian/)、[Kali](https://mirrors.tuna.tsinghua.edu.cn/help/kali/)。

@@ -1,0 +1,49 @@
+"""Prepare an offline Docker Engine config candidate; never edit the input or restart Docker."""
+import argparse
+import json
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+def unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('配置包含重复字段，无法无损合并')
+        obj[key] = value
+    return obj
+
+
+def prepare(source, target, mirror):
+    if any(c.isspace() or ord(c) < 32 or c == '\x7f' for c in mirror) or any(c in mirror for c in '@?#\\'):
+        raise ValueError('镜像地址不能包含凭据、空白、查询或片段')
+    url = urlsplit(mirror)
+    if url.scheme != 'https' or not url.hostname or url.path not in ('', '/') or url.port == 0:
+        raise ValueError('请使用可信 HTTPS registry mirror 根地址')
+    if source.resolve() == target.resolve():
+        raise ValueError('候选文件不能与输入相同')
+    config = json.loads(source.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+    if not isinstance(config, dict):
+        raise ValueError('配置根节点必须是对象')
+    mirrors = config.setdefault('registry-mirrors', [])
+    if not isinstance(mirrors, list) or not all(isinstance(item, str) for item in mirrors):
+        raise ValueError('registry-mirrors 必须为字符串数组')
+    if mirror.rstrip('/') not in [item.rstrip('/') for item in mirrors]:
+        mirrors.append(mirror.rstrip('/'))
+    data = json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + '\n'
+    with os.fdopen(os.open(target, os.O_WRONLY | os.O_EXCL | os.O_CREAT, 0o600), 'w', encoding='utf-8') as out:
+        out.write(data)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='将可信 Docker Hub 镜像地址追加到配置副本；不会应用配置或重启服务。')
+    parser.add_argument('source', type=Path, help='现有配置的备份副本；无现有配置时使用内容为 {} 的文件')
+    parser.add_argument('target', type=Path, help='尚不存在的候选文件')
+    parser.add_argument('mirror', help='自有或管理员确认可信的 HTTPS 镜像根地址')
+    args = parser.parse_args()
+    try:
+        prepare(args.source, args.target, args.mirror)
+    except (ValueError, OSError) as exc:
+        parser.exit(2, f'未能生成候选配置（{type(exc).__name__}）。请检查输入格式、地址、权限及目标是否已存在。\n')
+    print('候选配置已生成。请在受保护的位置审核；尚未应用。')
