@@ -20,8 +20,11 @@ RUN apt-get update && \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Docker CLI (for managing lab containers)
-RUN curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg && \
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian $(. /etc/os-release && echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list && \
+ARG DOCKER_CE_APT_URL=https://download.docker.com/linux/debian
+RUN curl --retry 2 --max-time 45 -fsSLo /tmp/docker.asc "${DOCKER_CE_APT_URL}/gpg" && \
+    test "$(gpg --show-keys --with-colons /tmp/docker.asc | awk -F: '/^pub:/ {primary=1} /^fpr:/ && primary {print $10; primary=0}')" = 9DC858229FC7DD38854AE2D88D81803C0EBFCD88 && \
+    gpg --batch --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg /tmp/docker.asc && rm /tmp/docker.asc && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] ${DOCKER_CE_APT_URL} $(. /etc/os-release && echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list && \
     apt-get update && \
     apt-get install -y --no-install-recommends docker-ce-cli docker-compose-plugin docker-buildx-plugin && \
     rm -rf /var/lib/apt/lists/*

@@ -13,7 +13,7 @@ sudo bash scripts/setup-range-server.sh --install --mirror global
 sudo env MIRROR_REGION=cn APT_MIRROR_PROVIDER=ustc bash scripts/setup-range-server.sh --install
 ```
 
-可覆盖的变量包括 `APT_UBUNTU_MIRROR_URL`、`APT_DEBIAN_MIRROR_URL`、`APT_KALI_MIRROR_URL`、`PIP_INDEX_URL` 和 `NPM_CONFIG_REGISTRY`。安装器将解析后的值写入部署目录 `.env`。已安装实例若要回退，先备份 `.env`，再将三个 APT URL 清空，并设置 `PIP_INDEX_URL=https://pypi.org/simple`、`NPM_CONFIG_REGISTRY=https://registry.npmjs.org`，随后重新构建对应镜像。预构建脚本会按当前环境变量解析镜像源，单独构建示例：
+可覆盖的变量包括 `APT_UBUNTU_MIRROR_URL`、`APT_DEBIAN_MIRROR_URL`、`APT_KALI_MIRROR_URL`、`DOCKER_CE_APT_URL`、`PIP_INDEX_URL` 和 `NPM_CONFIG_REGISTRY`。后端构建会核对 Docker 官方仓库主密钥的完整指纹，再验证仓库签名；不要把代理认证信息写进以上任何 URL。显式传入的镜像 URL 优先于模式，取消显式覆盖才会恢复该模式的默认值。安装器将解析后的值写入部署目录 `.env`。已安装实例若要回退，先备份 `.env`，再将三个发行版 APT URL 清空、设置 `DOCKER_CE_APT_URL=https://download.docker.com/linux/debian`，并设置 `PIP_INDEX_URL=https://pypi.org/simple`、`NPM_CONFIG_REGISTRY=https://registry.npmjs.org`，随后重新构建对应镜像。预构建脚本会按当前环境变量解析镜像源，单独构建示例：
 
 ```bash
 MIRROR_REGION=cn bash scripts/prebuild-labs.sh --lab windows-1-1-basic-port-scan

@@ -481,6 +481,7 @@ DEPLOYMENT_MODE=${OCR_DEPLOYMENT_MODE:-internet}
 TZ=${TZ:-Asia/Shanghai}
 LOW_RESOURCE_MODE=${LOW_RESOURCE_MODE:-false}
 MIRROR_REGION=$MIRROR_REGION
+DOCKER_CE_APT_URL=$DOCKER_CE_APT_URL
 APT_UBUNTU_MIRROR_URL=$APT_UBUNTU_MIRROR_URL
 APT_DEBIAN_MIRROR_URL=$APT_DEBIAN_MIRROR_URL
 APT_KALI_MIRROR_URL=$APT_KALI_MIRROR_URL
@@ -528,6 +529,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       args:
+        DOCKER_CE_APT_URL: ${DOCKER_CE_APT_URL:-https://download.docker.com/linux/debian}
         APT_MIRROR_URL: ${APT_DEBIAN_MIRROR_URL:-}
         PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
     container_name: ocr-backend
