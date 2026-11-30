@@ -1525,15 +1525,16 @@ run_platform_menu() {
     case "$platform_choice" in
         1)
             info "正在启动平台容器…"
-            docker compose up -d && log "平台已启动" || err "平台启动失败"
+            docker compose config --quiet && docker compose up -d --wait --wait-timeout 120 && wait_for_core_platform && log "平台已启动并通过核心就绪检查" || { err "平台启动或就绪检查失败，请查看服务状态和日志。"; return 1; }
             ;;
         2)
             info "正在停止平台容器…"
-            docker compose down && log "平台已停止" || err "平台停止失败"
+            docker compose down && log "平台已停止" || { err "平台停止失败"; return 1; }
             ;;
         3)
             info "正在重启平台容器…"
-            docker compose down && docker compose up -d && log "平台已重启" || err "平台重启失败"
+            # Validate first: an invalid configuration must not take running services down.
+            docker compose config --quiet && docker compose up -d --force-recreate --wait --wait-timeout 120 && wait_for_core_platform && log "平台已重启并通过核心就绪检查" || { err "平台重启或就绪检查失败，请查看服务状态和日志。"; return 1; }
             ;;
         4)
             info "近期后端日志（最后 50 行）："
