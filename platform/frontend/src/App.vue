@@ -68,9 +68,14 @@ const authState = ref({
 
 // Update auth state from localStorage - this function is exposed for external updates
 const updateAuthState = () => {
+  const previousToken = authState.value.token
   authState.value = {
     token: localStorage.getItem('token'),
     user: localStorage.getItem('user')
+  }
+  if (previousToken !== authState.value.token) {
+    resetModules()
+    if (authState.value.token) void fetchModules()
   }
   setWikiAuthCookie()
 }
@@ -165,8 +170,7 @@ watch(() => authState.value.token, (t, old) => { if (t && !old) maybeStartTour()
 const logout = () => {
   localStorage.removeItem('token')
   localStorage.removeItem('user')
-  updateAuthState() // Update reactive state immediately
-  resetModules()
+  updateAuthState() // Also clears module state for this identity.
   router.push('/login')
 }
 
