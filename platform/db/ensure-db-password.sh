@@ -18,6 +18,10 @@
 
 set -e
 
+# Legacy Compose files override entrypoint without repeating the image CMD.
+# In that case Docker passes no arguments. Preserve all explicit commands.
+if (( $# == 0 )); then set -- postgres; fi
+
 # Sync the password in the background after postgres starts
 (
     # Wait for PostgreSQL to accept connections

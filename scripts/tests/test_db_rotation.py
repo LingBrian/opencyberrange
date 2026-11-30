@@ -28,7 +28,9 @@ class DatabaseRotation(unittest.TestCase):
         try:
             for password in (old, new):
                 env['POSTGRES_PASSWORD'] = password
-                docker('run', '-d', '--network', 'none', '--name', name, '-e', 'POSTGRES_INITDB_ARGS', '-e', 'POSTGRES_USER', '-e', 'POSTGRES_DB', '-e', 'POSTGRES_PASSWORD', '-v', volume + ':/var/lib/postgresql/data', '-v', str(entry) + ':/entry.sh:ro', '--entrypoint', 'bash', 'postgres:15-alpine', '/entry.sh', 'postgres')
+                # Test legacy installs without command, then explicit server options.
+                cmd = [] if password == old else ['postgres', '-c', 'max_connections=47']
+                docker('run', '-d', '--network', 'none', '--name', name, '-e', 'POSTGRES_INITDB_ARGS', '-e', 'POSTGRES_USER', '-e', 'POSTGRES_DB', '-e', 'POSTGRES_PASSWORD', '-v', volume + ':/var/lib/postgresql/data', '-v', str(entry) + ':/entry.sh:ro', '--entrypoint', 'bash', 'postgres:15-alpine', '/entry.sh', *cmd)
                 for _ in range(60):
                     if can_login(password):
                         break
@@ -37,6 +39,8 @@ class DatabaseRotation(unittest.TestCase):
                     self.fail('Expected TCP credentials were rejected')
                 self.assertFalse(can_login('not-a-valid-password'))
                 if password == new:
+                    result = docker('exec', name, 'psql', '-U', 'custom_user', '-d', 'custom_db', '-Atc', 'SHOW max_connections')
+                    self.assertEqual(result.stdout.strip(), b'47')
                     self.assertFalse(can_login(old))
                 docker('rm', '-f', name)
         finally:
