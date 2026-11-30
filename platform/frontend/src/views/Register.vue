@@ -233,7 +233,7 @@
 <script setup>
 import { newPasswordError } from '../utils/passwordValidation.mjs'
 import { formError } from '../utils/formError.mjs'
-import { ref, reactive, onUnmounted } from 'vue'
+import { computed, ref, reactive, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../api/public'
 import { useI18n } from 'vue-i18n'
@@ -267,7 +267,9 @@ const inviteRequired = ref(false)
 
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
-const errorMessage = ref('')
+const errorKey = ref('')
+const serverError = ref('')
+const errorMessage = computed(() => errorKey.value ? t(errorKey.value) : serverError.value)
 const successKey = ref('')
 const loading = ref(false)
 
@@ -335,7 +337,8 @@ onUnmounted(() => {
 
 const handleRegister = async () => {
   if (loading.value || successKey.value) return
-  errorMessage.value = ''
+  errorKey.value = ''
+  serverError.value = ''
   successKey.value = ''
 
   // Validate all fields
@@ -346,7 +349,7 @@ const handleRegister = async () => {
   validateInviteCode()
 
   if (errors.username || errors.email || errors.password || errors.confirmPassword || errors.inviteCode) {
-    errorMessage.value = t('auth.fixFields')
+    errorKey.value = 'auth.fixFields'
     return
   }
 
@@ -370,7 +373,7 @@ const handleRegister = async () => {
 
     const { data } = await axios.post('/api/auth/register', payload)
     if (typeof data?.is_approved !== 'boolean' || data.username !== payload.username) {
-      errorMessage.value = t('auth.registrationUnconfirmed')
+      errorKey.value = 'auth.registrationUnconfirmed'
       return
     }
     successKey.value = data.is_approved ? 'auth.accountReady' : 'auth.accountPending'
@@ -392,10 +395,11 @@ const handleRegister = async () => {
     if (error.response?.headers?.['x-ocr-error'] === 'INVITE_REQUIRED' ||
         (typeof detail === 'string' && /invite code is required/i.test(detail))) {
       inviteRequired.value = true
-      errorMessage.value = t('auth.inviteRequired')
+      errorKey.value = 'auth.inviteRequired'
       return
     }
-    errorMessage.value = formError(detail, t('auth.registerFailed'))
+    serverError.value = formError(detail, '')
+    if (!serverError.value) errorKey.value = 'auth.registerFailed'
   } finally {
     loading.value = false
   }

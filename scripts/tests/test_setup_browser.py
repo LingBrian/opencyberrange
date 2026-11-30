@@ -163,6 +163,8 @@ class SetupBrowser(unittest.TestCase):
             expect(field_error).to_be_visible(); original = field_error.inner_text()
             page.locator('.language-select').select_option('en-US')
             expect(field_error).not_to_have_text(original)
+            expect(page.get_by_role('alert')).to_contain_text('invite', ignore_case=True)
+            self.assertEqual(requests, ['zh-CN'])
             submit.click(); self.assertEqual(requests,['zh-CN'])
             invite.fill('fixture-code'); submit.click()
             expect(page.locator('.error-message')).to_contain_text('invite', ignore_case=True)
