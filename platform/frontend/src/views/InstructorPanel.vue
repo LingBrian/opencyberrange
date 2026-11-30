@@ -1001,6 +1001,7 @@
 </template>
 
 <script setup>
+import { courseWindow } from '../utils/courseWindow.mjs'
 import { exerciseDisplayName, matchesExerciseSearch } from '../locales/defensiveContent.mjs'
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -1243,11 +1244,9 @@ function formatDateShort(dt) {
 function courseStatusText(course) {
   if (course.is_archived) return t('instructor.archived')
   if (!course.is_active) return t('profile.inactive')
-  const now = new Date()
-  const end = new Date(course.end_date)
-  const start = new Date(course.start_date)
-  if (now > end) return t('courseList.ended')
-  if (now < start) return t('courseList.upcoming')
+  const windowState = courseWindow(course)
+  if (windowState === 'ended') return t('courseList.ended')
+  if (windowState === 'upcoming') return t('courseList.upcoming')
   return t('profile.active')
 }
 
@@ -1259,12 +1258,10 @@ function courseStatusClass(course) {
 
 function courseStatusBadge(course) {
   if (course.is_archived) return { text: t('instructor.archived'), class: 'status-badge--archived' }
-  const now = new Date()
-  const end = new Date(course.end_date)
-  const start = new Date(course.start_date)
+  const windowState = courseWindow(course)
   if (!course.is_active) return { text: t('admin.pendingReview'), class: 'status-badge--inactive' }
-  if (now > end) return { text: t('courseList.ended'), class: 'status-badge--ended' }
-  if (now < start) return { text: t('courseList.upcoming'), class: 'status-badge--upcoming' }
+  if (windowState === 'ended') return { text: t('courseList.ended'), class: 'status-badge--ended' }
+  if (windowState === 'upcoming') return { text: t('courseList.upcoming'), class: 'status-badge--upcoming' }
   return { text: t('profile.active'), class: 'status-badge--active' }
 }
 

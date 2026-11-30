@@ -73,6 +73,7 @@
 </template>
 
 <script setup>
+import { courseWindow } from '../utils/courseWindow.mjs'
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from '../api/axios'
@@ -90,13 +91,11 @@ const joinMessage = ref('')
 const joinError = ref(false)
 
 function courseStatus(course) {
-  const now = new Date()
-  const end = new Date(course.end_date)
-  const start = new Date(course.start_date)
+  const windowState = courseWindow(course)
 
   if (!course.is_active) return { text: t('courseList.inactive'), class: 'status-inactive' }
-  if (now > end) return { text: t('courseList.ended'), class: 'status-ended' }
-  if (now < start) return { text: t('courseList.upcoming'), class: 'status-upcoming' }
+  if (windowState === 'ended') return { text: t('courseList.ended'), class: 'status-ended' }
+  if (windowState === 'upcoming') return { text: t('courseList.upcoming'), class: 'status-upcoming' }
   return { text: t('profile.active'), class: 'status-active' }
 }
 

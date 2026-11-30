@@ -2557,6 +2557,7 @@ test:
 </template>
 
 <script setup>
+import { courseWindow } from '../utils/courseWindow.mjs'
 import InfoTip from '../components/InfoTip.vue'
 import Toast, { showToast } from '../components/Toast.vue'
 import AdminPendingTab from '../components/AdminPendingTab.vue'
@@ -5515,12 +5516,10 @@ const fetchAdminCourses = async () => {
 
 const adminCourseStatus = (course) => {
   if (course.is_archived) return { text: t('instructor.archived'), class: 'status-badge--muted' }
-  const now = new Date()
-  const end = new Date(course.end_date)
-  const start = new Date(course.start_date)
+  const windowState = courseWindow(course)
   if (!course.is_active) return { text: t('admin.pendingReview'), class: 'status-badge--warning' }
-  if (now > end) return { text: t('courseList.ended'), class: 'status-badge--muted' }
-  if (now < start) return { text: t('courseList.upcoming'), class: 'status-badge--warning' }
+  if (windowState === 'ended') return { text: t('courseList.ended'), class: 'status-badge--muted' }
+  if (windowState === 'upcoming') return { text: t('courseList.upcoming'), class: 'status-badge--warning' }
   return { text: t('profile.active'), class: 'status-badge--success' }
 }
 
