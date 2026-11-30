@@ -812,8 +812,8 @@ RemainAfterExit=yes
 WorkingDirectory=${PLATFORM_DIR}
 
 ExecStartPre=/bin/bash -c 'for i in \$(seq 1 30); do docker info >/dev/null 2>&1 && exit 0; sleep 1; done; echo "Docker daemon not ready after 30s" >&2; exit 1'
-ExecStart=/usr/bin/docker compose --project-directory ${PLATFORM_DIR} up -d --wait
-ExecStop=/usr/bin/docker compose --project-directory ${PLATFORM_DIR} down
+ExecStart=/usr/bin/docker compose up -d --wait
+ExecStop=/usr/bin/docker compose down
 
 TimeoutStartSec=120
 TimeoutStopSec=60
