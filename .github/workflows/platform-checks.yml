@@ -1,0 +1,36 @@
+name: Platform localization and deployment checks
+
+on:
+  pull_request:
+    paths:
+      - 'platform/frontend/**'
+      - 'scripts/**'
+      - '.github/workflows/platform-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run deployment checks with disposable fixtures
+        run: bash scripts/tests/check-deploy.sh --compose
+      - name: Verify locked dependencies against an isolated registry
+        run: python3 scripts/tests/test_frontend_mirror.py
+      - name: Install locked frontend dependencies
+        working-directory: platform/frontend
+        run: npm ci --no-audit --no-fund
+      - name: Validate translations and build the UI
+        working-directory: platform/frontend
+        run: |
+          npm run check:i18n
+          npm run build
