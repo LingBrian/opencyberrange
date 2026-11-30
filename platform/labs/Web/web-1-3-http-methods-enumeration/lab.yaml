@@ -1,34 +1,29 @@
-name: HTTP Methods Enumeration
-description: Your TechStart assessment has identified an API endpoint. Test HTTP methods to identify potential vulnerabilities and misconfigurations.
+name: HTTP 方法枚举
+description: 在 TechStart 评估中发现了一个 API 端点。测试其支持的 HTTP 方法，查找潜在漏洞和错误配置。
 difficulty: beginner
 category: web
 duration_minutes: 120
 objectives:
-  - Understand HTTP methods and their purposes
-  - Use OPTIONS method to enumerate allowed methods
-  - Test various HTTP methods for potential vulnerabilities
-  - Identify dangerous methods (PUT, DELETE, TRACE)
-  - Capture the flag
+  - 理解常见 HTTP 方法及其用途
+  - 使用 OPTIONS 枚举允许的方法
+  - 测试不同 HTTP 方法是否存在安全问题
+  - 识别可能带来风险的方法（PUT、DELETE、TRACE）
+  - 获取 Flag
 
 scenario: |
-  Your reconnaissance of TechStart Inc.'s infrastructure has revealed an API endpoint 
-  at api.lab. Sarah Chen is particularly concerned about API security, as their 
-  application relies heavily on RESTful services for mobile and third-party 
-  integrations.
+  对 TechStart 基础设施的侦察发现了 api.lab 上的 API 端点。由于该应用高度依赖
+  RESTful 服务支持移动端和第三方集成，Sarah Chen 特别关注 API 安全。
   
-  During your initial assessment, you noticed the API responds to various HTTP 
-  methods. You need to enumerate which methods are allowed and test for potential 
-  vulnerabilities. Dangerous methods like PUT or DELETE could allow unauthorized 
-  modifications or deletions if not properly secured.
+  初步评估发现，该 API 会响应多种 HTTP 方法。请枚举允许的方法并测试潜在漏洞。
+  如果缺少适当的访问控制，PUT 或 DELETE 等方法可能允许未经授权的修改或删除。
   
-  Your objective: Enumerate all allowed HTTP methods on the API endpoint and 
-  identify any potentially dangerous methods that could be exploited. Document 
-  your findings for TechStart's development team.
+  你的任务：枚举 API 端点允许的全部 HTTP 方法，识别可能被利用的高风险方法，
+  并为 TechStart 开发团队记录发现。
 
 hostnames:
   - ip_offset: "47"
     hostname: "api.lab"
-    description: "Target API endpoint"
+    description: "目标 API 端点"
 
 
 
@@ -36,117 +31,117 @@ flag: "OCR{http_m3th0ds_3num3r4t10n}"
 
 hints:
   - text: |
-      **HTTP methods** (also called verbs) define the action to be performed on a resource. While most users only encounter GET and POST, web servers support many methods.
+      **HTTP 方法**定义对资源执行的操作。除了常见的 GET 和 POST，Web 服务器还可能支持其他方法。
 
-      **Common HTTP methods:**
-      - **GET**: Retrieve a resource (read-only)
-      - **POST**: Submit data to create/update resources
-      - **PUT**: Replace an entire resource
-      - **DELETE**: Remove a resource
-      - **OPTIONS**: Describe communication options
-      - **HEAD**: Like GET but returns only headers
-      - **TRACE**: Echo the request (debugging)
-      - **PATCH**: Partial resource modification
+      **常见 HTTP 方法：**
+      - **GET**：读取资源
+      - **POST**：提交数据以创建或更新资源
+      - **PUT**：整体替换资源
+      - **DELETE**：删除资源
+      - **OPTIONS**：查询可用的通信选项
+      - **HEAD**：类似 GET，但只返回响应头
+      - **TRACE**：回显请求，通常用于调试
+      - **PATCH**：局部修改资源
 
-      **Security risk**: Dangerous methods like PUT, DELETE, or TRACE enabled without proper authorization can lead to data modification or information disclosure.
+      **安全风险**：如果 PUT、DELETE 或 TRACE 缺少适当授权，可能导致数据被修改或信息泄露。
     unlock_after_minutes: 0
 
   - text: |
-      The **OPTIONS** method is designed to reveal which HTTP methods are allowed on a given endpoint. Servers return this information in the `Allow` header.
+      **OPTIONS** 方法可用于查询端点允许的 HTTP 方法，服务器通常在 `Allow` 响应头中返回结果。
 
-      OPTIONS request workflow:
-      1. Send OPTIONS request to the target endpoint
-      2. Server responds with `Allow` header listing supported methods
-      3. Analyze which methods are available
-      4. Test dangerous methods for proper access control
+      OPTIONS 请求流程：
+      1. 向目标端点发送 OPTIONS 请求
+      2. 查看服务器在 `Allow` 响应头中列出的支持方法
+      3. 分析可用的方法
+      4. 检查高风险方法是否有适当的访问控制
 
-      This is the standard, non-intrusive way to enumerate HTTP methods.
+      这是一种常见且不会修改资源的 HTTP 方法枚举方式。
     unlock_after_minutes: 5
 
   - text: |
-      **curl** can send any HTTP method using the `-X` flag. This makes it perfect for testing different HTTP methods on API endpoints.
+      **curl** 的 `-X` 参数可以指定 HTTP 方法，适合测试 API 端点对不同方法的响应。
 
-      Basic syntax:
+      基本语法：
 
       ```bash
       curl -X METHOD http://target
       ```
 
-      Common examples:
-      - `curl -X OPTIONS http://api.lab` - Enumerate allowed methods
-      - `curl -X GET http://api.lab` - Standard GET request
-      - `curl -X DELETE http://api.lab/resource` - Try deleting a resource
-      - `curl -X PUT http://api.lab/resource -d "data"` - Try uploading data
+      常见示例：
+      - `curl -X OPTIONS http://api.lab`：枚举允许的方法
+      - `curl -X GET http://api.lab`：发送 GET 请求
+      - `curl -X DELETE http://api.lab/resource`：尝试删除资源
+      - `curl -X PUT http://api.lab/resource -d "data"`：尝试上传数据
     unlock_after_minutes: 10
 
   - text: |
-      To enumerate allowed methods using OPTIONS:
+      使用 OPTIONS 枚举允许的方法：
 
       ```bash
       curl -X OPTIONS http://api.lab -v
       ```
 
-      The `-v` (verbose) flag is important here because it shows response headers, including the `Allow` header that lists permitted methods.
+      `-v`（详细模式）会显示响应头，包括列出允许方法的 `Allow` 响应头。
 
-      Look for the `Allow` header in the response:
+      在响应中查找 `Allow`：
 
       ```
       < Allow: GET, POST, PUT, DELETE, OPTIONS
       ```
 
-      This reveals all methods the server accepts.
+      该响应头列出服务器接受的方法。
     unlock_after_minutes: 15
 
   - text: |
-      After discovering allowed methods, test each one to understand the security implications:
+      发现允许的方法后，逐一测试其安全影响：
 
       ```bash
-      # Check OPTIONS to see allowed methods
+      # 使用 OPTIONS 查看允许的方法
       curl -X OPTIONS http://api.lab -v
 
-      # Test if PUT is enabled
+      # 测试 PUT 是否启用
       curl -X PUT http://api.lab -v
 
-      # Test if DELETE is enabled
+      # 测试 DELETE 是否启用
       curl -X DELETE http://api.lab -v
 
-      # Test if TRACE is enabled (debugging method)
+      # 测试 TRACE 是否启用（调试方法）
       curl -X TRACE http://api.lab -v
       ```
 
-      Each method may reveal different information or functionality.
+      不同方法可能暴露不同的信息或功能。
     unlock_after_minutes: 20
 
   - text: |
-      **What to look for in the responses:**
+      **检查响应时的重点：**
 
-      - **Allow header**: Lists all supported methods
-      - **405 Method Not Allowed**: Method not supported
-      - **200 OK**: Method accepted and executed
-      - **401/403**: Method requires authentication (but is enabled!)
-      - **501 Not Implemented**: Server doesn't support this method
+      - **Allow 响应头**：列出支持的方法
+      - **405 Method Not Allowed**：不允许此方法
+      - **200 OK**：方法被接受并执行
+      - **401/403**：方法已启用，但要求身份认证或禁止当前用户访问
+      - **501 Not Implemented**：服务器未实现此方法
 
-      **Red flags:**
-      - PUT or DELETE returning 200/401/403 (should return 405)
-      - TRACE method enabled (security risk)
-      - Inconsistent method support between endpoints
+      **需要进一步调查的迹象：**
+      - PUT 或 DELETE 返回 200、401 或 403（该端点预期应返回 405）
+      - TRACE 方法已启用
+      - 不同端点对方法的支持不一致
 
-      The flag is hidden in the response when testing the various HTTP methods. Try each method and examine the response body carefully.
+      Flag 隐藏在测试不同 HTTP 方法时得到的响应中。逐项尝试并仔细检查响应正文。
     unlock_after_minutes: 25
 
 workbook: "wiki/range/webpt/CH_WEB01_Web_Reconnaissance/03_HTTP_Methods_Enumeration/"
 
 test:
   steps:
-    - name: "Web server responds on port 80"
+    - name: "Web 服务器在 80 端口响应"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.webserver}/"
       expect: "200"
-    - name: "OPTIONS method returns allowed methods"
+    - name: "OPTIONS 方法返回允许的方法"
       command: "curl -s -X OPTIONS http://{target.webserver}/"
       expect: "GET, POST, PUT, DELETE, OPTIONS, TRACE"
-    - name: "PUT method triggers flag creation"
+    - name: "PUT 方法触发 Flag 生成"
       command: "curl -s -X PUT http://{target.webserver}/ -d 'test'"
       expect: "PUT method accepted"
-    - name: "Flag file accessible after PUT"
+    - name: "执行 PUT 后可以访问 Flag 文件"
       command: "curl -s http://{target.webserver}/uploads/flag.txt"
       expect: "OCR{http_m3th0ds_3num3r4t10n}"

@@ -9,7 +9,8 @@
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "audit:i18n": "node scripts/audit-i18n.mjs"
+    "audit:i18n": "node scripts/audit-i18n.mjs",
+    "audit:labs": "node scripts/audit-lab-i18n.mjs"
   },
   "dependencies": {
     "@novnc/novnc": "^1.5.0",
@@ -29,6 +30,7 @@
     "eslint": "^9.15.0",
     "eslint-plugin-vue": "^9.31.0",
     "globals": "^15.12.0",
+    "js-yaml": "^4.3.0",
     "vite": "^5.0.8"
   }
 }

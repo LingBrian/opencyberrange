@@ -25,3 +25,5 @@ npm run build
 随后翻译了 `platform/labs/Web/web-1-5-subdomain-discovery/lab.yaml` 的名称、简介、目标、场景及六条提示，保留无 DNS 服务这一关键限制。YAML 解析通过，Flag、测试命令、匹配条件和解锁时间与原文件一致。安装脚本阶段 8 的健康检查项和结果汇总已汉化；后端时区检查改为验证容器 `TZ` 配置有效，不再错误要求后端必须处于 UTC。安装脚本已通过 Git Bash 语法检查，尚未在目标 Linux 服务器执行完整安装或健康检查。
 
 `platform/labs/Web/web-1-5-subdomain-discovery/README.md` 的环境限制、学习目标、操作步骤、故障排查和总结已汉化。代码块中的命令和示例输出保持原值，代码注释已翻译；已对比修改前后的代码块及命令行。`web-1-4-header-analysis/README.md`、其他靶场和手册仍待处理。
+
+新增 `cd platform/frontend && npm run audit:labs -- --verify-diff`：扫描 121 个 `lab.yaml` 与 99 份靶场 README，列出仍需人工核对的英文候选行，并比较当前改动与 HEAD，检查 Flag、命令、匹配条件、解锁时间及其他非展示字段是否保持原值。`--details` 显示逐条位置，`--strict` 在发现候选行时返回非零状态。该检查以文字特征筛选，技术术语和代码示例可能产生误报，不能仅凭候选数认定完成。新增脚本所需的 `js-yaml` 已声明为前端开发依赖。Web 入门靶场 1.1、1.2、1.3 的 YAML 展示内容已翻译，受保护配置对比通过。其 README 和大量其他教学内容仍待处理。

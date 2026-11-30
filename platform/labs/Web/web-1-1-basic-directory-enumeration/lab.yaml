@@ -1,35 +1,31 @@
-name: Basic Directory Enumeration
-description: You're conducting a penetration test for TechStart Inc. Your initial scan has identified a web server. Begin reconnaissance to map the attack surface.
+name: 基础目录枚举
+description: 你正在为 TechStart 公司进行渗透测试。初步扫描发现一台 Web 服务器，请开始侦察并绘制攻击面。
 difficulty: beginner
 category: web
 duration_minutes: 120
 objectives:
-  - Understand directory enumeration concepts
-  - Use gobuster to discover hidden directories
-  - Identify common web directories
-  - Capture the flag
+  - 理解目录枚举的基本概念
+  - 使用 gobuster 发现隐藏目录
+  - 识别常见 Web 目录
+  - 获取 Flag
 
 scenario: |
-  You're a freelance penetration tester hired by TechStart Inc., a rapidly growing 
-  tech startup preparing to launch their new web application. Your contact, Sarah Chen 
-  (CTO), has heard rumors from their development team about exposed directories and 
-  wants a comprehensive security assessment before the public launch.
+  你是 TechStart 公司聘请的独立渗透测试人员。这家快速发展的科技初创公司即将
+  上线新的 Web 应用。你的联系人、首席技术官 Sarah Chen 听开发团队提到一些
+  可能暴露的目录，希望在公开发布前进行全面的安全评估。
   
-  Your initial briefing indicates the application is hosted at recon.lab. TechStart 
-  wants to understand what information is publicly accessible and what attack surface 
-  exists. They're particularly concerned about information disclosure.
+  初步资料显示应用部署在 recon.lab。TechStart 希望了解哪些信息可公开访问，
+  以及现有攻击面，尤其关注信息泄露问题。
   
-  Your objective: Perform reconnaissance on the web application to discover hidden 
-  directories, exposed files, and any information that could aid an attacker. Start 
-  by mapping out what's publicly accessible beyond the main page.
+  你的任务：侦察 Web 应用，发现隐藏目录、暴露文件和可能帮助攻击者的信息。
+  从首页之外的公开资源开始，绘制可访问内容的分布。
   
-  Note: This is the first phase of your assessment. Information gathered here will 
-  be crucial for subsequent phases of the engagement.
+  注意：这是评估的第一阶段，此处收集的信息会用于后续任务。
 
 hostnames:
   - ip_offset: "17"
     hostname: "recon.lab"
-    description: "Target web server"
+    description: "目标 Web 服务器"
 
 
 
@@ -37,75 +33,75 @@ flag: "OCR{d1r3ct0ry_3num3r4t10n_b4s1c}"
 
 hints:
   - text: |
-      **Directory enumeration** is a reconnaissance technique that discovers hidden directories and files on a web server. Web applications often contain administrative panels, backup files, configuration files, and other resources that aren't linked from the main pages.
+      **目录枚举**是一种发现 Web 服务器上隐藏目录和文件的侦察方法。应用中可能存在首页未链接的管理面板、备份文件和配置文件等资源。
 
-      Common findings include:
-      - Admin panels: `/admin`, `/administrator`, `/wp-admin`
-      - Backup files: `/backup`, `/old`, `.bak` files
-      - Configuration files: `/config`, `.env`, `web.config`
-      - Development resources: `/dev`, `/test`, `/staging`
+      常见发现包括：
+      - 管理面板：`/admin`、`/administrator`、`/wp-admin`
+      - 备份文件：`/backup`、`/old`、`.bak` 文件
+      - 配置文件：`/config`、`.env`、`web.config`
+      - 开发资源：`/dev`、`/test`、`/staging`
 
-      Your goal is to systematically discover all publicly accessible directories on the TechStart web server.
+      请系统地找出 TechStart Web 服务器上可公开访问的目录。
     unlock_after_minutes: 0
 
   - text: |
-      **Gobuster** is a popular tool for brute-forcing URIs (directories and files) in web applications. It's fast, efficient, and widely used in penetration testing.
+      **Gobuster** 是常用的 Web 路径字典枚举工具，可快速测试目录和文件名。
 
-      Basic workflow:
-      1. Choose a wordlist of common directory/file names
-      2. Configure target URL
-      3. Run gobuster to test each entry
-      4. Analyze discovered paths
+      基本流程：
+      1. 选择包含常见目录和文件名的字典
+      2. 设置目标 URL
+      3. 运行 gobuster，逐项测试
+      4. 分析发现的路径
 
-      Install gobuster: `sudo apt install gobuster`
+      安装 gobuster：`sudo apt install gobuster`
     unlock_after_minutes: 5
 
   - text: |
-      Wordlists are crucial for directory enumeration. They contain common directory and file names that gobuster will test against the target.
+      字典包含 gobuster 将在目标上测试的常见目录和文件名，是目录枚举的重要组成部分。
 
-      **Common wordlist locations on Kali Linux:**
-      - `/usr/share/wordlists/dirb/common.txt` - General purpose, ~4,600 entries
-      - `/usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt` - Comprehensive
-      - `/usr/share/seclists/Discovery/Web-Content/common.txt` - From SecLists
+      **Kali Linux 中常见的字典路径：**
+      - `/usr/share/wordlists/dirb/common.txt`：通用字典，约 4,600 项
+      - `/usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt`：覆盖范围较广
+      - `/usr/share/seclists/Discovery/Web-Content/common.txt`：来自 SecLists
 
-      For this beginner lab, the smaller `common.txt` wordlist is sufficient and faster.
+      对于本入门靶场，较小的 `common.txt` 字典已足够，运行速度也更快。
     unlock_after_minutes: 10
 
   - text: |
-      Gobuster syntax for directory enumeration:
+      Gobuster 目录枚举语法：
 
       ```bash
       gobuster dir -u <URL> -w <wordlist>
       ```
 
-      Useful flags:
-      - `-u <url>`: Target URL (required)
-      - `-w <wordlist>`: Path to wordlist file (required)
-      - `-t <threads>`: Number of concurrent threads (default: 10)
-      - `-x <extensions>`: File extensions to search for (e.g., `-x php,html,txt`)
-      - `-o <file>`: Output results to a file
+      常用参数：
+      - `-u <url>`：目标 URL（必填）
+      - `-w <wordlist>`：字典文件路径（必填）
+      - `-t <threads>`：并发线程数（默认 10）
+      - `-x <extensions>`：要搜索的文件扩展名（例如 `-x php,html,txt`）
+      - `-o <file>`：将结果写入文件
 
-      Example: `gobuster dir -u http://example.com -w /usr/share/wordlists/dirb/common.txt`
+      示例：`gobuster dir -u http://example.com -w /usr/share/wordlists/dirb/common.txt`
     unlock_after_minutes: 15
 
   - text: |
-      To enumerate directories on the TechStart web server:
+      枚举 TechStart Web 服务器上的目录：
 
       ```bash
       gobuster dir -u http://recon.lab -w /usr/share/wordlists/dirb/common.txt
       ```
 
-      This command:
-      - Targets the `recon.lab` hostname
-      - Uses the common.txt wordlist
-      - Tests each directory name against the web server
-      - Reports which directories return successful HTTP responses
+      这条命令会：
+      - 以 `recon.lab` 为目标
+      - 使用 `common.txt` 字典
+      - 在 Web 服务器上测试各目录名
+      - 报告返回有效 HTTP 响应的目录
 
-      Look for directories that return **200 OK** or **301/302** redirect status codes.
+      重点关注返回 **200 OK** 或 **301/302** 重定向状态码的目录。
     unlock_after_minutes: 20
 
   - text: |
-      Gobuster output shows discovered directories with their HTTP status codes:
+      Gobuster 会列出发现的目录及其 HTTP 状态码：
 
       ```
       ===============================================================
@@ -115,24 +111,24 @@ hints:
       ===============================================================
       ```
 
-      **Status codes to investigate:**
-      - **200**: Page exists and is accessible
-      - **301/302**: Redirect (directory likely exists)
-      - **403**: Forbidden (exists but access denied - still valuable info)
+      **需要关注的状态码：**
+      - **200**：页面存在且可访问
+      - **301/302**：发生重定向，目录可能存在
+      - **403**：禁止访问，但仍说明资源可能存在
 
-      Once you find interesting directories, visit them in your browser to explore their contents and locate the flag.
+      找到值得调查的目录后，在浏览器中查看其内容并寻找 Flag。
     unlock_after_minutes: 25
 
 workbook: "wiki/range/webpt/CH_WEB01_Web_Reconnaissance/01_Basic_Directory_Enumeration/"
 
 test:
   steps:
-    - name: "Web server responds on port 80"
+    - name: "Web 服务器在 80 端口响应"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.webserver}/"
       expect: "200"
-    - name: "Admin directory is accessible"
+    - name: "管理目录可访问"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.webserver}/admin/"
       expect: "200"
-    - name: "Flag file exists in admin directory"
+    - name: "管理目录中存在 Flag 文件"
       command: "curl -s http://{target.webserver}/admin/flag.txt"
       expect: "OCR{d1r3ct0ry_3num3r4t10n_b4s1c}"

@@ -1,34 +1,28 @@
-name: Technology Identification
-description: Continuing your TechStart assessment, you've discovered directories. Now identify the underlying technologies to understand the attack surface.
+name: Web 技术识别
+description: 继续评估 TechStart。找到隐藏目录后，识别应用使用的技术，以了解攻击面。
 difficulty: beginner
 category: web
 duration_minutes: 120
 objectives:
-  - Understand technology identification concepts
-  - Use Wappalyzer and browser DevTools to identify technologies
-  - Analyze HTTP headers for server information
-  - Identify web frameworks and CMS platforms
-  - Capture the flag
+  - 理解技术识别的基本概念
+  - 使用 Wappalyzer 和浏览器开发者工具识别技术
+  - 分析 HTTP 响应头中的服务器信息
+  - 识别 Web 框架和内容管理系统（CMS）
+  - 获取 Flag
 
 scenario: |
-  Continuing your assessment of TechStart Inc.'s web application, you've successfully 
-  discovered several directories and files. Sarah Chen wants to understand what 
-  technologies are powering their application and whether any known vulnerabilities 
-  exist in those technologies.
+  在继续评估 TechStart 的 Web 应用时，你已发现多个目录和文件。Sarah Chen
+  希望了解应用使用的技术，以及这些技术是否存在已知漏洞。
   
-  Your previous reconnaissance revealed the application is accessible at target.lab. 
-  Now you need to identify the web server, programming languages, frameworks, CMS 
-  platforms, and any other technologies in use. This information will help you 
-  identify potential attack vectors and known vulnerabilities.
+  之前的侦察表明应用可通过 target.lab 访问。现在需要识别 Web 服务器、编程语言、
+  框架、CMS 及其他组件，以寻找潜在的攻击路径和已知漏洞。
   
-  Your objective: Identify all technologies, frameworks, and server information 
-  running on the web application. Pay special attention to version numbers, as these 
-  can reveal known security issues.
+  你的任务：识别应用使用的技术、框架和服务器信息，特别留意可能关联已知安全问题的版本号。
 
 hostnames:
   - ip_offset: "23"
     hostname: "target.lab"
-    description: "Target web application"
+    description: "目标 Web 应用"
 
 
 
@@ -36,106 +30,106 @@ flag: "OCR{t3ch_1d3nt1f1c4t10n_b4s1c}"
 
 hints:
   - text: |
-      **Technology identification** (also called fingerprinting) reveals the software stack powering a web application. This includes web servers, programming languages, frameworks, CMS platforms, and JavaScript libraries.
+      **技术识别**（也称指纹识别）用于了解 Web 应用的软件栈，包括服务器、编程语言、框架、CMS 和 JavaScript 库。
 
-      Why this matters:
-      - **Known vulnerabilities**: Specific versions may have public exploits
-      - **Attack surface**: Different technologies have different weaknesses
-      - **Configuration issues**: Default settings vary by platform
-      - **Targeted attacks**: Knowing the stack helps craft specific exploits
+      识别技术栈的意义：
+      - **已知漏洞**：某些版本可能存在公开的利用方法
+      - **攻击面**：不同技术可能有不同的弱点
+      - **配置问题**：各平台的默认设置并不相同
+      - **针对性测试**：了解技术栈有助于选择合适的测试方法
 
-      Your goal is to identify all technologies running on the TechStart application.
+      请识别 TechStart 应用使用的各项技术。
     unlock_after_minutes: 0
 
   - text: |
-      **HTTP headers** are the primary source of technology information. Servers often reveal their identity through response headers.
+      **HTTP 响应头**是技术信息的重要来源。服务器经常通过响应头暴露自身信息。
 
-      Common revealing headers:
-      - `Server`: Web server software and version (Apache, Nginx, IIS)
-      - `X-Powered-By`: Backend language/framework (PHP, ASP.NET)
-      - `X-AspNet-Version`: Specific .NET version
-      - `X-Generator`: CMS platform (WordPress, Drupal)
+      常见的技术信息响应头：
+      - `Server`：Web 服务器及版本（Apache、Nginx、IIS）
+      - `X-Powered-By`：后端语言或框架（PHP、ASP.NET）
+      - `X-AspNet-Version`：具体的 .NET 版本
+      - `X-Generator`：CMS 平台（WordPress、Drupal）
 
-      You can view headers using browser DevTools (F12 → Network tab) or command-line tools.
+      可使用浏览器开发者工具（F12 →“网络”）或命令行工具查看响应头。
     unlock_after_minutes: 5
 
   - text: |
-      **curl** is a command-line tool for transferring data with URLs. It's perfect for examining HTTP headers without a browser.
+      **curl** 是通过 URL 传输数据的命令行工具，无需浏览器即可检查 HTTP 响应头。
 
-      Basic header inspection:
+      基本响应头检查：
 
       ```bash
       curl -I <URL>
       ```
 
-      The `-I` flag (or `--head`) fetches only headers, not the full page content.
+      `-I`（或 `--head`）只获取响应头，不获取完整页面内容。
 
-      Install curl: `sudo apt install curl` (usually pre-installed on Kali)
+      安装 curl：`sudo apt install curl`（Kali 通常已预装）
     unlock_after_minutes: 10
 
   - text: |
-      To fetch headers from a web server using curl:
+      使用 curl 获取 Web 服务器的响应头：
 
       ```bash
       curl -I http://target.lab
       ```
 
-      Useful curl flags for reconnaissance:
-      - `-I` or `--head`: Fetch headers only (HEAD request)
-      - `-v` or `--verbose`: Show full request and response
-      - `-L`: Follow redirects
-      - `-A <agent>`: Set custom User-Agent
+      侦察时常用的 curl 参数：
+      - `-I` 或 `--head`：只获取响应头（HEAD 请求）
+      - `-v` 或 `--verbose`：显示完整请求和响应
+      - `-L`：跟随重定向
+      - `-A <agent>`：设置自定义 User-Agent
 
-      Example verbose request: `curl -v http://target.lab`
+      详细模式示例：`curl -v http://target.lab`
     unlock_after_minutes: 15
 
   - text: |
-      **WhatWeb** is another powerful tool for technology identification. It recognizes thousands of web technologies including CMS platforms, blogging tools, analytics packages, and more.
+      **WhatWeb** 也是技术识别工具，可识别 CMS、博客工具、分析组件等多种 Web 技术。
 
       ```bash
       whatweb http://target.lab
       ```
 
-      WhatWeb provides:
-      - Web server identification
-      - Programming languages and frameworks
-      - CMS and plugins
-      - JavaScript libraries
-      - Meta information
+      WhatWeb 可提供：
+      - Web 服务器识别结果
+      - 编程语言和框架信息
+      - CMS 和插件信息
+      - JavaScript 库信息
+      - 页面元信息
 
-      Install: `sudo apt install whatweb`
+      安装：`sudo apt install whatweb`
     unlock_after_minutes: 20
 
   - text: |
-      Run both curl and whatweb against the target:
+      对目标同时运行 curl 和 whatweb：
 
       ```bash
-      # Check HTTP headers
+      # 检查 HTTP 响应头
       curl -I http://target.lab
 
-      # Comprehensive technology fingerprinting
+      # 综合识别 Web 技术
       whatweb http://target.lab
       ```
 
-      Look for:
-      - **Server header**: Reveals web server (Apache, Nginx, etc.)
-      - **X-Powered-By**: Backend technology (PHP, Node.js, ASP.NET)
-      - **Version numbers**: Specific software versions
-      - **Framework signatures**: Rails, Django, Laravel, etc.
+      重点检查：
+      - **Server 响应头**：Web 服务器类型（Apache、Nginx 等）
+      - **X-Powered-By**：后端技术（PHP、Node.js、ASP.NET）
+      - **版本号**：具体软件版本
+      - **框架特征**：Rails、Django、Laravel 等
 
-      The flag relates to the identified technology stack. Examine the headers and whatweb output carefully.
+      Flag 与识别出的技术栈有关，请仔细查看响应头和 whatweb 输出。
     unlock_after_minutes: 25
 
 workbook: "wiki/range/webpt/CH_WEB01_Web_Reconnaissance/02_Technology_Identification/"
 
 test:
   steps:
-    - name: "Web server responds on port 80"
+    - name: "Web 服务器在 80 端口响应"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.webserver}/"
       expect: "200"
-    - name: "Technology headers are present"
+    - name: "存在技术信息响应头"
       command: "curl -sI http://{target.webserver}/ | grep -i 'X-Framework'"
       expect: "WordPress"
-    - name: "Flag file exists in wp-admin directory"
+    - name: "wp-admin 目录中存在 Flag 文件"
       command: "curl -s http://{target.webserver}/wp-admin/flag.txt"
       expect: "OCR{t3ch_1d3nt1f1c4t10n_b4s1c}"
