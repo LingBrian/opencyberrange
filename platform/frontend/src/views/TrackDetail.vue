@@ -93,7 +93,7 @@
               }"
               :role="(lab.is_unlocked || lab.is_completed) ? 'button' : undefined"
               :tabindex="(lab.is_unlocked || lab.is_completed) ? 0 : undefined"
-              :aria-label="(lab.is_unlocked || lab.is_completed) ? t('common.openDetailsFor', { name: lab.name }) : undefined"
+              :aria-label="(lab.is_unlocked || lab.is_completed) ? t('common.openDetailsFor', { name: exerciseText(lab, lab.name) }) : undefined"
               @click="(lab.is_unlocked || lab.is_completed) && openActiveLab(lab)"
               @keydown.enter.self.prevent="(lab.is_unlocked || lab.is_completed) && openActiveLab(lab)"
               @keydown.space.self.prevent="(lab.is_unlocked || lab.is_completed) && openActiveLab(lab)"
@@ -109,7 +109,7 @@
 
               <div class="lab-row__content">
                 <h4 class="lab-row__title">
-                  {{ lab.name }}
+                  {{ exerciseText(lab, lab.name) }}
                   <span v-if="isDrill(lab)" class="drill-badge">{{ t('track.drill') }}</span>
                   <span
                     v-if="lab.requires_kvm && !kvmAvailable"
@@ -196,7 +196,7 @@
       <div v-if="activeLab" class="active-lab-panel">
         <div class="active-lab-panel__header" :style="{ '--track-color': track?.color }">
           <div class="active-lab-panel__title-group">
-            <h2>{{ activeLab.lab.name }}</h2>
+            <h2>{{ exerciseText(activeLab.lab, activeLab.lab.name) }}</h2>
             <span v-if="activeLab.session" class="active-badge">{{ t('profile.active') }}</span>
             <span v-else-if="activeLab.lab.is_completed" class="completed-badge">{{ t('track.completed') }}</span>
             <button v-if="activeLab.session" @click="stopLab" class="btn btn--danger btn--sm">{{ t('track.stopExercise') }}</button>
@@ -286,7 +286,7 @@
               </h3>
               <ul class="objectives-list">
                 <li v-for="(obj, idx) in activeLab.lab.objectives" :key="idx">
-                  {{ obj }}
+                  {{ exerciseText(activeLab.lab, obj) }}
                 </li>
               </ul>
             </div>
@@ -468,6 +468,7 @@
 </template>
 
 <script setup>
+import { localizeExerciseText } from '../locales/defensiveContent.mjs'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
@@ -499,7 +500,8 @@ import ArrowLeftIcon from '../components/icons/ArrowLeftIcon.vue'
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const exerciseText = (lab, text) => localizeExerciseText(locale.value, lab.slug, text)
 const difficultyLabel = value => ['beginner', 'intermediate', 'advanced'].includes(value) ? t(`admin.${value}`) : value
 const formatHintLabel = hint => {
   const key = {
