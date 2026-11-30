@@ -179,7 +179,7 @@ const setupStatus = ref('checking')
 const loadSetup = async () => {
   setupStatus.value = 'checking'
   try {
-    const { data } = await axios.get('/api/setup/status')
+    const { data } = await axios.get('/api/setup/status', { timeout: 10000 })
     if (typeof data?.setup_complete !== 'boolean') throw new Error('Invalid setup status')
     if (data.setup_complete) {
       await router.replace('/login')
@@ -187,20 +187,16 @@ const loadSetup = async () => {
     }
     if (typeof data.setup_token_required !== 'boolean') throw new Error('Invalid setup token status')
     tokenRequired.value = data.setup_token_required
-    setupStatus.value = 'ready'
-  } catch {
-    setupStatus.value = 'failed'
-    return
-  }
-  // Only offer modules whose code actually ships in this edition.
-  try {
-    const { data: cfg } = await axios.get('/api/setup/config')
-    availableModules.value = cfg.available_modules || []
+    // An unavailable catalog is not the same as an edition with no modules.
+    const { data: cfg } = await axios.get('/api/setup/config', { timeout: 10000 })
+    if (!Array.isArray(cfg?.available_modules)) throw new Error('Invalid setup catalog')
+    availableModules.value = cfg.available_modules
     for (const m of availableModules.value) {
       if (form['module_' + m.id] === undefined) form['module_' + m.id] = false
     }
+    setupStatus.value = 'ready'
   } catch {
-    availableModules.value = []
+    setupStatus.value = 'failed'
   }
 }
 onMounted(loadSetup)
