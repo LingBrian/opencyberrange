@@ -139,10 +139,15 @@ create_backup() {
     local backup_path=$LAST_DEPLOY_BACKUP
     log "${BLUE}正在 $backup_path 创建备份…${NC}"
     
-    # Backup critical files
-    if [ -f "$PLATFORM_DIR/.env" ]; then
-        cp "$PLATFORM_DIR/.env" "$backup_path/.env"
-    fi
+    # Keep the old Compose definition and its bind-mounted database entrypoint
+    # together. The state file points to this snapshot when invoked directly.
+    local file
+    for file in .env docker-compose.yml db/ensure-db-password.sh; do
+        if [[ -f $PLATFORM_DIR/$file ]]; then
+            mkdir -p -- "$(dirname -- "$backup_path/$file")"
+            cp -p -- "$PLATFORM_DIR/$file" "$backup_path/$file" || error_exit '备份原有运行文件失败，已停止更新。'
+        fi
+    done
     
     if [ -d "$PLATFORM_DIR/backend" ]; then
         cp -r "$PLATFORM_DIR/backend" "$backup_path/backend"
