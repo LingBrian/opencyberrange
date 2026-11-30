@@ -46,11 +46,12 @@
 
       <!-- Course Cards -->
       <div v-else class="course-grid">
-        <div
+        <router-link
           v-for="course in courses"
           :key="course.id"
           class="course-card"
-          @click="$router.push(`/courses/${course.id}`)"
+          :to="`/courses/${course.id}`"
+          :aria-label="t('common.openDetailsFor', { name: course.name })"
         >
           <div class="course-card__header">
             <span class="course-code">{{ course.code }}</span>
@@ -65,7 +66,7 @@
             <span class="stat">{{ t('courseList.students', { count: course.student_count }) }}</span>
             <span class="stat">{{ t('courseList.exercises', { count: course.lab_count }) }}</span>
           </div>
-        </div>
+        </router-link>
       </div>
     </div>
   </div>
@@ -267,6 +268,8 @@ onMounted(fetchCourses)
 }
 
 .course-card {
+  color: inherit;
+  text-decoration: none;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 12px;
