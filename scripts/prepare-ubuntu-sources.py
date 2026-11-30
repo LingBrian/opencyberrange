@@ -41,18 +41,19 @@ def transform(text, provider):
     def stanza(match):
         nonlocal changed
         block = match.group()
-        suites = re.findall(r'^Suites:[ \t]*([^\n]+)$', block, re.M | re.I)
+        suites = re.findall(r'^Suites:([^\n]*(?:\n[ \t][^\n]*)*)', block, re.M | re.I)
         if len(suites) != 1 or not suites[0].split() or not set(suites[0].split()) <= SUITES:
             return block
-        # Conservative: do not rewrite multivalue/continued URIs or suites.
-        if re.search(r'^(?:Suites|URIs):[^\n]*\n[ \t]', block, re.M | re.I):
-            return block
-        def uri(m):
+        def token(m):
             nonlocal changed
-            replacement = mirror_url(m[2], provider)
-            changed += int(replacement != m[2])
-            return m[1] + replacement + m[3]
-        return re.sub(r'^(URIs:[ \t]*)(\S+)([ \t]*)$', uri, block, flags=re.M | re.I)
+            original = m.group()
+            replacement = mirror_url(original, provider)
+            changed += int(replacement != original)
+            return replacement
+        # Replace individual URI tokens without flattening continuation lines,
+        # reordering fallbacks or touching fields such as inline Signed-By.
+        return re.sub(r'^(URIs:)([^\n]*(?:\n[ \t][^\n]*)*)',
+                      lambda m: m[1] + re.sub(r'\S+', token, m[2]), block, flags=re.M | re.I)
     result = re.sub(r'(?:[^\n]+\n?)+', stanza, text)
     if not changed:
         raise ValueError('没有可安全替换的 Ubuntu Noble 官方 URI；请人工审核。')
