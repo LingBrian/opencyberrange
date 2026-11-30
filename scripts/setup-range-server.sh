@@ -709,13 +709,21 @@ def firewall_audit():
 
     checks = []
     overall = "ok"
-    lab_prefix = lab_cidr.split("/")[0].rsplit(".", 1)[0]
+    # A /24 with a similar textual prefix does not cover the configured /16.
+    # Require the exact configured network; broad catch-all rules do not count.
+    import ipaddress
+    expected = ipaddress.IPv4Network(lab_cidr, strict=False)
+    def matches_lab_network(rule):
+        try:
+            return ipaddress.IPv4Network(rule['destination'], strict=False) == expected
+        except (KeyError, ValueError):
+            return False
 
     for port in [80, 443]:
         accept_lines = [r["line"] for r in parsed_rules
                         if r["target"] == "ACCEPT" and r["iface"] == vpn_iface
                         and r.get("dport") == port
-                        and r.get("destination", "").startswith(lab_prefix)]
+                        and matches_lab_network(r)]
         redirect_lines = [r["line"] for r in parsed_rules
                           if r["target"] == "REDIRECT" and r["iface"] == vpn_iface
                           and r.get("dport") == port]
@@ -741,7 +749,7 @@ def firewall_audit():
 
     lab_accept_ports = {r["dport"] for r in parsed_rules
                         if r["target"] == "ACCEPT" and r["iface"] == vpn_iface
-                        and r.get("destination", "").startswith(lab_prefix)
+                        and matches_lab_network(r)
                         and r.get("dport") in (80, 443)}
     if lab_accept_ports == {80, 443}:
         checks.append({"name": "Lab CIDR ACCEPT rules present", "status": "ok",
