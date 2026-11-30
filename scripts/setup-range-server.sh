@@ -977,7 +977,7 @@ phase_6_firewall_ports() {
     echo "  - ${VPN_LISTEN_PORT}/udp   (WireGuard VPN)"
     echo "  - 80/tcp           (HTTP — 平台前端)"
     echo "  - 443/tcp          (HTTPS — 使用 SSL 时)"
-    echo "  - 22/tcp           (SSH — 管理连接)"
+    echo "  - SSH 管理访问沿用现有规则；安装器不会扩大 SSH 放行范围。"
     echo ""
 
     # If ufw is active, add rules
@@ -989,7 +989,6 @@ phase_6_firewall_ports() {
         ufw allow in on 'br-+' to "$bridge_ip" port "$PEER_MANAGER_PORT" proto tcp comment 'OCR internal peer API' || die '内部管理防火墙规则设置失败'
         ufw allow 80/tcp comment "HTTP" 2>/dev/null || true
         ufw allow 443/tcp comment "HTTPS" 2>/dev/null || true
-        ufw allow 22/tcp comment "SSH" 2>/dev/null || true
         log "UFW 规则已添加"
     else
         info "UFW 未启用，跳过"
