@@ -11,7 +11,7 @@ import uvicorn
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-from app.main import app
+from app.main import app, cors_origins
 from app.database import get_db
 from app.models import User
 
@@ -39,11 +39,13 @@ def test_invite_prompt_survives_localization():
             assert server.started
             payload = dict(username='invite_probe', email='probe@example.org', password='Example1password')
             for lang, message in [('zh-CN', '注册需要邀请码'), ('en-US', 'An invite code is required to register')]:
-                req = Request(f'http://127.0.0.1:{addr[1]}/api/auth/register', data=json.dumps(payload).encode(), headers={'Content-Type':'application/json', 'Accept-Language':lang})
+                req = Request(f'http://127.0.0.1:{addr[1]}/api/auth/register', data=json.dumps(payload).encode(), headers={'Content-Type':'application/json', 'Accept-Language':lang, 'Origin':cors_origins[0]})
                 try:
                     urlopen(req, timeout=5).close()
                 except HTTPError as err:
                     assert err.code == 400
+                    assert err.headers['Access-Control-Allow-Origin'] == cors_origins[0]
+                    assert err.headers['Access-Control-Expose-Headers'] == 'X-OCR-Error'
                     assert err.headers['X-OCR-Error'] == 'INVITE_REQUIRED'
                     assert json.load(err) == {'detail': message}
                 else:

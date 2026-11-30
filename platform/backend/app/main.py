@@ -402,6 +402,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept-Language"],
+    expose_headers=["X-OCR-Error"],
 )
 
 # Default off: enable_api_docs has no DB row on a fresh install and
