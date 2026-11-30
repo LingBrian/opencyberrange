@@ -1216,37 +1216,26 @@ phase_7d_self_signed_cert() {
     header "阶段 7d — 自签名 TLS 证书"
 
     local CERT_DIR="$PLATFORM_DIR/certs"
-    if [ -f "$CERT_DIR/selfsigned.crt" ]; then
-        log "自签名证书已存在于 $CERT_DIR/"
-        return
-    fi
-
-    local cert_ip="${SERVER_IP:-${SERVER_PUBLIC_HOST:-}}"
-    if [ -z "$cert_ip" ]; then cert_ip=$(hostname -I 2>/dev/null | awk '{print $1}'); fi
-    if [ -z "$cert_ip" ]; then
-        warn "无法检测服务器 IP，跳过证书生成"
-        info "稍后可手动生成：sudo bash scripts/generate-self-signed-cert.sh <IP>"
-        return
-    fi
-
-    OCR_CERT_DIR="$PLATFORM_DIR/certs" bash "$REPO_DIR/scripts/generate-self-signed-cert.sh" "$cert_ip"
-    if [ ! -f "$PLATFORM_DIR/certs/selfsigned.crt" ]; then
-        warn "证书未写入 $PLATFORM_DIR/certs，HTTPS 尚未启用；平台仍可通过 HTTP 访问。"
-        return
-    fi
-
-    # Rebuild frontend to pick up the entrypoint, then restart
-    info "正在重建前端容器以启用 HTTPS…"
-    (cd "$PLATFORM_DIR" && docker compose up -d --force-recreate frontend) || {
-        warn "前端重启失败，HTTPS 尚未启用；平台仍可通过 HTTP 访问。"
-        return
-    }
-    sleep 3
-    if ocr_check_local_https; then
-        log "HTTPS 已在 443 端口启用（$cert_ip 的自签名证书）"
+    local crt="$CERT_DIR/selfsigned.crt" key="$CERT_DIR/selfsigned.key"
+    if [[ -e $crt || -e $key || -L $crt || -L $key ]]; then
+        [[ -s $crt && -s $key ]] || die 'TLS 证书或私钥缺失或为空；已保留现场，请恢复完整的匹配证书与私钥后重试。'
+        if ocr_check_local_https; then
+            log '已有证书验证通过，无需重新生成或重启前端。'
+            return 0
+        fi
+        info '已保留原证书与私钥，尝试重新创建前端以加载现有证书。'
     else
-        warn "443 端口上的 HTTPS 未就绪（证书已存在但服务未响应）。平台仍可通过 HTTP 访问；请检查 docker compose logs frontend。"
+        local cert_ip="${SERVER_IP:-${SERVER_PUBLIC_HOST:-}}"
+        if [[ -z $cert_ip ]]; then cert_ip=$(ocr_detect_lan_ipv4) || die '无法确定证书地址，请使用 --server-ip 指定。'; fi
+        OCR_CERT_DIR="$CERT_DIR" bash "$REPO_DIR/scripts/generate-self-signed-cert.sh" "$cert_ip" || die 'TLS 证书生成失败，未启用 HTTPS。'
     fi
+    (cd "$PLATFORM_DIR" && docker compose up -d --no-deps --force-recreate frontend) || die '前端重建失败；请检查 docker compose logs frontend。'
+    local attempt
+    for attempt in {1..6}; do
+        if ocr_check_local_https; then log 'HTTPS 443 已通过部署证书验证。'; return 0; fi
+        if ((attempt < 6)); then sleep 1; fi
+    done
+    die 'HTTPS 尚未通过验证。请检查前端日志、证书与私钥；不要通过局域网明文 HTTP 提交密码。'
 }
 
 phase_8_verification() {
