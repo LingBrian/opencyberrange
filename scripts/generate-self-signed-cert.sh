@@ -25,13 +25,13 @@ if [ -n "${1:-}" ]; then
 else
     HOSTNAME=$(hostname -I 2>/dev/null | awk '{print $1}')
     if [ -z "$HOSTNAME" ]; then
-        echo "ERROR: Could not detect server IP. Pass it as an argument:" >&2
+        echo "错误：无法自动检测服务器 IP，请作为参数传入：" >&2
         echo "  sudo bash scripts/generate-self-signed-cert.sh 192.168.1.50" >&2
         exit 1
     fi
 fi
 
-echo "Generating self-signed TLS certificate for: $HOSTNAME"
+echo "正在为 $HOSTNAME 生成自签名 TLS 证书"
 
 # Create OpenSSL config with SAN (browsers require SAN, not just CN)
 OPENSSL_CNF=$(mktemp)
@@ -78,13 +78,13 @@ chmod 600 "$CERT_DIR/selfsigned.key"
 chmod 644 "$CERT_DIR/selfsigned.crt"
 
 echo ""
-echo "Certificates written to:"
+echo "证书已写入："
 echo "  $CERT_DIR/selfsigned.crt"
 echo "  $CERT_DIR/selfsigned.key"
 echo ""
-echo "Next steps:"
+echo "后续步骤："
 echo "  cd platform && docker compose up -d frontend"
 echo ""
-echo "The frontend will serve HTTPS on port 443 and redirect HTTP → HTTPS."
-echo "Browsers will show a certificate warning — accept it or import selfsigned.crt"
-echo "into your system trust store."
+echo "前端将在 443 端口提供 HTTPS，并将 HTTP 重定向到 HTTPS。"
+echo "浏览器会提示证书不受信任；可接受该提示，或将 selfsigned.crt"
+echo "导入系统的受信任证书存储区。"

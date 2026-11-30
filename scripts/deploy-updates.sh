@@ -60,8 +60,8 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         *)
-            echo -e "${RED}Unknown option: $1${NC}"
-            echo "Usage: $0 [--platform] [--all] [--dry-run]"
+            echo -e "${RED}未知选项：$1${NC}"
+            echo "用法：$0 [--platform] [--all] [--dry-run] [--prebuild]"
             exit 1
             ;;
     esac
@@ -79,41 +79,41 @@ log() {
 
 # Error handling
 error_exit() {
-    log "${RED}ERROR: $1${NC}"
+    log "${RED}错误：$1${NC}"
     exit 1
 }
 
 # Pre-flight checks
 preflight_checks() {
-    log "${BLUE}Running pre-flight checks...${NC}"
+    log "${BLUE}正在执行更新前检查…${NC}"
     
     # Check if running on server
     if [ ! -d "$PLATFORM_DIR" ]; then
-        error_exit "Platform directory not found: $PLATFORM_DIR\nThis script must be run on the lab platform server."
+        error_exit "未找到平台目录：$PLATFORM_DIR\n此脚本必须在靶场平台服务器上运行。"
     fi
     
     # Check if git repo (optional - ZIP downloads work too)
     if [ ! -d "$REPO_DIR/.git" ]; then
-        log "${YELLOW}⚠ Not a git repository - assuming ZIP download${NC}"
-        log "${YELLOW}  Make sure you've extracted the latest ZIP before running updates${NC}"
+        log "${YELLOW}⚠ 当前目录不是 Git 仓库，按 ZIP 下载版处理${NC}"
+        log "${YELLOW}  运行更新前请确认已解压最新 ZIP 包${NC}"
     fi
     
     # Check if docker is available
     if ! command -v docker &> /dev/null; then
-        error_exit "Docker is not installed or not in PATH"
+        error_exit "未安装 Docker，或 PATH 中找不到 Docker"
     fi
     
     # Check if docker compose is available
     if ! docker compose version &> /dev/null; then
-        error_exit "Docker Compose is not available"
+        error_exit "Docker Compose 不可用"
     fi
     
     # Check if we're in the platform directory for docker compose
     if [ ! -f "$PLATFORM_DIR/docker-compose.yml" ]; then
-        error_exit "docker-compose.yml not found in $PLATFORM_DIR"
+        error_exit "在 $PLATFORM_DIR 中未找到 docker-compose.yml"
     fi
     
-    log "${GREEN}✓ Pre-flight checks passed${NC}"
+    log "${GREEN}✓ 更新前检查通过${NC}"
 }
 
 # Create backup
@@ -121,10 +121,10 @@ create_backup() {
     local timestamp=$(date +%Y%m%d_%H%M%S)
     local backup_path="$BACKUP_DIR/$timestamp"
     
-    log "${BLUE}Creating backup at $backup_path...${NC}"
+    log "${BLUE}正在 $backup_path 创建备份…${NC}"
     
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would create backup at $backup_path${NC}"
+        log "${YELLOW}[预览] 将在 $backup_path 创建备份${NC}"
         return 0
     fi
     
@@ -143,7 +143,7 @@ create_backup() {
         cp -r "$PLATFORM_DIR/frontend" "$backup_path/frontend"
     fi
     
-    log "${GREEN}✓ Backup created${NC}"
+    log "${GREEN}✓ 备份已创建${NC}"
     echo "$backup_path"
 }
 
@@ -151,15 +151,15 @@ create_backup() {
 git_pull() {
     # Skip git pull if not a git repository (ZIP download)
     if [ ! -d "$REPO_DIR/.git" ]; then
-        log "${YELLOW}⚠ Skipping git pull (not a git repository)${NC}"
-        log "${YELLOW}  Assuming you've already extracted the latest ZIP${NC}"
+        log "${YELLOW}⚠ 当前不是 Git 仓库，跳过 git pull${NC}"
+        log "${YELLOW}  请确认已经解压最新 ZIP 包${NC}"
         return 0
     fi
     
-    log "${BLUE}Pulling latest changes from git...${NC}"
+    log "${BLUE}正在从 Git 拉取最新改动…${NC}"
     
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would run: git pull${NC}"
+        log "${YELLOW}[预览] 将运行：git pull${NC}"
         return 0
     fi
     
@@ -180,7 +180,7 @@ git_pull() {
     if [ "$git_ok" -ne 1 ]; then
         # A private or unreachable remote must not abort the whole update. The
         # local tree is a valid source: rebuild and restart from what is here.
-        log "${YELLOW}⚠ Git pull failed (remote unreachable or private) — continuing with the local tree.${NC}"
+        log "${YELLOW}⚠ git pull 失败（远端可能不可达或为私有仓库），继续使用本地文件。${NC}"
         return 0
     fi
     
@@ -189,10 +189,10 @@ git_pull() {
 
 # Apply platform update
 apply_platform_update() {
-    log "${BLUE}Applying platform update...${NC}"
+    log "${BLUE}正在应用平台更新…${NC}"
     
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would copy platform files to $PLATFORM_DIR${NC}"
+        log "${YELLOW}[预览] 将复制平台文件到 $PLATFORM_DIR${NC}"
         return 0
     fi
     
@@ -200,7 +200,7 @@ apply_platform_update() {
     # NOTE: rsync runs as root to handle root-owned __pycache__ files
     # created by Docker containers, then chown restores real user ownership.
     if [ -d "$REPO_DIR/platform/backend" ]; then
-        log "Copying backend files..."
+        log "正在复制后端文件…"
         if command -v rsync &> /dev/null; then
             rsync -rlpt --delete --exclude='__pycache__' "$REPO_DIR/platform/backend/" "$PLATFORM_DIR/backend/"
         else
@@ -210,12 +210,12 @@ apply_platform_update() {
             chown -R "$SUDO_USER:$SUDO_USER" "$PLATFORM_DIR/backend/"
         fi
     else
-        error_exit "Platform backend directory not found"
+        error_exit "未找到平台后端目录"
     fi
 
     # Copy frontend files
     if [ -d "$REPO_DIR/platform/frontend" ]; then
-        log "Copying frontend files..."
+        log "正在复制前端文件…"
         if command -v rsync &> /dev/null; then
             # Never sync wiki/ from the repo. The deployed build context holds
             # the real wiki tree, built by platform/scripts/deploy-wiki.sh from
@@ -236,12 +236,12 @@ apply_platform_update() {
             chown -R "$SUDO_USER:$SUDO_USER" "$PLATFORM_DIR/frontend/"
         fi
     else
-        error_exit "Platform frontend directory not found"
+        error_exit "未找到平台前端目录"
     fi
 
     # Copy db files (ensure-db-password entrypoint wrapper)
     if [ -d "$REPO_DIR/platform/db" ]; then
-        log "Copying db files..."
+        log "正在复制数据库文件…"
         mkdir -p "$PLATFORM_DIR/db"
         if command -v rsync &> /dev/null; then
             rsync -rlpt "$REPO_DIR/platform/db/" "$PLATFORM_DIR/db/"
@@ -256,7 +256,7 @@ apply_platform_update() {
     
     # Initialize database schema (idempotent - safe to run multiple times)
     if [ -f "$REPO_DIR/platform/scripts/init_database.sh" ]; then
-        log "Initializing database schema..."
+        log "正在初始化数据库结构…"
         cd "$PLATFORM_DIR"
         chmod +x "$REPO_DIR/platform/scripts/init_database.sh"
         bash "$REPO_DIR/platform/scripts/init_database.sh" || error_exit "Database initialization failed"
@@ -267,7 +267,7 @@ apply_platform_update() {
         chown -R "$SUDO_USER:$SUDO_USER" "$PLATFORM_DIR/backend/app/scripts" 2>/dev/null || true
     fi
     
-    log "${GREEN}✓ Platform update applied${NC}"
+    log "${GREEN}✓ 平台更新已应用${NC}"
 }
 
 
@@ -282,14 +282,14 @@ patch_docker_compose() {
 
     # Skip if already patched
     if grep -q "ensure-db-password.sh" "$compose_file" 2>/dev/null; then
-        log "${GREEN}✓ docker-compose.yml already has password sync entrypoint${NC}"
+        log "${GREEN}✓ docker-compose.yml 已包含密码同步入口${NC}"
         return 0
     fi
 
-    log "Patching docker-compose.yml with db password sync entrypoint..."
+    log "正在向 docker-compose.yml 添加数据库密码同步入口…"
 
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would patch docker-compose.yml${NC}"
+        log "${YELLOW}[预览] 将修改 docker-compose.yml${NC}"
         return 0
     fi
 
@@ -299,7 +299,7 @@ patch_docker_compose() {
     # Add volume mount for the entrypoint script after the postgres_data volume line
     sed -i '/postgres_data:\/var\/lib\/postgresql\/data/a\      - ./db/ensure-db-password.sh:/usr/local/bin/ensure-db-password.sh:ro' "$compose_file"
 
-    log "${GREEN}✓ docker-compose.yml patched with password sync entrypoint${NC}"
+    log "${GREEN}✓ 已向 docker-compose.yml 添加密码同步入口${NC}"
 }
 
 # Patch docker-compose.yml to add workbook/wiki shared volumes.
@@ -313,14 +313,14 @@ patch_workbook_volumes() {
 
     # Skip if already patched
     if grep -q "workbook_data" "$compose_file" 2>/dev/null; then
-        log "${GREEN}✓ docker-compose.yml already has workbook volumes${NC}"
+        log "${GREEN}✓ docker-compose.yml 已包含学习手册数据卷${NC}"
         return 0
     fi
 
-    log "Patching docker-compose.yml with workbook/wiki volumes..."
+    log "正在向 docker-compose.yml 添加学习手册和 Wiki 数据卷…"
 
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would patch docker-compose.yml with workbook volumes${NC}"
+        log "${YELLOW}[预览] 将向 docker-compose.yml 添加学习手册数据卷${NC}"
         return 0
     fi
 
@@ -333,7 +333,7 @@ patch_workbook_volumes() {
     # Add named volumes at the end (after postgres_data:)
     sed -i '/postgres_data:/a\  workbook_data:\n  wiki_html:' "$compose_file"
 
-    log "${GREEN}✓ docker-compose.yml patched with workbook/wiki volumes${NC}"
+    log "${GREEN}✓ 已向 docker-compose.yml 添加学习手册和 Wiki 数据卷${NC}"
 }
 
 # Patch docker-compose.yml to add the wiki_courses shared volume.
@@ -348,14 +348,14 @@ patch_wiki_courses_volume() {
 
     # Skip if already patched
     if grep -q "wiki_courses" "$compose_file" 2>/dev/null; then
-        log "${GREEN}✓ docker-compose.yml already has wiki_courses volume${NC}"
+        log "${GREEN}✓ docker-compose.yml 已包含 wiki_courses 数据卷${NC}"
         return 0
     fi
 
-    log "Patching docker-compose.yml with wiki_courses volume..."
+    log "正在向 docker-compose.yml 添加 wiki_courses 数据卷…"
 
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would patch docker-compose.yml with wiki_courses volume${NC}"
+        log "${YELLOW}[预览] 将向 docker-compose.yml 添加 wiki_courses 数据卷${NC}"
         return 0
     fi
 
@@ -368,17 +368,17 @@ patch_wiki_courses_volume() {
     # Add named volume at the end (after wiki_html:)
     sed -i '/^  wiki_html:$/a\  wiki_courses:' "$compose_file"
 
-    log "${GREEN}✓ docker-compose.yml patched with wiki_courses volume${NC}"
+    log "${GREEN}✓ 已向 docker-compose.yml 添加 wiki_courses 数据卷${NC}"
 }
 
 # Seed the workbook volume with source files and build all wikis.
 # Copies Workbook/, mkdocs.yml, and all mkdocs-*.yml configs into the
 # workbook_data volume, then triggers a full multi-wiki build.
 seed_workbook() {
-    log "${BLUE}Seeding workbook and building all wikis...${NC}"
+    log "${BLUE}正在导入学习手册并构建全部 Wiki…${NC}"
 
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would seed workbook and build all wikis${NC}"
+        log "${YELLOW}[预览] 将导入学习手册并构建全部 Wiki${NC}"
         return 0
     fi
 
@@ -386,7 +386,7 @@ seed_workbook() {
 
     # Copy workbook source into the container's /workbook volume
     if [ -d "$REPO_DIR/Workbook" ] && [ -f "$REPO_DIR/mkdocs.yml" ]; then
-        log "Copying workbook source files..."
+        log "正在复制学习手册源文件…"
         # Copy all mkdocs configs (main + course-specific)
         docker compose cp "$REPO_DIR/mkdocs.yml" backend:/workbook/mkdocs.yml 2>/dev/null || true
         for cfg in "$REPO_DIR"/mkdocs-*.yml; do
@@ -395,14 +395,14 @@ seed_workbook() {
         done
         # Use tar to copy directory contents into the volume
         tar -cf - -C "$REPO_DIR" Workbook | docker compose exec -T backend tar -xf - -C /workbook/ 2>/dev/null || true
-        log "${GREEN}✓ Workbook source copied${NC}"
+        log "${GREEN}✓ 学习手册源文件已复制${NC}"
     else
-        log "${YELLOW}⚠ Workbook/ or mkdocs.yml not found in repo — skipping seed${NC}"
+        log "${YELLOW}⚠ 仓库中没有 Workbook/ 或 mkdocs.yml，跳过导入${NC}"
         return 0
     fi
 
     # Build all wikis (default + admin + static configs + dynamic course wikis)
-    log "Building all wikis (mkdocs build)..."
+    log "正在构建全部 Wiki（mkdocs build）…"
     if docker compose exec -T backend python -c "
 from app.services.workbook_builder import build_all_wikis
 
@@ -437,9 +437,9 @@ for r in result['results']:
     if not r['success']:
         print(f\"         {r['output'][:200]}\")
 " 2>&1; then
-        log "${GREEN}✓ All wikis built successfully${NC}"
+        log "${GREEN}✓ 全部 Wiki 构建完成${NC}"
     else
-        log "${YELLOW}⚠ Wiki build had issues (some pages may still work)${NC}"
+        log "${YELLOW}⚠ Wiki 构建出现问题，部分页面可能仍可访问${NC}"
     fi
 }
 
@@ -448,7 +448,7 @@ install_systemd_service() {
     log "${BLUE}Installing/updating ocr-platform.service...${NC}"
 
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would install ocr-platform.service${NC}"
+        log "${YELLOW}[预览] 将安装 ocr-platform.service${NC}"
         return 0
     fi
 
@@ -478,47 +478,47 @@ SVCEOF
 
     systemctl daemon-reload
     systemctl enable ocr-platform.service 2>/dev/null || true
-    log "${GREEN}✓ ocr-platform.service installed and enabled${NC}"
+    log "${GREEN}✓ ocr-platform.service 已安装并启用${NC}"
 }
 
 # Rebuild and restart containers
 rebuild_containers() {
-    log "${BLUE}Rebuilding and restarting containers...${NC}"
+    log "${BLUE}正在重新构建并启动容器…${NC}"
     
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would run: docker compose build --no-cache backend frontend${NC}"
-        log "${YELLOW}[DRY RUN] Would run: docker compose up -d${NC}"
+        log "${YELLOW}[预览] 将运行：docker compose build --no-cache backend frontend${NC}"
+        log "${YELLOW}[预览] 将运行：docker compose up -d${NC}"
         return 0
     fi
     
     cd "$PLATFORM_DIR"
     
-    log "Building containers (this may take a while)..."
+    log "正在构建容器，可能需要一些时间…"
     if ! docker compose build --no-cache backend frontend; then
-        error_exit "Docker build failed"
+        error_exit "Docker 构建失败"
     fi
     
-    log "Restarting services..."
+    log "正在重启服务…"
     if ! docker compose up -d; then
-        error_exit "Docker compose up failed"
+        error_exit "Docker Compose 启动失败"
     fi
     
-    log "${GREEN}✓ Containers rebuilt and restarted${NC}"
+    log "${GREEN}✓ 容器已重新构建并启动${NC}"
 
     # Re-apply VPN firewall rules (Docker restart can clobber iptables)
     if systemctl is-enabled ocr-vpn-firewall.service &>/dev/null; then
         systemctl restart ocr-vpn-firewall.service 2>/dev/null && \
             log "${GREEN}✓ VPN firewall rules re-applied${NC}" || \
-            log "${YELLOW}⚠ Could not restart VPN firewall service${NC}"
+            log "${YELLOW}⚠ 无法重启 VPN 防火墙服务${NC}"
     fi
 }
 
 # Run database scripts (after containers are up)
 run_database_scripts() {
-    log "${BLUE}Running database scripts...${NC}"
+    log "${BLUE}正在运行数据库脚本…${NC}"
     
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would run database scripts${NC}"
+        log "${YELLOW}[预览] 将运行数据库脚本${NC}"
         return 0
     fi
     
@@ -530,11 +530,11 @@ run_database_scripts() {
         # Run seed script inside container
         docker compose exec -T backend python /app/scripts/seed_curriculum.py 2>/dev/null || \
         docker compose exec -T backend python /app/app/scripts/seed_curriculum.py 2>/dev/null || \
-        log "${YELLOW}Note: Seed script may have already been run${NC}"
+        log "${YELLOW}提示：初始数据脚本可能已执行过${NC}"
     fi
     
     # Run lab discovery script to update labs and flags from lab.yaml files
-    log "Discovering labs and updating flags..."
+    log "正在扫描靶场并更新 Flag…"
     
     # Verify scripts exist on host (deployed by rsync in apply_platform_update)
     if [ ! -f "$PLATFORM_DIR/backend/app/scripts/discover_labs.py" ]; then
@@ -547,22 +547,22 @@ run_database_scripts() {
     local script_output=""
     
     # Check what's actually in the container for debugging
-    log "Checking container structure..."
+    log "正在检查容器目录结构…"
     docker compose exec -T backend ls -la /app/app/ 2>&1 | head -10 || true
     docker compose exec -T backend test -d /app/app/scripts && docker compose exec -T backend ls -la /app/app/scripts/ 2>&1 || true
     
     # Check if script exists in container (backend is mounted at /app, so backend/app/scripts -> /app/app/scripts)
     if docker compose exec -T backend test -f /app/app/scripts/discover_labs.py 2>/dev/null; then
-        log "Found script at /app/app/scripts/discover_labs.py"
+        log "已找到脚本：/app/app/scripts/discover_labs.py"
         script_output=$(docker compose exec -T backend python /app/app/scripts/discover_labs.py 2>&1)
         script_found=true
     elif docker compose exec -T backend test -f /app/scripts/discover_labs.py 2>/dev/null; then
-        log "Found script at /app/scripts/discover_labs.py"
+        log "已找到脚本：/app/scripts/discover_labs.py"
         script_output=$(docker compose exec -T backend python /app/scripts/discover_labs.py 2>&1)
         script_found=true
     else
         # Try copying directly into running container as fallback
-        log "Script not found in container, copying directly..."
+        log "容器中未找到脚本，正在直接复制…"
         docker compose cp "$PLATFORM_DIR/backend/app/scripts/discover_labs.py" backend:/tmp/discover_labs.py 2>/dev/null
         if docker compose exec -T backend test -f /tmp/discover_labs.py 2>/dev/null; then
             script_output=$(docker compose exec -T backend python /tmp/discover_labs.py 2>&1)
@@ -577,9 +577,9 @@ run_database_scripts() {
         fi
         log "${GREEN}✓ Lab discovery completed${NC}"
     else
-        log "${YELLOW}Warning: discover_labs.py script not found in container${NC}"
-        log "${YELLOW}  Host location: $PLATFORM_DIR/backend/app/scripts/discover_labs.py${NC}"
-        log "${YELLOW}  Run manually: docker compose exec backend python /tmp/discover_labs.py${NC}"
+        log "${YELLOW}警告：容器中未找到 discover_labs.py${NC}"
+        log "${YELLOW}  宿主机位置：$PLATFORM_DIR/backend/app/scripts/discover_labs.py${NC}"
+        log "${YELLOW}  手动运行：docker compose exec backend python /tmp/discover_labs.py${NC}"
         log "${YELLOW}  (after copying: docker compose cp $PLATFORM_DIR/backend/app/scripts/discover_labs.py backend:/tmp/)${NC}"
     fi
 
@@ -587,10 +587,10 @@ run_database_scripts() {
 
 # Pre-build lab Docker images so student spawns are instant
 prebuild_lab_images() {
-    log "${BLUE}Pre-building lab Docker images...${NC}"
+    log "${BLUE}正在预构建靶场 Docker 镜像…${NC}"
 
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would run: prebuild-labs.sh${NC}"
+        log "${YELLOW}[预览] 将运行：prebuild-labs.sh${NC}"
         return 0
     fi
 
@@ -599,22 +599,22 @@ prebuild_lab_images() {
         chmod +x "$prebuild_script"
         # Run prebuild - don't fail deployment if some labs fail to build
         if bash "$prebuild_script"; then
-            log "${GREEN}✓ All lab images pre-built successfully${NC}"
+            log "${GREEN}✓ 全部靶场镜像预构建成功${NC}"
         else
-            log "${YELLOW}⚠ Some lab images failed to build (see logs above)${NC}"
-            log "${YELLOW}  Students may experience slower spawns for those labs${NC}"
+            log "${YELLOW}⚠ 部分靶场镜像构建失败，请查看上方日志${NC}"
+            log "${YELLOW}  学员首次启动这些靶场时可能需要等待更久${NC}"
         fi
     else
-        log "${YELLOW}⚠ prebuild-labs.sh not found, skipping image pre-build${NC}"
+        log "${YELLOW}⚠ 未找到 prebuild-labs.sh，跳过镜像预构建${NC}"
     fi
 }
 
 # Verify deployment
 verify_deployment() {
-    log "${BLUE}Verifying deployment...${NC}"
+    log "${BLUE}正在验证部署…${NC}"
     
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[DRY RUN] Would verify deployment${NC}"
+        log "${YELLOW}[预览] 将验证部署${NC}"
         return 0
     fi
     
@@ -622,17 +622,17 @@ verify_deployment() {
     
     # Check if containers are running
     if ! docker compose ps | grep -q "Up"; then
-        log "${YELLOW}Warning: Some containers may not be running${NC}"
+        log "${YELLOW}警告：部分容器可能尚未运行${NC}"
     else
-        log "${GREEN}✓ Containers are running${NC}"
+        log "${GREEN}✓ 容器正在运行${NC}"
     fi
     
     # Check health endpoint if available
     sleep 5  # Give containers time to start
     if curl -f http://localhost:8000/health &>/dev/null || curl -f http://localhost:8000/api/health &>/dev/null; then
-        log "${GREEN}✓ Health check passed${NC}"
+        log "${GREEN}✓ 健康检查通过${NC}"
     else
-        log "${YELLOW}Warning: Health check endpoint not responding (containers may still be starting)${NC}"
+        log "${YELLOW}警告：健康检查端点未响应，容器可能仍在启动${NC}"
     fi
 }
 
@@ -648,7 +648,7 @@ update_state() {
     local state_dir=$(dirname "$STATE_FILE")
     if [ ! -d "$state_dir" ]; then
         mkdir -p "$state_dir" 2>/dev/null || {
-            log "${YELLOW}Warning: Could not create state file directory${NC}"
+            log "${YELLOW}警告：无法创建状态文件目录${NC}"
             return 0
         }
     fi
@@ -661,9 +661,9 @@ update_state() {
     "backup_path": "$BACKUP_DIR"
 }
 EOF
-        log "${GREEN}✓ State file updated${NC}"
+        log "${GREEN}✓ 状态文件已更新${NC}"
     else
-        log "${YELLOW}Note: Could not write state file (permission issue)${NC}"
+        log "${YELLOW}提示：无法写入状态文件，可能是权限问题${NC}"
     fi
 }
 
@@ -679,7 +679,7 @@ main() {
     echo ""
     echo -e "${BOLD}${MAGENTA}    ╔═══════════════════════════════════════╗${NC}"
     echo -e "${BOLD}${MAGENTA}    ║${NC}${BOLD}   O p e n C y b e r R a n g e         ${MAGENTA}║${NC}"
-    echo -e "${BOLD}${MAGENTA}    ║${NC}${DIM}   Update Deployment                  ${MAGENTA}${BOLD}║${NC}"
+    echo -e "${BOLD}${MAGENTA}    ║${NC}${DIM}   部署更新                           ${MAGENTA}${BOLD}║${NC}"
     echo -e "${BOLD}${MAGENTA}    ╚═══════════════════════════════════════╝${NC}"
     echo ""
     log ""
@@ -720,7 +720,7 @@ main() {
             prebuild_lab_images
             log ""
         else
-            log "${DIM}Skipping lab-image pre-build (labs build on first spawn). Pass --prebuild to build all now.${NC}"
+            log "${DIM}已跳过靶场镜像预构建（首次启动时按需构建）。如需立即全部构建，请传入 --prebuild。${NC}"
             log ""
         fi
         verify_deployment
@@ -732,12 +732,12 @@ main() {
     update_state
     
     log "${GREEN}========================================${NC}"
-    log "${GREEN}Deployment completed successfully!${NC}"
+    log "${GREEN}部署更新完成！${NC}"
     log "${GREEN}========================================${NC}"
     log ""
-    log "Backup location: $backup_path"
-    log "Log file: $LOG_FILE"
-    log "State file: $STATE_FILE"
+    log "备份位置：$backup_path"
+    log "日志文件：$LOG_FILE"
+    log "状态文件：$STATE_FILE"
 }
 
 # Run main function

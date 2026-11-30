@@ -39,11 +39,11 @@ elif [ "$(id -u)" -eq 0 ] && [ -n "${OCR_PLATFORM_DIR:-}" ]; then
 elif [ "$(id -u)" -eq 0 ]; then
     # Running as root (sudo su / su - root) with no pinned dir — refuse to
     # guess a home, tell the user how to run it.
-    echo "ERROR: Do not run this script as root directly." >&2
-    echo "       Use:  sudo bash $0 [--fresh|--update]" >&2
-    echo "       (sudo preserves your real username so the platform" >&2
-    echo "        installs to your home directory, not /root)" >&2
-    echo "       To install as root on a root-only host, set the target dir:" >&2
+    echo "错误：请不要直接以 root 身份运行此脚本。" >&2
+    echo "       请使用：sudo bash $0 [--fresh|--update]" >&2
+    echo "       （sudo 会保留原用户名，使平台安装到用户主目录，" >&2
+    echo "        而不是 /root。）" >&2
+    echo "       若主机只有 root 用户，请指定安装目录：" >&2
     echo "         OCR_PLATFORM_DIR=/opt/opencyberrange bash $0 --fresh" >&2
     exit 1
 else
@@ -90,7 +90,7 @@ log() {
 
 # Error handling
 error_exit() {
-    log "${RED}ERROR: $1${NC}"
+    log "${RED}错误：$1${NC}"
     exit 1
 }
 
@@ -177,51 +177,51 @@ show_menu() {
 
 # Pre-flight checks — installs missing dependencies automatically
 preflight_checks() {
-    log "${BLUE}Running pre-flight checks...${NC}"
+    log "${BLUE}正在执行安装前检查…${NC}"
 
     # Check if git repo (optional - ZIP downloads work for both installs and updates)
     if [ ! -d "$REPO_DIR/.git" ]; then
         if [ "$UPDATE_MODE" = true ]; then
             log "${YELLOW}⚠ Not a git repository - assuming ZIP download${NC}"
-            log "${YELLOW}  Make sure you've extracted the latest ZIP before running updates${NC}"
+            log "${YELLOW}  运行更新前请确认已解压最新 ZIP 包${NC}"
         else
             log "${YELLOW}⚠ Not a git repository (this is OK for ZIP downloads)${NC}"
-            log "${YELLOW}  For future updates, you can either:${NC}"
-            log "${YELLOW}    1. Download a new ZIP and extract it, then run this script again${NC}"
-            log "${YELLOW}    2. Clone the repository: git clone https://github.com/syntaxoverride/OpenCyberRange.git${NC}"
+            log "${YELLOW}  后续更新可选择：${NC}"
+            log "${YELLOW}    1. 下载并解压新的 ZIP 包，再次运行此脚本${NC}"
+            log "${YELLOW}    2. 克隆仓库：git clone https://github.com/syntaxoverride/OpenCyberRange.git${NC}"
         fi
     fi
 
     # Install Docker if missing
     if ! command -v docker &> /dev/null; then
-        log "${YELLOW}Docker not found — installing...${NC}"
+        log "${YELLOW}未找到 Docker，正在安装…${NC}"
         sudo apt-get update -qq
         sudo apt-get install -y docker.io
         sudo systemctl enable --now docker
         sudo usermod -aG docker "$USER"
-        log "${GREEN}✓ Docker installed${NC}"
+        log "${GREEN}✓ Docker 已安装${NC}"
     else
-        log "${GREEN}✓ Docker installed ($(docker --version))${NC}"
+        log "${GREEN}✓ Docker 已安装（$(docker --version)）${NC}"
     fi
 
     # Install Docker Compose if missing
     if ! docker compose version &> /dev/null; then
-        log "${YELLOW}Docker Compose not found — installing...${NC}"
+        log "${YELLOW}未找到 Docker Compose，正在安装…${NC}"
         sudo apt-get update -qq
         sudo apt-get install -y docker-compose-plugin 2>/dev/null || \
             sudo apt-get install -y docker-compose-v2 2>/dev/null || \
-            error_exit "Could not install Docker Compose v2. Please install it manually."
-        log "${GREEN}✓ Docker Compose installed${NC}"
+            error_exit "无法安装 Docker Compose v2，请手动安装。"
+        log "${GREEN}✓ Docker Compose 已安装${NC}"
     else
-        log "${GREEN}✓ Docker Compose available${NC}"
+        log "${GREEN}✓ Docker Compose 可用${NC}"
     fi
 
     # Check if user can run docker
     if ! docker ps &> /dev/null; then
-        error_exit "Cannot access Docker. You may need to:\n  sudo usermod -aG docker $USER\n  (then log out and back in)"
+        error_exit "无法访问 Docker。可能需要运行：\n  sudo usermod -aG docker $USER\n  （然后注销并重新登录）"
     fi
 
-    log "${GREEN}✓ Pre-flight checks passed${NC}"
+    log "${GREEN}✓ 安装前检查通过${NC}"
 }
 
 # Generate secure random string
@@ -247,7 +247,7 @@ generate_fernet_key() {
 # and we skip interactive prompts entirely.
 prompt_wireguard_config() {
     log ""
-    log "${CYAN}=== WireGuard Configuration ===${NC}"
+    log "${CYAN}=== WireGuard 配置 ===${NC}"
     log ""
 
     # VPN is always enabled — detect keys and endpoint for both local and internet modes
@@ -285,8 +285,8 @@ prompt_wireguard_config() {
 
     # ── If all critical values were detected, skip prompts ──────────────────
     if [ -n "$detected_pubkey" ] && [ -n "$detected_endpoint" ]; then
-        log "${GREEN}✓ WireGuard public key : ${detected_pubkey}${NC}"
-        log "${GREEN}✓ Server endpoint      : ${detected_endpoint}${NC}"
+        log "${GREEN}✓ WireGuard 公钥：${detected_pubkey}${NC}"
+        log "${GREEN}✓ 服务器端点：${detected_endpoint}${NC}"
         [ -n "$detected_api_key" ] && log "${GREEN}✓ Peer Manager API key : (detected)${NC}"
         [ -n "$detected_api_url" ] && log "${GREEN}✓ Peer Manager API URL : ${detected_api_url}${NC}"
 
@@ -303,12 +303,12 @@ prompt_wireguard_config() {
             local default_host="${detected_endpoint%%:*}"
             default_host="${default_host:-localhost}"
             log ""
-            log "${CYAN}What hostname or IP will students use to access this server?${NC}"
-            log "${DIM}  Examples: lab.yourdomain.com, 203.0.113.45, or localhost (for testing)${NC}"
-            read -p "  Server hostname [${default_host}]: " SERVER_PUBLIC_HOST
+            log "${CYAN}学员将通过哪个主机名或 IP 访问此服务器？${NC}"
+            log "${DIM}  示例：lab.yourdomain.com、203.0.113.45，或用于测试的 localhost${NC}"
+            read -p "  服务器主机名 [${default_host}]：" SERVER_PUBLIC_HOST
             SERVER_PUBLIC_HOST=${SERVER_PUBLIC_HOST:-"$default_host"}
         else
-            log "${GREEN}✓ Server hostname      : ${SERVER_PUBLIC_HOST}${NC}"
+            log "${GREEN}✓ 服务器主机名：${SERVER_PUBLIC_HOST}${NC}"
         fi
         return
     fi
@@ -316,46 +316,46 @@ prompt_wireguard_config() {
     # ── Interactive fallback — prompt for anything we couldn't detect ───────
     log ""
     if [ -n "$detected_pubkey" ]; then
-        log "${GREEN}✓ Auto-detected WireGuard public key${NC}"
+        log "${GREEN}✓ 已自动识别 WireGuard 公钥${NC}"
     fi
     if [ -n "$detected_endpoint" ]; then
-        log "${GREEN}✓ Auto-detected server endpoint: ${detected_endpoint}${NC}"
+        log "${GREEN}✓ 已自动识别服务器端点：${detected_endpoint}${NC}"
     fi
     if [ -n "$detected_api_key" ]; then
-        log "${GREEN}✓ Auto-detected Peer Manager API key${NC}"
+        log "${GREEN}✓ 已自动识别对等端管理 API 密钥${NC}"
     fi
     log ""
 
     if [ -n "$detected_endpoint" ]; then
-        read -p "WireGuard Server Endpoint [${detected_endpoint}]: " WG_ENDPOINT
+        read -p "WireGuard 服务器端点 [${detected_endpoint}]：" WG_ENDPOINT
         WG_ENDPOINT=${WG_ENDPOINT:-"$detected_endpoint"}
     else
-        log "${YELLOW}Could not auto-detect this server's public IP address.${NC}"
-        log "${DIM}  This is your server's public IP + WireGuard port (e.g. 203.0.113.45:51820)${NC}"
-        log "${DIM}  Find it with: curl -4 ifconfig.me${NC}"
-        read -p "WireGuard Server Endpoint (IP:51820): " WG_ENDPOINT
+        log "${YELLOW}无法自动识别此服务器的公网 IP。${NC}"
+        log "${DIM}  请填写服务器公网 IP 和 WireGuard 端口（例如 203.0.113.45:51820）${NC}"
+        log "${DIM}  可使用以下命令查询：curl -4 ifconfig.me${NC}"
+        read -p "WireGuard 服务器端点 (IP:51820)：" WG_ENDPOINT
     fi
 
     if [ -n "$detected_pubkey" ]; then
-        read -p "WireGuard Server Public Key [${detected_pubkey}]: " WG_PUBLIC_KEY
+        read -p "WireGuard 服务器公钥 [${detected_pubkey}]：" WG_PUBLIC_KEY
         WG_PUBLIC_KEY=${WG_PUBLIC_KEY:-"$detected_pubkey"}
     else
-        log "${DIM}  Find it with: sudo cat /etc/wireguard/server_public.key${NC}"
-        read -p "WireGuard Server Public Key: " WG_PUBLIC_KEY
+        log "${DIM}  可使用以下命令查看：sudo cat /etc/wireguard/server_public.key${NC}"
+        read -p "WireGuard 服务器公钥：" WG_PUBLIC_KEY
     fi
 
     # Peer Manager API URL — internal, no need to prompt
     WG_API_URL="${detected_api_url:-http://host.docker.internal:5000}"
 
     if [ -n "$detected_api_key" ]; then
-        log "${GREEN}✓ Auto-detected Peer Manager API key${NC}"
+        log "${GREEN}✓ 已自动识别对等端管理 API 密钥${NC}"
         WG_API_KEY="$detected_api_key"
     else
-        log "${YELLOW}Could not auto-detect Peer Manager API key.${NC}"
-        log "${YELLOW}If WireGuard was set up by setup-range-server.sh, this key is at:${NC}"
+        log "${YELLOW}无法自动识别对等端管理 API 密钥。${NC}"
+        log "${YELLOW}如果通过 setup-range-server.sh 配置了 WireGuard，密钥位于：${NC}"
         log "${YELLOW}  /opt/ocr-peer-manager/peer_manager.env${NC}"
         log ""
-        read -p "Peer Manager API Key: " WG_API_KEY
+        read -p "对等端管理 API 密钥：" WG_API_KEY
     fi
 
     # Network settings — use safe defaults (no prompt needed)
@@ -366,9 +366,9 @@ prompt_wireguard_config() {
     local default_host="${WG_ENDPOINT%%:*}"
     default_host="${default_host:-localhost}"
     log ""
-    log "${CYAN}What hostname or IP will students use to access this server?${NC}"
-    log "${DIM}  Examples: lab.yourdomain.com, 203.0.113.45, or localhost (for testing)${NC}"
-    read -p "  Server hostname [${default_host}]: " SERVER_PUBLIC_HOST
+    log "${CYAN}学员将通过哪个主机名或 IP 访问此服务器？${NC}"
+    log "${DIM}  示例：lab.yourdomain.com、203.0.113.45，或用于测试的 localhost${NC}"
+    read -p "  服务器主机名 [${default_host}]：" SERVER_PUBLIC_HOST
     SERVER_PUBLIC_HOST=${SERVER_PUBLIC_HOST:-"$default_host"}
 
     # Validate and auto-correct swapped values
@@ -378,39 +378,39 @@ prompt_wireguard_config() {
     _looks_like_endpoint() { [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+$ ]]; }
 
     if _looks_like_wg_key "$WG_ENDPOINT" && _looks_like_endpoint "$WG_PUBLIC_KEY"; then
-        log "${YELLOW}⚠ Endpoint and public key appear swapped — correcting${NC}"
+        log "${YELLOW}⚠ 服务器端点与公钥似乎填反了，正在自动更正${NC}"
         local tmp="$WG_ENDPOINT"
         WG_ENDPOINT="$WG_PUBLIC_KEY"
         WG_PUBLIC_KEY="$tmp"
     fi
 
     if [ -n "$WG_ENDPOINT" ] && ! _looks_like_endpoint "$WG_ENDPOINT"; then
-        log "${RED}⚠ WARNING: Server endpoint doesn't look like IP:port — got: ${WG_ENDPOINT}${NC}"
-        log "${RED}  Expected format: 203.0.113.45:51820${NC}"
-        log "${RED}  You can fix this later in: $PLATFORM_DIR/.env (WG_SERVER_ENDPOINT)${NC}"
+        log "${RED}⚠ 警告：服务器端点格式不像 IP:端口，当前值：${WG_ENDPOINT}${NC}"
+        log "${RED}  预期格式：203.0.113.45:51820${NC}"
+        log "${RED}  可稍后在 $PLATFORM_DIR/.env 中修改 WG_SERVER_ENDPOINT${NC}"
     fi
     if [ -n "$WG_PUBLIC_KEY" ] && ! _looks_like_wg_key "$WG_PUBLIC_KEY"; then
-        log "${RED}⚠ WARNING: Public key doesn't look like a WireGuard key — got: ${WG_PUBLIC_KEY}${NC}"
-        log "${RED}  WireGuard keys are 44-character base64 strings ending in =${NC}"
-        log "${RED}  You can fix this later in: $PLATFORM_DIR/.env (WG_SERVER_PUBLIC_KEY)${NC}"
+        log "${RED}⚠ 警告：公钥格式不像 WireGuard 密钥，当前值：${WG_PUBLIC_KEY}${NC}"
+        log "${RED}  WireGuard 公钥是以 = 结尾的 44 字符 Base64 字符串${NC}"
+        log "${RED}  可稍后在 $PLATFORM_DIR/.env 中修改 WG_SERVER_PUBLIC_KEY${NC}"
     fi
     if [ -z "$WG_ENDPOINT" ]; then
-        log "${RED}⚠ WARNING: WireGuard Server Endpoint is empty!${NC}"
-        log "${RED}  Students won't be able to download VPN configs until this is set.${NC}"
-        log "${RED}  Fix: Edit $PLATFORM_DIR/.env and set WG_SERVER_ENDPOINT=YOUR_IP:51820${NC}"
-        log "${RED}  Then restart: docker compose -f $PLATFORM_DIR/docker-compose.yml restart backend${NC}"
+        log "${RED}⚠ 警告：WireGuard 服务器端点为空！${NC}"
+        log "${RED}  完成配置前，学员无法下载 VPN 配置。${NC}"
+        log "${RED}  修复：编辑 $PLATFORM_DIR/.env，设置 WG_SERVER_ENDPOINT=YOUR_IP:51820${NC}"
+        log "${RED}  然后重启：docker compose -f $PLATFORM_DIR/docker-compose.yml restart backend${NC}"
     fi
     if [ -z "$WG_PUBLIC_KEY" ]; then
-        log "${RED}⚠ WARNING: WireGuard Server Public Key is empty!${NC}"
-        log "${RED}  Students won't be able to download VPN configs until this is set.${NC}"
-        log "${RED}  Fix: Edit $PLATFORM_DIR/.env and set WG_SERVER_PUBLIC_KEY=<your key>${NC}"
-        log "${RED}  Find it: sudo cat /etc/wireguard/server_public.key${NC}"
+        log "${RED}⚠ 警告：WireGuard 服务器公钥为空！${NC}"
+        log "${RED}  完成配置前，学员无法下载 VPN 配置。${NC}"
+        log "${RED}  修复：编辑 $PLATFORM_DIR/.env，设置 WG_SERVER_PUBLIC_KEY=<your key>${NC}"
+        log "${RED}  查询命令：sudo cat /etc/wireguard/server_public.key${NC}"
     fi
 }
 
 # Create .env file for fresh install
 create_env_file() {
-    log "${BLUE}Creating .env file...${NC}"
+    log "${BLUE}正在创建 .env 文件…${NC}"
     
     # Generate JWT secret
     JWT_SECRET=$(generate_secret)
@@ -419,7 +419,7 @@ create_env_file() {
     DB_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=' | head -c 24)
 
     # Generate WireGuard encryption key
-    log "Generating WireGuard encryption key..."
+    log "正在生成 WireGuard 加密密钥…"
     WG_ENCRYPTION_KEY=$(generate_fernet_key)
 
     # Generate the first-run setup token. The /setup wizard creates the very
@@ -496,12 +496,12 @@ PIP_INDEX_URL=$PIP_INDEX_URL
 NPM_CONFIG_REGISTRY=$NPM_CONFIG_REGISTRY
 EOF
     
-    log "${GREEN}✓ .env file created (all secrets auto-generated)${NC}"
+    log "${GREEN}✓ .env 文件已创建（密钥均已自动生成）${NC}"
 }
 
 # Create docker-compose.yml for platform
 create_docker_compose() {
-    log "${BLUE}Creating docker-compose.yml...${NC}"
+    log "${BLUE}正在创建 docker-compose.yml…${NC}"
     
     cat > "$PLATFORM_DIR/docker-compose.yml" << 'EOF'
 version: '3.8'
@@ -608,39 +608,39 @@ EOF
 
 # Create directory structure
 create_directory_structure() {
-    log "${BLUE}Creating directory structure...${NC}"
+    log "${BLUE}正在创建目录结构…${NC}"
     
     mkdir -p "$PLATFORM_DIR/backend/app"
     mkdir -p "$PLATFORM_DIR/frontend/src"
     mkdir -p "$PLATFORM_DIR/labs"
     mkdir -p "$PLATFORM_DIR/.backups"
     
-    log "${GREEN}✓ Directory structure created${NC}"
+    log "${GREEN}✓ 目录结构已创建${NC}"
 }
 
 # Copy platform files
 copy_platform_files() {
-    log "${BLUE}Copying platform files...${NC}"
+    log "${BLUE}正在复制平台文件…${NC}"
     
     # Copy backend
     if [ -d "$REPO_DIR/platform/backend" ]; then
-        log "Copying backend files..."
+        log "正在复制后端文件…"
         cp -r "$REPO_DIR/platform/backend/"* "$PLATFORM_DIR/backend/" 2>/dev/null || true
     else
-        error_exit "Platform backend directory not found"
+        error_exit "未找到平台后端目录"
     fi
     
     # Copy frontend
     if [ -d "$REPO_DIR/platform/frontend" ]; then
-        log "Copying frontend files..."
+        log "正在复制前端文件…"
         cp -r "$REPO_DIR/platform/frontend/"* "$PLATFORM_DIR/frontend/" 2>/dev/null || true
     else
-        error_exit "Platform frontend directory not found"
+        error_exit "未找到平台前端目录"
     fi
 
     # Copy db files (ensure-db-password entrypoint wrapper)
     if [ -d "$REPO_DIR/platform/db" ]; then
-        log "Copying db files..."
+        log "正在复制数据库文件…"
         mkdir -p "$PLATFORM_DIR/db"
         cp -r "$REPO_DIR/platform/db/"* "$PLATFORM_DIR/db/" 2>/dev/null || true
         chmod +x "$PLATFORM_DIR/db/"*.sh 2>/dev/null || true
@@ -650,16 +650,16 @@ copy_platform_files() {
     # compose file so the backend can mount it. The publish-gate linters are
     # baked into the backend image (app/services/workbook_linters), not copied.
     if [ -d "$REPO_DIR/platform/templates" ]; then
-        log "Copying Exercise Studio templates..."
+        log "正在复制练习工作室模板…"
         mkdir -p "$PLATFORM_DIR/templates"
         cp -r "$REPO_DIR/platform/templates/"* "$PLATFORM_DIR/templates/" 2>/dev/null || true
     fi
 
     # Copy labs (symlink or copy). Lab definitions live under platform/labs.
     if [ -d "$REPO_DIR/platform/labs" ]; then
-        log "Setting up labs directory..."
+        log "正在配置靶场目录…"
         if [ "$REPO_DIR/platform/labs" = "$PLATFORM_DIR/labs" ]; then
-            log "Labs already in place (same directory)"
+            log "靶场文件已位于目标目录"
         elif [ ! -L "$PLATFORM_DIR/labs" ] && [ ! -d "$PLATFORM_DIR/labs/Windows" ]; then
             # Remove the empty labs directory created by mkdir so we can symlink properly
             rmdir "$PLATFORM_DIR/labs" 2>/dev/null || true
@@ -671,28 +671,28 @@ copy_platform_files() {
         fi
     fi
     
-    log "${GREEN}✓ Platform files copied${NC}"
+    log "${GREEN}✓ 平台文件已复制${NC}"
 }
 
 # Copy VPN update files (deprecated - VPN is now integrated into main platform)
 copy_vpn_files() {
-    log "${GREEN}VPN features are now integrated into the main platform.${NC}"
-    log "${GREEN}✓ VPN files included in platform (no separate copy needed)${NC}"
+    log "${GREEN}VPN 功能已集成到主平台。${NC}"
+    log "${GREEN}✓ VPN 文件已包含在平台中，无需单独复制${NC}"
 }
 
 # Run database migrations
 run_migrations() {
-    log "${BLUE}Running database migrations...${NC}"
+    log "${BLUE}正在执行数据库迁移…${NC}"
     
     cd "$PLATFORM_DIR"
     
     # Wait for database to be ready
-    log "Waiting for database to be ready..."
+    log "正在等待数据库就绪…"
     sleep 5
     
     # Initialize database schema (idempotent - safe to run multiple times)
     if [ -f "$REPO_DIR/platform/scripts/init_database.sh" ]; then
-        log "Initializing database schema..."
+        log "正在初始化数据库结构…"
         chmod +x "$REPO_DIR/platform/scripts/init_database.sh"
         bash "$REPO_DIR/platform/scripts/init_database.sh" || log "${YELLOW}Warning: Database initialization may have issues${NC}"
     fi
@@ -700,12 +700,12 @@ run_migrations() {
     # VPN schema is now included in the main database initialization
     # No separate VPN migration needed
     
-    log "${GREEN}✓ Migrations completed${NC}"
+    log "${GREEN}✓ 数据库迁移完成${NC}"
 }
 
 # Seed database
 seed_database() {
-    log "${BLUE}Seeding database with curriculum data...${NC}"
+    log "${BLUE}正在导入课程初始数据…${NC}"
     
     cd "$PLATFORM_DIR"
     
@@ -715,16 +715,16 @@ seed_database() {
         cp "$REPO_DIR/platform/scripts/seed_curriculum.py" "$PLATFORM_DIR/backend/app/scripts/" 2>/dev/null || true
         
         # Wait for backend to be ready
-        log "Waiting for backend container to be ready..."
+    log "正在等待后端容器就绪…"
         sleep 10
         
         # Run seed script
         docker compose exec -T backend python /app/scripts/seed_curriculum.py 2>/dev/null || \
         docker compose exec -T backend python /app/app/scripts/seed_curriculum.py 2>/dev/null || \
-        log "${YELLOW}Note: Seed script may have already been run${NC}"
+        log "${YELLOW}提示：初始数据脚本可能已执行过${NC}"
     fi
     
-    log "${GREEN}✓ Database seeding completed${NC}"
+    log "${GREEN}✓ 数据库初始数据导入完成${NC}"
 }
 
 
@@ -732,17 +732,17 @@ seed_database() {
 
 # Build and start containers
 build_and_start() {
-    log "${BLUE}Building and starting containers...${NC}"
-    log "${YELLOW}This may take several minutes...${NC}"
+    log "${BLUE}正在构建并启动容器…${NC}"
+    log "${YELLOW}这可能需要几分钟…${NC}"
     
     cd "$PLATFORM_DIR"
     
     # Build containers
-    log "Building containers..."
+    log "正在构建容器…"
     docker compose build || error_exit "Docker build failed"
     
     # Start containers
-    log "Starting containers..."
+    log "正在启动容器…"
     docker compose up -d || error_exit "Docker compose up failed"
 
     # Build RangeBox images (browser-based desktops). RangeBox/ and UbuntuBox/
@@ -750,27 +750,27 @@ build_and_start() {
     # PLATFORM_DIR/../RangeBox pointed at ~/RangeBox in the documented layout and
     # the build was skipped silently, leaving students a dead "Launch RangeBox".
     if [ -d "$REPO_DIR/RangeBox" ]; then
-        log "Building RangeBox image (Kali desktop)..."
+        log "正在构建 RangeBox 镜像（Kali 桌面）…"
         if docker build --build-arg "APT_MIRROR_URL=$APT_KALI_MIRROR_URL" --build-arg "PIP_INDEX_URL=$PIP_INDEX_URL" -t opencyberrange/rangebox:lite --target lite "$REPO_DIR/RangeBox/"; then
             log "${GREEN}✓ RangeBox image built${NC}"
         else
-            warn "RangeBox build FAILED — the in-browser attack desktop will not start. Students without a VPN cannot reach labs until this is rebuilt."
+            warn "RangeBox 构建失败，浏览器中的攻击桌面无法启动。未连接 VPN 的学员在重新构建前无法访问靶场。"
         fi
     else
-        warn "RangeBox/ not found at $REPO_DIR — skipping the in-browser desktop build."
+        warn "在 $REPO_DIR 中未找到 RangeBox/，跳过浏览器桌面构建。"
     fi
     if [ -d "$REPO_DIR/UbuntuBox" ]; then
-        log "Building UbuntuBox image (Ubuntu desktop)..."
+        log "正在构建 UbuntuBox 镜像（Ubuntu 桌面）…"
         docker build --build-arg "APT_MIRROR_URL=$APT_UBUNTU_MIRROR_URL" -t opencyberrange/ubuntubox:latest "$REPO_DIR/UbuntuBox/" || \
-            warn "UbuntuBox build failed — this is optional"
+            warn "UbuntuBox 构建失败；此组件为可选项"
     fi
 
-    log "${GREEN}✓ Containers built and started${NC}"
+    log "${GREEN}✓ 容器已构建并启动${NC}"
 }
 
 # Verify installation
 verify_installation() {
-    log "${BLUE}Verifying installation...${NC}"
+    log "${BLUE}正在验证安装…${NC}"
     
     cd "$PLATFORM_DIR"
     
@@ -779,30 +779,30 @@ verify_installation() {
     
     # Check containers
     if docker compose ps | grep -q "Up"; then
-        log "${GREEN}✓ Containers are running${NC}"
+        log "${GREEN}✓ 容器正在运行${NC}"
     else
-        log "${YELLOW}Warning: Some containers may not be running${NC}"
+        log "${YELLOW}警告：部分容器可能尚未运行${NC}"
         docker compose ps
     fi
     
     # Check health endpoint
     if curl -f http://localhost:8000/health &>/dev/null || curl -f http://localhost:8000/api/health &>/dev/null; then
-        log "${GREEN}✓ Backend health check passed${NC}"
+        log "${GREEN}✓ 后端健康检查通过${NC}"
     else
-        log "${YELLOW}Warning: Backend health check failed (may still be starting)${NC}"
+        log "${YELLOW}警告：后端健康检查失败，服务可能仍在启动${NC}"
     fi
     
     # Check frontend
     if curl -f http://localhost/ &>/dev/null || curl -f http://localhost:80/ &>/dev/null; then
         log "${GREEN}✓ Frontend is accessible${NC}"
     else
-        log "${YELLOW}Warning: Frontend may not be accessible yet${NC}"
+        log "${YELLOW}警告：前端可能尚不可访问${NC}"
     fi
 }
 
 # Install and enable the platform systemd service for auto-start on boot
 install_systemd_service() {
-    log "${BLUE}Installing ocr-platform.service for auto-start on boot...${NC}"
+    log "${BLUE}正在安装 ocr-platform.service，以便开机自启…${NC}"
 
     cat > /etc/systemd/system/ocr-platform.service << SVCEOF
 [Unit]
@@ -830,14 +830,14 @@ SVCEOF
 
     systemctl daemon-reload
     systemctl enable ocr-platform.service
-    log "${GREEN}✓ ocr-platform.service installed and enabled — platform will auto-start on boot${NC}"
+    log "${GREEN}✓ ocr-platform.service 已安装并启用，平台将在开机时自动启动${NC}"
 }
 
 # Remove existing installation (for fresh install)
 cleanup_old_installation() {
     # Safety: never delete the repo directory we're running from
     if [ "$PLATFORM_DIR" = "$REPO_DIR" ]; then
-        log "${YELLOW}Platform directory is the same as repository directory — skipping cleanup${NC}"
+        log "${YELLOW}平台目录与仓库目录相同，跳过清理${NC}"
         # Still stop containers if running
         if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
             cd "$PLATFORM_DIR"
@@ -847,7 +847,7 @@ cleanup_old_installation() {
     fi
 
     if [ -d "$PLATFORM_DIR" ]; then
-        log "${YELLOW}Removing existing installation at $PLATFORM_DIR...${NC}"
+        log "${YELLOW}正在移除 $PLATFORM_DIR 中的现有安装…${NC}"
 
         # Stop and remove containers if running
         if [ -f "$PLATFORM_DIR/docker-compose.yml" ]; then
@@ -868,13 +868,13 @@ cleanup_old_installation() {
 
 # Migrate WireGuard keys (encrypt existing keys if any)
 migrate_wireguard_keys() {
-    log "${BLUE}Running WireGuard key encryption migration...${NC}"
+    log "${BLUE}正在迁移 WireGuard 密钥加密方式…${NC}"
     
     cd "$PLATFORM_DIR"
     
     # Check if migration script exists
     if [ ! -f "$REPO_DIR/platform/scripts/migrate_wg_keys.py" ]; then
-        log "${YELLOW}Note: Migration script not found, skipping${NC}"
+        log "${YELLOW}提示：未找到迁移脚本，已跳过${NC}"
         return 0
     fi
     
@@ -884,35 +884,35 @@ migrate_wireguard_keys() {
         cp "$REPO_DIR/platform/scripts/migrate_wg_keys.py" "$PLATFORM_DIR/backend/app/scripts/" 2>/dev/null || true
         
         # Wait for backend to be ready
-        log "${YELLOW}Waiting for backend to be ready...${NC}"
+        log "${YELLOW}正在等待后端就绪…${NC}"
         for i in {1..30}; do
             if docker compose exec -T backend python3 -c "import sys; sys.exit(0)" > /dev/null 2>&1; then
                 break
             fi
             if [ $i -eq 30 ]; then
-                log "${YELLOW}Warning: Backend not ready, skipping key migration${NC}"
+                log "${YELLOW}警告：后端尚未就绪，跳过密钥迁移${NC}"
                 return 0
             fi
             sleep 1
         done
         
         # Run migration script (safe for fresh installs - will find 0 keys and complete successfully)
-        log "Running key encryption migration..."
+        log "正在迁移密钥加密方式…"
         if docker compose exec -T backend python3 /app/scripts/migrate_wg_keys.py 2>/dev/null || \
            docker compose exec -T backend python3 /app/app/scripts/migrate_wg_keys.py 2>/dev/null; then
-            log "${GREEN}✓ WireGuard key migration completed${NC}"
+            log "${GREEN}✓ WireGuard 密钥迁移完成${NC}"
         else
-            log "${YELLOW}Note: Key migration completed (no existing keys to migrate on fresh install)${NC}"
+            log "${YELLOW}提示：密钥迁移已完成（全新安装没有需要迁移的旧密钥）${NC}"
         fi
     else
-        log "${YELLOW}Note: Migration script not found, skipping${NC}"
+        log "${YELLOW}提示：未找到迁移脚本，已跳过${NC}"
     fi
 }
 
 # Fresh installation workflow
 fresh_install() {
     log "${CYAN}========================================${NC}"
-    log "${CYAN}Fresh Installation Mode${NC}"
+    log "${CYAN}全新安装模式${NC}"
     log "${CYAN}========================================${NC}"
     log ""
     
@@ -956,25 +956,24 @@ fresh_install() {
     log ""
 
     log "${GREEN}========================================${NC}"
-    log "${GREEN}Fresh installation completed!${NC}"
+    log "${GREEN}全新安装完成！${NC}"
     log "${GREEN}========================================${NC}"
     log ""
-    log "Platform URL: http://localhost"
+    log "平台地址：http://localhost"
     log ""
-    log "Next steps:"
-    log "1. Open http://localhost in a browser. The setup wizard runs on"
-    log "   first visit and creates the administrator account."
+    log "后续步骤："
+    log "1. 在浏览器中打开 http://localhost。首次访问时会启动初始化向导，"
+    log "   用于创建管理员账号。"
     log ""
-    log "   The wizard asks for this setup token:"
+    log "   向导会要求输入以下初始化令牌："
     log ""
     log "       ${BOLD}${SETUP_TOKEN}${NC}"
     log ""
-    log "   It is also in $PLATFORM_DIR/.env. Nobody can claim the admin"
-    log "   account without it. Delete the line once your admin exists."
-    log "2. Link labs to curriculum (see LAB_DEPLOYMENT.md)"
+    log "   该令牌也保存在 $PLATFORM_DIR/.env 中。没有令牌就无法抢先创建"
+    log "   管理员账号。管理员创建完成后，可删除 .env 中的令牌行。"
+    log "2. 将靶场关联到学习方向（参阅 LAB_DEPLOYMENT.md）"
     log ""
-    log "VPN settings (endpoint, public key) can be changed"
-    log "from the admin panel: Settings → Vpn"
+    log "VPN 设置（端点、公钥）可在管理后台的“设置 → VPN”中修改。"
 }
 
 # Create comprehensive backup before upgrade
@@ -982,13 +981,13 @@ create_upgrade_backup() {
     local timestamp=$(date +%Y%m%d_%H%M%S)
     local backup_path="$PLATFORM_DIR/.backups/pre-upgrade-$timestamp"
     
-    log "${BLUE}Creating comprehensive backup before upgrade...${NC}"
-    log "${YELLOW}Backup location: $backup_path${NC}"
+    log "${BLUE}正在升级前创建完整备份…${NC}"
+    log "${YELLOW}备份位置：$backup_path${NC}"
     
     mkdir -p "$backup_path"
     
     # Backup critical configuration files
-    log "Backing up configuration files..."
+    log "正在备份配置文件…"
     if [ -f "$PLATFORM_DIR/.env" ]; then
         cp "$PLATFORM_DIR/.env" "$backup_path/.env"
         log "  ✓ .env"
@@ -1001,36 +1000,36 @@ create_upgrade_backup() {
     
     # Backup backend directory
     if [ -d "$PLATFORM_DIR/backend" ]; then
-        log "Backing up backend directory..."
+        log "正在备份后端目录…"
         cp -r "$PLATFORM_DIR/backend" "$backup_path/backend"
         log "  ✓ backend/ (full directory)"
     fi
     
     # Backup frontend directory
     if [ -d "$PLATFORM_DIR/frontend" ]; then
-        log "Backing up frontend directory..."
+        log "正在备份前端目录…"
         cp -r "$PLATFORM_DIR/frontend" "$backup_path/frontend"
         log "  ✓ frontend/ (full directory)"
     fi
     
     # Backup any custom scripts or configs
     if [ -d "$PLATFORM_DIR/scripts" ]; then
-        log "Backing up custom scripts..."
+        log "正在备份自定义脚本…"
         cp -r "$PLATFORM_DIR/scripts" "$backup_path/scripts" 2>/dev/null || true
         log "  ✓ scripts/ (if exists)"
     fi
     
     # Backup database dump (if containers are running)
     if docker compose -f "$PLATFORM_DIR/docker-compose.yml" ps db 2>/dev/null | grep -q "Up"; then
-        log "Backing up database..."
+        log "正在备份数据库…"
         mkdir -p "$backup_path/database"
         if docker compose -f "$PLATFORM_DIR/docker-compose.yml" exec -T db pg_dump -U labuser labdb > "$backup_path/database/labdb.sql" 2>/dev/null; then
             log "  ✓ database/labdb.sql"
         else
-            log "  ${YELLOW}⚠ Database backup failed (database may not be accessible)${NC}"
+            log "  ${YELLOW}⚠ 数据库备份失败，数据库可能不可访问${NC}"
         fi
     else
-        log "  ${YELLOW}⚠ Database container not running, skipping database backup${NC}"
+        log "  ${YELLOW}⚠ 数据库容器未运行，跳过数据库备份${NC}"
     fi
     
     # Create backup manifest
@@ -1057,18 +1056,18 @@ To restore from this backup:
 
 EOF
     
-    log "${GREEN}✓ Comprehensive backup created${NC}"
-    log "${CYAN}Backup location: $backup_path${NC}"
+    log "${GREEN}✓ 完整备份已创建${NC}"
+    log "${CYAN}备份位置：$backup_path${NC}"
     echo "$backup_path"
 }
 
 # Update mode workflow
 update_mode() {
     log "${CYAN}========================================${NC}"
-    log "${CYAN}Update Mode${NC}"
+    log "${CYAN}更新模式${NC}"
     log "${CYAN}========================================${NC}"
     log ""
-    log "${YELLOW}Existing .env file will be preserved${NC}"
+    log "${YELLOW}将保留现有 .env 文件${NC}"
     log ""
     
     # Create comprehensive backup before upgrade
@@ -1077,15 +1076,15 @@ update_mode() {
     
     # Use existing deploy script with appropriate flags
     if [ -f "$REPO_DIR/scripts/deploy-updates.sh" ]; then
-        log "Running update deployment script..."
+        log "正在运行更新部署脚本…"
         bash "$REPO_DIR/scripts/deploy-updates.sh" --all
     else
-        error_exit "deploy-updates.sh not found"
+        error_exit "未找到 deploy-updates.sh"
     fi
     
     log ""
-    log "${GREEN}Backup saved to: $backup_path${NC}"
-    log "${YELLOW}If anything goes wrong, restore from the backup${NC}"
+    log "${GREEN}备份已保存到：$backup_path${NC}"
+    log "${YELLOW}如果更新出现问题，请从备份恢复${NC}"
 }
 
 # ── Banner ────────────────────────────────────────────────────────────────────
@@ -1100,11 +1099,11 @@ show_banner() {
     echo ""
     echo -e "${BOLD}${MAGENTA}    ╔═══════════════════════════════════════╗${NC}"
     echo -e "${BOLD}${MAGENTA}    ║${NC}${BOLD}   O p e n C y b e r R a n g e         ${MAGENTA}║${NC}"
-    echo -e "${BOLD}${MAGENTA}    ║${NC}${DIM}   Platform Installer                 ${MAGENTA}${BOLD}║${NC}"
+    echo -e "${BOLD}${MAGENTA}    ║${NC}${DIM}   平台安装器                         ${MAGENTA}${BOLD}║${NC}"
     echo -e "${BOLD}${MAGENTA}    ╚═══════════════════════════════════════╝${NC}"
     echo ""
-    echo -e "  ${DIM}Installs or updates the Docker-based platform${NC}"
-    echo -e "  ${DIM}(backend, frontend, database).${NC}"
+    echo -e "  ${DIM}安装或更新基于 Docker 的平台${NC}"
+    echo -e "  ${DIM}（后端、前端和数据库）。${NC}"
     echo ""
 }
 
@@ -1123,10 +1122,10 @@ run_once() {
 
     log ""
     log "${GREEN}========================================${NC}"
-    log "${GREEN}Operation completed!${NC}"
+    log "${GREEN}操作完成！${NC}"
     log "${GREEN}========================================${NC}"
     log ""
-    log "Installation log: $LOG_FILE"
+    log "安装日志：$LOG_FILE"
 }
 
 main() {
@@ -1155,7 +1154,7 @@ main() {
         log ""
         run_once
         log ""
-        read -rp "Press Enter to return to the menu..." _
+        read -rp "按回车键返回菜单…" _
     done
 }
 

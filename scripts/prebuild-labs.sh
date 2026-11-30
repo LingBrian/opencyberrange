@@ -68,21 +68,21 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         --help|-h)
-            echo "Usage: $0 [OPTIONS]"
+            echo "用法：$0 [选项]"
             echo ""
-            echo "Pre-build Docker images for all labs so student spawns are instant."
+            echo "预先构建靶场 Docker 镜像，缩短学员首次启动等待时间。"
             echo ""
-            echo "Options:"
-            echo "  --track TRACK    Only build labs in this track directory (e.g., Windows, Web)"
-            echo "  --lab SLUG       Only build a specific lab by slug"
-            echo "  --parallel N     Build N labs concurrently (default: 1)"
-            echo "  --force          Force rebuild even if image exists (--no-cache)"
-            echo "  --dry-run        Show what would be built without building"
-            echo "  -h, --help       Show this help message"
+            echo "选项："
+            echo "  --track TRACK    只构建指定方向目录中的靶场（如 Windows、Web）"
+            echo "  --lab SLUG       只构建指定标识符的靶场"
+            echo "  --parallel N     同时构建 N 个靶场（默认 1）"
+            echo "  --force          即使镜像已存在也强制重新构建（--no-cache）"
+            echo "  --dry-run        只显示将要构建的靶场"
+            echo "  -h, --help       显示此帮助信息"
             exit 0
             ;;
         *)
-            echo -e "${RED}Unknown option: $1${NC}"
+            echo -e "${RED}未知选项：$1${NC}"
             exit 1
             ;;
     esac
@@ -90,12 +90,12 @@ done
 
 # Verify Docker is available
 if ! command -v docker &> /dev/null; then
-    echo -e "${RED}Error: Docker is not installed or not in PATH${NC}"
+    echo -e "${RED}错误：未安装 Docker，或 PATH 中找不到 Docker${NC}"
     exit 1
 fi
 
 if ! docker compose version &> /dev/null; then
-    echo -e "${RED}Error: Docker Compose is not available${NC}"
+    echo -e "${RED}错误：Docker Compose 不可用${NC}"
     exit 1
 fi
 
@@ -123,12 +123,12 @@ echo -e "${BLUE}${BOLD}     ╚═════╝  ╚═════╝╚═�
 echo ""
 echo -e "${BOLD}${MAGENTA}    ╔═══════════════════════════════════════╗${NC}"
 echo -e "${BOLD}${MAGENTA}    ║${NC}${BOLD}   O p e n C y b e r R a n g e         ${MAGENTA}║${NC}"
-echo -e "${BOLD}${MAGENTA}    ║${NC}${DIM}   Pre-build Lab Images               ${MAGENTA}${BOLD}║${NC}"
+echo -e "${BOLD}${MAGENTA}    ║${NC}${DIM}   预构建靶场镜像                       ${MAGENTA}${BOLD}║${NC}"
 echo -e "${BOLD}${MAGENTA}    ╚═══════════════════════════════════════╝${NC}"
 echo ""
 
 if [ "$DRY_RUN" = true ]; then
-    echo -e "${YELLOW}DRY RUN MODE - No images will be built${NC}"
+    echo -e "${YELLOW}预览模式：不会构建镜像${NC}"
     echo ""
 fi
 
@@ -169,17 +169,17 @@ done
 TOTAL=${#LABS_TO_BUILD[@]}
 
 if [ "$TOTAL" -eq 0 ]; then
-    echo -e "${YELLOW}No labs found to build.${NC}"
+    echo -e "${YELLOW}没有找到需要构建的靶场。${NC}"
     if [ -n "$FILTER_TRACK" ]; then
-        echo "  Track filter: $FILTER_TRACK"
+        echo "  方向筛选：$FILTER_TRACK"
     fi
     if [ -n "$FILTER_LAB" ]; then
-        echo "  Lab filter: $FILTER_LAB"
+        echo "  靶场筛选：$FILTER_LAB"
     fi
     exit 0
 fi
 
-echo -e "Found ${GREEN}$TOTAL${NC} labs to build"
+echo -e "找到 ${GREEN}$TOTAL${NC} 个待构建靶场"
 echo ""
 
 # --- Order by curriculum so a backgrounded prebuild readies the labs students
@@ -220,17 +220,17 @@ write_progress "" false
 if [ "$DRY_RUN" != true ]; then
     FREE_NOW=$(avail_gb)
     if [ -n "$FREE_NOW" ]; then
-        echo -e "Disk: ${FREE_NOW}G free on ${DOCKER_ROOT}"
+        echo -e "磁盘：${DOCKER_ROOT} 剩余 ${FREE_NOW}G"
         if [ "$FREE_NOW" -lt "$CRITICAL_FREE_GB" ]; then
-            echo -e "${RED}${BOLD}Not enough disk to build.${NC} Only ${FREE_NOW}G free on ${DOCKER_ROOT}"
-            echo -e "${RED}(floor ${CRITICAL_FREE_GB}G). A full prebuild needs tens of GB; on a full disk"
-            echo -e "the builds corrupt and apt fails with a misleading \"invalid signature\" error.${NC}"
-            echo -e "${YELLOW}Free space (docker builder prune -af) or grow the disk, then re-run.${NC}"
+            echo -e "${RED}${BOLD}磁盘空间不足，无法构建。${NC}${DOCKER_ROOT} 仅剩 ${FREE_NOW}G，最低要求为 ${CRITICAL_FREE_GB}G。"
+            echo -e "${RED}完整预构建需要数十 GB；磁盘写满可能损坏构建结果，并让 apt 误报"
+            echo -e "\"invalid signature\"（签名无效）。${NC}"
+            echo -e "${YELLOW}请释放空间（docker builder prune -af）或扩容磁盘后重试。${NC}"
             exit 1
         fi
         if [ "$FREE_NOW" -lt "$RECOMMEND_FREE_GB" ]; then
-            echo -e "${YELLOW}WARNING: ${FREE_NOW}G free is below the recommended ${RECOMMEND_FREE_GB}G for a"
-            echo -e "full prebuild. It may run out partway; watch for a disk-space stop below.${NC}"
+            echo -e "${YELLOW}警告：当前剩余 ${FREE_NOW}G，低于完整预构建建议的 ${RECOMMEND_FREE_GB}G。"
+            echo -e "构建过程中可能耗尽空间，请留意后续磁盘空间提示。${NC}"
         fi
         echo ""
     fi
@@ -246,11 +246,11 @@ build_lab() {
     local log_file="$LOG_DIR/${lab_slug}.log"
 
     if [ "$DRY_RUN" = true ]; then
-        echo -e "  [${index}/${total}] ${BLUE}Would build:${NC} ${track_name}/${lab_slug}"
+        echo -e "  [${index}/${total}] ${BLUE}将构建：${NC} ${track_name}/${lab_slug}"
         return 0
     fi
 
-    echo -e "  [${index}/${total}] ${BLUE}Building:${NC} ${track_name}/${lab_slug}..."
+    echo -e "  [${index}/${total}] ${BLUE}正在构建：${NC} ${track_name}/${lab_slug}…"
 
     local build_args=("docker" "compose" "-f" "$lab_dir/docker-compose.yml" "-p" "prebuild-${lab_slug}" "build")
     # Compose build args are not inherited from the host environment automatically.
@@ -265,11 +265,11 @@ build_lab() {
     fi
 
     if "${build_args[@]}" > "$log_file" 2>&1; then
-        echo -e "  [${index}/${total}] ${GREEN}OK${NC}     ${track_name}/${lab_slug}"
+        echo -e "  [${index}/${total}] ${GREEN}成功${NC}  ${track_name}/${lab_slug}"
         return 0
     else
-        echo -e "  [${index}/${total}] ${RED}FAILED${NC} ${track_name}/${lab_slug}"
-        echo -e "           ${YELLOW}Log: $log_file${NC}"
+        echo -e "  [${index}/${total}] ${RED}失败${NC} ${track_name}/${lab_slug}"
+        echo -e "           ${YELLOW}日志：$log_file${NC}"
         return 1
     fi
 }
@@ -292,10 +292,9 @@ for i in "${!LABS_TO_BUILD[@]}"; do
         FREE_NOW=$(avail_gb)
         if [ -n "$FREE_NOW" ] && [ "$FREE_NOW" -lt "$CRITICAL_FREE_GB" ]; then
             echo ""
-            echo -e "${RED}${BOLD}Out of disk: ${FREE_NOW}G free on ${DOCKER_ROOT} (floor ${CRITICAL_FREE_GB}G).${NC}"
-            echo -e "${YELLOW}Stopped after ${SUCCESS}/${TOTAL} built to avoid corrupt images and the"
-            echo -e "misleading apt \"invalid signature\" cascade a full disk causes. Reclaim space"
-            echo -e "(docker builder prune -af) or grow the disk, then re-run to finish the rest.${NC}"
+            echo -e "${RED}${BOLD}磁盘空间不足：${DOCKER_ROOT} 剩余 ${FREE_NOW}G，低于 ${CRITICAL_FREE_GB}G 下限。${NC}"
+            echo -e "${YELLOW}已构建 ${SUCCESS}/${TOTAL} 个靶场，现已停止，以免损坏镜像并导致 apt 误报"
+            echo -e "\"invalid signature\"。请释放空间（docker builder prune -af）或扩容后重试。${NC}"
             DISK_ABORT=true
             break
         fi
@@ -318,24 +317,24 @@ write_progress "" true
 # Summary
 echo ""
 echo -e "${BLUE}==========================================${NC}"
-echo -e "${BLUE}  Build Summary${NC}"
+echo -e "${BLUE}  构建结果${NC}"
 echo -e "${BLUE}==========================================${NC}"
 echo ""
 
 if [ "$DRY_RUN" = true ]; then
-    echo -e "  Would build: ${TOTAL} labs"
+    echo -e "  将构建：${TOTAL} 个靶场"
 else
-    echo -e "  Total:   ${TOTAL}"
-    echo -e "  ${GREEN}Success: ${SUCCESS}${NC}"
+    echo -e "  总数：${TOTAL}"
+    echo -e "  ${GREEN}成功：${SUCCESS}${NC}"
     if [ "$FAILED" -gt 0 ]; then
-        echo -e "  ${RED}Failed:  ${FAILED}${NC}"
+        echo -e "  ${RED}失败：${FAILED}${NC}"
         echo ""
-        echo -e "  ${RED}Failed labs:${NC}"
+        echo -e "  ${RED}失败的靶场：${NC}"
         for lab in "${FAILED_LABS[@]}"; do
             echo -e "    - $lab"
         done
         echo ""
-        echo -e "  Build logs: $LOG_DIR/"
+        echo -e "  构建日志：$LOG_DIR/"
     fi
 fi
 
@@ -345,9 +344,9 @@ echo ""
 # and is the main reason the prebuild footprint balloons far past the image
 # sizes. Pruning it here keeps the persistent footprint to just the images.
 if [ "$DRY_RUN" != true ]; then
-    echo -e "Reclaiming build cache (keeps the on-disk footprint to the images only)..."
+    echo -e "正在清理构建缓存（仅保留镜像占用的空间）…"
     docker builder prune -f >/dev/null 2>&1 || true
-    LEFT=$(avail_gb); [ -n "$LEFT" ] && echo -e "  ${LEFT}G free on ${DOCKER_ROOT} after prune."
+    LEFT=$(avail_gb); [ -n "$LEFT" ] && echo -e "  清理后 ${DOCKER_ROOT} 剩余 ${LEFT}G。"
     echo ""
 fi
 

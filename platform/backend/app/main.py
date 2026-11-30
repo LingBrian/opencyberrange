@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 import logging
 import os
 import json
-from app.i18n import translate_payload, wants_chinese
+from app.i18n import localized_message, translate_payload, wants_chinese
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -425,7 +425,7 @@ async def docs_access_control(request: Request, call_next):
         finally:
             db.close()
         if enabled.lower() not in ("true", "1", "yes"):
-            return JSONResponse(status_code=404, content={"detail": "Not Found"})
+            return JSONResponse(status_code=404, content={"detail": localized_message("Not Found", request)})
     return await call_next(request)
 
 
@@ -450,7 +450,7 @@ async def module_access_control(request: Request, call_next):
             if enabled.lower() not in ("true", "1", "yes"):
                 return JSONResponse(
                     status_code=404,
-                    content={"detail": "Module is not enabled"},
+                    content={"detail": localized_message("Module is not enabled", request)},
                 )
             break
     return await call_next(request)
@@ -482,7 +482,7 @@ async def impersonation_read_only_middleware(request: Request, call_next):
                         return JSONResponse(
                             status_code=403,
                             content={
-                                "detail": "Action blocked: you are viewing as another user",
+                                "detail": localized_message("Action blocked: you are viewing as another user", request),
                                 "impersonating": True,
                             },
                             headers={"X-Impersonating": "true"},
