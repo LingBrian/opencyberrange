@@ -144,6 +144,7 @@
 </template>
 
 <script setup>
+import { newPasswordError } from '../utils/passwordValidation.mjs'
 import { InvalidSessionResponse, storeSession } from '../utils/storeSession.mjs'
 import { formError } from '../utils/formError.mjs'
 import { ref, reactive, onMounted } from 'vue'
@@ -224,27 +225,9 @@ const validateStep2 = () => {
     errorMessage.value = t('validation.emailReserved')
     return
   }
-  // Password complexity validation
-  const pw = form.admin_password || ''
-  const passwordLength = Array.from(pw).length
-  if (passwordLength > 128) {
-    errorMessage.value = t('validation.passwordMaxLength')
-    return
-  }
-  if (passwordLength < 8) {
-    errorMessage.value = t('validation.passwordLength')
-    return
-  }
-  if (!/[A-Z]/.test(pw)) {
-    errorMessage.value = t('validation.passwordUpper')
-    return
-  }
-  if (!/[a-z]/.test(pw)) {
-    errorMessage.value = t('validation.passwordLower')
-    return
-  }
-  if (!/[0-9]/.test(pw)) {
-    errorMessage.value = t('validation.passwordNumber')
+  const passwordError = newPasswordError(form.admin_password || '')
+  if (passwordError) {
+    errorMessage.value = t(passwordError)
     return
   }
   if (form.admin_password !== confirmPassword.value) {

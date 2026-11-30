@@ -231,6 +231,7 @@
 </template>
 
 <script setup>
+import { newPasswordError } from '../utils/passwordValidation.mjs'
 import { formError } from '../utils/formError.mjs'
 import { ref, reactive, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
@@ -299,24 +300,7 @@ const validateEmail = () => {
 }
 
 const validatePassword = () => {
-  errors.password = ''
-  if (!form.password) return
-
-  if (form.password.length < 8) {
-    errors.password = 'validation.passwordLength'
-    return
-  }
-  if (!/[A-Z]/.test(form.password)) {
-    errors.password = 'validation.passwordUpper'
-    return
-  }
-  if (!/[a-z]/.test(form.password)) {
-    errors.password = 'validation.passwordLower'
-    return
-  }
-  if (!/[0-9]/.test(form.password)) {
-    errors.password = 'validation.passwordNumber'
-  }
+  errors.password = form.password ? newPasswordError(form.password) : ''
 }
 
 const validateConfirmPassword = () => {
