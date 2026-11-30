@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -e
 source "$(dirname "$0")/../deploy-updates.sh"
-PLATFORM_DIR=$(pwd); LOG_FILE=/dev/null
+PLATFORM_DIR=$(mktemp -d); trap 'rm -rf -- "$PLATFORM_DIR"' EXIT; LOG_FILE=/dev/null
+unset LOW_RESOURCE_MODE
 docker() { printf 'CALL:%s\n' "$*"; }
 systemctl() { return 1; }
 for mode in false true; do
@@ -12,5 +13,10 @@ for mode in false true; do
     DRY_RUN=false; result=$(rebuild_containers)
     [[ $result == *"CALL:compose $cmd"* && $result == *'CALL:compose up -d'* ]]
 done
+printf 'LOW_RESOURCE_MODE=true\n' > "$PLATFORM_DIR/.env"
+OCR_REBUILD_NO_CACHE=false; DRY_RUN=false; result=$(rebuild_containers)
+[[ $result == *'CALL:compose build backend'*'CALL:compose build frontend'*'CALL:compose up -d'* ]]
+DRY_RUN=true; preview=$(rebuild_containers)
+[[ $preview == *'docker compose build backend'*'docker compose build frontend'* && $preview != *CALL:* ]]
 if (OCR_REBUILD_NO_CACHE=invalid; rebuild_containers); then exit 1; fi
 echo 'OK: cached upgrade, explicit no-cache, preview and invalid override'

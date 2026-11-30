@@ -445,9 +445,18 @@ rebuild_containers() {
         false) ;;
         *) error_exit 'OCR_REBUILD_NO_CACHE 只接受 true 或 false' ;;
     esac
-    build_args+=(backend frontend)
+    local lightweight=${LOW_RESOURCE_MODE:-} svc
+    if [[ -z $lightweight && -f $PLATFORM_DIR/.env ]]; then
+        # Only inspect the installer's boolean assignment; never source credentials.
+        lightweight=$(awk -F= '$1=="LOW_RESOURCE_MODE" {v=$2} END {sub(/\r$/, "", v); print v}' "$PLATFORM_DIR/.env")
+    fi
+    case ${lightweight:-false} in true|false) ;; *) error_exit 'LOW_RESOURCE_MODE 只接受 true 或 false' ;; esac
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}[预览] 将运行：docker compose ${build_args[*]}${NC}"
+        if [[ $lightweight == true ]]; then
+            for svc in backend frontend; do log "${YELLOW}[预览] 将运行：docker compose ${build_args[*]} $svc${NC}"; done
+        else
+            log "${YELLOW}[预览] 将运行：docker compose ${build_args[*]} backend frontend${NC}"
+        fi
         log "${YELLOW}[预览] 将运行：docker compose up -d${NC}"
         return 0
     fi
@@ -455,7 +464,11 @@ rebuild_containers() {
     cd "$PLATFORM_DIR"
     
     log "正在构建容器，可能需要一些时间…"
-    if ! docker compose "${build_args[@]}"; then
+    if [[ $lightweight == true ]]; then
+        for svc in backend frontend; do
+            docker compose "${build_args[@]}" "$svc" || error_exit "构建 $svc 失败，未重启服务。"
+        done
+    elif ! docker compose "${build_args[@]}" backend frontend; then
         error_exit "Docker 构建失败"
     fi
     
