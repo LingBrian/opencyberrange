@@ -194,6 +194,8 @@ apply_platform_update() {
         return 0
     fi
     
+    local schema_script="$REPO_DIR/platform/scripts/init_database.sh"
+    [[ -f $schema_script && -r $schema_script ]] || error_exit '缺少可读的数据库初始化脚本，未开始更新运行目录。'
     # Copy backend files
     # NOTE: rsync runs as root to handle root-owned __pycache__ files
     # created by Docker containers. Do not grant write access to runtime code.
@@ -216,12 +218,8 @@ apply_platform_update() {
     copy_db_entrypoint "$REPO_DIR/platform/db/ensure-db-password.sh" "$PLATFORM_DIR/db" || error_exit '数据库入口缺失、不可用或复制失败，已停止。'
     
     # Initialize database schema (idempotent - safe to run multiple times)
-    if [ -f "$REPO_DIR/platform/scripts/init_database.sh" ]; then
-        log "正在初始化数据库结构…"
-        cd "$PLATFORM_DIR"
-        chmod +x "$REPO_DIR/platform/scripts/init_database.sh"
-        bash "$REPO_DIR/platform/scripts/init_database.sh" || error_exit "Database initialization failed"
-    fi
+    log "正在初始化数据库结构…"
+    (cd "$PLATFORM_DIR" && PLATFORM_DIR="$PLATFORM_DIR" bash "$schema_script") || error_exit '数据库初始化失败。已停止升级，请检查数据库日志及备份。'
     
     log "${GREEN}✓ 平台更新已应用${NC}"
 }
