@@ -26,6 +26,29 @@ BOLD='\033[1m'
 DIM='\033[2m'
 NC='\033[0m' # No Color
 
+# ── Parse CLI arguments ──────────────────────────────────────────────────────
+CLI_MODE=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --fresh|--update)
+            if [[ -n $CLI_MODE && $CLI_MODE != "${1#--}" ]]; then
+                echo '不能同时指定 --fresh 与 --update，未执行安装或升级。' >&2
+                exit 2
+            fi
+            CLI_MODE=${1#--}; shift ;;
+        --help|-h)
+            echo "用法：bash $0 [--fresh|--update|--help]"
+            echo ""
+            echo "  --fresh     非交互式全新安装"
+            echo "  --update    非交互式平台更新"
+            echo "  --help      显示帮助"
+            echo "  无参数时显示交互菜单"
+            exit 0
+            ;;
+        *) echo "未知参数：$1。请使用 --help 查看用法。" >&2; exit 2 ;;
+    esac
+done
+
 # Configuration
 # Detect actual user's home directory even when running as root
 if [ -n "${SUDO_USER:-}" ]; then
@@ -68,24 +91,7 @@ FRESH_INSTALL=false
 UPDATE_PLATFORM=false
 UPDATE_ALL=false
 
-# ── Parse CLI arguments ──────────────────────────────────────────────────────
-CLI_MODE=""
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --fresh)  CLI_MODE="fresh"; shift ;;
-        --update) CLI_MODE="update"; shift ;;
-        --help|-h)
-            echo "用法：bash $0 [--fresh|--update|--help]"
-            echo ""
-            echo "  --fresh     非交互式全新安装"
-            echo "  --update    非交互式平台更新"
-            echo "  --help      显示帮助"
-            echo "  无参数时显示交互菜单"
-            exit 0
-            ;;
-        *) echo "未知参数：$1。请使用 --help 查看用法。"; exit 1 ;;
-    esac
-done
+
 
 # Logging function
 log() {
