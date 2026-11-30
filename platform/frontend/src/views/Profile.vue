@@ -133,10 +133,12 @@
           <h2 class="section-title">{{ t('profile.courseEnrollment') }}</h2>
 
           <div class="join-course-form">
-            <label class="info-label">{{ t('profile.joinCourse') }}</label>
+            <label for="profile-course-invite" class="info-label">{{ t('profile.joinCourse') }}</label>
             <div class="join-row">
               <input
+                id="profile-course-invite"
                 v-model="inviteCode"
+                :aria-describedby="joinMessage ? 'profile-join-feedback' : undefined"
                 type="text"
                 :placeholder="t('profile.inviteCode')"
                 class="form-input"
@@ -146,7 +148,7 @@
                 {{ joiningCourse ? t('profile.joining') : t('profile.join') }}
               </button>
             </div>
-            <p v-if="joinMessage" :class="joinError ? 'error-message' : 'success-message'" style="margin-top: 0.75rem;">{{ joinMessage }}</p>
+            <p v-if="joinMessage" id="profile-join-feedback" :role="joinError ? 'alert' : 'status'" :class="joinError ? 'error-message' : 'success-message'" style="margin-top: 0.75rem;">{{ joinMessage }}</p>
           </div>
 
           <p v-if="courseListState === 'loading'" role="status">{{ t('courseList.loading') }}</p>
@@ -433,7 +435,7 @@ const joinCourse = async () => {
     inviteCode.value = ''
     fetchEnrolledCourses()
   } catch (e) {
-    joinMessage.value = e.response?.data?.detail || t('profile.joinFailed')
+    joinMessage.value = formError(e.response?.data?.detail, t('profile.joinFailed'))
     joinError.value = true
   } finally {
     joiningCourse.value = false
