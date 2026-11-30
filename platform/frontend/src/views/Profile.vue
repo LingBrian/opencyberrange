@@ -287,7 +287,10 @@
         </div>
       </div>
 
-      <div v-else class="error-message">{{ t('profile.loadFailed') }}</div>
+      <div v-else>
+        <p role="alert" class="error-message">{{ t('profile.loadFailed') }}</p>
+        <button type="button" class="btn btn--secondary" @click="fetchUserInfo">{{ t('common.retry') }}</button>
+      </div>
     </div>
   </div>
 </template>
@@ -503,11 +506,11 @@ const changePassword = async () => {
 // fetchVpnStatus is now provided by useVpnStatus composable
 
 const fetchUserInfo = async () => {
+  loading.value = true
   try {
-    const [userResponse] = await Promise.all([
-      axios.get('/auth/me'),
-      fetchVpnStatus() // Fetch VPN status in parallel using shared composable
-    ])
+    // A slow VPN probe must not prevent displaying the account details.
+    void fetchVpnStatus()
+    const userResponse = await axios.get('/auth/me', { timeout: 10000 })
     user.value = userResponse.data
     if (['instructor', 'admin'].includes(user.value?.role)) {
       await fetchModules()

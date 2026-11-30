@@ -1,5 +1,6 @@
 export default {
   common: {
+    retry: 'Retry',
     openDetailsFor: 'Open details for {name}',
     language: 'Language', chinese: '简体中文', english: 'English', pageTitle: 'OpenCyberRange - Cybersecurity Training Platform',
     username: 'Username', email: 'Email', password: 'Password', confirmPassword: 'Confirm Password',

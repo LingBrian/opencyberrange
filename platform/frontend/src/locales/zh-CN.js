@@ -1,5 +1,6 @@
 export default {
   common: {
+    retry: '重试',
     openDetailsFor: '查看“{name}”的详情',
     language: '语言', chinese: '简体中文', english: 'English', pageTitle: 'OpenCyberRange - 网络安全训练平台',
     username: '用户名', email: '电子邮箱', password: '密码', confirmPassword: '确认密码',
