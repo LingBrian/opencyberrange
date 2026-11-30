@@ -76,7 +76,11 @@ fi
 
 # Logging function
 log() {
-    echo -e "$1" | tee -a "$LOG_FILE"
+    if [[ $DRY_RUN == true ]]; then
+        printf '%b\n' "$1"
+    else
+        printf '%b\n' "$1" | tee -a "$LOG_FILE"
+    fi
 }
 
 # Error handling
@@ -700,7 +704,7 @@ main() {
     log ""
     
     if [ "$DRY_RUN" = true ]; then
-        log "${YELLOW}DRY RUN MODE - No changes will be made${NC}"
+        log "${YELLOW}预览模式：仅显示计划，不应用更新。${NC}"
         log ""
     fi
     
@@ -740,6 +744,10 @@ main() {
         log ""
     fi
 
+    if [[ $DRY_RUN == true ]]; then
+        log "${GREEN}更新预览结束，未执行部署。${NC}"
+        return 0
+    fi
     update_state
     
     log "${GREEN}========================================${NC}"
