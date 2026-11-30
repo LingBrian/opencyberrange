@@ -295,7 +295,11 @@ prompt_deployment_scenario() {
     echo -e "       学员从其他网络远程连接，也适用于云服务器"
     echo -e "       安装 VPN；Cloudflare 部署可选用 WSTunnel"
     echo ""
-    read -rp "  请选择 [1-2]：" scenario_choice
+    local scenario_choice
+    while true; do
+        read -rp "  请选择 [1-2]：" scenario_choice || die '未收到部署场景选择，停止安装。'
+        case $scenario_choice in 1|2) break ;; *) warn '请输入 1（局域网）或 2（互联网）；不会自动选择公网部署。' ;; esac
+    done
     case "$scenario_choice" in
         1)
             DEPLOYMENT_MODE="local"
@@ -305,14 +309,14 @@ prompt_deployment_scenario() {
             info "VPN 端点使用服务器的局域网 IP。"
             info "将生成自签名 TLS 证书。"
             ;;
-        *)
+        2)
             DEPLOYMENT_MODE="internet"
             log "互联网模式：VPN + 公网端点"
             info "将安装面向公网的 WireGuard VPN。"
             info ""
             info "如部署在云服务器，请在安全组或防火墙开放："
             info "  • 443/TCP   — 平台 HTTPS 页面"
-            info "  • 51820/UDP — WireGuard VPN"
+            info "  • ${VPN_LISTEN_PORT}/UDP — WireGuard VPN"
             info "  • 5555/TCP  — WSTunnel（仅 Cloudflare Tunnel 需要）"
             ;;
     esac
