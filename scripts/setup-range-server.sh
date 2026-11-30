@@ -1565,9 +1565,10 @@ run_update() {
 run_action() {
     case "$ACTION" in
         install)
+            # Ask first: EOF/cancellation must not install packages or enable routing.
+            prompt_deployment_scenario
             phase_1_packages
             phase_2_ip_forwarding
-            prompt_deployment_scenario
             phase_3_wireguard
             phase_4_peer_manager
             phase_5_firewall_rules
