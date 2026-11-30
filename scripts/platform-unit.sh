@@ -6,6 +6,18 @@ ocr_validate_runtime_dir() {
         printf 'OCR_PLATFORM_DIR 必须是明确的绝对部署目录，不能使用根目录、相对路径组件、控制字符、反斜杠或尾随空白。\n' >&2
         return 2
     fi
+    # Check each existing component, including dangling links and a final slash.
+    local current='' part
+    local -a parts
+    IFS=/ read -r -a parts <<< "$dir"
+    for part in "${parts[@]}"; do
+        [[ -n $part ]] || continue
+        current+=/$part
+        if [[ -L $current || ( -e $current && ! -d $current ) ]]; then
+            printf '部署路径经过符号链接或非目录。请使用实际目录的绝对路径。\n' >&2
+            return 2
+        fi
+    done
 }
 
 ocr_render_platform_unit() {
