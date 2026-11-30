@@ -14,8 +14,8 @@ export const i18n = createI18n({
   messages: { 'zh-CN': zhCN, 'en-US': enUS },
 })
 
-export function setLocale(locale) {
-  if (!selectLocale(locale)) return
+export function setLocale(locale, persist = true) {
+  if (!selectLocale(locale, persist)) return
   i18n.global.locale.value = locale
   document.documentElement.lang = locale
   document.title = i18n.global.t('common.pageTitle')

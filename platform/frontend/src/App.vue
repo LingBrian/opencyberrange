@@ -50,7 +50,7 @@ import { useModules } from './composables/useModules'
 import { setWikiAuthCookie } from './utils/wikiAuth'
 import { useImpersonation } from './composables/useImpersonation'
 import { useI18n } from 'vue-i18n'
-import { setLocale } from './i18n'
+import { LOCALE_STORAGE_KEY, setLocale } from './i18n'
 
 const router = useRouter()
 const { t, locale } = useI18n({ useScope: 'global' })
@@ -87,7 +87,16 @@ let storageListener = null
 const refreshWikiAuthCookie = () => setWikiAuthCookie()
 
 onMounted(() => {
-  storageListener = () => { updateAuthState(); refreshWikiAuthCookie() }
+  storageListener = event => {
+    if (event.storageArea !== localStorage) return
+    if (event.key === LOCALE_STORAGE_KEY || event.key === null) {
+      // Read the latest value rather than replaying an older queued event.
+      setLocale(localStorage.getItem(LOCALE_STORAGE_KEY) === 'en-US' ? 'en-US' : 'zh-CN', false)
+    }
+    if (event.key === 'token' || event.key === 'user' || event.key === null) {
+      updateAuthState(); refreshWikiAuthCookie()
+    }
+  }
   window.addEventListener('storage', storageListener)
   // Initial update
   updateAuthState()

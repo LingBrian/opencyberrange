@@ -7,9 +7,10 @@ try {
 } catch { /* Storage may be unavailable in restricted browsers. */ }
 
 export const currentLocale = () => current
-export function selectLocale(value) {
+export function selectLocale(value, persist = true) {
   if (!supported(value)) return false
   current = value
+  if (!persist) return true
   try { globalThis.localStorage.setItem(LOCALE_STORAGE_KEY, value) } catch { /* Keep session preference. */ }
   return true
 }
