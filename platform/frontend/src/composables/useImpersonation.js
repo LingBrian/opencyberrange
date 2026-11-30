@@ -15,9 +15,15 @@ const IMPERSONATION_KEY = 'ocr_impersonating'
 const impersonating = ref(
   sessionStorage.getItem(IMPERSONATION_KEY) === 'true'
 )
-const impersonationMeta = ref(
-  JSON.parse(sessionStorage.getItem('ocr_imp_meta') || 'null')
-)
+// Preview metadata only supplies display labels. A damaged value must not
+// break application startup or remove the visible read-only preview warning.
+function getPreviewMeta() {
+  try {
+    const value = JSON.parse(sessionStorage.getItem('ocr_imp_meta') || 'null')
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null
+  } catch { return null }
+}
+const impersonationMeta = ref(getPreviewMeta())
 
 export function useImpersonation() {
   const isImpersonating = computed(() => impersonating.value)
