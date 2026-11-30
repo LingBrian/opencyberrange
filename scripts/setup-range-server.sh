@@ -387,13 +387,14 @@ EOF
     fi
 
     # Enable and start WireGuard
-    systemctl enable "wg-quick@${VPN_INTERFACE}" 2>/dev/null || true
+    systemctl enable "wg-quick@${VPN_INTERFACE}" || die '无法启用 WireGuard 开机启动，已停止安装。'
     if systemctl is-active --quiet "wg-quick@${VPN_INTERFACE}"; then
         log "WireGuard ${VPN_INTERFACE} 已运行"
     else
         info "正在启动 WireGuard ${VPN_INTERFACE}…"
-        systemctl start "wg-quick@${VPN_INTERFACE}" || warn "无法启动 WireGuard，请检查配置"
+        systemctl start "wg-quick@${VPN_INTERFACE}" || die 'WireGuard 启动失败，已停止安装。请检查接口配置和服务日志，不要关闭隔离规则。'
     fi
+    wg show "$VPN_INTERFACE" public-key >/dev/null || die 'WireGuard 服务已启动，但无法读取指定接口状态，已停止安装。'
 }
 
 phase_4_peer_manager() {
