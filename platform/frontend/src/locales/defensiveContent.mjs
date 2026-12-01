@@ -75,6 +75,67 @@ for (const [slug, source, translation] of [
   ["network-12-2-firewall-policy-hardening", "The Apex contractor situation has escalated. Write source-specific blocks, then build a comprehensive default-deny firewall policy that protects the web server from any source, not just the known bad actor. Learn why rule order determines whether your policy actually works.", "Apex 承包商相关事件进一步升级。先按来源阻止已知威胁，再为 Web 服务器建立默认拒绝策略，使防护不局限于已知来源。比较规则顺序如何影响策略的实际效果。"],
 ]) catalogs.get(slug).set(source, translation)
 
+// Network track: session-analysis exercises.
+for (const [slug, entries] of new Map([
+  ["network-1-1-packet-capture-analysis", new Map([
+    ["Avalon Biotech - Suspicious Traffic Analysis", "Avalon 生物科技：可疑流量分析"],
+    ["Avalon Biotech suspects an insider is exfiltrating sensitive data. Analyze a packet capture from their network to identify the attack vectors, extract credentials, and trace the data exfiltration chain.", "Avalon 生物科技怀疑有内部人员正在外泄敏感数据。请分析其网络抓包，识别攻击入口、提取凭据，并追踪数据外泄链条。"],
+    ["Analyze a network packet capture using command-line tools (tcpdump, tshark)", "使用命令行工具（tcpdump、tshark）分析网络抓包"],
+    ["Identify suspicious HTTP traffic and extract leaked credentials from POST requests", "识别可疑的 HTTP 流量，并从 POST 请求中提取泄露的凭据"],
+    ["Reconstruct FTP sessions to discover data exfiltration activity", "还原 FTP 会话，发现数据外泄活动"],
+    ["Detect DNS-based data exfiltration techniques", "识别基于 DNS 的数据外泄手法"],
+    ["Capture the flag", "获取 Flag"],
+  ])],
+  ["network-2-1-ftp-credential-extraction", new Map([
+    ["FTP Credential Extraction", "FTP 凭据提取"],
+    ["As a network analyst at MediCare, analyze captured traffic to extract FTP credentials used by an unauthorized user to access sensitive patient records.", "作为 MediCare 的网络分析员，请分析捕获的流量，提取未经授权的用户访问敏感病历所使用的 FTP 凭据。"],
+    ["SSH into network analyst workstation", "通过 SSH 登录网络分析员工作站"],
+    ["Download and analyze packet capture files", "下载并分析抓包文件"],
+    ["Filter FTP traffic in Wireshark", "在 Wireshark 中筛选 FTP 流量"],
+    ["Extract cleartext FTP credentials", "提取以明文传输的 FTP 凭据"],
+    ["Understand FTP protocol security weaknesses", "理解 FTP 协议的安全缺陷"],
+    ["Capture the flag", "获取 Flag"],
+  ])],
+  ["network-2-2-smtp-email-analysis", new Map([
+    ["SMTP Email Content Analysis", "SMTP 邮件内容分析"],
+    ["Investigate a data exfiltration incident by analyzing email traffic captured from MediCare's network. Extract sensitive information sent via unencrypted SMTP.", "通过分析从 MediCare 网络捕获的邮件流量，调查一起数据外泄事件，提取经未加密 SMTP 发送的敏感信息。"],
+    ["SSH into network analyst workstation", "通过 SSH 登录网络分析员工作站"],
+    ["Analyze SMTP protocol traffic in Wireshark", "在 Wireshark 中分析 SMTP 协议流量"],
+    ["Reconstruct email messages from packet captures", "从抓包中还原邮件内容"],
+    ["Extract email attachments and content", "提取邮件附件和正文"],
+    ["Understand email protocol security risks", "理解邮件协议的安全风险"],
+    ["Capture the flag", "获取 Flag"],
+  ])],
+  ["network-2-3-http-session-hijacking", new Map([
+    ["HTTP Session Cookie Extraction", "HTTP 会话 Cookie 提取"],
+    ["Analyze HTTP traffic to extract session cookies showing unauthorized access.\nLearn how session hijacking works and why HTTPS is critical.\n", "分析 HTTP 流量，提取显示越权访问的会话 Cookie。\n了解会话劫持的原理，以及 HTTPS 为何至关重要。"],
+    ["SSH into network analyst workstation", "通过 SSH 登录网络分析员工作站"],
+    ["Analyze packet capture files directly on the server using tshark", "在服务器上使用 tshark 直接分析抓包文件"],
+    ["Filter HTTP traffic using tshark display filters", "使用 tshark 显示过滤器筛选 HTTP 流量"],
+    ["Identify session cookie establishment (Set-Cookie headers)", "识别会话 Cookie 的建立过程（Set-Cookie 响应头）"],
+    ["Detect session hijacking by finding reused cookies from different IP addresses", "通过发现不同 IP 地址复用同一 Cookie，识别会话劫持"],
+    ["Extract the stolen session cookie value using command-line tools", "使用命令行工具提取被盗的会话 Cookie 值"],
+    ["Understand the security risks of unencrypted HTTP session management", "理解未加密 HTTP 会话管理的安全风险"],
+    ["Capture the flag", "获取 Flag"],
+  ])],
+  ["network-2-4-dns-exfiltration", new Map([
+    ["DNS Data Exfiltration Analysis", "DNS 数据外泄分析"],
+    ["Analyze DNS traffic to detect and decode data exfiltration via DNS tunneling.\nLearn how attackers abuse DNS to bypass security controls and steal sensitive data.\n", "分析 DNS 流量，检测并解码通过 DNS 隧道实施的数据外泄。\n了解攻击者如何滥用 DNS 绕过安全控制、窃取敏感数据。"],
+    ["SSH into network analyst workstation", "通过 SSH 登录网络分析员工作站"],
+    ["Analyze DNS traffic capture using Wireshark or tshark", "使用 Wireshark 或 tshark 分析 DNS 流量抓包"],
+    ["Identify suspicious DNS query patterns indicating tunneling", "识别表明存在隧道通信的可疑 DNS 查询模式"],
+    ["Extract DNS query subdomains containing exfiltrated data", "提取携带外泄数据的 DNS 查询子域名"],
+    ["Decode hexadecimal-encoded data from DNS queries", "解码 DNS 查询中十六进制编码的数据"],
+    ["Recover the exfiltrated information and evidence", "还原被外泄的信息与证据"],
+    ["Understand how DNS tunneling bypasses security controls", "理解 DNS 隧道如何绕过安全控制"],
+    ["Capture the flag", "获取 Flag"],
+  ])],
+  ["network-2-5-attack-chain-analysis", new Map([
+    ["Multi-Stage Attack Chain Analysis", "多阶段攻击链分析"],
+    ["Analyze a complete cyber attack showing initial access, lateral movement, and data exfiltration.\nLearn to identify attack stages, extract indicators of compromise, and reconstruct attack timelines.\n", "分析一次包含初始访问、横向移动和数据外泄的完整网络攻击。\n学习识别攻击阶段、提取失陷指标（IoC）并重建攻击时间线。"],
+  ])],
+])) catalogs.set(slug, entries)
+
 export const defensiveExerciseSlugs = Object.freeze([...catalogs.keys()])
 
 export function exerciseDisplayName(locale, lab) {

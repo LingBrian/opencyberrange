@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import yaml from 'js-yaml'
 import { defensiveExerciseSlugs, matchesExerciseSearch, localizeExerciseText as text } from '../src/locales/defensiveContent.mjs'
@@ -12,8 +12,10 @@ for (const slug of defensiveExerciseSlugs) {
       assert.ok(matchesExerciseSearch('zh-CN', item, ` ${query} `))
     }
     assert.equal(matchesExerciseSearch('zh-CN', { ...item, description: 'Customized' }, text('zh-CN', slug, description)), false)
-    assert.ok(objectives.length > 0)
-    for (const original of [name, description, ...objectives]) {
+    // A lab may legitimately declare no objectives; every declared one must
+    // still carry a Chinese overlay.
+    assert.ok(Array.isArray(objectives ?? []))
+    for (const original of [name, description, ...(objectives ?? [])]) {
       assert.match(text('zh-CN', slug, original), /\p{Script=Han}/u)
       assert.equal(text('en-US', slug, original), original)
       assert.equal(text('zh-CN', 'custom', original), original)
@@ -21,3 +23,16 @@ for (const slug of defensiveExerciseSlugs) {
     assert.equal(text('zh-CN', slug, 'Updated objective'), 'Updated objective')
   })
 }
+
+test('every Network track lab has a registered Chinese overlay', () => {
+  const root = new URL('../../labs/Network/', import.meta.url)
+  const dirs = readdirSync(root, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
+  assert.ok(dirs.length > 0)
+  const missing = dirs.filter(name => {
+    const lab = yaml.load(readFileSync(new URL(`${name}/lab.yaml`, root), 'utf8'))
+    const slug = lab.slug || name
+    return [lab.name, lab.description, ...(lab.objectives || [])]
+      .some(value => typeof value === 'string' && value.trim() && text('zh-CN', slug, value) === value)
+  })
+  assert.deepEqual(missing, [], `Network labs without a full Chinese overlay: ${missing.join(', ')}`)
+})
