@@ -1,12 +1,12 @@
-name: SMB Single User Brute Force
-description: Use automated brute force techniques against FinanceCorp SMB to test password strength for known usernames.
+name: SMB 单用户暴力破解
+description: 对 FinanceCorp 的 SMB 使用自动化暴力破解，测试已知用户名所对应口令的强度。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - brute force password for known username
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 对已知用户名暴力破解口令
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your credential testing for FinanceCorp has identified several valid usernames. 

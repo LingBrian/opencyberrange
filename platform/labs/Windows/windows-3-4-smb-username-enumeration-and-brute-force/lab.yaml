@@ -1,12 +1,12 @@
-name: SMB Username Enumeration and Brute Force
-description: Combine username enumeration with brute force attacks to test FinanceCorp's authentication security comprehensively.
+name: SMB 用户名枚举与暴力破解
+description: 将用户名枚举与暴力破解结合，全面检验 FinanceCorp 的认证安全性。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - enumerate username then brute force password
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 先枚举用户名，再暴力破解口令
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your assessment of FinanceCorp's SMB authentication has revealed both enumeration 

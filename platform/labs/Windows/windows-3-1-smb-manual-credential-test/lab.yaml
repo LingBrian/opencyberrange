@@ -1,12 +1,12 @@
-name: SMB Manual Credential Test
-description: Continuing your FinanceCorp assessment, you've found SMB services requiring authentication. Test credential attacks to gain access to protected shares.
+name: SMB 手动凭据测试
+description: 继续 FinanceCorp 的评估：你已发现需要认证的 SMB 服务。请测试凭据攻击，以进入受保护的共享。
 difficulty: beginner
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - manually test one username/password combination
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 手动测试一组用户名与口令
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Continuing your penetration test for FinanceCorp, your SMB enumeration has revealed 

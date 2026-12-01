@@ -1,12 +1,12 @@
-name: SMB User Enumeration via Null Session
-description: Enumerate FinanceCorp user accounts through null session connections to identify potential targets.
+name: 通过空会话枚举 SMB 用户
+description: 通过空会话连接枚举 FinanceCorp 的用户账号，找出潜在目标。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - enumerate users using null session
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 使用空会话枚举用户
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your null session enumeration of FinanceCorp's SMB service has revealed significant 
