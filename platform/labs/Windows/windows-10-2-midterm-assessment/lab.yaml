@@ -1,5 +1,5 @@
-name: Pinnacle Legal Group Security Assessment
-description: Midterm assessment covering passive and active enumeration across a multi-host network. Discover all targets on your subnet and collect three flag parts to form the complete flag.
+name: Pinnacle Legal Group 安全评估
+description: 阶段评估涵盖多主机网络中的被动与主动枚举。找出子网中的所有目标，收集三个 Flag 片段并组合为完整 Flag。
 difficulty: intermediate
 category: assessment
 duration_minutes: 120
@@ -7,27 +7,23 @@ randomize_ip_offsets: true
 visibility: course
 
 objectives:
-  - Discover all live hosts on your assigned subnet using discovery scanning
-  - Identify each machine by its running services (client portal, document server, case management)
-  - Apply passive and active enumeration techniques to extract information from each host
-  - Collect all three flag parts from the three machines and assemble the complete flag
-  - Capture the flag
+  - 使用主机发现扫描找出分配子网中的所有在线主机
+  - 根据运行的服务识别各主机（客户门户、文档服务器、案件管理系统）
+  - 运用被动与主动枚举技术，从每台主机提取信息
+  - 从三台主机收集 Flag 的三个片段并组合
+  - 取得 Flag
 
 scenario: |
-  Pinnacle Legal Group, a mid-size law firm specializing in corporate and intellectual
-  property law, has engaged your security consulting firm for a network security
-  assessment. The firm recently completed an IT infrastructure migration and wants to
-  verify that their systems are properly secured before an upcoming compliance audit.
+  Pinnacle Legal Group 是一家专注公司法和知识产权法的中型律师事务所，
+  聘请你的安全咨询团队进行网络安全评估。事务所最近完成 IT 基础设施迁移，
+  希望在即将到来的合规审计前确认系统安全。
 
-  Your point of contact, Sarah Robinson (IT Administrator), has provided VPN access to
-  a segment of their internal network. She mentioned that the migration involved three
-  servers: a client-facing web portal, a document management server, and a case
-  management system.
+  联系人、IT 管理员 Sarah Robinson 提供了内部网络某个网段的 VPN 访问权限。
+  她提到迁移涉及三台服务器：面向客户的 Web 门户、文档管理服务器和案件管理系统。
 
-  Targets are somewhere on your assigned /24 subnet. You must scan your subnet to find
-  all live hosts, then enumerate each one to identify its role by the services it runs.
-  The flag has been split across all three machines. Collect all three parts and combine
-  them as OCR{part1_part2_part3} to complete the assessment.
+  目标位于分配给你的 /24 子网中。扫描子网找出所有在线主机，
+  再枚举每台主机的服务以判断其作用。Flag 分布在三台主机上。
+  收集三个片段，按 OCR{part1_part2_part3} 格式组合，完成评估。
 
 flag: "OCR{p1nn4cl3_d1sc0v3ry_3xp0s3d}"
 
@@ -35,59 +31,56 @@ credentials:
   - username: "paralegal"
     password: "Summer2024#"
     role: "smb-user"
-    description: "Document server SMB credentials discovered on the web portal"
+    description: "从 Web 门户发现的文档服务器 SMB 凭据"
   - username: "attorney"
     password: "CaseFile2024#"
     role: "case-user"
-    description: "Case management server credentials discovered via FTP"
+    description: "通过 FTP 发现的案件管理服务器凭据"
 
 hints:
   - text: |
-      The flag is split across multiple machines on your subnet. Not all services run
-      on standard ports - make sure you are scanning the full port range on each host.
-      Start with the web portal and explore all of its pages thoroughly - useful
-      information is often hiding in plain sight.
+      Flag 分布在子网中的多台主机上。部分服务不在标准端口运行，
+      请扫描每台主机的完整端口范围。先仔细浏览 Web 门户的所有页面，
+      有用信息可能就在显眼的位置。
     unlock_after_minutes: 0
     point_cost: 5
 
   - text: |
-      The web portal has several pages worth reading carefully - one contains credentials
-      for a file sharing service, another contains part of the flag. On the document
-      server, authenticated file shares may contain clues about other services running
-      on non-standard ports. The FTP archive also contains credentials for the case
-      management server - use them to access the shared records.
+      Web 门户有几个值得细读的页面：一个包含文件共享服务的凭据，另一个包含
+      Flag 的一部分。在文档服务器上，通过认证访问的文件共享可能包含非标准端口
+      服务的线索。FTP 归档中还有案件管理服务器的凭据，可用于访问共享记录。
     unlock_after_minutes: 0
     point_cost: 5
 
 test:
   steps:
-    - name: "Verify web portal HTTP service is running"
+    - name: "验证 Web 门户 HTTP 服务正在运行"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.portal}/"
       expect: "200"
 
-    - name: "Retrieve flag part 1 from notices page"
+    - name: "从公告页面取得 Flag 片段 1"
       command: "curl -s http://{target.portal}/notices.html 2>&1"
       expect: "p1nn4cl3"
 
-    - name: "Discover SMB credentials on helpdesk page"
+    - name: "从帮助台页面发现 SMB 凭据"
       command: "curl -s http://{target.portal}/helpdesk.html 2>&1"
       expect: "Summer2024#"
 
-    - name: "Access document server SMB share and read breadcrumb"
+    - name: "访问文档服务器 SMB 共享并读取线索"
       command: "smbclient //{target.docserver}/cases -U {cred.smb-user.user}%{cred.smb-user.pass} -c 'get case-transfer-memo.txt -' 2>&1"
       expect: "2121"
       timeout: 30
 
-    - name: "Retrieve flag part 2 from FTP on non-standard port"
+    - name: "从非标准端口的 FTP 服务取得 Flag 片段 2"
       command: "curl -s --ftp-port - ftp://anonymous:@{target.docserver}:2121/archived-cases/flag-part.txt --connect-timeout 10 || curl -s ftp://anonymous:@{target.docserver}:2121/archived-cases/flag-part.txt --connect-timeout 10"
       expect: "d1sc0v3ry"
       timeout: 30
 
-    - name: "Retrieve flag part 3 from case management SMB share"
+    - name: "从案件管理 SMB 共享取得 Flag 片段 3"
       command: "smbclient //{target.casemgmt}/records -U {cred.case-user.user}%{cred.case-user.pass} -c 'get flag-part.txt -' 2>&1"
       expect: "3xp0s3d"
       timeout: 30
 
-    - name: "Assemble complete flag"
+    - name: "组合完整 Flag"
       command: "echo 'OCR{p1nn4cl3_d1sc0v3ry_3xp0s3d}'"
       expect: "OCR{p1nn4cl3_d1sc0v3ry_3xp0s3d}"

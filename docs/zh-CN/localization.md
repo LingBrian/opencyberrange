@@ -51,3 +51,5 @@ Web 教学文档又完成 `web-2-4-api-enumeration-gauntlet/README.md` 和 `web-
 Linux 方向六份较短的 README 已汉化：SNMP 线索追踪、服务排查、盲测渗透测试、三级跳转、黑盒 CTF 和 SMB 凭据搜索。审计中仅黑盒 CTF 的主机名表格仍被标为英文候选，主机名是测试环境标识，予以保留。对应 Linux `lab.yaml` 的展示内容仍需继续处理。
 
 上述 Linux 练习中，`linux-2-10-snmp-breadcrumb-trail`、`linux-1-8-service-triage` 和 `linux-2-9-smb-credential-hunt` 的 YAML 展示字段与测试步骤名称也已翻译。三份配置的受保护字段对比通过。
+
+Windows 方向的两份较短评估配置 `windows-10-1-network-enumeration-assessment` 和 `windows-10-2-midterm-assessment` 已翻译名称、简介、目标、场景、提示、凭据说明及测试步骤名称。两份 YAML 的受保护字段对比通过；对应教学 README 和其他 Windows 靶场仍需处理。

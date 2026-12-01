@@ -1,5 +1,5 @@
-name: FinanceCorp Network Enumeration Assessment
-description: Midterm assessment covering passive and active scanning across a multi-host network. Discover all targets on your subnet and collect three flag parts to form the complete flag.
+name: FinanceCorp 网络枚举评估
+description: 阶段评估涵盖多主机网络中的被动与主动扫描。找出子网中的所有目标，收集三个 Flag 片段并组成完整 Flag。
 difficulty: intermediate
 category: assessment
 duration_minutes: 120
@@ -7,63 +7,55 @@ randomize_ip_offsets: true
 visibility: course
 
 objectives:
-  - Discover all live hosts on your assigned subnet using discovery scanning
-  - Identify each machine by its running services (web portal, file server, domain controller)
-  - Apply passive and active enumeration techniques to extract information from each host
-  - Collect all three flag parts from the three machines and assemble the complete flag
-  - Capture the flag
+  - 使用主机发现扫描找出分配子网中的所有在线主机
+  - 根据运行的服务识别各主机（Web 门户、文件服务器、域控制器）
+  - 运用被动与主动枚举技术，从每台主机提取信息
+  - 从三台主机收集 Flag 的三个片段并组合
+  - 取得 Flag
 
 scenario: |
-  FinanceCorp, a mid-size financial services company, has engaged your security
-  consulting firm for a network security assessment. The company recently completed
-  an infrastructure expansion and wants to verify that their internal systems are
-  properly secured before an upcoming compliance audit.
+  FinanceCorp 是一家中型金融服务公司，聘请你的安全咨询团队进行网络安全评估。
+  公司最近扩建了基础设施，希望在即将到来的合规审计前确认内部系统的安全性。
 
-  Your point of contact, the IT department, has provided access to a segment of their
-  internal network containing multiple servers: a corporate web portal, a file server,
-  and a domain controller.
+  联系人所在的 IT 部门开放了一段内部网络，包含企业 Web 门户、文件服务器和域控制器。
 
-  Targets are somewhere on your assigned /24 subnet. You must scan your subnet to find
-  all live hosts, then enumerate each one to identify its role by the services it runs.
-  The flag has been split across all three machines. Collect all three parts and combine
-  them as OCR{part1_part2_part3} to complete the assessment.
+  目标位于分配给你的 /24 子网中。扫描子网找出所有在线主机，
+  再枚举每台主机的服务以判断其作用。Flag 分布在三台主机上。
+  收集三个片段，按 OCR{part1_part2_part3} 格式组合，完成评估。
 
 flag: "OCR{m1dt3rm_n3tw0rk_3num}"
 
 hints:
   - text: |
-      The flag is split across multiple machines on your subnet. Not all services run
-      on standard ports - make sure you are scanning the full port range. Pay attention
-      to what each service allows you to access without credentials.
+      Flag 分布在子网中的多台主机上。部分服务不在标准端口运行，
+      请扫描完整端口范围。留意哪些服务允许在没有凭据时访问。
     unlock_after_minutes: 0
     point_cost: 5
 
   - text: |
-      Web servers often reveal more than what is linked on the front page. Check for
-      files that tell crawlers where not to look. On other hosts, common file-sharing
-      protocols may allow anonymous or guest access - enumerate shares and directory
-      listings. For the final piece, service banners and server strings can contain
-      more than just version numbers.
+      Web 服务器可能暴露主页未链接的内容。检查告知爬虫不应访问哪些路径的文件。
+      其他主机上的文件共享协议可能允许匿名或访客访问，请枚举共享和目录列表。
+      最后一个片段可能藏在服务标识或服务器字符串中，而不只是版本信息。
     unlock_after_minutes: 0
     point_cost: 5
 
 test:
   steps:
-    - name: "Verify web portal HTTP service is running"
+    - name: "验证 Web 门户 HTTP 服务正在运行"
       command: "curl -s -o /dev/null -w '%{http_code}' http://{target.webportal}/"
       expect: "200"
 
-    - name: "Retrieve flag part 1 from web portal internal directory"
+    - name: "从 Web 门户内部目录取得 Flag 片段 1"
       command: "curl -s http://{target.webportal}/internal/patch-notes.txt 2>&1"
       expect: "m1dt3rm"
 
-    - name: "Retrieve flag part 2 from fileserver SMB public share"
+    - name: "从文件服务器 SMB 公共共享取得 Flag 片段 2"
       command: "smbclient //{target.fileserver}/public -N -c 'get welcome-packet.txt -' 2>&1"
       expect: "n3tw0rk"
 
-    - name: "Retrieve flag part 3 from domain controller SMB server string"
+    - name: "从域控制器 SMB 服务器字符串取得 Flag 片段 3"
       command: "smbclient -L //{target.dc} -N 2>&1"
       expect: "3num"
-    - name: "Combine flag parts into final flag"
+    - name: "组合 Flag 片段得到完整 Flag"
       command: "echo 'OCR{m1dt3rm_n3tw0rk_3num}'"
       expect: "OCR{m1dt3rm_n3tw0rk_3num}"
