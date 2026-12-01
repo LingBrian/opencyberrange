@@ -1,5 +1,5 @@
-name: "Sentinel Defense Corp - Live IDS Detection"
-description: "An active cyberattack is underway against Sentinel Defense Corp's DMZ. Deploy custom Suricata rules on the IDS sensor to detect the attack vectors, capture payloads, and extract indicators of compromise."
+name: "Sentinel Defense Corp：IDS 实时检测"
+description: "Sentinel Defense Corp 的 DMZ 正遭受实际网络攻击。请在 IDS 传感器上部署自定义 Suricata 规则，检测攻击手法、捕获载荷，并提取失陷指标。"
 
 difficulty: intermediate
 category: network-analysis
@@ -11,12 +11,12 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/14_Live_IDS_Detecti
 flag: "OCR{d3t3ct_rul3_wr1t3r}"
 
 objectives:
-  - Observe live attack traffic on the IDS sensor using packet capture tools
-  - Identify distinct attack signatures in the traffic (SQL injection, command injection)
-  - Write custom Suricata IDS rules to detect each attack vector
-  - Extract indicators of compromise from Suricata alert payloads
-  - Investigate the target web server's logs for additional forensic evidence
-  - Capture the flag
+  - 使用抓包工具在 IDS 传感器上观察实时攻击流量
+  - 识别流量中不同的攻击特征（SQL 注入、命令注入）
+  - 编写自定义 Suricata 规则以检测各类攻击手法
+  - 从 Suricata 告警载荷中提取失陷指标
+  - 检查目标 Web 服务器日志以补充取证证据
+  - 获取 Flag
 
 scenario: |
   Sentinel Defense Corp, a boutique cybersecurity consulting firm based in Arlington,

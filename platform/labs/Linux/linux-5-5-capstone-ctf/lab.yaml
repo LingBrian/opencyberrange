@@ -1,5 +1,5 @@
-name: "Zenith Global - Capstone CTF"
-description: "Conduct a full red team engagement against Zenith Global Corp. Chain web exploitation, privilege escalation, and lateral movement across three servers to achieve complete infrastructure compromise."
+name: "Zenith Global：综合攻防演练"
+description: "对 Zenith Global Corp 开展完整红队演练。串联 Web 漏洞利用、权限提升与横向移动，跨越三台服务器，实现对整个基础设施的完全控制。"
 
 difficulty: advanced
 category: assessment
@@ -11,12 +11,12 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/15_Capstone_CTF/"
 flag: "OCR{z3n1th_pwn3d_v1ct0ry}"
 
 objectives:
-  - Perform comprehensive reconnaissance across multiple target systems
-  - Exploit a web application vulnerability to gain initial access
-  - Escalate privileges on a compromised server
-  - Move laterally to additional internal systems using discovered credentials
-  - Extract data from a backend database to prove full compromise
-  - Capture the flag
+  - 对多个目标系统进行全面侦察
+  - 利用 Web 应用漏洞取得初始访问
+  - 在已失陷服务器上提升权限
+  - 使用发现的凭据横向移动到其他内部系统
+  - 从后端数据库提取数据以证明完全控制
+  - 获取 Flag
 
 scenario: |
   Zenith Global Corp is a multinational logistics company headquartered in

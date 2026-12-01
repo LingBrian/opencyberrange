@@ -1,5 +1,5 @@
-name: "Meridian Trust Bank - Three-Hop Pivot"
-description: "Starting from a compromised teller workstation, pivot through three internal hosts at Meridian Trust Bank. Extract credentials from config files on each hop to reach the core API server and retrieve the assessment flag."
+name: "Meridian Trust Bank：三跳横向移动"
+description: "从一台已失陷的柜员工作站出发，经 Meridian Trust Bank 的三台内网主机逐跳横向移动。在每一跳从配置文件中提取凭据，最终到达核心 API 服务器并取得评估 Flag。"
 
 difficulty: intermediate
 category: post-exploitation
@@ -11,13 +11,13 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/27_Three_Hop_Pivot/
 flag: "OCR{thr33_h0p_l4t3r4l}"
 
 objectives:
-  - SSH into the teller workstation using provided credentials
-  - Discover database credentials stored in a banking application config file
-  - Pivot laterally to an internal application server using discovered credentials
-  - Extract an API key from the application server's gateway configuration
-  - Authenticate to the core API service and retrieve the final assessment token
-  - Assemble the flag from tokens collected across all three hosts
-  - Capture the flag
+  - 使用提供的凭据 SSH 登录柜员工作站
+  - 发现银行应用配置文件中保存的数据库凭据
+  - 使用发现的凭据横向移动到内部应用服务器
+  - 从应用服务器的网关配置中提取 API 密钥
+  - 通过核心 API 服务认证并取得最终评估令牌
+  - 用三台主机上收集的令牌拼出 Flag
+  - 获取 Flag
 
 scenario: |
   Meridian Trust Bank, a mid-size commercial bank headquartered in Denver, has
