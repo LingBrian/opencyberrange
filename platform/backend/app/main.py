@@ -114,6 +114,36 @@ def _release_scheduler_leadership() -> None:
         _scheduler_leader_conn = None
 
 
+_SCHEMA_LOCK_KEY = 7391003
+
+
+def _initialize_schema_once():
+    """Create missing tables under a Postgres advisory lock.
+
+    Every uvicorn worker runs this at startup. ``CREATE TABLE IF NOT EXISTS``
+    is not atomic in PostgreSQL: two workers can both pass the existence check
+    and then collide when they insert the row type, failing with
+    ``duplicate key value violates unique constraint "pg_type_typname_nsp_index"
+    ... (users, 2200) already exists`` and killing the worker. Serialising with
+    a session-level advisory lock makes a fresh multi-worker start safe.
+    Non-PostgreSQL backends (unit tests use SQLite) keep the plain behaviour.
+    """
+    from sqlalchemy import text
+    if engine.dialect.name != 'postgresql':
+        Base.metadata.create_all(bind=engine)
+        return
+    lock_conn = engine.connect()
+    try:
+        lock_conn.execute(text("SELECT pg_advisory_lock(:k)"), {"k": _SCHEMA_LOCK_KEY})
+        Base.metadata.create_all(bind=engine)
+    finally:
+        try:
+            lock_conn.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": _SCHEMA_LOCK_KEY})
+        except Exception:  # noqa: BLE001 -- the session ends with the process anyway
+            pass
+        lock_conn.close()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan events"""
@@ -129,7 +159,7 @@ async def lifespan(app: FastAPI):
     retry_delay = 2  # seconds
     for attempt in range(1, max_retries + 1):
         try:
-            Base.metadata.create_all(bind=engine)
+            _initialize_schema_once()
             logger.info("Database schema initialized successfully.")
             break
         except OperationalError as e:
