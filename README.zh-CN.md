@@ -20,7 +20,7 @@ sudo env OCR_PLATFORM_DIR=/opt/ocr-runtime bash scripts/setup-range-server.sh \
 
 ## 当前可用范围
 
-- **语言：** 平台默认简体中文，可切换英语。界面键名已全部对齐；**教学内容按赛道推进**：121 道题目中，116 道的标题、简介和学习目标已有完整中文（Web 16、Network 13、Linux 37、Windows 50）；其余 5 道为 Windows 1 道、2 道 Linux 草稿样例，以及 2 道 Windows 本地草稿。Linux 正式课程题目已全部覆盖。用 `node scripts/audit-lab-i18n.mjs --coverage` 查看实时覆盖；该命令同时统计“源文件已是中文”和“中文显示层”，不要以键名对齐代替内容翻译。
+- **语言：** 平台默认简体中文，可切换英语。界面键名已全部对齐；**教学内容按赛道推进**：121 道题目中，117 道的标题、简介和学习目标已有完整中文（Web 16、Network 13、Linux 37、Windows 51），**四个赛道的正式课程题目已全部覆盖**；余下 4 道为 2 道 Linux 与 2 道 Windows 的 `draft` 草稿样例（非学员可见，其中 2 道 Windows 为本地未提交工作）。用 `node scripts/audit-lab-i18n.mjs --coverage` 查看实时覆盖；该命令同时统计“源文件已是中文”和“中文显示层”，不要以键名对齐代替内容翻译。
 - **中国大陆构建：** 核心镜像已使用国内 APT、PyPI 和 npm 源实际构建；支持切回上游。换源工具默认只生成供审核的候选文件，不会覆盖宿主机配置。见[镜像指南](docs/zh-CN/mirror-configuration.md)。
 - **验证：** Docker Desktop Linux/amd64 上，在多阶段运行镜像中只读挂载当前后端源码并连接独立 PostgreSQL 16，25 项测试全部通过。前端 20 项本地化回归通过，生产构建成功；无头 Edge 的 6 项浏览器测试通过，覆盖初始化、登录异常与存储失败、注册、课程和个人资料（模拟 API）。部署脚本的 13 组回归通过；其中包含模拟故障，不等同于 12 次实际部署。具体测量值见[验收记录](docs/zh-CN/verification.md)。
 - **仍待目标机验收：** Ubuntu 24.04 VirtualBox 单桥接整机安装、真实 WireGuard 客户端握手及隔离、旧实例升级恢复、4 vCPU / 8 GB 条件下的容量上限。不要把此分支当作已通过这些验收的发布版本。

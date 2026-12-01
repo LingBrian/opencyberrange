@@ -1,15 +1,15 @@
-name: CME Credential Reuse Automation
-description: Use CrackMapExec to automate credential testing across FinanceCorp's infrastructure, demonstrating efficient lateral movement techniques.
+name: CME 凭据复用自动化
+description: 使用 CrackMapExec 在 FinanceCorp 的基础设施上自动化测试凭据，展示高效的横向移动手法。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - Understand what CrackMapExec is and when to use it
-  - Compare manual credential testing vs CME automation
-  - Use CME to test credentials across multiple protocols (SMB, RDP, WinRM)
-  - Use CME to test credentials across multiple targets
-  - Understand CME's credential database feature
-  - Capture the flag
+  - 理解 CrackMapExec 是什么以及适用场景
+  - 比较手动凭据测试与 CME 自动化
+  - 使用 CME 跨多种协议（SMB、RDP、WinRM）测试凭据
+  - 使用 CME 面向多台目标测试凭据
+  - 理解 CME 的凭据数据库功能
+  - 获取 Flag
 
 scenario: |
   Your manual credential reuse testing for FinanceCorp has revealed extensive lateral 
