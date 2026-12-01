@@ -39,7 +39,12 @@ def test_concurrent_schema_initialisation_is_serialised():
         pytest.skip(f"cannot create a scratch database: {exc}")
 
     child_url = BASE_URL.rsplit("/", 1)[0] + "/" + name
-    child = "import app.main as m; m._initialize_schema_once(); print('schema-ok')"
+    child = (
+        "import app.main as m; "
+        "m._initialize_schema_once(); "
+        "m._seed_startup_defaults(); "
+        "print('schema-ok')"
+    )
     child_env = dict(
         os.environ,
         DATABASE_URL=child_url,

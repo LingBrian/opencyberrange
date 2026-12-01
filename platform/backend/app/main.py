@@ -8,7 +8,7 @@ from fastapi.exception_handlers import http_exception_handler, request_validatio
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 import logging
 import os
 import json
@@ -115,6 +115,65 @@ def _release_scheduler_leadership() -> None:
 
 
 _SCHEMA_LOCK_KEY = 7391003
+_BOOTSTRAP_LOCK_KEY = 7391004
+
+
+@contextmanager
+def _pg_bootstrap_lock(key):
+    """Hold a PostgreSQL session advisory lock for the duration of the block.
+
+    Startup seeds rows keyed by unique columns (platform settings, module flags).
+    With several uvicorn workers the check-then-insert pattern races and one
+    worker dies with `duplicate key ... already exists`, taking the platform
+    down on a fresh install. Serialising is enough; non-Postgres backends
+    (SQLite in unit tests) simply run the block directly.
+    """
+    from sqlalchemy import text
+    if engine.dialect.name != "postgresql":
+        yield
+        return
+    conn = engine.connect()
+    try:
+        conn.execute(text("SELECT pg_advisory_lock(:k)"), {"k": key})
+        yield
+    finally:
+        try:
+            conn.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": key})
+        except Exception:  # noqa: BLE001 -- session ends with the process anyway
+            pass
+        conn.close()
+
+
+def _seed_startup_defaults():
+    """Seed platform settings and entitlement module flags under one lock."""
+    from app.services.settings_service import seed_defaults
+    from app.database import SessionLocal
+
+    with _pg_bootstrap_lock(_BOOTSTRAP_LOCK_KEY):
+        settings_db = SessionLocal()
+        try:
+            seed_defaults(settings_db)
+        finally:
+            settings_db.close()
+
+        # Enable each optional module this tier's entitlement grants, so the
+        # runtime gate unlocks without a manual toggle. Entitlement decides what
+        # a tier MAY enable; once setup is complete the operator's choice wins.
+        from app import entitlement as _ent
+        from app.services import settings_service as _mod_ss
+        mod_db = SessionLocal()
+        try:
+            _setup_done = (_mod_ss.get_setting(mod_db, "setup_complete", "false") or "").lower() in ("true", "1", "yes")
+            if not _setup_done:
+                for _m in _ent.modules():
+                    _key = f"module_{_m}_enabled"
+                    if (_mod_ss.get_setting(mod_db, _key, "false") or "").lower() not in ("true", "1", "yes"):
+                        _mod_ss.set_setting(mod_db, _key, "true")
+                        logger.info("Enabled module '%s' from entitlement (first-run default)", _m)
+        except Exception as e:
+            logger.warning(f"Module enable seeding: {e}")
+        finally:
+            mod_db.close()
 
 
 def _initialize_schema_once():
@@ -304,81 +363,54 @@ async def lifespan(app: FastAPI):
 
         # --- Shared VM lifecycle tables ---
 
-    # Seed default platform settings
-    from app.services.settings_service import seed_defaults
-    from app.database import SessionLocal
-    settings_db = SessionLocal()
-    try:
-        seed_defaults(settings_db)
-    finally:
-        settings_db.close()
-
-    # Enable each optional module this tier's entitlement grants, so the runtime
-    # gate (module_access_control middleware) unlocks without a manual toggle.
-    # entitlement.modules is written by the release pipeline from the tier's
-    # module list (e.g. ["soc"] on a SOC tier); base tiers have none.
-    from app import entitlement as _ent
-    from app.services import settings_service as _mod_ss
-    mod_db = SessionLocal()
-    try:
-        # Seed the entitlement's modules as the first-run DEFAULT only. Entitlement
-        # decides what a tier MAY enable; once the operator has completed setup,
-        # their choice (setup wizard or Admin Settings > Modules) is authoritative
-        # and must not be re-forced on every boot -- otherwise disabling a module
-        # never sticks. Before setup, seed the default so the module works
-        # out of the box on the entitled tier.
-        _setup_done = (_mod_ss.get_setting(mod_db, "setup_complete", "false") or "").lower() in ("true", "1", "yes")
-        if not _setup_done:
-            for _m in _ent.modules():
-                _key = f"module_{_m}_enabled"
-                if (_mod_ss.get_setting(mod_db, _key, "false") or "").lower() not in ("true", "1", "yes"):
-                    _mod_ss.set_setting(mod_db, _key, "true")
-                    logger.info("Enabled module '%s' from entitlement (first-run default)", _m)
-    except Exception as e:
-        logger.warning(f"Module enable seeding: {e}")
-    finally:
-        mod_db.close()
-
+    # Seed default platform settings and entitlement module flags once.
+    _seed_startup_defaults()
     # (SOC team-game scenario auto-discover and stuck-exercise recovery removed
     # with the team-game module.)
 
-    # Auto-apply firewall rules on startup so the server is secure after reboot
-    # (same rules the admin "Fix Rules" button applies, but automatic)
-    try:
-        import requests as req_lib
-        from app.config import settings
-        from app.services.docker_manager import DockerManager
-        _dm = DockerManager()
+    # Elect one scheduler leader before touching host-wide state. The firewall
+    # and docker discovery below shell out to the Docker socket and iptables;
+    # running them in every worker multiplies startup time by the worker count,
+    # contends on the iptables lock, and leaves throwaway probe containers.
+    scheduler_started = _try_acquire_scheduler_leadership()
 
-        applied = []
-        # 1. Peer Manager VPN rules
+    if scheduler_started:
+        # Auto-apply firewall rules on startup so the server is secure after
+        # reboot (same rules the admin "Fix Rules" button applies, automatic).
         try:
-            api_url = settings.WG_API_URL
-            headers = {}
-            if settings.WG_API_KEY:
-                headers["X-API-Key"] = settings.WG_API_KEY
-            resp = req_lib.post(f"{api_url}/firewall/ensure", headers=headers, timeout=10)
-            if resp.status_code == 200:
-                applied.extend(resp.json().get("rules", []))
-        except Exception as fw_e:
-            logger.warning(f"Startup firewall -- Peer Manager: {fw_e}")
+            import requests as req_lib
+            from app.config import settings
+            from app.services.docker_manager import DockerManager
+            _dm = DockerManager()
 
-        # 2. Lab network isolation (outbound: lab→host LAN)
-        applied.extend(_dm.ensure_lab_network_isolation())
+            applied = []
+            # 1. Peer Manager VPN rules
+            try:
+                api_url = settings.WG_API_URL
+                headers = {}
+                if settings.WG_API_KEY:
+                    headers["X-API-Key"] = settings.WG_API_KEY
+                resp = req_lib.post(f"{api_url}/firewall/ensure", headers=headers, timeout=10)
+                if resp.status_code == 200:
+                    applied.extend(resp.json().get("rules", []))
+            except Exception as fw_e:
+                logger.warning(f"Startup firewall -- Peer Manager: {fw_e}")
 
-        # 3. Inbound isolation (external interfaces → Docker lab networks)
-        applied.extend(_dm.ensure_inbound_isolation())
+            # 2. Lab network isolation (outbound: lab→host LAN)
+            applied.extend(_dm.ensure_lab_network_isolation())
 
-        if applied:
-            logger.info("Startup firewall: applied %d rules", len(applied))
-        else:
-            logger.info("Startup firewall: all rules already in place")
-    except Exception as e:
-        logger.warning(f"Startup firewall auto-apply: {e}")
+            # 3. Inbound isolation (external interfaces → Docker lab networks)
+            applied.extend(_dm.ensure_inbound_isolation())
+
+            if applied:
+                logger.info("Startup firewall: applied %d rules", len(applied))
+            else:
+                logger.info("Startup firewall: all rules already in place")
+        except Exception as e:
+            logger.warning(f"Startup firewall auto-apply: {e}")
 
     # Only the advisory-lock leader runs the scheduler; the other workers
     # serve requests but skip the background cleanup loops.
-    scheduler_started = _try_acquire_scheduler_leadership()
     if scheduler_started:
         logger.info("Scheduler leader lock acquired (pid %d); starting background scheduler", os.getpid())
         start_scheduler()
