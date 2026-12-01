@@ -1,12 +1,12 @@
-name: RDP Version Enumeration
-description: Enumerate RDP version and capabilities on FinanceCorp's infrastructure to assess security posture.
+name: RDP 版本枚举
+description: 枚举 FinanceCorp 基础设施上的 RDP 版本与能力，以评估安全状况。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - identify rdp version and capabilities
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 识别 RDP 版本与支持的能力
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your detection of FinanceCorp's RDP services has confirmed their presence. James 

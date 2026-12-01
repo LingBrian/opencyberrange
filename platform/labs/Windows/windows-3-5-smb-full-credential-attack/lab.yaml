@@ -1,12 +1,12 @@
-name: SMB Full Credential Attack
-description: Complete your FinanceCorp SMB credential assessment by executing the full attack chain from enumeration to access.
+name: SMB 完整凭据攻击
+description: 执行从枚举到获取访问的完整攻击链，完成 FinanceCorp 的 SMB 凭据评估。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - complete smb attack chain
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 完成 SMB 完整攻击链
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   You're completing the SMB credential testing phase of your FinanceCorp penetration 

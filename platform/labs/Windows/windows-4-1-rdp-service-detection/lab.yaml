@@ -1,12 +1,12 @@
-name: RDP Service Detection
-description: Your FinanceCorp assessment has revealed RDP services. The client is concerned about remote access security. Test RDP authentication and identify vulnerabilities.
+name: RDP 服务探测
+description: FinanceCorp 的评估中已发现 RDP 服务。客户关心远程访问安全。请测试 RDP 认证并识别漏洞。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - identify rdp service on target
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 识别目标上的 RDP 服务
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your penetration test for FinanceCorp has identified Remote Desktop Protocol (RDP) 
