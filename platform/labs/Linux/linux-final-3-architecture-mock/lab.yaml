@@ -1,5 +1,5 @@
-name: "Kestrel Architecture Studio - Mock Final"
-description: "Live-fire review for the final exam. A small architecture studio asked you to assess two internet-facing systems left over from their previous IT generalist. Three flags. No workbook, no hints, 180 minutes. Same skill chain as the final, reordered."
+name: "Kestrel Architecture Studio：模拟期末"
+description: "期末考试前的实战复盘。一家小型建筑工作室请你评估前任 IT 人员留下的两套面向互联网的系统。共 3 个 Flag，无工作手册、无提示，限时 180 分钟。技能链与期末考相同，顺序不同。"
 
 difficulty: advanced
 category: assessment
@@ -11,9 +11,9 @@ week: 15
 flag: "OCR{dr4ft_bluepr1nt_t4lon}"
 
 objectives:
-  - Identify all hosts and services exposed on the studio subnet
-  - Demonstrate access to each exposed system and recover the engagement token planted on it
-  - Assemble the three tokens in the order recovered into the OCR{token1_token2_token3} format and submit within the 180 minute window
+  - 识别工作室网段内全部主机与暴露的服务
+  - 证明可访问每套暴露系统，并取得其上埋设的任务令牌
+  - 按取得顺序将三个令牌组成 OCR{token1_token2_token3} 格式，并在 180 分钟内提交
 
 scenario: |
   Kestrel Architecture Studio is a twelve-person architecture firm in

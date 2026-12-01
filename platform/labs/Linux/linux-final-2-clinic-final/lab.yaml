@@ -1,5 +1,5 @@
-name: "Pinecrest Family Practice - Final Exam"
-description: "The final exam for the course. A small healthcare clinic has asked you to assess two internet-facing systems left over from a prior IT contractor. Three tokens are planted across the in-scope systems; recover all three and submit the assembled flag. No workbook. No hints. 120 minutes."
+name: "Pinecrest Family Practice：期末考"
+description: "本课程的期末考。一家小型诊所请你评估前任 IT 承包商留下的两套面向互联网的系统。授权系统中共埋有 3 个令牌，请全部取得并提交拼好的 Flag。无工作手册、无提示，限时 120 分钟。"
 
 difficulty: advanced
 category: assessment
@@ -11,9 +11,9 @@ week: 16
 flag: "OCR{p1n3cr3st_l34k_0wn3d}"
 
 objectives:
-  - Discover all in-scope hosts on the clinic subnet and identify exposed services
-  - Recover the three planted tokens (labeled Token 1, Token 2, and Token 3) from the in-scope systems
-  - Assemble the tokens into the OCR{token1_token2_token3} flag and submit it within the 120 minute window
+  - 发现诊所网段内全部授权主机并识别对外暴露的服务
+  - 从授权系统中取得 3 个已埋令牌（标记为令牌 1、令牌 2、令牌 3）
+  - 按 OCR{token1_token2_token3} 拼成 Flag，并在 120 分钟内提交
 
 scenario: |
   Pinecrest Family Practice is a six-provider primary care clinic in

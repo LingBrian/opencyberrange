@@ -1,5 +1,5 @@
-name: "Atlas Distribution - Final Exam Practice"
-description: "Practice the full pentest skill chain you will face on the final exam. Enumerate a forgotten branch office, harvest credentials from SMB shares, exploit a hidden staff portal, and capture three flags. Same skills, same shape, same time pressure as the final."
+name: "Atlas Distribution：期末练习"
+description: "练习期末考将用到的完整渗透技能链。枚举一个被遗忘的分支机构，从 SMB 共享中收集凭据，利用隐藏的员工门户，取得三个 Flag。技能、形式与时间压力都与期末考一致。"
 
 difficulty: advanced
 category: assessment
@@ -12,11 +12,11 @@ workbook: "CH_COURSE01_Weekly_Challenges/36_Final_Practice/"
 flag: "OCR{atl4s_h4rv3st_3xc3l}"
 
 objectives:
-  - Discover all in-scope hosts on the branch subnet and identify their services
-  - Recover token 1 from SNMP enumeration of the file server
-  - Enumerate SMB shares, escalate from anonymous access to credentialed access, and recover token 2
-  - Discover the hidden staff portal, exploit a SQL injection vulnerability, and recover token 3
-  - Assemble the three tokens into the final flag in the OCR{token1_token2_token3} format and submit it within the 180 minute window
+  - 发现分支网段内全部授权主机并识别其服务
+  - 通过对文件服务器的 SNMP 枚举取得令牌 1
+  - 枚举 SMB 共享，从匿名访问升级为凭据访问，并取得令牌 2
+  - 发现隐藏的员工门户，利用 SQL 注入漏洞，并取得令牌 3
+  - 按 OCR{token1_token2_token3} 格式将三个令牌拼成最终 Flag，并在 180 分钟内提交
 
 scenario: |
   Atlas Distribution is a mid-size logistics company with twelve regional branches.

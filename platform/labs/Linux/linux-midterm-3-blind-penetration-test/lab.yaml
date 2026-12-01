@@ -1,5 +1,5 @@
-name: "Apex Meridian Group - Blind Penetration Test"
-description: "Execute a full penetration test against Apex Meridian Group's infrastructure with zero guidance. Discover and exploit a web application vulnerability, pivot to an internal server, and escalate privileges to prove complete compromise."
+name: "Apex Meridian Group：盲测渗透"
+description: "在毫无指引的情况下对 Apex Meridian Group 的基础设施进行完整渗透测试。请发现并利用 Web 应用漏洞，横向移动到内部服务器并提升权限，以证明完全控制。"
 
 difficulty: advanced
 category: assessment
@@ -11,14 +11,14 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/25_Blind_Penetratio
 flag: "OCR{bl1nd_p1v0t_r00t3d}"
 
 objectives:
-  - Enumerate services across multiple target systems
-  - Identify and exploit a directory traversal vulnerability in the web application
-  - Discover sensitive configuration files containing backend credentials
-  - Retrieve the first assessment marker from the web server
-  - Pivot to the backend server using discovered SSH credentials
-  - Retrieve the second assessment marker from the backend server
-  - Escalate privileges on the backend server to achieve root access
-  - Retrieve the third assessment marker and assemble the complete flag
+  - 枚举多个目标系统上的服务
+  - 发现并利用 Web 应用中的目录遍历漏洞
+  - 发现含后端凭据的敏感配置文件
+  - 从 Web 服务器取得第一个评估标记
+  - 使用发现的 SSH 凭据横向移动到后端服务器
+  - 从后端服务器取得第二个评估标记
+  - 在后端服务器上提权至 root
+  - 取得第三个评估标记并拼出完整 Flag
 
 scenario: |
   Apex Meridian Group is a mid-size management consulting firm headquartered in
