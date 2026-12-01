@@ -1,13 +1,13 @@
-name: Multiple Port Discovery
-description: Continuing your FinanceCorp assessment, expand your port scanning to discover all services running on the Windows server.
+name: 多端口发现
+description: 继续 FinanceCorp 的评估：扩大端口扫描范围，发现该 Windows 服务器上运行的全部服务。
 difficulty: beginner
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Perform full port scan on Windows host
-  - Identify multiple open ports (SMB 445, RDP 3389, HTTP 80)
-  - Understand service identification in nmap output
-  - Capture the flag
+  - 对 Windows 主机执行全端口扫描
+  - 识别多个开放端口（SMB 445、RDP 3389、HTTP 80）
+  - 理解 nmap 输出中的服务识别信息
+  - 获取 Flag
 
 scenario: |
   Continuing your penetration test for FinanceCorp, your initial port scan revealed 

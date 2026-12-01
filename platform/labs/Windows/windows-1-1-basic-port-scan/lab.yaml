@@ -1,13 +1,13 @@
-name: Basic Windows Port Scan
-description: You're conducting an external penetration test for FinanceCorp. Your initial scan has identified a Windows server on their network. Begin reconnaissance to map the attack surface.
+name: Windows 基础端口扫描
+description: 你正在为 FinanceCorp 进行外部渗透测试。初步扫描已在其网络中发现一台 Windows 服务器。请开始侦察，绘制攻击面。
 difficulty: beginner
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Perform basic nmap port scan on target
-  - Identify SMB service on port 445
-  - Understand basic nmap syntax for Windows scanning
-  - Capture the flag
+  - 对目标执行基础 nmap 端口扫描
+  - 识别 445 端口上的 SMB 服务
+  - 理解面向 Windows 扫描的基础 nmap 语法
+  - 获取 Flag
 
 scenario: |
   You're conducting an external penetration test for FinanceCorp, a mid-sized financial 

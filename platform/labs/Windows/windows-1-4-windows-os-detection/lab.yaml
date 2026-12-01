@@ -1,13 +1,13 @@
-name: Windows OS Detection
-description: Complete your FinanceCorp reconnaissance by identifying the Windows operating system version and build.
+name: Windows 操作系统探测
+description: 完成 FinanceCorp 的侦察：识别 Windows 操作系统的版本与内部版本号。
 difficulty: beginner
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Use nmap OS detection (-O) to identify operating system
-  - Interpret OS detection results
-  - Understand OS fingerprinting concepts
-  - Capture the flag
+  - 使用 nmap 操作系统探测（-O）识别操作系统
+  - 解读操作系统探测结果
+  - 理解操作系统指纹识别原理
+  - 获取 Flag
 
 scenario: |
   Your assessment of FinanceCorp's Windows infrastructure is progressing well. James 

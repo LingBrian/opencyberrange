@@ -1,13 +1,13 @@
-name: Windows Service Version Detection
-description: Your FinanceCorp assessment requires identifying service versions to assess for known vulnerabilities.
+name: Windows 服务版本探测
+description: FinanceCorp 的评估需要识别服务版本，以便判断是否存在已知漏洞。
 difficulty: beginner
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Use nmap version detection (-sV) to identify service versions
-  - Interpret version information from nmap output
-  - Understand importance of version detection in enumeration
-  - Capture the flag
+  - 使用 nmap 版本探测（-sV）识别服务版本
+  - 解读 nmap 输出中的版本信息
+  - 理解版本探测在枚举中的重要性
+  - 获取 Flag
 
 scenario: |
   Your reconnaissance of FinanceCorp's Windows server has identified multiple open 

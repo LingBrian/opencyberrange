@@ -1,13 +1,13 @@
-name: Comprehensive Windows Enumeration
-description: Finalize your FinanceCorp reconnaissance by combining all enumeration techniques into a complete assessment.
+name: Windows 综合枚举
+description: 综合运用各项枚举技术，完成 FinanceCorp 的完整侦察评估。
 difficulty: beginner
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Perform comprehensive enumeration combining port scan, version detection, and OS detection
-  - Identify all Windows services (SMB, RDP, WinRM, MS-SQL, LDAP)
-  - Apply complete enumeration workflow
-  - Capture the flag
+  - 综合执行端口扫描、版本探测与操作系统探测
+  - 识别全部 Windows 服务（SMB、RDP、WinRM、MS-SQL、LDAP）
+  - 应用完整的枚举流程
+  - 获取 Flag
 
 scenario: |
   You're completing the reconnaissance phase of your penetration test for FinanceCorp. 
