@@ -86,20 +86,27 @@ function protectedData(lab) {
 const findings = []
 let yamlCount = 0
 let displayOverrides = 0
-// Per-track display coverage. A lab counts only when its title, description
-// and every objective have a Chinese overlay; partial translation is not "done".
+// Per-track display coverage. A lab counts when its title, description and
+// every objective are already Chinese in the source file, or when each has a
+// Chinese overlay. Partial translation is not "done". Both paths matter: the
+// Web track was translated in-source, so overlay-only counting under-reported it.
+const han = value => /[\u4e00-\u9fff]/u.test(value)
 const trackStats = new Map()
 for (const path of files(labsRoot, 'lab.yaml')) {
   const lab = yaml.load(readFileSync(path, 'utf8'))
   yamlCount++
   const slug = lab.slug || basename(dirname(path))
   const track = relative(labsRoot, dirname(dirname(path))).split(/[\\/]/u)[0]
-  const stat = trackStats.get(track) || { total: 0, full: 0, partial: 0 }
+  const stat = trackStats.get(track) || { total: 0, full: 0, partial: 0, inSource: 0, overlay: 0 }
   stat.total++
   const required = [lab.name, lab.description, ...(lab.objectives || [])]
     .filter(value => typeof value === 'string' && value.trim())
   const covered = required.filter(value => localizeExerciseText('zh-CN', slug, value) !== value).length
-  if (required.length && covered === required.length) stat.full++
+  const sourceChinese = required.length > 0 && required.every(han)
+  const overlayFull = required.length > 0 && covered === required.length
+  if (sourceChinese) stat.inSource++
+  if (overlayFull) stat.overlay++
+  if (sourceChinese || overlayFull) stat.full++
   else if (covered) stat.partial++
   trackStats.set(track, stat)
   for (const [field, value] of learnerFields(lab)) {
@@ -154,11 +161,12 @@ console.log(`Matched ${displayOverrides} display-only Chinese title/description/
 if (coverage) {
   console.log('\nDisplay coverage by track (title + description + every objective):')
   for (const [track, stat] of [...trackStats].sort((a, b) => a[0].localeCompare(b[0]))) {
-    console.log(`  ${track.padEnd(10)} ${String(stat.full).padStart(3)}/${String(stat.total).padEnd(3)} full, ${stat.partial} partial`)
+    console.log(`  ${track.padEnd(10)} ${String(stat.full).padStart(3)}/${String(stat.total).padEnd(3)} full `
+      + `(${stat.inSource} in source, ${stat.overlay} overlay), ${stat.partial} partial`)
   }
   const full = [...trackStats.values()].reduce((sum, stat) => sum + stat.full, 0)
   console.log(`  ${'TOTAL'.padEnd(10)} ${String(full).padStart(3)}/${yamlCount} full`)
-  console.log('  Only labs listed as "full" have a complete Chinese overlay.')
+  console.log('  "full" = localized in the source file or fully covered by the display overlay.')
 }
 if (details) {
   for (const finding of findings) console.log(finding)
