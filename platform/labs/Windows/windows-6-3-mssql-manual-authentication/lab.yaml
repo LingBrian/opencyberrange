@@ -1,12 +1,12 @@
-name: MS-SQL Manual Authentication
-description: Test MS-SQL authentication on FinanceCorp's database server using known credentials to assess access controls.
+name: MS-SQL 手动认证
+description: 使用已知凭据测试 FinanceCorp 数据库服务器的 MS-SQL 认证，以评估访问控制。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - connect to ms-sql with known credentials
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 使用已知凭据连接 MS-SQL
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your enumeration of FinanceCorp's MS-SQL server has provided version and instance 

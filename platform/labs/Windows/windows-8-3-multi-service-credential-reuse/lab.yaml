@@ -1,12 +1,12 @@
-name: Multi-Service Credential Reuse
-description: Test FinanceCorp credentials across multiple services (SMB, RDP, WinRM) to demonstrate comprehensive credential reuse risks.
+name: 多服务凭据复用
+description: 把 FinanceCorp 的凭据用于 SMB、RDP、WinRM 等多个服务，说明全面的凭据复用风险。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - use one set of credentials on multiple services
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 用同一组凭据访问多个服务
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your cross-service credential testing for FinanceCorp has revealed that credentials 

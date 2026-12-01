@@ -1,12 +1,12 @@
-name: WinRM Command Execution
-description: Demonstrate the security impact of WinRM access by executing commands on FinanceCorp's systems.
+name: WinRM 命令执行
+description: 在 FinanceCorp 的系统上执行命令，说明获得 WinRM 访问权限后的安全影响。
 difficulty: intermediate
 category: exploitation
 duration_minutes: 120
 objectives:
-  - execute commands via winrm session
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 通过 WinRM 会话执行命令
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your authentication testing against FinanceCorp's WinRM service has been successful. 

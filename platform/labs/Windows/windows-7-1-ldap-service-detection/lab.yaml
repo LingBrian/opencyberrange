@@ -1,12 +1,12 @@
-name: LDAP Service Detection
-description: FinanceCorp's Active Directory infrastructure is in scope. Enumerate LDAP to understand their domain structure, users, and groups.
+name: LDAP 服务探测
+description: FinanceCorp 的 Active Directory 基础设施在评估范围内。请枚举 LDAP，了解其域结构、用户与组。
 difficulty: intermediate
 category: enumeration
 duration_minutes: 120
 objectives:
-  - identify ldap service on target
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 识别目标上的 LDAP 服务
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your penetration test for FinanceCorp has identified Lightweight Directory Access 

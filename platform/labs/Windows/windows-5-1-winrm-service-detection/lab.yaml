@@ -1,12 +1,12 @@
-name: WinRM Service Detection
-description: FinanceCorp uses WinRM for remote management. Assess the security of their WinRM configuration and test for unauthorized access.
+name: WinRM 服务探测
+description: FinanceCorp 使用 WinRM 进行远程管理。请评估其 WinRM 配置安全性，并测试是否存在未授权访问。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - identify winrm service on target
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 识别目标上的 WinRM 服务
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your penetration test for FinanceCorp has identified Windows Remote Management 

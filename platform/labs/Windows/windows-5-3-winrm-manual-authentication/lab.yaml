@@ -1,12 +1,12 @@
-name: WinRM Manual Authentication
-description: Test WinRM authentication on FinanceCorp's systems using known credentials to assess access controls.
+name: WinRM 手动认证
+description: 使用已知凭据测试 FinanceCorp 各系统的 WinRM 认证，以评估访问控制。
 difficulty: beginner
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - authenticate to winrm with known credentials
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 使用已知凭据认证 WinRM
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your enumeration of FinanceCorp's WinRM services has provided configuration 

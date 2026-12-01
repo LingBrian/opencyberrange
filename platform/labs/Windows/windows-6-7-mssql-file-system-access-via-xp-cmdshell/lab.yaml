@@ -1,12 +1,12 @@
-name: MS-SQL File System Access via LOAD_FILE (MySQL xp_cmdshell equivalent)
-description: Complete your FinanceCorp database assessment by demonstrating file-system access. The service is MySQL 8.0, so file reads use MySQL's LOAD_FILE() function rather than MS-SQL's xp_cmdshell.
+name: MS-SQL 经 LOAD_FILE 访问文件系统（MySQL 等效 xp_cmdshell）
+description: 展示文件系统访问能力，完成 FinanceCorp 的数据库评估。本环境实际为 MySQL 8.0，读取文件使用 MySQL 的 LOAD_FILE()，而非 MS-SQL 的 xp_cmdshell。
 difficulty: intermediate
 category: exploitation
 duration_minutes: 120
 objectives:
-  - use xp_cmdshell to read flag file
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 读取 Flag 文件
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   You're completing the MS-SQL assessment phase of your FinanceCorp penetration test. 

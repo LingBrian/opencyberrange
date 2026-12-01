@@ -1,12 +1,12 @@
-name: MS-SQL Credential Brute Force
-description: Perform automated brute force attacks against FinanceCorp's MS-SQL server to test password strength.
+name: MS-SQL 凭据暴力破解
+description: 对 FinanceCorp 的 MS-SQL 服务器执行自动化暴力破解，检验口令强度。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - brute force ms-sql credentials
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 暴力破解 MS-SQL 凭据
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your credential testing against FinanceCorp's MS-SQL server has revealed potential 

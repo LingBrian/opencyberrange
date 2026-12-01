@@ -1,12 +1,12 @@
-name: RDP Credential Guessing
-description: Test common credential combinations against FinanceCorp's RDP service to identify weak authentication.
+name: RDP 凭据猜测
+description: 用常见凭据组合测试 FinanceCorp 的 RDP 服务，识别弱认证问题。
 difficulty: beginner
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - test multiple common credential combinations
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 测试多组常见凭据组合
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your RDP authentication testing for FinanceCorp has begun. James Mitchell wants to 

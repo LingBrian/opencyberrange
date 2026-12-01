@@ -1,12 +1,12 @@
-name: RDP Session Access and Flag Retrieval
-description: Complete your FinanceCorp RDP assessment by successfully accessing a remote session and demonstrating the security impact.
+name: RDP 会话访问与 Flag 获取
+description: 成功进入远程会话并说明其安全影响，完成 FinanceCorp 的 RDP 评估。
 difficulty: beginner
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - connect via rdp and find flag
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 通过 RDP 连接并找到 Flag
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   You're completing the RDP assessment phase of your FinanceCorp penetration test. 

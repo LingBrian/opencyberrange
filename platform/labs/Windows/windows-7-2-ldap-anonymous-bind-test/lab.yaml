@@ -1,12 +1,12 @@
-name: LDAP Anonymous Bind Test
-description: Test anonymous LDAP bind access to FinanceCorp's Active Directory to identify information disclosure risks.
+name: LDAP 匿名绑定测试
+description: 测试对 FinanceCorp Active Directory 的 LDAP 匿名绑定访问，识别信息泄露风险。
 difficulty: intermediate
 category: enumeration
 duration_minutes: 120
 objectives:
-  - test anonymous ldap bind
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 测试 LDAP 匿名绑定
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your detection of FinanceCorp's LDAP services has confirmed their presence. James 

@@ -1,12 +1,12 @@
-name: Cross-Service Credential Reuse
-description: Test FinanceCorp credentials discovered on one service (SMB) against other services (RDP) to demonstrate cross-service credential reuse.
+name: 跨服务凭据复用
+description: 把在 SMB 上发现的 FinanceCorp 凭据用于 RDP 等其他服务，说明跨服务凭据复用风险。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - use smb credentials on rdp
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 将 SMB 凭据用于 RDP
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your credential testing for FinanceCorp has revealed successful authentications on 

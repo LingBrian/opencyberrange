@@ -1,12 +1,12 @@
-name: Windows Network Assessment
-description: Final phase of your FinanceCorp assessment. Combine all techniques learned to perform a comprehensive penetration test, demonstrating the full attack chain from initial access to data exfiltration.
+name: Windows 网络评估
+description: FinanceCorp 评估的收尾阶段。综合运用所学技术执行完整渗透测试，展示从初始访问到数据外传的完整攻击链。
 difficulty: intermediate
 category: assessment
 duration_minutes: 120
 objectives:
-  - complete enumeration of windows network
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 完成 Windows 网络的完整枚举
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   You're entering the final phase of your penetration test for FinanceCorp. James 

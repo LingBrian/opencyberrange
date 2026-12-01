@@ -1,12 +1,12 @@
-name: MS-SQL Service Detection
-description: A database server has been identified in FinanceCorp's network. Test MS-SQL security, authentication, and potential for command execution.
+name: MS-SQL 服务探测
+description: FinanceCorp 网络中发现一台数据库服务器。请测试 MS-SQL 的安全性、认证方式以及命令执行的可能性。
 difficulty: intermediate
 category: enumeration
 duration_minutes: 120
 objectives:
-  - identify ms-sql service on target
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 识别目标上的 MS-SQL 服务
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your penetration test for FinanceCorp has identified a Microsoft SQL Server database 

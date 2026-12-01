@@ -1,12 +1,12 @@
-name: WinRM Version and Configuration Enumeration
-description: Enumerate WinRM version and configuration on FinanceCorp's systems to assess security posture.
+name: WinRM 版本与配置枚举
+description: 枚举 FinanceCorp 各系统的 WinRM 版本与配置，以评估安全状况。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - enumerate winrm version and authentication
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 枚举 WinRM 版本与认证方式
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your detection of FinanceCorp's WinRM services has confirmed their presence. James 

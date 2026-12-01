@@ -1,12 +1,12 @@
-name: MS-SQL Version and Instance Enumeration
-description: Enumerate MS-SQL version and instances on FinanceCorp's database server to assess security posture.
+name: MS-SQL 版本与实例枚举
+description: 枚举 FinanceCorp 数据库服务器上的 MS-SQL 版本与实例，以评估安全状况。
 difficulty: intermediate
 category: enumeration
 duration_minutes: 120
 objectives:
-  - enumerate ms-sql version and instances
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 枚举 MS-SQL 版本与实例
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your detection of FinanceCorp's MS-SQL server has confirmed its presence. James 

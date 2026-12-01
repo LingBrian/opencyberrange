@@ -1,12 +1,12 @@
-name: Complete Windows Penetration Test
-description: Final phase of your FinanceCorp engagement. Combine all techniques learned to perform a complete penetration test, demonstrating the full attack chain from initial access to data exfiltration.
+name: Windows 完整渗透测试
+description: FinanceCorp 项目的收尾阶段。综合运用所学技术执行完整渗透测试，展示从初始访问到数据外传的完整攻击链。
 difficulty: intermediate
 category: assessment
 duration_minutes: 120
 objectives:
-  - full penetration test with all techniques
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 运用全部技术完成完整渗透测试
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   You're completing the final phase of your penetration test for FinanceCorp. James 

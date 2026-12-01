@@ -1,12 +1,12 @@
-name: MS-SQL Basic Query Execution
-description: Demonstrate database access capabilities by executing SQL queries on FinanceCorp's MS-SQL server.
+name: MS-SQL 基础查询执行
+description: 在 FinanceCorp 的 MS-SQL 服务器上执行 SQL 查询，展示数据库访问能力。
 difficulty: intermediate
 category: exploitation
 duration_minutes: 120
 objectives:
-  - execute sql queries via authenticated session
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 通过已认证会话执行 SQL 查询
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your authentication testing against FinanceCorp's MS-SQL server has been successful. 

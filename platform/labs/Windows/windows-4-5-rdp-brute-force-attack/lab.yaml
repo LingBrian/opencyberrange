@@ -1,12 +1,12 @@
-name: RDP Brute Force Attack
-description: Perform automated brute force attacks against FinanceCorp's RDP service to test password strength.
+name: RDP 暴力破解
+description: 对 FinanceCorp 的 RDP 服务执行自动化暴力破解，检验口令强度。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - brute force rdp credentials
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 暴力破解 RDP 凭据
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your credential testing against FinanceCorp's RDP service has revealed potential 

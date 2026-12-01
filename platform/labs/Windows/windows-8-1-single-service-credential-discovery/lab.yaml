@@ -1,12 +1,12 @@
-name: Single Service Credential Discovery
-description: You've discovered credentials during your FinanceCorp assessment. Test credential reuse across multiple services to demonstrate lateral movement risks.
+name: 单服务凭据发现
+description: 在 FinanceCorp 的评估中你已发现凭据。请测试凭据在不同服务间的复用，说明横向移动风险。
 difficulty: intermediate
 category: credential-attacks
 duration_minutes: 120
 objectives:
-  - find credentials on one service, test on same service type
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 在一个服务上发现凭据，并在同类服务上测试
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your penetration test for FinanceCorp has successfully discovered credentials through 

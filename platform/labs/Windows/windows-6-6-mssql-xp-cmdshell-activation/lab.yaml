@@ -1,12 +1,12 @@
-name: MS-SQL xp_cmdshell Activation (MySQL LOAD_FILE equivalent)
-description: Test for command-execution and file-read capability on FinanceCorp's database server. The service is MySQL 8.0, so the lab uses MySQL's LOAD_FILE() as the equivalent of MS-SQL's xp_cmdshell.
+name: MS-SQL xp_cmdshell 启用（MySQL LOAD_FILE 等效）
+description: 测试 FinanceCorp 数据库服务器的命令执行与文件读取能力。本环境实际为 MySQL 8.0，因此实验用 MySQL 的 LOAD_FILE() 等效替代 MS-SQL 的 xp_cmdshell。
 difficulty: intermediate
 category: exploitation
 duration_minutes: 120
 objectives:
-  - enable and use xp_cmdshell for command execution
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 启用并使用 xp_cmdshell 执行命令
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your database access testing for FinanceCorp has revealed SQL query execution 
