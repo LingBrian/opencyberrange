@@ -1,16 +1,15 @@
-name: SSH File Discovery
-description: Your assessment of Example Corp continues with file system exploration.
-  After gaining SSH access, enumerate the host beyond the home directory and recover
-  the secret left behind in a web backup file.
+name: SSH 文件发现
+description: 对 Example Corp 的评估进入文件系统探索阶段。取得 SSH 访问后，
+  请枚举主目录之外的内容，并从一份 Web 备份文件中找回遗留的秘密。
 difficulty: beginner
 category: post-exploitation
 duration_minutes: 120
 objectives:
-- Navigate the Linux file system after authentication
-- Search for files using the find command
-- Explore directories beyond the home directory
-- Identify readable sensitive files
-- Capture the flag
+- 认证后浏览 Linux 文件系统
+- 使用 find 命令搜索文件
+- 查看主目录之外的目录
+- 识别可读的敏感文件
+- 获取 Flag
 scenario: Your assessment of Example Corp continues with file system exploration.
   After gaining SSH access, enumerate the host beyond the home directory and recover
   the secret left behind in a web backup file.
