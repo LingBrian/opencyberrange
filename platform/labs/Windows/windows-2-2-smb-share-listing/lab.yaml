@@ -1,13 +1,13 @@
-name: SMB Share Listing
-description: Continuing your FinanceCorp SMB assessment, enumerate all available shares to identify exposed resources.
+name: SMB 共享列表
+description: 继续 FinanceCorp 的 SMB 评估：枚举全部可用共享，找出对外暴露的资源。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - List SMB shares using smbclient -L
-  - Understand share enumeration techniques
-  - Identify available shares on target
-  - Capture the flag
+  - 使用 smbclient -L 列出 SMB 共享
+  - 理解共享枚举手法
+  - 识别目标上可用的共享
+  - 获取 Flag
 
 scenario: |
   Your connection test to FinanceCorp's SMB service was successful. James Mitchell 

@@ -1,12 +1,12 @@
-name: SMB File Retrieval
-description: Demonstrate the impact of anonymous SMB access by retrieving files from FinanceCorp's exposed shares.
+name: SMB 文件获取
+description: 从 FinanceCorp 暴露的共享中取回文件，以说明 SMB 匿名访问的实际影响。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - download file from anonymous smb share
-  - Understand SMB enumeration techniques
-  - Capture the flag
+  - 从匿名 SMB 共享下载文件
+  - 理解 SMB 枚举手法
+  - 获取 Flag
 
 scenario: |
   Your assessment of FinanceCorp's SMB shares has confirmed that anonymous access is 

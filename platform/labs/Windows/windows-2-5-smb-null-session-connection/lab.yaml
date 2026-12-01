@@ -1,12 +1,12 @@
-name: SMB Null Session Connection
-description: Test null session connections to FinanceCorp's SMB service to identify additional enumeration vectors.
+name: SMB 空会话连接
+description: 测试对 FinanceCorp SMB 服务的空会话连接，找出更多可枚举的途径。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - connect to smb using null session
-  - Understand SMB enumeration techniques
-  - Capture the flag
+  - 使用空会话连接 SMB
+  - 理解 SMB 枚举手法
+  - 获取 Flag
 
 scenario: |
   Your assessment of FinanceCorp's SMB service has revealed anonymous access 

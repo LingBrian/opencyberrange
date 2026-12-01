@@ -1,12 +1,12 @@
-name: SMB Null Session Share Enumeration
-description: Use null session connections to enumerate FinanceCorp SMB shares and identify exposed resources.
+name: SMB 空会话共享枚举
+description: 使用空会话连接枚举 FinanceCorp 的 SMB 共享，找出暴露的资源。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - enumerate shares using null session
-  - Understand Windows penetration testing techniques
-  - Capture the flag
+  - 使用空会话枚举共享
+  - 理解 Windows 渗透测试手法
+  - 获取 Flag
 
 scenario: |
   Your null session connection to FinanceCorp's SMB service was successful. James 

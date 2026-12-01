@@ -1,13 +1,13 @@
-name: SMB Connection Test
-description: During your FinanceCorp assessment, you've discovered SMB services. The client wants to understand what information is exposed through SMB.
+name: SMB 连接测试
+description: 在 FinanceCorp 的评估中，你已发现 SMB 服务。客户希望了解通过 SMB 暴露了哪些信息。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - Connect to SMB service using smbclient
-  - Understand basic smbclient connection syntax
-  - Test anonymous SMB access
-  - Capture the flag
+  - 使用 smbclient 连接 SMB 服务
+  - 理解 smbclient 的基础连接语法
+  - 测试 SMB 匿名访问
+  - 获取 Flag
 
 scenario: |
   During your penetration test for FinanceCorp, your reconnaissance has identified SMB 

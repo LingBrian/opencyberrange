@@ -1,12 +1,12 @@
-name: SMB Anonymous Share Access
-description: Test anonymous access to FinanceCorp SMB shares to identify information disclosure risks.
+name: SMB 匿名共享访问
+description: 测试 FinanceCorp SMB 共享的匿名访问，识别信息泄露风险。
 difficulty: beginner
 category: enumeration
 duration_minutes: 120
 objectives:
-  - access anonymous share and list files
-  - Understand SMB enumeration techniques
-  - Capture the flag
+  - 访问匿名共享并列出文件
+  - 理解 SMB 枚举手法
+  - 获取 Flag
 
 scenario: |
   Your enumeration of FinanceCorp's SMB shares has revealed several available shares. 
