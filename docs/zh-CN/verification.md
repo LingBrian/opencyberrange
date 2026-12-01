@@ -44,6 +44,28 @@
 
 同一 Docker Desktop Linux/amd64 引擎上，以中国大陆示例的源地址和非部署用占位凭据执行 `docker compose config --quiet`，随后连续两次构建前端及后端。第一次耗时 66.42 秒，包含源码变化后的增量重建；不清缓存、输入不变的第二次耗时 4.94 秒。两次构建均成功，未启动服务。`docker image inspect .Size`：后端 944,758,677 字节，前端 634,100,800 字节。第一次不是从空缓存开始，两次都不是 Ubuntu VM 基准，不能据此推算首次下载耗时或相对上游的加速比例。
 
+### Docker 恢复后的容器类复验（源码基线 `895594a`）
+
+Docker Desktop Linux Engine 恢复为 `29.9.3`（linux/x86_64）后，补跑此前因环境不可用而未执行的检查：
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 后端完整套件 | 多阶段后端镜像 + 一次性 PostgreSQL 16 | **32 通过、0 跳过**，9.55 秒，18 条依赖弃用警告 |
+| 数据库备份与空库恢复 | `python scripts/tests/test_upgrade_dump_restore.py` | 通过（含 SHA-256 核对与中文记录） |
+| 日志轮转 | `python scripts/tests/test_log_rotation.py` | 通过 |
+| 结构初始化回滚与重跑 | `python scripts/tests/test_db_schema_init.py` | 通过 |
+| 旧卷密码轮换 | `python scripts/tests/test_db_rotation.py` | 通过 |
+| 课程重复导入 | `python scripts/tests/test_seed_repeat.py` | 通过（容器内执行） |
+| 构建上下文 | `python scripts/tests/test_build_context.py` | 通过 |
+| 浏览器回归 | `python scripts/tests/test_setup_browser.py` | 6 项通过（模拟 API） |
+| 前端镜像锁校验 | `python scripts/tests/test_frontend_mirror.py` | 通过 |
+| Compose 凭据校验 | `python scripts/tests/test_compose_credentials.py` | 通过 |
+| 离线镜像候选 | `python scripts/tests/test_mirror_candidates.py` | 通过 |
+
+`test_db_schema_init.py` 原先在数据库尚未完成首次初始化时就执行 `psql`，会偶发连接失败；已改为等待 `pg_isready` 健康检查通过。该问题属测试夹具稳健性，不影响产品代码。所有一次性容器、网络与卷在测试结束后删除，未使用生产数据。
+
+**仍未验证：** Ubuntu 24.04 单桥接整机安装、WireGuard 双端握手与隔离、旧实例升级/回滚演练、4 vCPU/8 GB 容量上限、Windows 与剩余题目翻译。
+
 ### 最终轮验证快照（源码基线 `ae9b53e`，本轮最后一次额度）
 
 在 Docker Desktop Linux Engine **不可用**（`dockerDesktopLinuxEngine` 命名管道不存在）的情况下，仅运行不依赖容器的检查：
