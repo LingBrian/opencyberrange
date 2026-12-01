@@ -1,5 +1,5 @@
-name: "Nexus Dynamics - Full Penetration Test (Midterm)"
-description: "Conduct a full penetration test against Nexus Dynamics' infrastructure. Chain together web exploitation, credential discovery, and privilege escalation across two servers to prove complete compromise."
+name: "Nexus Dynamics：完整渗透测试（期中）"
+description: "对 Nexus Dynamics 的基础设施进行完整渗透测试。在两台服务器上串联 Web 漏洞利用、凭据发现与权限提升，以证明完全控制。"
 
 difficulty: advanced
 category: assessment
@@ -11,12 +11,12 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/09_Full_Penetration
 flag: "OCR{br34ch_3sc4l4t3_0wn3d}"
 
 objectives:
-  - Enumerate services across multiple target systems
-  - Identify and exploit a web application vulnerability for initial access
-  - Discover credentials stored in application files
-  - Pivot laterally to an internal server using discovered credentials
-  - Escalate privileges on the internal server to achieve root access
-  - Capture the flag
+  - 枚举多个目标系统上的服务
+  - 发现并利用 Web 应用漏洞取得初始访问
+  - 发现应用文件中保存的凭据
+  - 使用发现的凭据横向移动到内部服务器
+  - 在内部服务器上提权至 root
+  - 获取 Flag
 
 scenario: |
   Nexus Dynamics is a growing SaaS company based in Atlanta, Georgia. They've

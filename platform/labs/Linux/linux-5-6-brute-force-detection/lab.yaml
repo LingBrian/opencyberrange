@@ -1,5 +1,5 @@
-name: "Aegis Security Corp - Brute Force Detection"
-description: "A live brute-force attack is targeting Aegis Security Corp's web services. Deploy Suricata rules on the IDS sensor to detect repeated failed login attempts, identify the campaign marker in the successful login, and correlate with the target's access logs to expose the attacker's tooling."
+name: "Aegis Security Corp：暴力破解检测"
+description: "Aegis Security Corp 的 Web 服务正遭受实时暴力破解。请在 IDS 传感器上部署 Suricata 规则，检测反复失败的登录尝试、识别成功登录中的行动标记，并结合目标的访问日志还原攻击者所用工具。"
 
 difficulty: intermediate
 category: network-analysis
@@ -11,13 +11,13 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/30_Brute_Force_Dete
 flag: "OCR{brut3_d3t3ct_bl0ck}"
 
 objectives:
-  - Observe live brute-force HTTP POST login attempts on the IDS sensor
-  - Identify the attack pattern (repeated failed logins with different credentials)
-  - Write custom Suricata rules to detect brute-force POST requests containing password fields
-  - Write a Suricata rule to detect the successful login attempt with a campaign marker
-  - Extract indicators of compromise from Suricata alert payloads
-  - Investigate the target web server's nginx access log for attacker tool signatures
-  - Assemble the flag from three extracted tokens
+  - 在 IDS 传感器上观察实时暴力破解的 HTTP POST 登录请求
+  - 识别攻击模式（使用不同凭据反复登录失败）
+  - 编写自定义 Suricata 规则以检测含口令字段的暴力破解 POST 请求
+  - 编写 Suricata 规则以检测带行动标记的成功登录
+  - 从 Suricata 告警载荷中提取失陷指标
+  - 检查目标 Web 服务器的 nginx 访问日志，寻找攻击工具特征
+  - 用三个提取到的令牌拼出 Flag
 
 scenario: |
   Aegis Security Corp, a managed security services provider headquartered in Denver,

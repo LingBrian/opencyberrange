@@ -1,5 +1,5 @@
-name: "Titan Global Industries - Black Box CTF"
-description: "Conduct a black box penetration test against Titan Global Industries. No scenario brief - find all flags across four servers using SQL injection, credential pivoting, privilege escalation, and traffic analysis."
+name: "Titan Global Industries：黑盒攻防"
+description: "对 Titan Global Industries 进行黑盒渗透测试。没有场景提示：请运用 SQL 注入、凭据横向移动、权限提升和流量分析，在四台服务器上找出全部 Flag。"
 
 difficulty: advanced
 category: assessment
@@ -11,12 +11,12 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/31_Black_Box_CTF/"
 flag: "OCR{t1t4n_bl4ck_b0x_pwn}"
 
 objectives:
-  - Discover and exploit a SQL injection vulnerability to extract sensitive data
-  - Enumerate web content for hidden credentials
-  - Pivot between systems using discovered credentials
-  - Escalate privileges via SUID binary exploitation
-  - Analyze network traffic captures to extract tokens
-  - Assemble all flag fragments into the final flag
+  - 发现并利用 SQL 注入漏洞提取敏感数据
+  - 枚举 Web 内容以寻找隐藏凭据
+  - 使用发现的凭据在系统间横向移动
+  - 通过利用 SUID 二进制文件提升权限
+  - 分析网络流量抓包以提取令牌
+  - 将所有 Flag 片段拼成最终 Flag
 
 scenario: |
   Titan Global Industries has contracted your red team for a black box assessment

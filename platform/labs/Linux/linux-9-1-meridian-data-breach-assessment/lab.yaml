@@ -1,5 +1,5 @@
-name: "Meridian Financial: Data Breach Assessment"
-description: "Meridian Financial Group's intranet may have exposed sensitive data through misconfigured backup storage. Investigate the web application and backend database to determine the scope of the breach and locate the compliance finding."
+name: "Meridian Financial：数据泄露评估"
+description: "Meridian Financial Group 的内网可能因备份存储配置不当而泄露敏感数据。请调查 Web 应用与后端数据库，确定泄露范围并找到合规结论文件。"
 
 difficulty: intermediate
 category: forensics
@@ -11,12 +11,12 @@ week: 9
 flag: "OCR{d4ta_br34ch_3xp0s3d}"
 
 objectives:
-  - Enumerate the corporate intranet to discover all available pages and directories
-  - Identify exposed backup files containing sensitive data
-  - Extract database credentials from backup artifacts
-  - Connect to the backend database and enumerate schemas and tables
-  - Locate the compliance finding that documents the data breach
-  - Capture the flag
+  - 枚举企业内网，发现所有可访问的页面与目录
+  - 识别包含敏感数据的暴露备份文件
+  - 从备份产物中提取数据库凭据
+  - 连接后端数据库并枚举模式与数据表
+  - 找到记录本次数据泄露的合规结论
+  - 获取 Flag
 
 scenario: |
   Meridian Financial Group, a mid-size investment advisory firm headquartered in

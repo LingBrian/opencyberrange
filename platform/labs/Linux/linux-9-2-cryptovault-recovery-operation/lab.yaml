@@ -1,5 +1,5 @@
-name: "CryptoVault: Recovery Operation"
-description: "A departed employee at CryptoVault Solutions left behind encrypted backups containing critical business data. Investigate the workstation, identify the encryption method, reconstruct the recovery passphrase from company policy, and decrypt the target archive."
+name: "CryptoVault：恢复行动"
+description: "CryptoVault Solutions 的一名离职员工留下了含关键业务数据的加密备份。请调查其工作站、确定加密方式、依据公司策略重建恢复口令，并解密目标归档。"
 
 difficulty: intermediate
 category: forensics
@@ -11,12 +11,12 @@ week: 9
 flag: "OCR{r3c0v3ry_pr0c3dur3_f0ll0w3d}"
 
 objectives:
-  - Enumerate the analyst workstation and departed employee's files
-  - Identify the encryption method used from shell history artifacts
-  - Locate and interpret the company password recovery policy
-  - Reconstruct the passphrase from policy format and employee records
-  - Decrypt the correct archive and retrieve the assessment finding
-  - Capture the flag
+  - 枚举分析员工作站及离职员工的文件
+  - 从 shell 历史痕迹判断所用加密方式
+  - 找到并解读公司的口令恢复策略
+  - 依据策略格式与员工记录重建口令
+  - 解密正确的归档并取出评估结论
+  - 获取 Flag
 
 scenario: |
   CryptoVault Solutions is a cybersecurity consulting firm based in Austin, Texas.
