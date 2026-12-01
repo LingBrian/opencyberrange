@@ -44,6 +44,22 @@
 
 同一 Docker Desktop Linux/amd64 引擎上，以中国大陆示例的源地址和非部署用占位凭据执行 `docker compose config --quiet`，随后连续两次构建前端及后端。第一次耗时 66.42 秒，包含源码变化后的增量重建；不清缓存、输入不变的第二次耗时 4.94 秒。两次构建均成功，未启动服务。`docker image inspect .Size`：后端 944,758,677 字节，前端 634,100,800 字节。第一次不是从空缓存开始，两次都不是 Ubuntu VM 基准，不能据此推算首次下载耗时或相对上游的加速比例。
 
+### 最终轮验证快照（源码基线 `ae9b53e`，本轮最后一次额度）
+
+在 Docker Desktop Linux Engine **不可用**（`dockerDesktopLinuxEngine` 命名管道不存在）的情况下，仅运行不依赖容器的检查：
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 双语资源与前端回归 | `npm run check:i18n` | 1,389 个键对齐；21 项通过，0 失败 |
+| 前端生产构建 | `npm run build` | 成功，4.40 秒 |
+| 部署脚本回归 | `bash scripts/tests/check-deploy.sh` | 12 组全部通过 |
+| 离线镜像候选 | `python scripts/tests/test_mirror_candidates.py` | 7 项通过 |
+| Compose 凭据校验 | `python scripts/tests/test_compose_credentials.py` | 通过 |
+| 交付清单 | `python scripts/tests/test_change_inventory.py` | 通过 |
+| 题目受保护字段 | `node scripts/audit-lab-i18n.mjs --verify-diff` | 本轮改动的 2 个 YAML 未变更受保护字段 |
+
+**因 Docker 不可用而未运行：** 后端 pytest（含 PostgreSQL）、数据库备份恢复、日志轮转、浏览器回归、镜像构建与 Compose 启动。上述均不计为通过。
+
 ### 教学显示层覆盖（已提交内容，源码基线 `fdba934`）
 
 `node scripts/audit-lab-i18n.mjs --coverage` 统计“标题 + 简介 + 全部学习目标均有中文”。完整覆盖指两种来源之一：源文件已是中文，或存在完整的中文显示层。**早期只统计显示层，因而漏报了源文件已翻译的 Web 赛道，此表已更正。**
