@@ -1,14 +1,14 @@
-name: Multi-Service Discovery
-description: TechStart's Linux servers run multiple services. Perform comprehensive enumeration to identify all accessible services and interact with them to gather complete information.
+name: 多服务发现
+description: TechStart 的 Linux 服务器运行着多种服务。请进行完整枚举，找出所有可访问的服务并与之交互，以收集完整信息。
 difficulty: beginner
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Scan multiple common ports simultaneously
-  - Identify multiple services on a single host
-  - Interact with discovered services (FTP, HTTP)
-  - Combine information from different sources
-  - Capture the flag
+  - 同时扫描多个常用端口
+  - 识别单台主机上的多个服务
+  - 与发现的服务（FTP、HTTP）交互
+  - 汇总来自不同来源的信息
+  - 获取 Flag
 
 scenario: |
   Your Linux enumeration of TechStart's infrastructure continues. Sarah Chen has

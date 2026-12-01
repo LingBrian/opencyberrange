@@ -1,13 +1,13 @@
-name: SSH Service Detection
-description: TechStart Inc needs their Linux infrastructure assessed. Begin by detecting SSH services to understand remote access configuration on their servers.
+name: SSH 服务探测
+description: TechStart 公司需要评估其 Linux 基础设施。请先探测 SSH 服务，了解其服务器上的远程访问配置。
 difficulty: beginner
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Detect SSH service using nmap
-  - Identify SSH version information
-  - Understand basic port scanning
-  - Capture the flag
+  - 使用 nmap 探测 SSH 服务
+  - 识别 SSH 版本信息
+  - 理解基本端口扫描
+  - 获取 Flag
 
 scenario: |
   You've been hired by TechStart Inc, a rapidly growing SaaS startup that runs their

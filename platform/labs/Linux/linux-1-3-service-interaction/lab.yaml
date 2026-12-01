@@ -1,14 +1,14 @@
-name: Service Interaction
-description: TechStart's enumeration reveals services that require direct interaction. Port scanning alone isn't enough-you must connect to services to gather complete information.
+name: 服务交互
+description: TechStart 的枚举结果显示，有些服务需要直接交互。仅靠端口扫描并不够，必须连接服务才能收集完整信息。
 difficulty: beginner
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Understand limitations of port scanning
-  - Connect directly to services for deeper enumeration
-  - Use FTP client for service interaction
-  - Gather information beyond nmap banners
-  - Capture the flag
+  - 理解端口扫描的局限
+  - 直接连接服务进行更深入的枚举
+  - 使用 FTP 客户端进行服务交互
+  - 获取 nmap 横幅之外的信息
+  - 获取 Flag
 
 scenario: |
   Your TechStart penetration test has revealed that some services don't expose all
