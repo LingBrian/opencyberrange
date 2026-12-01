@@ -1,5 +1,5 @@
-name: "Blackrock Dynamics - Hash Relay"
-description: "An exposed shadow backup on a Blackrock Dynamics server lets you crack a weak password hash, pivot through a credential chain, and capture the flag from the final account."
+name: "Blackrock Dynamics：哈希接力"
+description: "Blackrock Dynamics 服务器上一份暴露的 shadow 备份可让你破解弱口令哈希，沿凭据链条横向移动，并从最终账号取得 Flag。"
 
 difficulty: intermediate
 category: privilege-escalation
@@ -11,11 +11,11 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/24_Hash_Relay/"
 flag: "OCR{h4sh_r3l4y_ch41n}"
 
 objectives:
-  - Discover an exposed shadow backup file through filesystem enumeration
-  - Crack the MD5-based password hash for the engineer account
-  - Pivot laterally using credentials found in the engineer's home directory
-  - Access the devops account and capture the flag
-  - Demonstrate a full credential relay chain from initial access to objective
+  - 通过文件系统枚举发现暴露的 shadow 备份文件
+  - 破解 engineer 账号的 MD5 口令哈希
+  - 使用 engineer 主目录中的凭据横向移动
+  - 进入 devops 账号并取得 Flag
+  - 展示从初始访问到目标达成的完整凭据接力链
 
 scenario: |
   Blackrock Dynamics, a defense contractor in Arlington, Virginia, hired your

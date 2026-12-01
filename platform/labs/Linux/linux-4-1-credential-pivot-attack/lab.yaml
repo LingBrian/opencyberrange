@@ -1,5 +1,5 @@
-name: "Crestline Financial - Credential Pivot Attack"
-description: "A web server at Crestline Financial leaks database credentials through misconfigured application files. Discover the credentials and pivot laterally to the internal database server."
+name: "Crestline Financial：凭据横向移动"
+description: "Crestline Financial 的一台 Web 服务器因应用文件配置不当泄露了数据库凭据。请发现这些凭据，并横向移动到内部数据库服务器。"
 
 difficulty: intermediate
 category: post-exploitation
@@ -11,11 +11,11 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/11_Credential_Pivot
 flag: "OCR{cr3d_p1v0t}"
 
 objectives:
-  - Enumerate a compromised web server for stored credentials and configuration files
-  - Identify hardcoded database credentials in application configuration
-  - Use discovered credentials to pivot laterally to an internal server
-  - Extract evidence from the database server to complete the assessment
-  - Capture the flag
+  - 枚举已失陷 Web 服务器中保存的凭据与配置文件
+  - 识别应用配置中硬编码的数据库凭据
+  - 使用发现的凭据横向移动到内部服务器
+  - 从数据库服务器提取证据以完成评估
+  - 获取 Flag
 
 scenario: |
   Crestline Financial Services, a regional investment firm based in Charlotte,

@@ -1,5 +1,5 @@
-name: "Cobalt Systems - SUID Maze"
-description: "A hardened server at Cobalt Systems has five SUID binaries. Three are standard system utilities, one is a harmless decoy, and one is a dangerous misconfiguration. Identify the exploitable binary, escalate to root, and assemble the flag."
+name: "Cobalt Systems：SUID 迷宫"
+description: "Cobalt Systems 的一台加固服务器上有五个 SUID 二进制文件：三个是标准系统工具，一个是无害诱饵，一个是危险的配置缺陷。请找出可被利用的那一个，提权至 root 并拼出 Flag。"
 
 difficulty: intermediate
 category: privilege-escalation
@@ -11,11 +11,11 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/23_SUID_Maze/"
 flag: "OCR{su1d_m4z3_p01s0n}"
 
 objectives:
-  - Enumerate SUID binaries on the target system
-  - Distinguish between standard, decoy, and exploitable SUID binaries
-  - Research exploitation techniques for the identified binary
-  - Exploit the SUID misconfiguration to escalate privileges
-  - Assemble the complete flag from two tokens
+  - 枚举目标系统上的 SUID 二进制文件
+  - 区分标准、诱饵与可利用的 SUID 二进制文件
+  - 研究针对该二进制文件的利用手法
+  - 利用 SUID 配置缺陷提升权限
+  - 用两个令牌拼出完整 Flag
 
 scenario: |
   Cobalt Systems, a defense contractor headquartered in Arlington, Virginia, has

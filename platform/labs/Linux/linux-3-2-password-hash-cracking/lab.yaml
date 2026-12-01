@@ -1,5 +1,5 @@
-name: "Ironforge Systems - Password Hash Cracking"
-description: "A misconfigured backup on an Ironforge Systems server exposes password hashes. Crack the weak passwords using john or hashcat, then escalate access to retrieve the assessment flag."
+name: "Ironforge Systems：口令哈希破解"
+description: "Ironforge Systems 服务器上一份配置不当的备份暴露了口令哈希。请用 john 或 hashcat 破解弱口令，再提升权限取得评估 Flag。"
 
 difficulty: intermediate
 category: privilege-escalation
@@ -11,11 +11,11 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/08_Password_Hash_Cr
 flag: "OCR{cr4ck3d_h4sh3s}"
 
 objectives:
-  - Discover exposed password hash files through filesystem enumeration
-  - Identify hash types and select appropriate cracking tools
-  - Use john the ripper or hashcat to crack weak password hashes
-  - Escalate privileges using cracked credentials
-  - Capture the flag
+  - 通过文件系统枚举发现暴露的口令哈希文件
+  - 识别哈希类型并选择合适的破解工具
+  - 使用 john the ripper 或 hashcat 破解弱口令哈希
+  - 使用破解出的凭据提升权限
+  - 获取 Flag
 
 scenario: |
   Ironforge Systems, a managed hosting provider in Denver, has a server that

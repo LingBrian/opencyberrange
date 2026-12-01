@@ -1,5 +1,5 @@
-name: "Meridian Data Corp - SUID Privilege Escalation"
-description: "A development server at Meridian Data Corp has misconfigured file permissions. Discover and exploit SUID binaries to escalate from a low-privilege developer account to root."
+name: "Meridian Data Corp：SUID 提权"
+description: "Meridian Data Corp 的一台开发服务器文件权限配置不当。请发现并利用 SUID 二进制文件，从低权限开发账号提权至 root。"
 
 difficulty: intermediate
 category: privilege-escalation
@@ -11,11 +11,11 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/07_SUID_Privilege_E
 flag: "OCR{su1d_pr1v3sc_r00t3d}"
 
 objectives:
-  - Enumerate the target system for privilege escalation vectors
-  - Identify SUID binaries using standard Linux enumeration techniques
-  - Distinguish between normal and misconfigured SUID permissions
-  - Exploit a SUID misconfiguration to escalate privileges to root
-  - Capture the flag
+  - 枚举目标系统的提权途径
+  - 使用常见 Linux 枚举方法识别 SUID 二进制文件
+  - 区分正常与配置错误的 SUID 权限
+  - 利用 SUID 配置缺陷提权至 root
+  - 获取 Flag
 
 scenario: |
   Meridian Data Corp, a data analytics firm in Portland, Oregon, contracted your
