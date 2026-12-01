@@ -1,14 +1,14 @@
-name: SSH File Discovery
-description: FinanceCorp requires thorough investigation of accessible files. Navigate directories, search for specific files, and discover information beyond the home directory.
+name: SSH 文件发现
+description: FinanceCorp 需要彻底调查可访问的文件。请浏览目录、搜索指定文件，并发现主目录之外的信息。
 difficulty: beginner
 category: post-exploitation
 duration_minutes: 120
 objectives:
-  - Navigate Linux file system after authentication
-  - Search for files using find command
-  - Explore directories beyond home directory
-  - Identify readable sensitive files
-  - Capture the flag
+  - 认证后浏览 Linux 文件系统
+  - 使用 find 命令搜索文件
+  - 查看主目录之外的目录
+  - 识别可读的敏感文件
+  - 获取 Flag
 
 scenario: |
   Your FinanceCorp penetration test continues with file system exploration. James

@@ -1,14 +1,14 @@
-name: SSH User Discovery
-description: FinanceCorp requires investigation of user account configurations. After SSH authentication, enumerate user-specific information and home directory contents.
+name: SSH 用户发现
+description: FinanceCorp 需要调查用户账号配置。请在 SSH 认证后枚举当前用户信息与主目录内容。
 difficulty: beginner
 category: authentication
 duration_minutes: 120
 objectives:
-  - Understand user context after SSH login
-  - Enumerate current user information
-  - Explore user home directory
-  - Identify user-specific files and configurations
-  - Capture the flag
+  - 理解 SSH 登录后的用户上下文
+  - 枚举当前用户信息
+  - 查看用户主目录
+  - 找出用户专属文件与配置
+  - 获取 Flag
 
 scenario: |
   Your FinanceCorp penetration test continues with deeper investigation of user

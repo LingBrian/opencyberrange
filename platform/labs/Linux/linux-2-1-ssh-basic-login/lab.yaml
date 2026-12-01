@@ -1,14 +1,14 @@
-name: SSH Basic Login
-description: FinanceCorp requires testing SSH authentication. Successfully authenticate to the Linux server and observe the login welcome message.
+name: SSH 基础登录
+description: FinanceCorp 需要测试 SSH 认证。请成功登录 Linux 服务器，并观察登录欢迎信息。
 difficulty: beginner
 category: authentication
 duration_minutes: 120
 objectives:
-  - Understand SSH authentication basics
-  - Successfully authenticate to SSH service
-  - Read and analyze MOTD (Message of the Day)
-  - Understand post-authentication information disclosure
-  - Capture the flag
+  - 理解 SSH 认证基础
+  - 成功通过 SSH 服务认证
+  - 阅读并分析 MOTD（登录提示信息）
+  - 理解认证后的信息泄露风险
+  - 获取 Flag
 
 scenario: |
   Your FinanceCorp penetration test has identified SSH services running on Linux

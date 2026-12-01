@@ -1,14 +1,14 @@
-name: SSH Command Execution
-description: FinanceCorp requires testing command execution capabilities. Execute specific commands after SSH authentication to gather system intelligence and discover hidden information.
+name: SSH 命令执行
+description: FinanceCorp 需要测试命令执行能力。请在 SSH 认证后执行指定命令，收集系统情报并发现隐藏信息。
 difficulty: beginner
 category: post-exploitation
 duration_minutes: 120
 objectives:
-  - Execute commands via SSH interactive session
-  - Run system enumeration commands
-  - Execute commands to reveal hidden information
-  - Understand command output analysis
-  - Capture the flag
+  - 通过 SSH 交互会话执行命令
+  - 运行系统枚举命令
+  - 执行命令以发现隐藏信息
+  - 理解命令输出的分析方法
+  - 获取 Flag
 
 scenario: |
   Your FinanceCorp penetration test continues with active system enumeration through

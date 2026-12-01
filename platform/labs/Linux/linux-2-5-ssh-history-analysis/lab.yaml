@@ -1,14 +1,14 @@
-name: SSH History Analysis
-description: FinanceCorp requires investigation of user command history. Analyze bash history files to discover previously executed commands, credentials, and system activity patterns.
+name: SSH 历史命令分析
+description: FinanceCorp 需要调查用户的命令历史。请分析 bash 历史文件，找出此前执行过的命令、凭据以及系统活动规律。
 difficulty: intermediate
 category: post-exploitation
 duration_minutes: 120
 objectives:
-  - Understand bash history file structure
-  - Analyze command history for sensitive information
-  - Identify credentials in command history
-  - Discover internal network information
-  - Capture the flag
+  - 理解 bash 历史文件的格式
+  - 从命令历史中分析敏感信息
+  - 识别命令历史中的凭据
+  - 发现内网信息
+  - 获取 Flag
 
 scenario: |
   Your FinanceCorp penetration test continues with command history analysis. James
