@@ -1,14 +1,14 @@
-name: NSE Script Enumeration
-description: TechStart's deep enumeration requires advanced techniques. Use nmap's NSE scripts to gather detailed service information beyond basic version detection.
+name: NSE 脚本枚举
+description: TechStart 的深度枚举需要更高级的技巧。请使用 nmap 的 NSE 脚本，获取版本探测之外的详细服务信息。
 difficulty: intermediate
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Understand nmap NSE (Nmap Scripting Engine)
-  - Use service-specific enumeration scripts
-  - Gather detailed SSH configuration information
-  - Leverage advanced nmap capabilities
-  - Capture the flag
+  - 理解 nmap NSE（Nmap 脚本引擎）
+  - 使用针对具体服务的枚举脚本
+  - 收集详细的 SSH 配置信息
+  - 运用 nmap 的高级功能
+  - 获取 Flag
 
 scenario: |
   Your TechStart penetration test requires deeper enumeration than basic version

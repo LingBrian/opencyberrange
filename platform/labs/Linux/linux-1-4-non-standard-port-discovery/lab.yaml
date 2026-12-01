@@ -1,14 +1,14 @@
-name: Non-Standard Port Discovery
-description: TechStart has configured services on non-standard ports for security. Perform comprehensive port scanning to discover hidden services.
+name: 非标准端口发现
+description: TechStart 为提升安全性，把部分服务配置在非标准端口上。请进行全面端口扫描，发现隐藏的服务。
 difficulty: beginner
 category: reconnaissance
 duration_minutes: 120
 objectives:
-  - Understand that services can run on any port
-  - Perform comprehensive port range scanning
-  - Identify services on non-standard ports
-  - Use efficient port scanning strategies
-  - Capture the flag
+  - 理解服务可以运行在任意端口
+  - 执行完整的端口范围扫描
+  - 识别非标准端口上的服务
+  - 采用高效的端口扫描策略
+  - 获取 Flag
 
 scenario: |
   Your TechStart penetration test has revealed an interesting security configuration.

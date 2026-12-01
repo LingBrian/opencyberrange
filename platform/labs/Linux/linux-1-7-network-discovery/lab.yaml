@@ -1,5 +1,5 @@
-name: "Orion TechWorks - Network Discovery"
-description: "Orion TechWorks has a server on the network with multiple running services. Perform a comprehensive port scan to discover all services and extract intelligence from each one."
+name: "Orion TechWorks：网络发现"
+description: "Orion TechWorks 在内网有一台运行多种服务的服务器。请进行全面端口扫描，找出全部服务，并从每个服务中提取情报。"
 
 difficulty: beginner
 category: reconnaissance
@@ -11,11 +11,11 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/01_Network_Discover
 flag: "OCR{sc4nn3d_4n0n_h1dd3n}"
 
 objectives:
-  - Use nmap to perform TCP port scanning against a target host
-  - Identify all running services and their version information
-  - Interact with discovered services to extract information
-  - Discover services running on non-standard ports
-  - Capture the flag
+  - 使用 nmap 对目标主机进行 TCP 端口扫描
+  - 识别所有运行中的服务及其版本信息
+  - 与发现的服务交互以提取信息
+  - 发现运行在非标准端口上的服务
+  - 获取 Flag
 
 scenario: |
   Orion TechWorks, a small IT managed services provider in Boise, Idaho, has
