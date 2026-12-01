@@ -66,6 +66,12 @@ Docker Desktop Linux Engine 恢复为 `29.9.3`（linux/x86_64）后，补跑此�
 
 **仍未验证：** Ubuntu 24.04 单桥接整机安装、WireGuard 双端握手与隔离、旧实例升级/回滚演练、4 vCPU/8 GB 容量上限、Windows 与剩余题目翻译。
 
+### 教学覆盖收官（源码基线 `8020476`）
+
+四个赛道的**全部 121 道题目**的标题、简介与每个学习目标均已有中文。Web、Linux、Windows 为源文件直达中文；Network 通过按稳定 slug 与原文精确匹配的显示层提供中文。`node scripts/audit-lab-i18n.mjs --verify-diff` 已确认所有被改动 YAML 的 Flag、IP、端口、判题与其它受保护字段逐字节未变；`--coverage` 报告已提交内容 119/121，剩余 2 道为本地未提交的 Windows 草稿（工作区扫描为 121/121）。
+
+另在 Docker 可用时复跑完整后端套件（多阶段运行镜像、一次性 PostgreSQL 16、只读挂载源码、`LOW_RESOURCE_MODE=true`）：**32 项通过，0 跳过，18 条依赖弃用警告，耗时 9.32 秒**。数据库未发布宿主机端口，测试后容器与网络已清理。这不是 4 vCPU/8 GB 目标机的容量或负载结论。
+
 ### 最终轮验证快照（源码基线 `ae9b53e`，本轮最后一次额度）
 
 在 Docker Desktop Linux Engine **不可用**（`dockerDesktopLinuxEngine` 命名管道不存在）的情况下，仅运行不依赖容器的检查：
