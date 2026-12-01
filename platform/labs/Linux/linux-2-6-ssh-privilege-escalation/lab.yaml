@@ -1,14 +1,14 @@
-name: SSH Privilege Escalation
-description: FinanceCorp requires assessment of privilege escalation risks. Check sudo permissions and identify privilege escalation opportunities after SSH authentication.
+name: SSH 提权
+description: FinanceCorp 需要评估提权风险。请在 SSH 认证后检查 sudo 权限，找出可提权的途径。
 difficulty: intermediate
 category: privilege-escalation
 duration_minutes: 120
 objectives:
-  - Understand sudo privileges and configuration
-  - Check user sudo permissions
-  - Identify privilege escalation vectors
-  - Execute privileged commands
-  - Capture the flag
+  - 理解 sudo 权限与配置
+  - 检查用户的 sudo 权限
+  - 识别提权途径
+  - 执行特权命令
+  - 获取 Flag
 
 scenario: |
   Your FinanceCorp penetration test reaches the privilege escalation phase. James

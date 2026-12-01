@@ -1,5 +1,5 @@
-name: "Blackwell & Associates - SMB Share Enumeration"
-description: "A law firm's file server has misconfigured Samba shares. Enumerate the available shares, access public files, discover credentials, and pivot to restricted shares."
+name: "Blackwell & Associates：SMB 共享枚举"
+description: "一家律所的文件服务器 Samba 共享配置不当。请枚举可用共享、访问公开文件、发现凭据，并借以进入受限共享。"
 
 difficulty: beginner
 category: enumeration
@@ -11,11 +11,11 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/02_SMB_Share_Enumer
 flag: "OCR{3num_sh4r3d}"
 
 objectives:
-  - Use SMB enumeration tools to discover available network shares
-  - Access public shares and identify sensitive information
-  - Discover credentials through information disclosure
-  - Access restricted shares using discovered credentials
-  - Capture the flag
+  - 使用 SMB 枚举工具发现可用网络共享
+  - 访问公开共享并识别敏感信息
+  - 通过信息泄露发现凭据
+  - 使用发现的凭据访问受限共享
+  - 获取 Flag
 
 scenario: |
   Blackwell & Associates is a mid-size law firm in Richmond, Virginia. They

@@ -1,5 +1,5 @@
-name: "Greystone Manufacturing - SNMP Community Strings"
-description: "An industrial control system gateway at Greystone Manufacturing exposes SNMP with weak community strings. Enumerate system information and discover sensitive data through SNMP walks."
+name: "Greystone Manufacturing：SNMP 团体字符串"
+description: "Greystone Manufacturing 的工业控制系统网关开放了使用弱团体字符串的 SNMP。请通过 SNMP 遍历枚举系统信息并发现敏感数据。"
 
 difficulty: beginner
 category: enumeration
@@ -11,11 +11,11 @@ workbook: "wiki/course/pentest/CH_COURSE01_Weekly_Challenges/03_SNMP_Community_S
 flag: "OCR{snmp_w4lk_c0mmun1ty}"
 
 objectives:
-  - Discover SNMP services using UDP port scanning
-  - Enumerate system information using standard SNMP community strings
-  - Perform comprehensive SNMP walks to extract detailed system data
-  - Identify sensitive information exposed through SNMP MIB trees
-  - Capture the flag
+  - 通过 UDP 端口扫描发现 SNMP 服务
+  - 使用常见团体字符串枚举系统信息
+  - 执行完整的 SNMP 遍历以提取详细系统数据
+  - 识别 SNMP MIB 树中暴露的敏感信息
+  - 获取 Flag
 
 scenario: |
   Greystone Manufacturing operates a production facility in Pittsburgh,
