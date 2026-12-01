@@ -66,6 +66,34 @@ Docker Desktop Linux Engine 恢复为 `29.9.3`（linux/x86_64）后，补跑此�
 
 **仍未验证：** Ubuntu 24.04 单桥接整机安装、WireGuard 双端握手与隔离、旧实例升级/回滚演练、4 vCPU/8 GB 容量上限、Windows 与剩余题目翻译。
 
+### 真机部署验收（Ubuntu 24.04，`192.168.0.111`，2026-12-01）
+
+在一台实体 Ubuntu 24.04.5（内核 6.8.0-151，4 vCPU、约 12 GiB 内存、98 GB 磁盘、单网卡 `enp0s3` 192.168.0.111/24）上执行了完整安装，源码取自推送后的 `main`（`0d9cf71`）。宿主机此前已存在 WireGuard 密钥、`ocr-peer-manager` 与 `ocr-vpn-firewall` 服务，安装器按“已有部署”分支复用了它们。
+
+| 项目 | 实测结果 |
+| --- | --- |
+| 官方状态检查 `setup-range-server.sh --status` | **31 项通过、0 项失败**（含 HTTPS 证书校验、防火墙规则、WireGuard、对等端 API、时区） |
+| 核心容器 | db / backend / frontend 均运行，db 健康；后端 `/health` 返回 `{"status":"healthy","database":"up"}` |
+| 后端启动耗时 | 修复后 **约 12 秒**（此前多 worker 版本无法完成启动） |
+| HTTPS | 自签名证书 SAN 含 `192.168.0.111`，用该证书校验返回 200（`ssl_verify_result=0`）；HTTP 301 跳转 HTTPS |
+| 界面语言 | 首页 `lang="zh-CN"`，标题「OpenCyberRange - 网络安全训练平台」 |
+| 初始化向导 | `/api/setup/status` 显示未完成且需令牌；提交令牌后返回中文「初始化完成」并签发会话 |
+| 管理员登录 | 登录成功，`/api/auth/me` 返回 id=1、role=admin |
+| 后端本地化 | 同一错误请求：`zh-CN` 返回「用户名或密码错误」，`en-US` 返回 `Incorrect username or password` |
+| 题库导入 | `seed_curriculum.py` 建 4 条赛道、28 个层级；`discover_labs.py` 导入 **121 道题，校验 121 通过、0 错误** |
+| 前端产物 | 构建包内含中文显示层文案（如「FTP 凭据提取」） |
+| 开机自启 | `ocr-platform.service` 已启用并 active，`docker compose up -d --wait` 成功 |
+
+**真机暴露并修复的三个多 worker 启动缺陷**（本地单进程测试无法发现）：
+
+1. `Base.metadata.create_all` 由全部 9 个 worker 并发执行，新库首次启动报 `duplicate key ... pg_type_typname_nsp_index (users, 2200)`，worker 退出、平台不可用。改为 advisory lock 串行建表（`8de07a7`）。
+2. 默认平台设置与模块开关的“先查再插”同样并发冲突（`ix_platform_settings_key`）。将播种统一放入 bootstrap 锁（`7f6bcf6`）。
+3. 每个 worker 都执行 Docker 探测与防火墙下发，9 倍重复、启动无法收敛，并遗留探测容器。改为仅调度 leader 执行（`7f6bcf6`），启动降到约 12 秒。
+
+回归测试 `platform/backend/tests/test_schema_concurrency.py` 用一次性数据库启动 4 个进程并发初始化，覆盖前两项。
+
+**本次仍未验证：** 真实 WireGuard 客户端握手与靶场流量隔离、靶场容器实际启动与判题、从另一台局域网设备访问、断电/重启后的完整恢复演练。`SETUP_TOKEN` 在初始化完成后仍保留在 `.env`（仅 root 可读），可在确认无需重建管理员后移除。
+
 ### 教学覆盖收官（源码基线 `8020476`）
 
 四个赛道的**全部 121 道题目**的标题、简介与每个学习目标均已有中文。Web、Linux、Windows 为源文件直达中文；Network 通过按稳定 slug 与原文精确匹配的显示层提供中文。`node scripts/audit-lab-i18n.mjs --verify-diff` 已确认所有被改动 YAML 的 Flag、IP、端口、判题与其它受保护字段逐字节未变；`--coverage` 报告已提交内容 119/121，剩余 2 道为本地未提交的 Windows 草稿（工作区扫描为 121/121）。
