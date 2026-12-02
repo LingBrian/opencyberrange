@@ -1,100 +1,87 @@
-# Chapter N2: PCAP Forensics
+# 第二章 N2：PCAP 取证
 
-## Why PCAP Forensics Matters
+## 为什么 PCAP 取证很重要
 
-Chapter N1 taught you to analyze text-based logs. Those logs capture metadata; who
-connected, when, and whether a connection was allowed or denied. But logs do not
-capture the actual content of the communication. Packet captures (PCAPs) record
-every byte that crossed the wire, giving you the complete picture: what was said,
-what was sent, and what was stolen. In incident response, PCAPs are often the most
-valuable evidence available.
+第一章 N1 教会你分析基于文本的日志。那些日志记录的是元数据：谁连过、什么时候连的、这次连接是被放行还是被拒绝。但日志并不会记录通信的真实内容。数据包捕获（PCAP）记录下网线上经过的每一个字节，让你看到完整画面：说了什么、发了什么、被偷走了什么。在事件响应中，PCAP 往往是最有价值的证据。
 
 ---
 
-## What You Will Learn
+## 你将学到什么
 
-Five labs in this chapter teach protocol-specific packet analysis. You will:
+本章的五个实验教你对具体协议做数据包分析。你将：
 
-- Extract FTP credentials transmitted in cleartext
-- Reconstruct email messages from SMTP traffic and identify data exfiltration
-- Detect session hijacking by tracking stolen HTTP cookies across different source IPs
-- Decode data hidden in DNS tunnel queries
-- Analyze a complete multi-stage attack chain from initial compromise through data theft
-
----
-
-## How the Labs Work
-
-Every lab in this chapter follows the same pattern:
-
-1. SSH into an analyst workstation or Docker container
-2. The PCAP file is pre-positioned in a captures directory
-3. Analysis is performed with tshark (the command-line packet analyzer) directly on the workstation
-4. All analysis can be completed entirely from the terminal
-
-> **Note:** tshark uses the same display filter syntax as Wireshark, so if you are
-> familiar with Wireshark's GUI, the filter expressions are identical. These labs
-> use tshark because you access the analysis workstations via SSH, where a GUI is
-> not available.
+- 提取以明文传输的 FTP 凭据
+- 从 SMTP 流量中重建邮件内容并识别数据外传
+- 通过追踪被窃取的 HTTP Cookie 被不同源 IP 使用的情况，发现会话劫持
+- 解码隐藏在 DNS 隧道查询中的数据
+- 分析从初始入侵到数据窃取的一整条多阶段攻击链
 
 ---
 
-## Connection Details
+## 实验怎么进行
 
-All labs use the same credentials:
+本章每个实验都遵循同样的模式：
 
-- **Username:** `analyst`
-- **Password:** `MediCare2024#`
-- **All exercises (2.1-2.5):** `ssh analyst@<target_ip>` on port 22, where `<target_ip>` is the address shown on the launch page. The capture files live under `/home/analyst/captures/`. For 2.1 and 2.2 you can `scp` the PCAP to your local machine if you want to open it in Wireshark.
+1. SSH 登录到分析工作站或 Docker 容器
+2. PCAP 文件已经预先放在 captures 目录中
+3. 直接在工作站上用 tshark（命令行数据包分析器）进行分析
+4. 全部分析都可以在终端里完成
+
+> **注意：** tshark 使用与 Wireshark 相同的显示过滤语法，所以如果你熟悉 Wireshark 的图形界面，过滤表达式完全一样。这些实验使用 tshark，是因为你要通过 SSH 访问分析工作站，那里没有图形界面可用。
 
 ---
 
-## Lab Progression
+## 连接信息
+
+所有实验使用同一组凭据：
+
+- **用户名：** `analyst`
+- **密码：** `MediCare2024#`
+- **所有练习（2.1-2.5）：** 在 22 端口执行 `ssh analyst@<target_ip>`，其中 `<target_ip>` 是启动页显示的地址。抓包文件位于 `/home/analyst/captures/` 下。在 2.1 和 2.2 中，如果你想用 Wireshark 打开 PCAP，可以用 `scp` 把它复制到本机。
+
+---
+
+## 实验进度
 
 ```mermaid
 graph LR
-    A["2.1 FTP Credentials"] --> B["2.2 SMTP Email"]
-    B --> C["2.3 Session Hijacking"]
-    C --> D["2.4 DNS Tunneling"]
-    D --> E["2.5 Attack Chain"]
+    A["2.1 FTP 凭据"] --> B["2.2 SMTP 邮件"]
+    B --> C["2.3 会话劫持"]
+    C --> D["2.4 DNS 隧道"]
+    D --> E["2.5 攻击链"]
     style A fill:#4a90d9,color:#fff
     style E fill:#6aaa64,color:#fff
 ```
 
 ---
 
-## Lab Overview
+## 实验概览
 
-| Exercise | Title | Protocol | PCAP File |
+| 练习 | 标题 | 协议 | PCAP 文件 |
 |-----|-------|----------|-----------|
-| 2.1 | FTP Credential Extraction | FTP | medical-records-ftp.pcap |
-| 2.2 | SMTP Email Analysis | SMTP | email-exfiltration.pcap |
-| 2.3 | HTTP Session Hijacking | HTTP | session-hijack.pcap |
-| 2.4 | DNS Data Exfiltration | DNS | dns-tunnel.pcap |
-| 2.5 | Attack Chain Analysis | Multi-protocol | full-attack.pcap |
+| 2.1 | FTP 凭据提取 | FTP | medical-records-ftp.pcap |
+| 2.2 | SMTP 邮件分析 | SMTP | email-exfiltration.pcap |
+| 2.3 | HTTP 会话劫持 | HTTP | session-hijack.pcap |
+| 2.4 | DNS 数据外传 | DNS | dns-tunnel.pcap |
+| 2.5 | 攻击链分析 | 多协议 | full-attack.pcap |
 
 ---
 
-## The MediCare Scenario Continues
+## MediCare 场景继续
 
-All labs continue the MediCare Regional Hospital scenario from Chapter N1. The
-hospital's security team has captured network traffic related to several incidents.
-Suspicious FTP transfers, email-based data exfiltration, hijacked web sessions,
-covert DNS channels, and a coordinated multi-stage breach have all been recorded in
-packet captures. As a junior analyst, you are assigned to investigate each capture
-and document your findings.
+所有实验都延续第一章 N1 的 MediCare 区域医院场景。医院的安全团队捕获了与多起事件相关的网络流量。可疑的 FTP 传输、基于邮件的数据外传、被劫持的 Web 会话、隐蔽的 DNS 通道，以及一次有组织的多阶段入侵，都被记录在数据包捕获中。作为初级分析师，你被指派调查每一份抓包并记录你的发现。
 
 ---
 
-## Before You Start
+## 开始之前
 
-Confirm the following before beginning any lab in this chapter:
+开始本章任何一个实验之前，请确认以下事项：
 
-- [ ] Completed Chapter N1 (Log Analysis)
-- [ ] VPN connected and verified
-- [ ] Terminal open with SSH client available
-- [ ] tshark installed (`tshark --version` to verify)
+- [ ] 已完成第一章 N1（日志分析）
+- [ ] VPN 已连接并验证
+- [ ] 终端已打开，SSH 客户端可用
+- [ ] tshark 已安装（用 `tshark --version` 验证）
 
 ---
 
-*Proceed to Exercise 2.1; FTP Credential Extraction when you are ready.*
+*准备好后，继续练习 2.1：FTP 凭据提取。*

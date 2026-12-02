@@ -1,136 +1,122 @@
-# Exercise 2.2: SMTP Email Analysis
+# 练习 2.2：SMTP 邮件分析
 
-## Before You Begin
+## 开始之前
 
-Exercise 2.1 introduced the SSH-plus-tshark workflow for protocol-specific PCAP
-analysis. this exercise applies the same approach to SMTP; the protocol that
-carries email traffic.
+练习 2.1 介绍了用 SSH 加 tshark 来做针对具体协议的 PCAP 分析的工作流程。本练习把同样的方法用到 SMTP 上，也就是承载邮件流量的协议。
 
-Make sure you have:
+请确认你已经具备以下条件：
 
-- [ ] Completed Exercise 2.1 (FTP Credential Extraction)
-- [ ] VPN connected and verified
-- [ ] tshark installed on your local machine (`tshark --version`)
-- [ ] SSH client available in your terminal
+- [ ] 已完成练习 2.1（FTP 凭据提取）
+- [ ] VPN 已连接并验证
+- [ ] 本机已安装 tshark（`tshark --version`）
+- [ ] 终端中可用 SSH 客户端
 
 ---
 
-## Scenario
+## 场景
 
-MediCare Regional Hospital's Data Loss Prevention (DLP) system flagged an
-outbound email containing keywords associated with patient data. Email
-exfiltration by insiders is one of the most common data breach vectors ; 
-employees with legitimate access send sensitive data to external accounts,
-bypassing traditional perimeter defenses. Your task is to analyze the captured
-SMTP traffic, identify the suspicious email, and determine what data was being
-sent externally.
+MediCare 区域医院的数据防泄漏（DLP）系统标记了一封外发邮件，其中含有与患者数据相关的关键词。内部人员通过邮件外传数据是最常见的数据泄露途径之一：拥有合法访问权限的员工把敏感数据发到外部账号，从而绕过传统边界防御。你的任务是分析捕获到的 SMTP 流量，找出那封可疑邮件，并确定有哪些数据被发送到了外部。
 
 ---
 
-## Your Objectives
+## 你的目标
 
-- SSH into the analyst workstation and obtain the PCAP
-- Identify all SMTP senders and recipients in the capture
-- Isolate emails being sent to external addresses
-- Reconstruct the suspicious email and extract its contents
-- Find and submit the flag
-
----
-
-## Background: SMTP and Email Exfiltration
-
-SMTP (Simple Mail Transfer Protocol) is the protocol used to send email. Like
-FTP, unencrypted SMTP transmits everything in cleartext; sender addresses,
-recipient addresses, subjects, and full message bodies are all visible to
-anyone capturing the traffic.
-
-Key SMTP commands:
-
-- **MAIL FROM**: declares the sender's email address
-- **RCPT TO**: declares the recipient's email address
-- **DATA**: signals that the email body follows
-
-Red flags for exfiltration include: an internal account sending to an external
-recipient (Gmail, ProtonMail, Yahoo), sensitive keywords in the subject line,
-and a privileged account sending data outside normal communication patterns.
+- SSH 登录分析工作站并获取 PCAP
+- 识别抓包中所有的 SMTP 发件人和收件人
+- 筛选出发往外部地址的邮件
+- 重建那封可疑邮件并提取其中的内容
+- 找到并提交 Flag
 
 ---
 
-## Tool Primer: SMTP Display Filters in tshark
+## 背景：SMTP 与邮件外传
 
-| Filter | What It Shows |
+SMTP（简单邮件传输协议）是用来发送邮件的协议。和 FTP 一样，未加密的 SMTP 以明文传输一切内容：发件人地址、收件人地址、主题和完整正文，任何捕获流量的人都能看到。
+
+关键的 SMTP 命令：
+
+- **MAIL FROM**：声明发件人的邮箱地址
+- **RCPT TO**：声明收件人的邮箱地址
+- **DATA**：表示邮件正文开始传输
+
+外传的危险信号包括：内部账号向外部收件人（Gmail、ProtonMail、Yahoo）发信、主题行里出现敏感关键词，以及特权账号在正常通信模式之外发送数据。
+
+---
+
+## 工具入门：tshark 中的 SMTP 显示过滤器
+
+| 过滤器 | 显示内容 |
 |--------|---------------|
-| `smtp` | All SMTP traffic |
-| `smtp.req.command == "MAIL"` | Sender addresses (MAIL FROM) |
-| `smtp.req.command == "RCPT"` | Recipient addresses (RCPT TO) |
-| `smtp.req.command == "DATA"` | Start of email body |
-| `smtp contains "keyword"` | SMTP packets containing a specific string |
+| `smtp` | 全部 SMTP 流量 |
+| `smtp.req.command == "MAIL"` | 发件人地址（MAIL FROM） |
+| `smtp.req.command == "RCPT"` | 收件人地址（RCPT TO） |
+| `smtp.req.command == "DATA"` | 邮件正文的起点 |
+| `smtp contains "keyword"` | 含有指定字符串的 SMTP 数据包 |
 
 ---
 
-## Walkthrough
+## 演练
 
-### Step 1: Launch the Exercise and Note Your Target IP
+### 步骤 1：启动练习并记下目标 IP
 
-Start the lab from the OpenCyberRange platform and note the target IP address
-displayed on the launch page.
+从 OpenCyberRange 平台启动实验，记下启动页上显示的目标 IP 地址。
 
-### Step 2: SSH into the Analyst Workstation and Obtain the PCAP
+### 步骤 2：SSH 登录分析工作站并获取 PCAP
 
-!!! kali "Connect to the analyst workstation"
-    Replace `<target_ip>` with the address shown on the launch page. The SSH session runs from your Kali terminal.
+!!! kali "连接到分析工作站"
+    把 `<target_ip>` 换成启动页显示的地址。SSH 会话从你的 Kali 终端发起。
 
     ```bash
     ssh analyst@<target_ip>
     ```
 
-    When prompted, enter the password: `MediCare2024#`.
+    出现提示时输入密码：`MediCare2024#`。
 
-If you prefer to analyze the file on your local machine, SCP it separately.
+如果你更想在本机分析这个文件，请另外用 SCP 复制它。
 
-!!! kali "Copy the capture to Kali (optional)"
-    Run this from a fresh Kali terminal, not from inside the SSH session. The file lands in your current directory.
+!!! kali "把抓包复制到 Kali（可选）"
+    在全新的 Kali 终端里运行，不要在 SSH 会话内运行。文件会落在当前目录。
 
     ```bash
     scp analyst@<target_ip>:/home/analyst/captures/email-exfiltration.pcap .
     ```
 
-### Step 3: Get a Protocol Overview
+### 步骤 3：查看协议概览
 
-!!! target "Get protocol and conversation overviews"
-    Run these on the analyst workstation. The protocol hierarchy confirms SMTP is present, and the TCP conversation summary shows who is communicating with whom.
+!!! target "获取协议与会话概览"
+    在分析工作站上运行。协议层级确认存在 SMTP，TCP 会话汇总则显示谁在和谁通信。
 
     ```bash
     tshark -r captures/email-exfiltration.pcap -q -z io,phs
     tshark -r captures/email-exfiltration.pcap -q -z conv,tcp
     ```
 
-    Confirm that SMTP traffic is present before moving on.
+    确认存在 SMTP 流量后再继续。
 
-### Step 4: List All SMTP Senders and Recipients
+### 步骤 4：列出所有 SMTP 发件人和收件人
 
-!!! target "List all SMTP packets"
-    Run this on the analyst workstation. The broad `smtp` filter shows every SMTP packet with its source and destination so you can see the scope of email traffic.
+!!! target "列出所有 SMTP 数据包"
+    在分析工作站上运行。宽泛的 `smtp` 过滤器会显示每个 SMTP 数据包及其源地址和目的地址，让你看清邮件流量的范围。
 
     ```bash
     tshark -r captures/email-exfiltration.pcap -Y "smtp" \
       -T fields -e frame.number -e ip.src -e ip.dst
     ```
 
-    Use this to gauge how many distinct conversations you are dealing with.
+    用它来估计你要面对多少个不同的会话。
 
-!!! target "Extract sender addresses (MAIL FROM)"
-    Run this on the analyst workstation. The filter pulls the sender declared in each MAIL FROM command.
+!!! target "提取发件人地址（MAIL FROM）"
+    在分析工作站上运行。该过滤器拉出每条 MAIL FROM 命令中声明的发件人。
 
     ```bash
     tshark -r captures/email-exfiltration.pcap \
       -Y 'smtp.req.command == "MAIL"' -T fields -e smtp.req.parameter
     ```
 
-    Record each sender address you see.
+    记录你看到的每个发件人地址。
 
-!!! target "Extract recipient addresses (RCPT TO)"
-    Run this on the analyst workstation. The filter pulls the recipient declared in each RCPT TO command along with the source IP.
+!!! target "提取收件人地址（RCPT TO）"
+    在分析工作站上运行。该过滤器拉出每条 RCPT TO 命令中声明的收件人，同时带上源 IP。
 
     ```bash
     tshark -r captures/email-exfiltration.pcap \
@@ -138,13 +124,13 @@ If you prefer to analyze the file on your local machine, SCP it separately.
       -T fields -e frame.number -e ip.src -e smtp.req.parameter
     ```
 
-    You should see several `@medicare.local` addresses, which are legitimate internal emails that act as noise you need to filter through.
+    你应该会看到若干 `@medicare.local` 地址，这些是合法的内部邮件，属于你需要过滤掉的噪声。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-| Sender | Recipient |
+| 发件人 | 收件人 |
 |--------|-----------|
 | | |
 | | |
@@ -154,10 +140,10 @@ If you prefer to analyze the file on your local machine, SCP it separately.
 
 ---
 
-### Step 5: Identify External Recipients
+### 步骤 5：识别外部收件人
 
-!!! target "Exclude internal recipients"
-    Run this on the analyst workstation. Piping the RCPT TO output through `grep -v` drops every internal recipient so the external one stands out.
+!!! target "排除内部收件人"
+    在分析工作站上运行。把 RCPT TO 的输出通过管道交给 `grep -v`，会丢弃所有内部收件人，让外部的那个凸显出来。
 
     ```bash
     tshark -r captures/email-exfiltration.pcap \
@@ -166,113 +152,91 @@ If you prefer to analyze the file on your local machine, SCP it separately.
       | grep -v medicare.local
     ```
 
-    The `grep -v medicare.local` filter reveals the one external recipient.
+    `grep -v medicare.local` 过滤器把那个唯一的外部收件人暴露出来。
 
-You can also search for known external providers directly.
+你也可以直接搜索已知的外部邮件服务商。
 
-!!! target "Search for external mail providers"
-    Run this on the analyst workstation. The filter matches any SMTP packet mentioning a common external provider.
+!!! target "搜索外部邮件服务商"
+    在分析工作站上运行。该过滤器匹配任何提到常见外部服务商的 SMTP 数据包。
 
     ```bash
     tshark -r captures/email-exfiltration.pcap \
       -Y 'smtp contains "protonmail" || smtp contains "gmail"'
     ```
 
-    A hit on protonmail or gmail confirms an email leaving the organization.
+    命中 protonmail 或 gmail，就确认有邮件正在离开本组织。
 
-### Step 6: Find the TCP Stream Number for the Suspicious Email
+### 步骤 6：找到那封可疑邮件的 TCP 流编号
 
-!!! target "Find the suspicious email's TCP stream"
-    Run this on the analyst workstation. The stream number ties together every packet in the suspicious email conversation.
+!!! target "找到可疑邮件的 TCP 流"
+    在分析工作站上运行。流编号把这封可疑邮件会话中的所有数据包串在一起。
 
     ```bash
     tshark -r captures/email-exfiltration.pcap \
       -Y 'smtp contains "protonmail"' -T fields -e tcp.stream
     ```
 
-    Note the stream number returned; you feed it into the next command.
+    记下返回的流编号；下一步的命令要用它。
 
-### Step 7: Follow the Stream to Read the Full Email
+### 步骤 7：跟踪流以读取完整邮件
 
-!!! target "Reconstruct the full email"
-    Run this on the analyst workstation. Replace `<stream>` with the number from Step 6 to reassemble the complete SMTP conversation in readable form.
+!!! target "重建完整邮件"
+    在分析工作站上运行。把 `<stream>` 换成步骤 6 得到的编号，即可把整段 SMTP 会话重组成可读形式。
 
     ```bash
     tshark -r captures/email-exfiltration.pcap \
       -q -z follow,tcp,ascii,<stream>
     ```
 
-    The output shows the full email exchange including the subject line and message body. Look carefully at the body; it contains a patient data record count, database credentials, and a link to an external file sharing service. The flag is in the credentials.
+    输出会显示完整的邮件往来，包括主题行和正文。仔细看正文；里面有患者数据记录数量、数据库凭据，以及一个外部文件共享服务的链接。Flag 就在凭据里。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-- Sender: _______________
-- Recipient: _______________
-- Subject: _______________
-- Patient record count mentioned: _______________
-- Credentials found in email body: _______________
-- Flag: _______________
-
----
-
-### Step 8: Document the Evidence
-
-Summarize what you found before closing the investigation:
-
-- **What data was exposed:** A database export with patient records, record
-  counts, and backup credentials granting further database access.
-- **Who sent it:** `dbadmin@medicare.local`: a database administrator with
-  privileged access to patient data.
-- **Where it was going:** `external.contact@protonmail.com`: an external
-  address outside the organization's control.
+- 发件人：_______________
+- 收件人：_______________
+- 主题：_______________
+- 提到的患者记录数量：_______________
+- 邮件正文中找到的凭据：_______________
+- Flag：_______________
 
 ---
 
-## Analysis Questions
+### 步骤 8：记录证据
 
-**1. The PCAP contains several legitimate internal emails. How did you filter
-them out to find the suspicious one?**
+在结束调查之前，把发现的内容整理成摘要：
 
-> By piping the RCPT TO output through `grep -v medicare.local` to exclude
-> internal recipients. The only email going to an external address
-> (protonmail.com) was the suspicious one. In a real investigation, you would
-> also check for emails to personal email services, file sharing domains, and
-> newly registered domains.
-
-**2. The email was sent from dbadmin@medicare.local. What makes this sender
-particularly concerning?**
-
-> A database administrator has privileged access to patient records. An email
-> from this account containing database export information, patient record
-> counts, and backup credentials suggests either a malicious insider or a
-> compromised admin account. Either scenario is a critical security incident.
-
-**3. The email body contained a link to an external file sharing service. What
-additional investigation would you perform?**
-
-> Check whether the file sharing URL was accessed from any internal system
-> (look for HTTP/HTTPS requests to that domain in the PCAP or proxy logs).
-> Attempt to determine what was uploaded. Review the dbadmin account's login
-> history and file access logs. Check if the backup_admin credentials in the
-> email are still valid.
+- **泄露了什么数据：** 一份包含患者记录的数据库导出，以及记录数量和可用于进一步访问数据库的备份凭据。
+- **是谁发的：** `dbadmin@medicare.local`，一名对患者数据拥有特权访问权限的数据库管理员。
+- **发往哪里：** `external.contact@protonmail.com`，一个不受本组织控制的外部地址。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-- Unencrypted SMTP exposes email addresses, subjects, and full message bodies
-  to anyone capturing traffic
-- The RCPT TO command reveals the recipient; external recipients from internal
-  accounts are a major red flag
-- Following the TCP stream reconstructs the complete email conversation in
-  readable form
-- Data exfiltration via email is common because email is expected to leave the
-  network
-- DLP systems detect these incidents by scanning for sensitive keywords in
-  outbound email
+**1. 抓包中有若干合法的内部邮件。你是怎样把它们过滤掉、找出可疑那封的？**
+
+> 把 RCPT TO 的输出通过管道交给 `grep -v medicare.local`，以排除内部收件人。唯一发往外部地址（protonmail.com）的邮件就是可疑的那封。在真实调查中，你还会检查发往个人邮箱服务、文件共享域名和新注册域名的邮件。
+
+**2. 这封邮件是从 dbadmin@medicare.local 发出的。这个发件人为什么特别值得警惕？**
+
+> 数据库管理员对患者记录拥有特权访问权限。来自这个账号、包含数据库导出信息、患者记录数量和备份凭据的邮件，说明要么是恶意的内部人员，要么是管理员账号已被攻陷。无论哪种情形都是严重的安全事件。
+
+**3. 邮件正文里有一个外部文件共享服务的链接。你还会做什么额外调查？**
+
+> 检查该文件共享 URL 是否被任何内部系统访问过（在 PCAP 或代理日志中查找发往该域名的 HTTP/HTTPS 请求）。设法确定上传了什么内容。查看 dbadmin 账号的登录历史和文件访问日志。检查邮件中的 backup_admin 凭据是否仍然有效。
 
 ---
 
-*Next: Exercise 2.3; HTTP Session Hijacking*
+## 关键要点
+
+- 未加密的 SMTP 会把邮箱地址、主题和完整正文暴露给任何捕获流量的人
+- RCPT TO 命令会暴露收件人；内部账号发往外部收件人是重大危险信号
+- 跟踪 TCP 流可以把完整的邮件会话重建成可读形式
+- 通过邮件外传数据很常见，因为邮件本来就被允许离开网络
+- DLP 系统通过扫描外发邮件中的敏感关键词来发现这类事件
+
+---
+
+*下一节：练习 2.3：HTTP 会话劫持*

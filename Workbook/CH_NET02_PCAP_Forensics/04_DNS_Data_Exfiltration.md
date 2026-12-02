@@ -1,37 +1,37 @@
-# Exercise 2.4: DNS Data Exfiltration
+# 练习 2.4：DNS 数据外传
 
-## Before You Begin
+## 开始之前
 
-Exercise 1.3 detected DNS anomalies in text-based logs. The current exercise takes DNS analysis further; instead of just identifying suspicious domains, you extract and decode data that was smuggled out through DNS queries. The key difference is the decode pipeline (`tshark` to `cut` to `tr` to `xxd`) that converts raw packet captures into readable stolen data. The decode pipeline is new and specific to this exercise.
+练习 1.3 在基于文本的日志中发现了 DNS 异常。本次练习把 DNS 分析再推进一步；你不再只是识别可疑域名，而是要提取并解码通过 DNS 查询偷偷送出去的数据。关键区别在于解码管线（`tshark` 到 `cut` 到 `tr` 到 `xxd`），它把原始抓包转换成可读的被窃数据。这条解码管线是新的，且专属于本练习。
 
-You should be comfortable using `tshark` display filters and field extraction from the previous labs. The new skill here is chaining multiple command-line tools together to transform raw network data into human-readable output.
+你应该已经能熟练使用前面实验中讲过的 `tshark` 显示过滤器和字段提取。这里的新技能是把多个命令行工具串起来，把原始网络数据转换成人类可读的输出。
 
-All analysis is performed via `tshark` over SSH. There is no Wireshark GUI available in this environment.
+所有分析都通过 SSH 用 `tshark` 完成。这个环境里没有可用的 Wireshark 图形界面。
 
-## Scenario
+## 场景
 
-MediCare's network monitoring system flagged a spike in DNS query volume from a billing department workstation. The alert triggered at 3:00 AM; well outside normal business hours for the billing department.
+MediCare 的网络监控系统发现计费部门某台工作站的 DNS 查询量突然激增。告警在凌晨 3:00 触发，远在计费部门的正常工作时间之外。
 
-DNS queries normally fly under the radar because firewalls never block them; every host on every network needs DNS to function. Marcus, the senior analyst, suspects DNS tunneling; a technique where attackers encode stolen data into DNS subdomain queries and send them to an attacker-controlled domain. The queries look legitimate on the surface, but the subdomains carry chunks of encoded information.
+DNS 查询通常不会引起注意，因为防火墙从不拦截它们；每个网络上的每台主机都要靠 DNS 才能工作。首席分析师 Marcus 怀疑是 DNS 隧道，这是一种攻击者把窃取的数据编码进 DNS 子域查询、再发往自己控制的域名的技术。这些查询表面上看是合法的，但子域里携带着一段段编码后的信息。
 
-If confirmed, this means patient data left the network through a channel that no firewall or proxy would have caught. For a healthcare organization handling protected health information, that constitutes a HIPAA breach with mandatory reporting requirements.
+如果确认属实，就意味着患者数据通过一条任何防火墙或代理都不会拦截的通道离开了网络。对于处理受保护健康信息的医疗机构来说，这构成 HIPAA 违规，且触发强制上报要求。
 
-## Your Objectives
+## 你的目标
 
-- SSH into the analysis container
-- Identify the suspicious domain receiving high query volume
-- Analyze the subdomain structure for signs of encoded data
-- Extract and decode the exfiltrated data
-- Determine what information was stolen
-- Find and submit the flag
+- SSH 登录分析容器
+- 识别那个收到大量查询的可疑域名
+- 分析子域结构，寻找编码数据的迹象
+- 提取并解码被外传的数据
+- 确定被窃取的是什么信息
+- 找到并提交 Flag
 
-## Background: DNS Tunneling
+## 背景：DNS 隧道
 
-To understand DNS tunneling, you first need to understand what normal DNS traffic looks like.
+要理解 DNS 隧道，首先需要知道正常的 DNS 流量是什么样子。
 
-Normal DNS traffic consists of short, recognizable domain names queried sporadically. A user visits `mail.google.com`, their browser queries DNS, and the resolver returns an IP address. The domain names are human-readable, the queries are infrequent, and no meaningful data travels in the query itself. A typical workstation might generate a few hundred DNS queries per hour, spread across many different domains.
+正常 DNS 流量由零星查询的、简短且可识别的域名组成。用户访问 `mail.google.com`，浏览器查询 DNS，解析器返回一个 IP 地址。这些域名人类可读，查询并不频繁，查询本身也不携带有意义的数据。一台典型工作站每小时可能产生几百次 DNS 查询，分散在许多不同域名上。
 
-DNS tunneling inverts this model. Instead of querying real domain names, the attacker's malware encodes stolen data into the subdomain portion of a DNS query. Each query carries a small chunk of hex-encoded data as a subdomain, sent to an attacker-controlled domain:
+DNS 隧道把这个模型颠倒过来。攻击者的恶意软件不再查询真实域名，而是把窃取的数据编码进 DNS 查询的子域部分。每次查询都携带一小段十六进制编码的数据作为子域，发往攻击者控制的域名：
 
 ```
 4a6f686e20446f65.data-exfil.tk
@@ -39,212 +39,212 @@ DNS tunneling inverts this model. Instead of querying real domain names, the att
 37383920444f4220.data-exfil.tk
 ```
 
-The attacker registers a domain (like `data-exfil.tk`) and runs an authoritative DNS server for it. Every query for `*.data-exfil.tk` reaches that server. The attacker collects the subdomains from each query and reassembles the hex data into the original stolen content.
+攻击者注册一个域名（比如 `data-exfil.tk`），并为它运行一台权威 DNS 服务器。每次针对 `*.data-exfil.tk` 的查询都会到达那台服务器。攻击者从每次查询中收集子域，再把十六进制数据还原成最初窃取的内容。
 
-The encoding matters. Raw binary data or ASCII text cannot appear directly in a domain name; DNS labels have strict character restrictions. Hex encoding converts each byte of stolen data into two hexadecimal characters (0-9, a-f), which are valid in domain names. The trade-off is that each query can only carry a limited amount of data (DNS labels are capped at 63 characters), so the attacker must split the payload across many queries.
+编码方式很关键。原始二进制数据或 ASCII 文本不能直接出现在域名里；DNS 标签有严格的字符限制。十六进制编码把窃取数据的每个字节转换成两个十六进制字符（0-9、a-f），这些字符在域名中是合法的。代价是每次查询只能携带有限的数据（DNS 标签最多 63 个字符），所以攻击者必须把载荷拆分到许多次查询中。
 
-DNS tunneling works because DNS is almost never blocked. Firewalls allow it. Proxies ignore it. Most security tools do not inspect the content of DNS queries.
+DNS 隧道之所以奏效，是因为 DNS 几乎从不被拦截。防火墙放行它，代理忽略它，大多数安全工具也不检查 DNS 查询的内容。
 
-Detection indicators include:
+检测指标包括：
 
-- **High query volume**: A single host sending 50 or more queries to a single domain in a short period
-- **Long subdomains**: Random-looking strings of hex or base64 characters where you would expect human-readable hostnames
-- **Unusual TLDs**: Free or inexpensive TLDs such as `.tk`, `.xyz`, `.top`, `.ml`, or `.ga` that attackers favor for disposable infrastructure
-- **Rapid-fire timing**: Queries arriving in quick succession with uniform intervals, suggesting automated generation
-- **Single source**: One IP address generating the bulk of the suspicious traffic
+- **查询量高**：单台主机在短时间内向单个域名发送 50 次或更多查询
+- **子域过长**：本该是人类可读主机名的位置出现看似随机的十六进制或 base64 字符串
+- **异常的顶级域**：攻击者偏爱用 `.tk`、`.xyz`、`.top`、`.ml` 或 `.ga` 这类免费或廉价的顶级域搭建一次性基础设施
+- **高频的时间特征**：查询以固定间隔密集到达，说明是自动生成的
+- **单一来源**：绝大部分可疑流量来自同一个 IP 地址
 
-this exercise differs from Exercise 1.3 in a critical way. Exercise 1.3 identified the anomaly; a suspicious domain with high query counts. Here, you go further: you extract the encoded subdomains from the packet capture and decode them to reveal exactly what data was stolen.
+本练习与练习 1.3 有一个关键区别。练习 1.3 只是发现异常；一个查询量异常高的可疑域名。而这里你要更进一步：从抓包中提取编码后的子域并解码，准确还原出被窃取的数据是什么。
 
-## Walkthrough
+## 演练
 
-### Step 1: Launch the Exercise
+### 步骤 1：启动练习
 
-Start the lab environment from the OpenCyberRange launcher. Wait for the container status to show as running before proceeding. this exercise uses a single container that provides SSH access to the analysis environment.
+从 OpenCyberRange 启动器启动实验环境。等容器状态显示为运行时再继续。本练习使用单个容器，通过 SSH 提供分析环境的访问入口。
 
-### Step 2: SSH into the Container
+### 步骤 2：SSH 登录容器
 
-!!! kali "Connect to the analysis container"
-    Run this from your Kali terminal. Replace `<target_ip>` with the address shown on the launch page. When prompted, enter the password `MediCare2024#`.
+!!! kali "连接到分析容器"
+    在你的 Kali 终端里运行。把 `<target_ip>` 换成启动页显示的地址。出现提示时输入密码 `MediCare2024#`。
 
     ```bash
     ssh analyst@<target_ip>
     ```
 
-    You now have a shell on the analysis host.
+    你现在已经拿到了分析主机上的 shell。
 
-!!! target "Confirm the capture file is present"
-    Run this on the analysis container after the SSH session connects. The listing verifies the PCAP is staged before you start.
+!!! target "确认抓包文件存在"
+    SSH 会话连上之后，在分析容器上运行。该列表在开始之前确认 PCAP 已经就位。
 
     ```bash
     ls -la captures/dns-tunnel.pcap
     ```
 
-    The file `~/captures/dns-tunnel.pcap` contains the network traffic captured from the billing department network segment during the time window identified by the monitoring alert.
+    文件 `~/captures/dns-tunnel.pcap` 包含在监控告警所确定的时间窗内、从计费部门网段捕获的网络流量。
 
-### Step 3: Get a Protocol Overview
+### 步骤 3：查看协议概览
 
-!!! target "Get a protocol hierarchy overview"
-    Run this on the analysis container. The `tshark -z io,phs` command displays a protocol hierarchy showing the byte and packet counts for each protocol in the capture.
+!!! target "获取协议层级概览"
+    在分析容器上运行。`tshark -z io,phs` 命令显示协议层级，列出抓包中每种协议的字节数和数据包数。
 
     ```bash
     tshark -r captures/dns-tunnel.pcap -q -z io,phs
     ```
 
-    The protocol hierarchy guides where to look next. You should see that DNS dominates the traffic. A capture that is overwhelmingly DNS; with very little HTTP, TLS, or other application traffic; is already unusual. In a normal network capture, you would expect a mix of protocols. A capture dominated by DNS suggests automated or programmatic query generation rather than organic browsing.
+    协议层级能指引你下一步该看哪里。你应该会看到 DNS 占据了绝大部分流量。一份以 DNS 为主、几乎没有 HTTP、TLS 或其他应用流量的抓包本身就不正常。在正常的网络抓包里，你会预期看到多种协议混杂。以 DNS 为主的抓包说明查询是自动化或程序化生成的，而非人在浏览。
 
-### Step 4: List DNS Queries and Count by Domain
+### 步骤 4：列出 DNS 查询并按域名计数
 
-!!! target "List all DNS queries"
-    Run this on the analysis container. The filter `dns.flags.response == 0` selects only DNS queries (not responses). The `-T fields` option outputs tab-separated values, and the `-e` flags specify which fields to include: frame number, source IP, and the queried domain name.
+!!! target "列出所有 DNS 查询"
+    在分析容器上运行。过滤器 `dns.flags.response == 0` 只选出 DNS 查询（不含响应）。`-T fields` 选项输出制表符分隔的值，`-e` 标志指定要包含哪些字段：帧号、源 IP 和查询的域名。
 
     ```bash
     tshark -r captures/dns-tunnel.pcap -Y "dns.flags.response == 0" -T fields -e frame.number -e ip.src -e dns.qry.name
     ```
 
-    The output shows every outbound DNS query with its source IP and the domain name being queried.
+    输出显示每一次出站 DNS 查询，包括它的源 IP 和被查询的域名。
 
-To identify which domains receive the most queries, count by base domain.
+要找出哪些域名收到的查询最多，请按基础域名计数。
 
-!!! target "Count queries by base domain"
-    Run this on the analysis container. The `rev | cut | rev` pipeline reverses each domain name, extracts the last two fields (which become the base domain), reverses it back, and counts occurrences.
+!!! target "按基础域名统计查询次数"
+    在分析容器上运行。`rev | cut | rev` 管线把每个域名反转，取出最后两段（也就是基础域名），再反转回来，然后统计出现次数。
 
     ```bash
     tshark -r captures/dns-tunnel.pcap -Y "dns.flags.response == 0" -T fields -e dns.qry.name | rev | cut -d. -f1-2 | rev | sort | uniq -c | sort -rn | head -20
     ```
 
-    The `sort -rn` flag sorts numerically in descending order, so the domains with the highest query counts appear first.
+    `sort -rn` 标志按数值降序排序，所以查询量最高的域名排在最前面。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-- What are the top queried domains in the capture?
-- Which domain stands out with 50 or more queries?
-- Is that query volume normal for a single domain from a single workstation?
-- What TLD does the suspicious domain use, and is it commonly associated with legitimate services?
+- 抓包中被查询最多的域名有哪些？
+- 哪个域名以 50 次或更多查询显得突出？
+- 对于单台工作站的单个域名来说，这个查询量正常吗？
+- 这个可疑域名使用什么顶级域？它通常与合法服务相关联吗？
 
 ---
 
-### Step 5: Filter for the Suspicious Domain
+### 步骤 5：过滤可疑域名
 
-Look at the output from the previous command. The domain `data-exfil.tk` stands out with an unusually high query count; far more than any legitimate domain in the capture. The `.tk` TLD (Tokelau) is a free domain registration service that attackers frequently use for disposable infrastructure.
+看前一条命令的输出。`data-exfil.tk` 这个域名的查询量异常高，远超抓包中任何合法域名。`.tk` 顶级域（托克劳）提供免费域名注册，攻击者经常用它搭建一次性基础设施。
 
-!!! target "Filter for the suspicious domain"
-    Run this on the analysis container. The filter narrows the capture to queries for the suspicious domain so you can inspect their subdomains.
+!!! target "过滤出可疑域名"
+    在分析容器上运行。该过滤器把抓包收窄到针对可疑域名的查询，方便你检查它们的子域。
 
     ```bash
     tshark -r captures/dns-tunnel.pcap -Y 'dns.qry.name contains "data-exfil.tk"' -T fields -e frame.number -e ip.src -e dns.qry.name
     ```
 
-    Note the source IP address; all queries originate from a single host (`10.0.2.45`). The host `10.0.2.45` is the billing department workstation identified in the alert.
+    注意源 IP 地址；所有查询都来自同一台主机（`10.0.2.45`）。主机 `10.0.2.45` 就是告警中识别出的计费部门工作站。
 
-Examine the subdomain portions of each query carefully. They do not look like normal hostnames such as `www`, `mail`, or `api`. Instead, they appear to be long strings of hexadecimal characters (0-9, a-f). The hexadecimal subdomains are a strong indicator that data is being encoded into the DNS queries.
+仔细查看每次查询的子域部分。它们不像 `www`、`mail` 或 `api` 那样的正常主机名。相反，它们看起来是一长串十六进制字符（0-9、a-f）。这些十六进制子域强烈说明数据正在被编码进 DNS 查询。
 
-### Step 6: Check for Long Query Names
+### 步骤 6：检查过长的查询名
 
-Another indicator of DNS tunneling is unusually long domain names. Normal queries like `www.google.com` are around 15 characters. DNS tunneling queries often exceed 50 characters because the hex-encoded data payload inflates the subdomain.
+DNS 隧道的另一个指标是异常长的域名。像 `www.google.com` 这样的正常查询大约 15 个字符。DNS 隧道的查询往往超过 50 个字符，因为十六进制编码的数据载荷把子域撑长了。
 
-!!! target "Filter for unusually long query names"
-    Run this on the analysis container. The filter selects queries whose name exceeds 50 characters, a length normal hostnames rarely reach.
+!!! target "过滤出异常长的查询名"
+    在分析容器上运行。该过滤器选出名字长度超过 50 个字符的查询，正常主机名很少达到这个长度。
 
     ```bash
     tshark -r captures/dns-tunnel.pcap -Y "dns.qry.name.len > 50" -T fields -e dns.qry.name
     ```
 
-    Compare these results with the `data-exfil.tk` queries from Step 5. The long names and the suspicious domain should overlap significantly. Normal DNS queries rarely exceed 30-40 characters. Queries over 50 characters with non-human-readable content are a reliable indicator of DNS tunneling or data exfiltration.
+    把这些结果与步骤 5 中 `data-exfil.tk` 的查询做比较。长名字和可疑域名应该有大量重叠。正常的 DNS 查询很少超过 30-40 个字符。超过 50 个字符且内容不可读的查询，是 DNS 隧道或数据外传的可靠指标。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-- What is the source IP generating these queries? (`10.0.2.45`)
-- How many queries target `data-exfil.tk`?
-- What is the average length of the query names for this domain?
-- Pick two or three sample subdomains and record them. Do they look like human-readable hostnames or encoded data?
-- Do the subdomains contain only hexadecimal characters (0-9, a-f)?
+- 产生这些查询的源 IP 是什么？（`10.0.2.45`）
+- 有多少次查询指向 `data-exfil.tk`？
+- 该域名的查询名平均长度是多少？
+- 挑两三个示例子域记录下来。它们看起来像人类可读的主机名，还是编码后的数据？
+- 这些子域是否只包含十六进制字符（0-9、a-f）？
 
 ---
 
-### Step 7: Extract the Subdomain Portions
+### 步骤 7：提取子域部分
 
-At this point, you have confirmed three indicators of DNS tunneling: high query volume to a single domain, long subdomain names, and a suspicious TLD. The next step is to extract and decode the data.
+到这里，你已经确认了 DNS 隧道的三个指标：向单个域名的高查询量、过长的子域名，以及可疑的顶级域。下一步是提取并解码数据。
 
-Each query follows the pattern `[hex-data].data-exfil.tk`. To isolate just the hex-encoded subdomains, use `cut` to extract the field before the first dot.
+每次查询都遵循 `[hex-data].data-exfil.tk` 的模式。要只取出十六进制编码的子域，可以用 `cut` 提取第一个点之前的字段。
 
-!!! target "Extract the hex subdomains"
-    Run this on the analysis container. The `cut -d. -f1` stage isolates the subdomain (the hex data) before the first dot of each query name.
+!!! target "提取十六进制子域"
+    在分析容器上运行。`cut -d. -f1` 这一步分离出每个查询名中第一个点之前的子域（也就是十六进制数据）。
 
     ```bash
     tshark -r dns-tunnel.pcap -Y "dns.qry.name contains data-exfil.tk and dns.flags.response == 0" -T fields -e dns.qry.name | cut -d. -f1
     ```
 
-    The output is a list of hex strings; one per query. Each string is a chunk of the exfiltrated data. In order, they form a continuous stream of hex-encoded content. At this point you can already see the pattern: the attacker split the stolen data into fixed-size hex chunks and sent each chunk as a subdomain in a separate DNS query.
+    输出是一串十六进制字符串；每次查询一个。每个字符串都是被外传数据的一个片段。按顺序排列，它们构成一段连续的十六进制编码内容。此时你已经能看出模式：攻击者把窃取的数据切分成固定大小的十六进制块，然后把每个块作为子域放进一次单独的 DNS 查询中发送。
 
-### Step 8: Decode the Exfiltrated Data
+### 步骤 8：解码被外传的数据
 
-You now have all the pieces. The subdomains are hex-encoded data, sent in order across multiple queries. To reconstruct the original data, you need to concatenate all the hex chunks and convert them from hex to ASCII.
+现在所有碎片都到手了。这些子域是十六进制编码的数据，按顺序分散在多次查询中。要还原原始数据，你需要把全部十六进制块拼接起来，再把它从十六进制转换成 ASCII。
 
-!!! target "Decode the exfiltrated data"
-    Run this on the analysis container. The full pipeline combines every hex chunk and converts it back to ASCII, revealing the stolen data in plain text.
+!!! target "解码被外传的数据"
+    在分析容器上运行。完整的管线把每个十六进制块合并起来并转换回 ASCII，以纯文本形式显示出被窃数据。
 
     ```bash
     tshark -r dns-tunnel.pcap -Y "dns.qry.name contains data-exfil.tk and dns.flags.response == 0" -T fields -e dns.qry.name | cut -d. -f1 | tr -d '\n' | xxd -r -p
     ```
 
-    The output is the decoded stolen data in plain text. If the output appears garbled, verify that the filter is correct and that you are only extracting query names (not responses).
+    输出就是解码后的被窃数据，以纯文本呈现。如果输出看起来是乱码，请确认过滤器正确，并且你只提取了查询名（而不是响应）。
 
-Here is what each stage of the pipeline does:
+下面是管线的每个环节所做的事：
 
-- `tshark ...` extracts the full query name from each matching DNS request
-- `cut -d. -f1` isolates the subdomain; the hex data before the first dot
-- `tr -d '\n'` removes newlines, concatenating all hex chunks into one continuous string
-- `xxd -r -p` converts the hex string back into ASCII text (`-r` for reverse/hex-to-binary, `-p` for plain hex input without address columns)
+- `tshark ...` 从每个匹配的 DNS 请求中提取完整查询名
+- `cut -d. -f1` 分离出子域；也就是第一个点之前的十六进制数据
+- `tr -d '\n'` 删除换行，把所有十六进制块拼成一个连续字符串
+- `xxd -r -p` 把十六进制字符串转换回 ASCII 文本（`-r` 表示逆向/十六进制转二进制，`-p` 表示纯十六进制输入、不带地址列）
 
-The four-stage pipeline is the core technique for this exercise. Each tool handles one transformation, and piping them together produces the final decoded output.
+这条四段式管线是本练习的核心技术。每个工具负责一次转换，把它们用管道串起来就得到最终的解码输出。
 
-### Step 9: Read the Decoded Output
+### 步骤 9：读取解码结果
 
-The decoded output reveals patient records containing names, Social Security numbers, dates of birth, and medical diagnoses. These are Protected Health Information (PHI) from MediCare's billing system. The records include fields such as patient name, SSN, date of birth, diagnosis code, and treating physician.
+解码后的输出显示出患者记录，包含姓名、社会安全号码、出生日期和医学诊断。这些是 MediCare 计费系统中的受保护健康信息（PHI）。记录中包含的字段有患者姓名、SSN、出生日期、诊断代码和主治医师。
 
-The decoded text is the data that was exfiltrated from the billing workstation. The attacker's tool read the patient database, hex-encoded the contents, and sent each chunk out as a DNS query to `data-exfil.tk`. On the other end, the attacker's DNS server collected the queries and reassembled the data.
+解码出的文本就是从计费工作站外传的数据。攻击者的工具读取患者数据库，把内容编码成十六进制，再把每个块作为 DNS 查询发往 `data-exfil.tk`。在另一端，攻击者的 DNS 服务器收集这些查询并重组数据。
 
-Embedded within the decoded data is the flag:
+解码数据中嵌着 Flag：
 
 ```
 FLAG:OCR{<flag_here>}
 ```
 
-Record the flag and submit it to complete the exercise.
+记下这个 Flag 并提交，完成本练习。
 
-Take a moment to consider the full attack chain: malware on the billing workstation read the patient database, encoded it as hex, split it into chunks that fit within DNS label length limits, and sent each chunk as a subdomain query to an attacker-controlled domain. The attacker's DNS server logged every query and reassembled the data. At no point did the attacker need to establish a direct connection to an external server; the data flowed through normal DNS infrastructure.
+花一点时间想想整条攻击链：计费工作站上的恶意软件读取患者数据库，把它编码成十六进制，再切成能放进 DNS 标签长度限制的块，然后把每个块作为子域查询发往攻击者控制的域名。攻击者的 DNS 服务器记录了每一次查询并重组数据。整个过程攻击者都不需要与外部服务器建立直接连接；数据是顺着正常的 DNS 基础设施流出去的。
 
-## Analysis Questions
+## 分析问题
 
-**1. Why is DNS tunneling particularly difficult to detect compared to other exfiltration methods?**
+**1. 与其他外传方式相比，DNS 隧道为什么特别难以检测？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    DNS traffic is expected on every network and is almost never blocked. The queries are technically valid DNS requests; they resolve to real IPs. Firewalls, proxies, and most security tools ignore DNS traffic entirely. The encoded data in the subdomain is invisible to tools that do not inspect query content. Unlike HTTP or HTTPS exfiltration, DNS tunneling does not require the attacker to set up a web server or establish a direct TCP connection. The data flows through the normal DNS resolution infrastructure, making it nearly invisible to network monitoring.
+    DNS 流量在每个网络上都是预期存在的，而且几乎从不被拦截。这些查询在技术上都是合法的 DNS 请求；它们会解析到真实的 IP。防火墙、代理和大多数安全工具完全忽略 DNS 流量。对于不检查查询内容的工具来说，子域中的编码数据是不可见的。与 HTTP 或 HTTPS 外传不同，DNS 隧道不需要攻击者架设 Web 服务器，也不需要建立直接的 TCP 连接。数据流经正常的 DNS 解析基础设施，所以对网络监控来说几乎隐形。
 
-**2. The decoded data contained patient records with SSNs. What makes this a HIPAA breach rather than just a security incident?**
+**2. 解码出的数据包含带 SSN 的患者记录。为什么这构成 HIPAA 违规，而不只是一起安全事件？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Protected Health Information (PHI) was exfiltrated outside the organization. HIPAA defines a breach as the unauthorized acquisition, access, use, or disclosure of PHI that compromises the security or privacy of that information. The decoded data showed 347 patient records with names, SSNs, dates of birth, and diagnoses; all of which qualify as PHI under HIPAA. Because the breach affects more than 500 individuals, the organization must notify the Department of Health and Human Services, affected individuals, and potentially the media within 60 days of discovery.
+    受保护健康信息（PHI）被外传到了组织之外。HIPAA 将违规定义为未经授权获取、访问、使用或披露 PHI，从而危害该信息的安全性或不隐私性。解码出的数据包含 347 条患者记录，涉及姓名、SSN、出生日期和诊断；这些在 HIPAA 下都属于 PHI。由于该违规影响超过 500 人，组织必须在发现后 60 天内通知卫生与公众服务部、受影响的个人，并可能需要通知媒体。
 
-**3. How would you prevent DNS tunneling on a corporate network?**
+**3. 你会怎样在企业网络中防范 DNS 隧道？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Deploy DNS security solutions that inspect query content and detect anomalous patterns (Cisco Umbrella, Infoblox, or Palo Alto DNS Security). Set thresholds for query volume per host per domain and alert when they are exceeded. Monitor for unusually long subdomain names; legitimate subdomains rarely exceed 20 characters. Restrict which internal systems can make external DNS queries by routing all DNS through internal resolvers. Use DNS forwarding restrictions to limit which external resolvers your internal servers contact. Block queries to known-suspicious TLDs such as `.tk`, `.ml`, and `.ga`. Implement DNS response policy zones (RPZs) to enforce domain blocklists at the resolver level.
+    部署能检查查询内容并检测异常模式的 DNS 安全方案（Cisco Umbrella、Infoblox 或 Palo Alto DNS Security）。为每台主机、每个域名设置查询量阈值，超过就告警。监控异常长的子域名；合法子域很少超过 20 个字符。限制哪些内部系统可以发起外部 DNS 查询，把所有 DNS 都经由内部解析器转发。用 DNS 转发限制来约束内部服务器可以联系哪些外部解析器。拦截对 `.tk`、`.ml` 和 `.ga` 等已知可疑顶级域的查询。实施 DNS 响应策略区域（RPZ），在解析器层面强制执行域名黑名单。
 
-## Key Takeaways
+## 关键要点
 
-- DNS tunneling hides exfiltrated data inside normal-looking DNS queries.
-- The subdomain portion of each query carries a chunk of hex-encoded stolen data.
-- The decode pipeline (`tshark` to `cut` to `tr` to `xxd`) converts captured DNS queries back into readable data.
-- Detection requires monitoring query volume, subdomain length, and domain reputation.
-- DNS-based exfiltration bypasses firewalls because DNS is almost never blocked.
-- A single compromised workstation can exfiltrate hundreds of records without triggering traditional security controls.
-- In healthcare environments, DNS exfiltration of patient records triggers HIPAA breach notification requirements.
-- Combining `tshark` field extraction with standard Unix text processing tools (`cut`, `tr`, `xxd`) is a powerful forensics technique that extends well beyond this specific scenario.
+- DNS 隧道把外传的数据藏在看似正常的 DNS 查询里。
+- 每次查询的子域部分都携带一段十六进制编码的被窃数据。
+- 解码管线（`tshark` 到 `cut` 到 `tr` 到 `xxd`）把捕获的 DNS 查询还原成可读数据。
+- 检测需要监控查询量、子域长度和域名信誉。
+- 基于 DNS 的外传能绕过防火墙，因为 DNS 几乎从不被拦截。
+- 一台被攻陷的工作站就能外传数百条记录，而不触发传统安全控制。
+- 在医疗环境中，通过 DNS 外传患者记录会触发 HIPAA 违规上报要求。
+- 把 `tshark` 字段提取与标准 Unix 文本处理工具（`cut`、`tr`、`xxd`）结合，是很有力的取证技术，其用途远超这个具体场景。

@@ -1,151 +1,151 @@
-# Chapter N2: Review
+# 第 N2 章：回顾
 
-## What You Learned
+## 你学到了什么
 
-Over five labs, you built a complete PCAP forensics workflow; from extracting credentials in a single-protocol capture to reconstructing a multi-stage attack chain across HTTP, TLS, SMB, and FTP. You can now SSH into analyst workstations, navigate packet captures with tshark, and extract evidence from any common protocol.
+在五个实验中，你建立了一套完整的 PCAP 取证工作流程：从在单一协议抓包中提取凭据，到重建跨越 HTTP、TLS、SMB 和 FTP 的多阶段攻击链。你现在可以 SSH 登录分析工作站、用 tshark 浏览抓包，并从任何常见协议中提取证据。
 
-Each lab introduced a new protocol and a new detection technique, but the analytical method stayed the same:
+每个实验都引入了一种新协议和一种新的检测技术，但分析方法始终不变：
 
-1. Start with a high-level overview; protocol hierarchy, conversation statistics, endpoint lists.
-2. Apply targeted display filters to isolate the traffic of interest.
-3. Extract specific fields to build a timeline of events.
-4. Follow individual TCP streams to read the full conversation in context.
-5. Correlate findings across protocols to reconstruct the attacker's actions.
+1. 从高层概览开始：协议层级、会话统计、端点列表。
+2. 应用针对性的显示过滤器，分离出关注的流量。
+3. 提取特定字段，构建事件时间线。
+4. 跟踪单个 TCP 流，在上下文中阅读完整会话。
+5. 关联跨协议的发现，重建攻击者的行为。
 
-By the final lab, you were applying all five steps simultaneously across multiple protocols in a single investigation.
+到最后一个实验时，你已经在一次调查中同时把全部五个步骤应用于多个协议。
 
-You also learned that attackers rarely use a single protocol. Real intrusions leave traces across FTP, HTTP, DNS, SMB, and TLS; and the analyst who can follow the thread across all of them is the one who reconstructs the full story.
+你还了解到，攻击者很少只使用单一协议。真实的入侵会在 FTP、HTTP、DNS、SMB 和 TLS 中留下痕迹；能够在所有这些协议之间追踪线索的分析人员，才能重建完整的故事。
 
-## The Progression You Followed
+## 你走过的进阶路径
 
 ```mermaid
 graph LR
-    A["2.1 FTP Credentials"] --> B["2.2 SMTP Email"]
-    B --> C["2.3 Session Hijacking"]
-    C --> D["2.4 DNS Tunneling"]
-    D --> E["2.5 Attack Chain"]
+    A["2.1 FTP 凭据"] --> B["2.2 SMTP 邮件"]
+    B --> C["2.3 会话劫持"]
+    C --> D["2.4 DNS 隧道"]
+    D --> E["2.5 攻击链"]
     style A fill:#4a90d9,color:#fff
     style E fill:#6aaa64,color:#fff
 ```
 
-| Exercise | Protocol | What You Detected |
+| 实验 | 协议 | 检测到的内容 |
 |-----|----------|-------------------|
-| 2.1 | FTP | Cleartext credentials and file download |
-| 2.2 | SMTP | Data exfiltration via email to external recipient |
-| 2.3 | HTTP | Session hijacking via stolen cookie |
-| 2.4 | DNS | Data exfiltration via DNS tunneling |
-| 2.5 | Multi-protocol | Complete attack chain: access, C2, credentials, lateral movement, exfiltration |
+| 2.1 | FTP | 明文凭据与文件下载 |
+| 2.2 | SMTP | 通过邮件向外部收件人外传数据 |
+| 2.3 | HTTP | 通过窃取的 Cookie 实施会话劫持 |
+| 2.4 | DNS | 通过 DNS 隧道外传数据 |
+| 2.5 | 多协议 | 完整攻击链：访问、C2、凭据、横向移动、外传 |
 
-Each lab built directly on the skills from the previous one:
+每个实验都直接建立在上一个实验的技能之上：
 
-- **Exercise 2.1** taught you to read a single protocol conversation and extract cleartext credentials from FTP traffic.
-- **Exercise 2.2** added field extraction and content analysis, showing you how to identify data exfiltration through SMTP.
-- **Exercise 2.3** introduced correlation across multiple sessions within the same protocol, revealing session hijacking through cookie reuse.
-- **Exercise 2.4** required you to decode obfuscated data hidden inside legitimate DNS query fields; a covert exfiltration channel that evades most basic monitoring.
-- **Exercise 2.5** brought everything together. You tracked an attacker across five protocols and reconstructed the full kill chain from initial access to data exfiltration.
+- **实验 2.1** 教你阅读单一协议的会话，并从 FTP 流量中提取明文凭据。
+- **实验 2.2** 增加了字段提取与内容分析，展示如何识别通过 SMTP 进行的数据外传。
+- **实验 2.3** 引入了同一协议内多个会话之间的关联分析，通过 Cookie 复用来揭示会话劫持。
+- **实验 2.4** 要求你解码隐藏在合法 DNS 查询字段中的混淆数据；这是一条能绕过大多数基础监控的隐蔽外传通道。
+- **实验 2.5** 把一切整合起来。你在五种协议之间追踪一名攻击者，并重建了从初始访问到数据外传的完整杀伤链。
 
-## Self-Assessment
+## 自我评估
 
-Answer these questions without looking at the answer key below. If you can answer all seven confidently, you have internalized the core skills of this chapter. If any question gives you trouble, revisit the corresponding lab before moving on.
+在查看下方答案之前，先回答这些问题。如果你能自信地答出全部七题，说明你已经掌握了本章的核心技能。如果某道题让你犯难，请先回到对应的实验复习，再继续往下学。
 
-1. What tshark command shows the protocol hierarchy of a PCAP file? *(Exercise 2.1)*
+1. 哪条 tshark 命令可以显示 PCAP 文件的协议层级？*（实验 2.1）*
 
-2. You see FTP response code 230 in a capture. What does it mean, and what should you look for next? *(Exercise 2.1)*
+2. 你在抓包中看到 FTP 响应码 230。它意味着什么，接下来应当查找什么？*（实验 2.1）*
 
-3. An SMTP RCPT TO field shows `external.contact@protonmail.com` from an internal sender. Why is this suspicious? *(Exercise 2.2)*
+3. 某个 SMTP RCPT TO 字段显示来自内部发件人的 `external.contact@protonmail.com`。这为什么可疑？*（实验 2.2）*
 
-4. The same HTTP session cookie appears from two different source IPs. What attack does this indicate? *(Exercise 2.3)*
+4. 同一个 HTTP 会话 Cookie 出现在两个不同的源 IP 上。这说明发生了哪种攻击？*（实验 2.3）*
 
-5. What does the decode pipeline `tshark ... | cut -d. -f1 | tr -d '\n' | xxd -r -p` do? *(Exercise 2.4)*
+5. 解码管线 `tshark ... | cut -d. -f1 | tr -d '\n' | xxd -r -p` 做了什么？*（实验 2.4）*
 
-6. In the attack chain lab, the compromised workstation made outbound FTP connections. Why is this a red flag? *(Exercise 2.5)*
+6. 在攻击链实验中，被入侵的工作站发起了出站 FTP 连接。为什么这是危险信号？*（实验 2.5）*
 
-7. What is the tshark command to follow TCP stream number 5? *(All labs)*
+7. 跟踪第 5 个 TCP 流的 tshark 命令是什么？*（全部实验）*
 
-## Command Cheat Sheet
+## 命令速查表
 
-These are the commands and filters you used most often across all five labs. Keep this page open during future investigations as a quick reference.
+这些是你在五个实验中最常使用的命令与过滤器。在未来的调查中可以一直打开这一页，作为快速参考。
 
-### General tshark commands
+### 通用 tshark 命令
 
-| Command | What It Does |
+| 命令 | 作用 |
 |---------|--------------|
-| `ssh analyst@<target_ip>` | Connect to analyst workstation |
-| `scp analyst@<target_ip>:/path/file .` | Download PCAP to local machine |
-| `tshark -r file.pcap` | Read and display all packets |
-| `tshark -r file.pcap -q -z io,phs` | Protocol hierarchy statistics |
-| `tshark -r file.pcap -q -z conv,ip` | IP conversation summary |
-| `tshark -r file.pcap -q -z conv,tcp` | TCP conversation summary |
-| `tshark -r file.pcap -q -z endpoints,ip` | List all IP endpoints |
-| `tshark -r file.pcap -Y "filter"` | Apply display filter |
-| `tshark -r file.pcap -T fields -e field` | Extract specific fields |
-| `tshark -r file.pcap -V` | Verbose packet decode |
-| `tshark -r file.pcap -q -z follow,tcp,ascii,N` | Follow TCP stream N |
+| `ssh analyst@<target_ip>` | 连接到分析工作站 |
+| `scp analyst@<target_ip>:/path/file .` | 将 PCAP 下载到本地机器 |
+| `tshark -r file.pcap` | 读取并显示所有数据包 |
+| `tshark -r file.pcap -q -z io,phs` | 协议层级统计 |
+| `tshark -r file.pcap -q -z conv,ip` | IP 会话汇总 |
+| `tshark -r file.pcap -q -z conv,tcp` | TCP 会话汇总 |
+| `tshark -r file.pcap -q -z endpoints,ip` | 列出所有 IP 端点 |
+| `tshark -r file.pcap -Y "filter"` | 应用显示过滤器 |
+| `tshark -r file.pcap -T fields -e field` | 提取特定字段 |
+| `tshark -r file.pcap -V` | 详细的数据包解码 |
+| `tshark -r file.pcap -q -z follow,tcp,ascii,N` | 跟踪第 N 个 TCP 流 |
 
-### Protocol-specific filters
+### 协议专用过滤器
 
-| Filter | Protocol | What It Shows |
+| 过滤器 | 协议 | 显示内容 |
 |--------|----------|---------------|
-| `ftp.response.code == 230` | FTP | Successful login |
-| `ftp.request.command == "PASS"` | FTP | Password commands |
-| `smtp.req.command == "RCPT"` | SMTP | Email recipients |
-| `smtp contains "keyword"` | SMTP | Packets containing a string |
-| `http.set_cookie` | HTTP | Session cookie issuance |
-| `http.cookie` | HTTP | Requests with cookies |
-| `http.request.method == "POST"` | HTTP | POST requests (login forms) |
-| `dns.flags.response == 0` | DNS | DNS queries only |
-| `dns.qry.name contains "domain"` | DNS | Queries to specific domain |
-| `tls.handshake.extensions_server_name` | TLS | SNI field (domain in HTTPS) |
-| `smb2.cmd == 1` | SMB | Session setup (auth attempts) |
-| `ftp.request.command == "STOR"` | FTP | File upload commands |
+| `ftp.response.code == 230` | FTP | 登录成功 |
+| `ftp.request.command == "PASS"` | FTP | 密码命令 |
+| `smtp.req.command == "RCPT"` | SMTP | 邮件收件人 |
+| `smtp contains "keyword"` | SMTP | 包含指定字符串的数据包 |
+| `http.set_cookie` | HTTP | 会话 Cookie 的发放 |
+| `http.cookie` | HTTP | 携带 Cookie 的请求 |
+| `http.request.method == "POST"` | HTTP | POST 请求（登录表单） |
+| `dns.flags.response == 0` | DNS | 仅 DNS 查询 |
+| `dns.qry.name contains "domain"` | DNS | 发往特定域名的查询 |
+| `tls.handshake.extensions_server_name` | TLS | SNI 字段（HTTPS 中的域名） |
+| `smb2.cmd == 1` | SMB | 会话建立（认证尝试） |
+| `ftp.request.command == "STOR"` | FTP | 文件上传命令 |
 
-### Useful filter combinations
+### 有用的过滤器组合
 
-You can combine any of the filters above with `&&` (and), `||` (or), and `!` (not). For example:
+你可以用 `&&`（与）、`||`（或）和 `!`（非）组合上述任意过滤器。例如：
 
-- `ftp.request.command == "PASS" || ftp.request.command == "USER"`: show both username and password commands together.
-- `http.cookie && !http.request.method == "GET"`: find non-GET requests that carry session cookies.
-- `dns.qry.name contains "suspect.domain" && dns.flags.response == 0`: isolate outbound queries to a specific domain.
+- `ftp.request.command == "PASS" || ftp.request.command == "USER"`：同时显示用户名和密码命令。
+- `http.cookie && !http.request.method == "GET"`：查找携带会话 Cookie 的非 GET 请求。
+- `dns.qry.name contains "suspect.domain" && dns.flags.response == 0`：分离出对特定域名的出站查询。
 
-### Recommended analysis order
+### 推荐的分析顺序
 
-When you open any new PCAP file, follow this sequence:
+打开任何新的 PCAP 文件时，请遵循以下顺序：
 
-1. Run `tshark -r file.pcap -q -z io,phs` to see what protocols are present.
-2. Run `tshark -r file.pcap -q -z conv,ip` to identify the communicating hosts.
-3. Run `tshark -r file.pcap -q -z endpoints,ip` to find which IPs are most active.
-4. Apply protocol-specific filters from the table above to investigate each protocol.
-5. Use `-z follow,tcp,ascii,N` to read the full content of suspicious conversations.
+1. 运行 `tshark -r file.pcap -q -z io,phs`，查看其中存在哪些协议。
+2. 运行 `tshark -r file.pcap -q -z conv,ip`，确定正在通信的主机。
+3. 运行 `tshark -r file.pcap -q -z endpoints,ip`，找出最活跃的 IP。
+4. 应用上表中的协议专用过滤器，逐一调查每种协议。
+5. 使用 `-z follow,tcp,ascii,N` 阅读可疑会话的完整内容。
 
-## Connect the Dots: What Comes Next
+## 串联线索：下一步学什么
 
-Chapters N1 and N2 covered the Network track of the Open Cyber Range. You now have a complete defensive analysis skillset: text log analysis (firewall, DNS, auth logs) and packet capture forensics (FTP, SMTP, HTTP, DNS, and multi-protocol attack chains). These skills form the foundation of SOC analyst and incident responder roles.
+第 N1 章和第 N2 章覆盖了 Open Cyber Range 的网络轨道。你现在已经拥有完整的防御性分析技能：文本日志分析（防火墙、DNS、认证日志）与抓包取证（FTP、SMTP、HTTP、DNS 以及多协议攻击链）。这些技能构成了 SOC 分析师与事件响应人员岗位的基础。
 
-The techniques you practiced; filtering, field extraction, stream following, and timeline reconstruction; apply to any protocol and any investigation. Whether you encounter a novel C2 channel, an unfamiliar application-layer protocol, or a zero-day exploit in transit, the analytical framework remains the same: identify endpoints, follow conversations, extract artifacts, and reconstruct the timeline.
+你练习过的技术——过滤、字段提取、流跟踪、时间线重建——适用于任何协议和任何调查。无论你遇到的是新型 C2 通道、陌生的应用层协议，还是传输中的零日漏洞利用，分析框架都保持不变：识别端点、跟踪会话、提取痕迹、重建时间线。
 
-In a real SOC environment, you combine both skillsets simultaneously:
+在真实的 SOC 环境中，你会同时结合这两套技能：
 
-- **Firewall logs** tell you which connections were allowed or blocked.
-- **DNS logs** reveal domain resolution patterns and potential tunneling.
-- **Authentication logs** track who logged in, from where, and when.
-- **PCAP files** give you the full content of those conversations.
+- **防火墙日志** 告诉你哪些连接被允许或阻止。
+- **DNS 日志** 揭示域名解析模式与潜在的隧道行为。
+- **认证日志** 记录谁在何时从何处登录。
+- **PCAP 文件** 为你提供这些会话的完整内容。
 
-When you correlate all four data sources, you can reconstruct an incident from first contact to final exfiltration with forensic-grade evidence.
+当你把全部四类数据来源关联起来，就能以取证级别的证据重建一起事件，从首次接触到最终外传。
 
-The next tracks in the Open Cyber Range build on this network foundation. You will encounter host-based forensics, memory analysis, and incident response scenarios that reference the same attacker techniques you detected in network traffic here. The ability to pivot between network evidence and host evidence is what separates a capable analyst from an exceptional one.
+Open Cyber Range 后续轨道将在这套网络基础之上继续构建。你会遇到基于主机的取证、内存分析和事件响应场景，它们会引用你在这里的网络流量中检测到的相同攻击技术。能够在网络证据与主机证据之间灵活切换，正是合格分析师与卓越分析师之间的区别。
 
-## Self-Assessment Answer Key
+## 自我评估答案
 
-1. `tshark -r file.pcap -q -z io,phs`: the `-q` flag suppresses per-packet output and `-z io,phs` generates the protocol hierarchy statistics. The protocol hierarchy is always your first command when opening an unfamiliar PCAP, because it tells you which protocols are present and how much traffic each one accounts for.
+1. `tshark -r file.pcap -q -z io,phs`：`-q` 标志会抑制逐包输出，`-z io,phs` 则生成协议层级统计。打开陌生的 PCAP 时，协议层级永远是你的第一条命令，因为它会告诉你其中存在哪些协议，以及每种协议占多少流量。
 
-2. FTP 230 means "User logged in, proceed." Look backwards in the stream for the USER and PASS commands that preceded this response to extract the credentials. Because FTP transmits credentials in cleartext, the username and password are visible in the packet payload.
+2. FTP 230 表示“用户已登录，继续”。请在该流中向前回溯，找到这条响应之前的 USER 和 PASS 命令，以提取凭据。由于 FTP 以明文传输凭据，用户名和密码在数据包载荷中清晰可见。
 
-3. An internal sender emailing an external address at a privacy-focused provider (Protonmail) is a classic indicator of data exfiltration. The sender's role (database admin) and the email content determine whether this is malicious. You should examine the email body and any attachments for sensitive data.
+3. 内部发件人向以隐私著称的服务商（Protonmail）的外部地址发送邮件，是数据外传的典型指示。发件人的角色（数据库管理员）与邮件内容决定这是否属于恶意行为。你应当检查邮件正文和任何附件中是否含有敏感数据。
 
-4. Session hijacking. The attacker obtained the legitimate user's session cookie and is replaying it from a different IP address. The server accepts the valid cookie without re-authentication, granting the attacker the same access as the original user. You detect this by extracting `http.cookie` values alongside `ip.src` and looking for the same cookie value appearing from multiple source addresses.
+4. 会话劫持。攻击者获得了合法用户的会话 Cookie，并从另一个 IP 地址重放它。服务器接受了有效 Cookie 而无需重新认证，从而授予攻击者与原用户相同的访问权限。你可以通过提取 `http.cookie` 值并同时提取 `ip.src`，查找同一 Cookie 值是否出现在多个源地址来检测这一点。
 
-5. It extracts DNS query names, isolates the subdomain label before the first dot (which contains hex-encoded data), removes newlines to concatenate the chunks into a single hex string, and decodes the hex to readable ASCII. The decoded ASCII reveals data that was exfiltrated via DNS tunneling. Each step in the pipeline is essential; skipping any one of them produces garbled output.
+5. 它提取 DNS 查询名称，分离出第一个点之前的子域标签（其中包含十六进制编码数据），删除换行以把各数据块拼接成一个十六进制字符串，再把十六进制解码为可读的 ASCII。解码后的 ASCII 揭示了通过 DNS 隧道外传的数据。管线中的每一步都必不可少；跳过任何一步都会产生乱码输出。
 
-6. Normal workstations do not initiate FTP connections to external servers. Outbound FTP from a desktop is anomalous behavior that indicates data exfiltration or unauthorized file transfer. A firewall rule blocking outbound FTP from workstation subnets would have prevented this, and an alert on such traffic would have detected it early.
+6. 正常工作站不会主动与外部服务器建立 FTP 连接。桌面主机的出站 FTP 属于异常行为，意味着数据外传或未经授权的文件传输。一条阻止工作站子网出站 FTP 的防火墙规则本可以阻止它，而针对此类流量的告警本可以及早发现它。
 
-7. `tshark -r file.pcap -q -z follow,tcp,ascii,5`: this reconstructs the full TCP conversation for stream index 5 and displays it in ASCII. You identify the stream number from earlier analysis using conversation statistics or display filters.
+7. `tshark -r file.pcap -q -z follow,tcp,ascii,5`：该命令重建流索引 5 的完整 TCP 会话，并以 ASCII 显示。你可以通过此前的会话统计或显示过滤器分析确定流编号。

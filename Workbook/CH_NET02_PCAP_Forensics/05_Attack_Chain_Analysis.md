@@ -1,306 +1,306 @@
-# Exercise 2.5: Attack Chain Analysis
+# 实验 2.5：攻击链分析
 
-## Before You Begin
+## 开始之前
 
-Exercise 2.5 is the capstone lab of Chapter N2. You will use every skill from the previous four labs; HTTP analysis, SMTP investigation, session tracking, DNS detection, and FTP credential extraction; combined into a single multi-stage attack investigation. The PCAP is larger and more complex than anything you have seen so far. Take your time, work through each stage methodically, and build a complete picture of the attack before moving on.
+实验 2.5 是第 N2 章的综合实验。你将运用前四个实验中的全部技能：HTTP 分析、SMTP 调查、会话跟踪、DNS 检测与 FTP 凭据提取，并把它们结合成一次多阶段攻击调查。这个 PCAP 比你目前见过的任何抓包都更大、更复杂。请放慢节奏，有条不紊地逐个阶段推进，在继续之前先拼出攻击的完整图景。
 
-**Connection Details**
+**连接信息**
 
-| Field    | Value                |
+| 字段     | 值                   |
 |----------|----------------------|
 | SSH      | `ssh analyst@<target_ip>` |
-| Password | `MediCare2024#`      |
+| 密码     | `MediCare2024#`      |
 | PCAP     | `/home/analyst/captures/full-attack.pcap` |
 
-All analysis in this exercise is performed with `tshark` over SSH. You do not have access to Wireshark.
+本实验中的所有分析都通过 SSH 使用 `tshark` 完成。你无法使用 Wireshark。
 
-> **Estimated time:** 60-90 minutes. this exercise is significantly longer than previous labs. You may want to keep a text file open to organize your notes as you work through each stage.
+> **预计用时：** 60-90 分钟。本实验比之前的实验长得多。你可能需要打开一个文本文件，在推进每个阶段时整理笔记。
 
-## Scenario
+## 场景
 
-MediCare's SOC detected suspicious outbound traffic from the patient records department late on a Friday evening. Initial triage revealed multiple compromised systems and unusual authentication patterns on the domain controller. The CISO activated the incident response team and escalated the investigation to priority one.
+周五深夜，MediCare 的 SOC 检测到来自患者病历部门的可疑出站流量。初步研判发现多台系统已被入侵，域控制器上还出现了异常认证模式。CISO 启动了事件响应团队，并将调查升级为最高优先级。
 
-Marcus Thompson, the senior network engineer, captured 5 hours of network traffic from the affected subnet before the systems were isolated. The capture contains the complete attack; from the moment the attacker gained access to the moment they exfiltrated data. Your task is to analyze this traffic and reconstruct the complete attack chain from initial compromise through data exfiltration.
+资深网络工程师 Marcus Thompson 在系统被隔离前，从受影响的子网抓取了 5 小时的网络流量。这次抓包包含了完整的攻击过程：从攻击者获得访问权限的那一刻，到他们外传数据的那一刻。你的任务是分析这些流量，并重建从初始入侵到数据外传的完整攻击链。
 
-## Your Objectives
+## 你的目标
 
-- Map all hosts and protocols in the capture
-- Identify the initial compromise vector
-- Detect command-and-control communication
-- Find evidence of credential harvesting
-- Track lateral movement to other systems
-- Locate the data exfiltration and extract the flag
-- Build a complete attack timeline
+- 梳理抓包中的所有主机与协议
+- 识别初始入侵途径
+- 检测命令与控制通信
+- 找到凭据收集的证据
+- 跟踪横向移动到其他系统的过程
+- 定位数据外传并提取 Flag
+- 构建完整的攻击时间线
 
-By the end of this exercise, you will have a complete incident report showing the full scope of the compromise.
+完成本实验后，你将得到一份完整的内部报告，展示这次入侵的全部范围。
 
-## Background: The Cyber Kill Chain
+## 背景知识：网络杀伤链
 
-Real-world intrusions rarely happen in a single step. Attackers follow a predictable progression, and each stage leaves distinct network evidence. Understanding this chain helps you know what to look for and where to look next.
+现实世界中的入侵很少一步完成。攻击者遵循可预测的推进顺序，每个阶段都会留下独特的网络证据。理解这条链条，有助于你知道该找什么、下一步该去哪里找。
 
-1. **Initial Access**: The attacker delivers malware to a victim, often through a malicious download or phishing link. Network evidence includes HTTP requests to suspicious domains and executable file transfers.
-2. **Command and Control (C2)**: The malware phones home to an attacker-controlled server, establishing a persistent communication channel. Network evidence includes regular outbound HTTPS connections to unusual domains at fixed intervals (beaconing).
-3. **Credential Harvesting**: The attacker uses the compromised host to gather valid credentials for other internal systems. Network evidence includes repeated failed authentication attempts followed by a success.
-4. **Lateral Movement**: With stolen credentials, the attacker accesses other systems on the network. Network evidence includes SMB or RDP connections from the compromised host to servers it does not normally contact.
-5. **Data Exfiltration**: The attacker transfers stolen data out of the network. Network evidence includes unusual protocols like FTP carrying large transfers to external IP addresses.
+1. **初始访问**：攻击者把恶意软件投递到受害者机器上，通常通过恶意下载或钓鱼链接。网络证据包括对可疑域名的 HTTP 请求以及可执行文件的传输。
+2. **命令与控制（C2）**：恶意软件回连攻击者控制的服务器，建立持久通信通道。网络证据包括以固定间隔向异常域名发起的规律性出站 HTTPS 连接（心跳）。
+3. **凭据收集**：攻击者利用已入侵的主机收集可用于其他内部系统的有效凭据。网络证据包括反复失败的认证尝试，随后出现一次成功。
+4. **横向移动**：攻击者使用窃取的凭据访问网络上的其他系统。网络证据包括从已入侵主机发往其通常不会联系的服务器上的 SMB 或 RDP 连接。
+5. **数据外传**：攻击者把窃取的数据传出网络。网络证据包括像 FTP 这样的异常协议，承载着发往外部 IP 地址的大量传输。
 
-Each of these stages is visible in a packet capture. Your job is to find them all.
+这些阶段中的每一个都能在抓包中看到。你的工作就是把它们全部找出来。
 
-The key insight is that attackers must use the network to accomplish their goals, and every network action produces packets. Even when traffic is encrypted, metadata like connection timing, destination addresses, and protocol selection reveals the attacker's intent.
+关键认识在于：攻击者必须借助网络达成目标，而每一次网络行为都会产生数据包。即使流量被加密，连接时序、目的地址和协议选择等元数据仍会暴露攻击者的意图。
 
-## Walkthrough
+## 操作步骤
 
-### Stage 1: Initial Assessment
+### 阶段 1：初始评估
 
-Before diving into specific attacks, you need to understand what is in the capture. Start with a high-level overview of protocols and hosts. A scope-first overview is the same approach you would take in a real investigation; understand the scope before focusing on details.
+在深入具体攻击之前，你需要先了解抓包里有什么。先从协议与主机的高层概览开始。先摸清范围的整体概览，与你在真实调查中采用的方法相同：在关注细节之前先理解范围。
 
-!!! target "Generate a protocol hierarchy"
-    Run this on the analysis container, which you reach with the SSH details at the top of the exercise. The protocol hierarchy tells you which protocols to investigate.
+!!! target "生成协议层级统计"
+    在分析容器上运行此命令，你可以用实验开头的 SSH 信息连接到该容器。协议层级会告诉你应当调查哪些协议。
 
     ```bash
     tshark -r captures/full-attack.pcap -q -z io,phs
     ```
 
-    Look for HTTP, TLS, SMB, and FTP; each corresponds to an attack stage.
+    留意 HTTP、TLS、SMB 和 FTP；它们各自对应一个攻击阶段。
 
-!!! target "Examine IP conversations"
-    Run this on the analysis container. The IP conversation summary identifies which hosts are communicating and how much data they exchange.
+!!! target "检查 IP 会话"
+    在分析容器上运行。IP 会话汇总可以识别哪些主机在通信，以及它们交换了多少数据。
 
     ```bash
     tshark -r captures/full-attack.pcap -q -z conv,ip
     ```
 
-    Large byte counts between an internal host and an external IP hint at exfiltration.
+    内部主机与外部 IP 之间出现巨大的字节数，暗示可能存在外传。
 
-!!! target "List all endpoints"
-    Run this on the analysis container. The endpoint list maps every host that appears in the capture.
+!!! target "列出所有端点"
+    在分析容器上运行。端点列表会梳理出抓包中出现的每一台主机。
 
     ```bash
     tshark -r captures/full-attack.pcap -q -z endpoints,ip
     ```
 
-    The internal network is `10.0.10.0/24`. Any addresses outside this range are external and deserve scrutiny. Pay attention to the byte counts in the conversation output; large transfers to external IPs may indicate exfiltration.
+    内部网络是 `10.0.10.0/24`。超出该范围的任何地址都是外部地址，值得仔细检查。注意会话输出中的字节数；发往外部 IP 的大量传输可能意味着外传。
 
-Take note of key internal hosts. In this network, `10.0.10.5` is the domain controller, `10.0.10.50` is the file server, and workstations occupy the rest of the subnet. Knowing the role of each host helps you interpret the traffic patterns in later stages.
-
----
-
-**Record Your Findings**
-
-- What protocols are present in the capture?
-- Which internal hosts appear most active?
-- Which external IP addresses do you see?
-- What is the internal network range?
-- Can you identify the roles of the key internal hosts?
+记下关键内部主机。在这个网络中，`10.0.10.5` 是域控制器，`10.0.10.50` 是文件服务器，其余子网地址由工作站占用。了解每台主机的角色，有助于你在后续阶段解读流量模式。
 
 ---
 
-### Stage 2: Initial Access
+**记录你的发现**
 
-With the network mapped, investigate how the attacker gained their initial foothold. HTTP traffic is unencrypted, so you can see the full request details including the domain, URI path, and filename. Look at HTTP requests to find suspicious downloads.
+- 抓包中出现了哪些协议？
+- 哪些内部主机看起来最活跃？
+- 你看到了哪些外部 IP 地址？
+- 内部网络的地址范围是什么？
+- 你能判断关键内部主机的角色吗？
 
-!!! target "List all HTTP GET requests"
-    Run this on the analysis container. The filter lists every HTTP GET with its timestamp, source, destination, host, and URI.
+---
+
+### 阶段 2：初始访问
+
+网络已经梳理清楚，接下来调查攻击者是如何获得初始立足点的。HTTP 流量未加密，因此你可以看到完整的请求细节，包括域名、URI 路径和文件名。查看 HTTP 请求，寻找可疑的下载。
+
+!!! target "列出所有 HTTP GET 请求"
+    在分析容器上运行。该过滤器列出每个 HTTP GET 及其时间戳、源、目的、主机和 URI。
 
     ```bash
     tshark -r captures/full-attack.pcap -Y 'http.request.method == "GET"' -T fields -e frame.time -e ip.src -e ip.dst -e http.host -e http.request.uri
     ```
 
-    Review the output for anything unusual; executable downloads, connections to suspicious domains, or requests to uncommon TLDs.
+    检查输出中是否有异常之处：可执行文件下载、与可疑域名的连接，或对不常见顶级域的请求。
 
-Narrow your search to executable file downloads specifically.
+把搜索范围缩小到专门针对可执行文件的下载。
 
-!!! target "Find executable downloads"
-    Run this on the analysis container. The filter matches any request whose URI contains `.exe`, which surfaces malware delivery.
+!!! target "查找可执行文件下载"
+    在分析容器上运行。该过滤器匹配 URI 中包含 `.exe` 的任何请求，从而暴露恶意软件的投递过程。
 
     ```bash
     tshark -r captures/full-attack.pcap -Y 'http.request.uri contains ".exe"' -T fields -e frame.time -e ip.src -e ip.dst -e http.host -e http.request.uri
     ```
 
-    You should see an internal host downloading an executable from a domain that does not belong to MediCare. The download marks the initial compromise: the victim at `10.0.10.25` downloaded `system-update.exe` from `malicious-cdn.tk`: malware disguised as a legitimate update.
+    你应当看到某台内部主机从不属于 MediCare 的域名下载可执行文件。这次下载标志着初始入侵：位于 `10.0.10.25` 的受害者从 `malicious-cdn.tk` 下载了 `system-update.exe`，这是伪装成合法更新的恶意软件。
 
-Note the `.tk` top-level domain. The `.tk` TLD offers free domain registration and is disproportionately used for malicious purposes. Seeing an executable download from a `.tk` domain is a strong indicator of compromise.
-
----
-
-**Record Your Findings**
-
-- Which internal host downloaded the file? (victim IP)
-- What domain served the file?
-- What was the filename?
-- At what time offset did this occur?
+注意 `.tk` 顶级域。`.tk` 顶级域提供免费域名注册，被用于恶意目的的比例高得不成比例。看到从 `.tk` 域名下载可执行文件，是入侵的强指示。
 
 ---
 
-### Stage 3: Command and Control
+**记录你的发现**
 
-After the malware was executed, it needed to establish communication with the attacker. Without a C2 channel, the attacker cannot issue commands or receive data from the compromised host.
+- 哪台内部主机下载了文件？（受害者 IP）
+- 提供该文件的域名是什么？
+- 文件名是什么？
+- 这发生在哪个时间偏移？
 
-C2 traffic is often encrypted with TLS, but the Server Name Indication (SNI) field in the TLS handshake reveals the destination domain. The SNI is sent in cleartext during the handshake, before encryption begins.
+---
 
-!!! target "Extract TLS SNI values"
-    Run this on the analysis container. The filter pulls the Server Name Indication from each TLS handshake, revealing the destination domain even though the rest of the session is encrypted.
+### 阶段 3：命令与控制
+
+恶意软件被执行后，需要与攻击者建立通信。没有 C2 通道，攻击者就无法下达命令，也无法从被入侵主机接收数据。
+
+C2 流量通常用 TLS 加密，但 TLS 握手中的服务器名称指示（SNI）字段会暴露目的域名。SNI 在加密开始之前的握手中以明文发送。
+
+!!! target "提取 TLS SNI 值"
+    在分析容器上运行。该过滤器从每次 TLS 握手中提取服务器名称指示，即使会话其余部分已加密，也能揭示目的域名。
 
     ```bash
     tshark -r captures/full-attack.pcap -Y "tls.handshake.extensions_server_name" -T fields -e frame.time -e ip.src -e ip.dst -e tls.handshake.extensions_server_name
     ```
 
-    Look for a domain that appears repeatedly at regular intervals. A beaconing pattern (the same host connecting to the same external domain every few minutes) is a hallmark of C2 communication. Legitimate HTTPS traffic does not follow such rigid timing.
+    寻找以规律间隔反复出现的域名。心跳模式（同一主机每隔几分钟连接同一外部域名）是 C2 通信的标志性特征。合法的 HTTPS 流量不会呈现如此严格的时间规律。
 
-Note the interval between connections. Malware authors configure a beacon interval to balance responsiveness with stealth. A 5-minute interval is common because it blends into normal traffic volume while still allowing the attacker to issue commands promptly.
+注意各次连接之间的间隔。恶意软件作者会配置心跳间隔，在响应速度与隐蔽性之间取得平衡。5 分钟间隔很常见，因为它能融入正常的流量规模，同时仍让攻击者可以及时下达命令。
 
-To calculate the beacon interval, compare the timestamps of consecutive connections to the C2 domain. If you see connections at roughly 5-minute intervals, this confirms automated beaconing rather than human-initiated browsing. You can also count the total number of beacons to estimate how long the C2 channel was active.
-
----
-
-**Record Your Findings**
-
-- What is the C2 domain?
-- How often does the compromised host beacon? (interval)
-- How many C2 connections do you observe?
-- When did C2 communication begin relative to the initial download?
+要计算心跳间隔，可以比较连续连接到 C2 域名的时间戳。如果你看到连接间隔大致为 5 分钟，就确认这是自动化心跳而非人工浏览。你还可以统计心跳总数，估算 C2 通道活跃了多长时间。
 
 ---
 
-### Stage 4: Credential Harvesting
+**记录你的发现**
 
-With a C2 channel established, the attacker begins probing for credentials to move deeper into the network. The compromised workstation alone is not the attacker's goal; they need credentials to access more valuable systems like file servers and databases. Look for SMB authentication attempts against the domain controller.
+- C2 域名是什么？
+- 被入侵主机以什么频率发送心跳？（间隔）
+- 你观察到多少次 C2 连接？
+- 相对于最初的下载，C2 通信何时开始？
 
-!!! target "Extract SMB2 session setup attempts"
-    Run this on the analysis container. The filter pulls SMB2 Session Setup requests along with the status code that records whether each authentication succeeded or failed.
+---
+
+### 阶段 4：凭据收集
+
+在 C2 通道建立后，攻击者开始探测凭据，以便更深入地进入网络。被入侵的工作站本身并不是攻击者的目标；他们需要凭据才能访问文件服务器和数据库等更有价值的系统。请查找针对域控制器的 SMB 认证尝试。
+
+!!! target "提取 SMB2 会话建立尝试"
+    在分析容器上运行。该过滤器提取 SMB2 Session Setup 请求，以及记录每次认证成功或失败的状态码。
 
     ```bash
     tshark -r captures/full-attack.pcap -Y "smb2.cmd == 1" -T fields -e frame.time -e ip.src -e ip.dst -e smb2.nt_status
     ```
 
-    SMB2 command 1 is Session Setup; the authentication request. The `nt_status` field tells you whether each attempt succeeded or failed. A status of `0x00000000` means success; any other value is a failure.
+    SMB2 命令 1 是 Session Setup，即认证请求。`nt_status` 字段告诉你每次尝试是成功还是失败。状态为 `0x00000000` 表示成功；其他任何值都表示失败。
 
-A pattern of many failures followed by a success is a brute-force attack. The attacker tried multiple username and password combinations against the domain controller until one worked. Count the failed and successful attempts to understand the scope of the attack.
+多次失败之后跟着一次成功，这种模式就是暴力破解攻击。攻击者对域控制器尝试了多组用户名和密码组合，直到其中一组生效。统计失败和成功的次数，以了解攻击的规模。
 
-In a real investigation, you would also correlate the successful authentication with the account name to determine which credentials were compromised. The domain controller at `10.0.10.5` is a high-value target because domain admin credentials grant access to every system on the network.
-
----
-
-**Record Your Findings**
-
-- How many failed authentication attempts do you see?
-- How many successful authentications followed?
-- What is the target system? (domain controller IP)
-- At what time offset did the brute force begin?
+在真实调查中，你还会把成功的认证与账户名关联起来，以确定哪些凭据被泄露。位于 `10.0.10.5` 的域控制器是高价值目标，因为域管理员凭据可以访问网络上的每一台系统。
 
 ---
 
-### Stage 5: Lateral Movement
+**记录你的发现**
 
-Armed with valid credentials, the attacker pivots from the initially compromised host to access other systems on the internal network. The pivot is lateral movement; the attacker expands their footprint beyond the single compromised workstation. Look for SMB connections from the victim to new targets.
+- 你看到多少次失败的认证尝试？
+- 随后有多少次成功认证？
+- 目标系统是什么？（域控制器 IP）
+- 暴力破解在哪个时间偏移开始？
 
-!!! target "Track SMB traffic from the compromised host"
-    Run this on the analysis container. The filter scopes the capture to SMB2 traffic leaving the compromised workstation so you can see which new systems it reaches.
+---
+
+### 阶段 5：横向移动
+
+手握有效凭据后，攻击者从最初被入侵的主机转向访问内部网络上的其他系统。这种转向就是横向移动：攻击者把活动范围扩展到单台被入侵工作站之外。请查找从受害者发往新目标的 SMB 连接。
+
+!!! target "跟踪来自被入侵主机的 SMB 流量"
+    在分析容器上运行。该过滤器把抓包范围限定为从被入侵工作站发出的 SMB2 流量，以便你看到它连接到了哪些新系统。
 
     ```bash
     tshark -r captures/full-attack.pcap -Y "ip.src == 10.0.10.25 and smb2" -T fields -e frame.time -e ip.dst -e smb2.cmd
     ```
 
-    You should see the compromised host connecting to a file server that it did not contact before the credential harvesting stage. The SMB commands tell you what the attacker did on that server; tree connects indicate share access, and create/read commands indicate file operations.
+    你应当看到被入侵主机连接到某台文件服务器，而它在凭据收集阶段之前从未与该服务器通信过。SMB 命令能告诉你攻击者在那台服务器上做了什么；树连接表示访问共享，创建/读取命令表示文件操作。
 
-The SMB activity is classic lateral movement: the attacker uses the compromised workstation as a stepping stone to reach more valuable targets, in this case the file server at `10.0.10.50` containing patient records.
+SMB 活动是典型的横向移动：攻击者把被入侵工作站当作跳板，以抵达更有价值的目标，在这里就是存放患者病历的 `10.0.10.50` 文件服务器。
 
-Compare the timing of this activity with the credential harvesting in Stage 4. Lateral movement should begin shortly after the attacker obtained valid credentials. The timing correlation strengthens your conclusion that the stolen credentials were used to access the file server.
-
----
-
-**Record Your Findings**
-
-- Which new system did the attacker access?
-- What SMB operations were performed?
-- What shares or files were accessed?
-- At what time offset did lateral movement begin?
+把这次活动的时间与阶段 4 的凭据收集做对比。横向移动应当在攻击者获得有效凭据后不久开始。时间上的关联能强化你的结论：窃取的凭据被用于访问文件服务器。
 
 ---
 
-### Stage 6: Data Exfiltration
+**记录你的发现**
 
-The final stage is the attacker's true objective: stealing data. Everything up to this point; the malware download, the C2 channel, the brute-forced credentials, the lateral movement; was preparation for this moment. With access to the file server, the attacker packages the target data and transfers it out of the network.
+- 攻击者访问了哪台新系统？
+- 执行了哪些 SMB 操作？
+- 访问了哪些共享或文件？
+- 横向移动在哪个时间偏移开始？
 
-Look for FTP traffic, which is unusual for a workstation in a healthcare environment.
+---
 
-!!! target "Extract all FTP commands"
-    Run this on the analysis container. The broad `ftp` filter shows every FTP command and argument, which is itself suspicious for a healthcare workstation.
+### 阶段 6：数据外传
+
+最后一个阶段是攻击者真正的目标：窃取数据。到此为止的一切——恶意软件下载、C2 通道、被暴力破解的凭据、横向移动——都是为这一刻做准备。在获得文件服务器的访问权限后，攻击者把目标数据打包，并传出网络。
+
+请查找 FTP 流量，这在医疗环境的工作站上很不寻常。
+
+!!! target "提取所有 FTP 命令"
+    在分析容器上运行。宽泛的 `ftp` 过滤器会显示每条 FTP 命令及其参数，这本身就足以让医疗行业的工作站显得可疑。
 
     ```bash
     tshark -r captures/full-attack.pcap -Y "ftp" -T fields -e frame.time -e ip.src -e ip.dst -e ftp.request.command -e ftp.request.arg
     ```
 
-    Any outbound FTP from a workstation is a red flag worth investigating.
+    来自工作站的任何出站 FTP 都是值得调查的危险信号。
 
-Then focus specifically on STOR commands, which upload files to the FTP server.
+然后把重点放在 STOR 命令上，这类命令用于向 FTP 服务器上传文件。
 
-!!! target "Find the uploaded file"
-    Run this on the analysis container. The filter isolates STOR commands, which upload files and reveal what the attacker exfiltrated.
+!!! target "找到上传的文件"
+    在分析容器上运行。该过滤器单独提取 STOR 命令，这类命令会上传文件并揭示攻击者外传了什么。
 
     ```bash
     tshark -r captures/full-attack.pcap -Y 'ftp.request.command == "STOR"' -T fields -e ftp.request.arg
     ```
 
-    The filename in the STOR command contains the flag in `OCR{<flag_here>}` format. The attacker uploaded the file to the external FTP server at `198.51.100.42`: a clear case of data exfiltration.
+    STOR 命令中的文件名以 `OCR{<flag_here>}` 格式包含 Flag。攻击者把文件上传到位于 `198.51.100.42` 的外部 FTP 服务器：这是明确的数据外传案例。
 
-Note that the attacker chose FTP, an unencrypted protocol. Choosing FTP is a common mistake by attackers; FTP transmits filenames, credentials, and data in cleartext, making it trivially detectable. More sophisticated attackers use encrypted channels such as HTTPS or DNS tunneling to exfiltrate data.
-
----
-
-**Record Your Findings**
-
-- What is the external FTP server IP?
-- What filename was uploaded?
-- What is the flag?
-- What FTP credentials were used?
-- At what time offset did exfiltration occur?
-- How large was the transferred file?
+注意攻击者选择了 FTP 这种未加密协议。选择 FTP 是攻击者的常见失误；FTP 以明文传输文件名、凭据和数据，因此极易被检测。更老练的攻击者会使用 HTTPS 或 DNS 隧道等加密通道来外传数据。
 
 ---
 
-### Complete Attack Timeline
+**记录你的发现**
 
-After working through all six stages, assemble your findings into a single timeline. The completed timeline is the deliverable you would present to the incident response team.
+- 外部 FTP 服务器的 IP 是什么？
+- 上传的文件名是什么？
+- Flag 是什么？
+- 使用了哪些 FTP 凭据？
+- 外传发生在哪个时间偏移？
+- 传输的文件有多大？
 
-| Time   | Stage               | Activity                        | Source       | Destination          |
+---
+
+### 完整攻击时间线
+
+在走完六个阶段后，把你所有的发现汇总成一条时间线。完成后的时间线就是你要提交给事件响应团队的交付物。
+
+| 时间   | 阶段               | 活动                            | 源           | 目的                 |
 |--------|----------------------|---------------------------------|--------------|----------------------|
-| T+0    | Capture Start        | Traffic recording begins        |;            |;                    |
-| T+30   | Initial Access       | Downloaded system-update.exe    | 10.0.10.25   | malicious-cdn.tk     |
-| T+45   | C2 Setup             | First beacon to C2 server       | 10.0.10.25   | c2-server.tk         |
-| T+90   | Credential Harvest   | SMB brute force against DC      | 10.0.10.25   | 10.0.10.5 (DC)       |
-| T+120  | Lateral Movement     | SMB connection to file server   | 10.0.10.25   | 10.0.10.50           |
-| T+180  | Data Exfiltration    | FTP upload of patient records   | 10.0.10.25   | 198.51.100.42        |
+| T+0    | 抓包开始        | 流量记录开始        |;            |;                    |
+| T+30   | 初始访问       | 下载 system-update.exe    | 10.0.10.25   | malicious-cdn.tk     |
+| T+45   | C2 建立             | 首次向 C2 服务器发送心跳       | 10.0.10.25   | c2-server.tk         |
+| T+90   | 凭据收集   | 针对 DC 的 SMB 暴力破解      | 10.0.10.25   | 10.0.10.5 (DC)       |
+| T+120  | 横向移动     | 与文件服务器建立 SMB 连接   | 10.0.10.25   | 10.0.10.50           |
+| T+180  | 数据外传    | 通过 FTP 上传患者病历   | 10.0.10.25   | 198.51.100.42        |
 
-The timeline shows the entire attack chain from initial compromise to data theft in 3 hours. Every stage was visible in the packet capture, and every stage represented a detection opportunity that was missed.
+这条时间线展示了从初始入侵到数据窃取的整个攻击链，历时 3 小时。每个阶段都能在抓包中看到，而每个阶段都是一次本可发现攻击却错过的机会。
 
-In an incident response report, this timeline is one of the most valuable deliverables. It allows the security team to understand the scope and speed of the attack, identify which systems and accounts were affected, and determine what defensive controls failed at each stage.
+在事件响应报告中，这条时间线是最有价值的交付物之一。它让安全团队了解攻击的范围与速度，确定哪些系统和账户受到影响，并判断在每个阶段有哪些防御措施失效。
 
-## Analysis Questions
+## 分析问题
 
-**Question 1.** The attack took 3 hours from initial access to data exfiltration. At which stage could the earliest detection have occurred, and how?
+**问题 1.** 从初始访问到数据外传，这次攻击历时 3 小时。最早的检测本可以在哪个阶段发生，如何发生？
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Stage 2 (Initial Access); the HTTP download of `system-update.exe` from `malicious-cdn.tk` could have been caught by a web proxy or DNS filtering service blocking known-malicious domains. The `.tk` TLD is frequently associated with malicious activity and is often blocked by default in enterprise environments. Alternatively, Stage 3 (C2) could have been detected by monitoring for HTTPS connections to suspicious TLDs with regular beaconing intervals. Either detection would have prevented the subsequent credential harvesting, lateral movement, and exfiltration.
+    阶段 2（初始访问）：从 `malicious-cdn.tk` 下载 `system-update.exe` 的 HTTP 下载，本可以被阻止已知恶意域名的 Web 代理或 DNS 过滤服务拦截。`.tk` 顶级域常与恶意活动关联，在企业环境中通常默认被阻止。另一种可能是，阶段 3（C2）本可以通过监控发往可疑顶级域、具有规律心跳间隔的 HTTPS 连接而被发现。无论采取哪种检测方式，都能阻止后续的凭据收集、横向移动和外传。
 
-**Question 2.** The attacker used FTP to exfiltrate data. Why is this unusual for a workstation, and what controls would have caught it?
+**问题 2.** 攻击者使用 FTP 外传数据。为什么这对工作站来说不寻常，哪些控制措施本可以发现它？
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Normal workstations do not use FTP. An outbound FTP connection from a desktop PC to an external IP address is highly anomalous. A network-based anomaly detection system or a firewall rule blocking outbound FTP from workstation subnets would have prevented the exfiltration entirely. Even a simple egress filtering policy that only allows HTTP, HTTPS, and DNS from workstation VLANs would have stopped this stage of the attack.
+    正常工作站不会使用 FTP。从桌面 PC 到外部 IP 地址的出站 FTP 连接高度异常。基于网络的异常检测系统，或阻止工作站子网出站 FTP 的防火墙规则，本可以完全阻止这次外传。哪怕只是一条简单的出站过滤策略——只允许工作站 VLAN 使用 HTTP、HTTPS 和 DNS——也足以阻止攻击的这个阶段。
 
-**Question 3.** How would you use the IOCs from this analysis to protect other systems on the network?
+**问题 3.** 你会如何利用这次分析中得到的 IOC 来保护网络上的其他系统？
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Block the domains (`malicious-cdn.tk`, `c2-server.tk`) in DNS filtering and proxy blacklists. Block the external IP addresses (`198.51.100.42` and the C2 server IP) at the perimeter firewall. Search all systems for the file `system-update.exe` using endpoint tools. Check all workstations for HTTPS connections to the C2 domain in proxy logs. Reset credentials for any accounts that were accessed from the compromised host `10.0.10.25`. Deploy endpoint detection and response (EDR) agents across the environment to detect similar malware and lateral movement in the future.
+    在 DNS 过滤和代理黑名单中阻止这些域名（`malicious-cdn.tk`、`c2-server.tk`）。在边界防火墙上阻止这些外部 IP 地址（`198.51.100.42` 以及 C2 服务器的 IP）。使用终端工具在所有系统中搜索 `system-update.exe` 文件。在代理日志中检查所有工作站是否存在发往 C2 域名的 HTTPS 连接。重置任何从被入侵主机 `10.0.10.25` 访问过的账户的凭据。在整个环境中部署终端检测与响应（EDR）代理，以便将来检测类似的恶意软件与横向移动。
 
-## Key Takeaways
+## 关键要点
 
-- Real attacks follow a predictable chain: access, command and control, credentials, lateral movement, and exfiltration. Recognizing this pattern helps you investigate efficiently.
-- Each stage leaves distinct network evidence that `tshark` can detect; HTTP downloads, TLS beaconing, SMB authentication failures, and FTP uploads all tell part of the story.
-- The protocol hierarchy overview is always the first step in any PCAP investigation. It tells you what protocols are present and guides your analysis.
-- Building a timeline is critical for incident response. It shows the progression of the attack and identifies the earliest point where detection could have interrupted the chain.
-- this exercise combined HTTP, TLS, SMB, and FTP analysis; all skills from the previous four labs. In real incident response, you will use these techniques together, not in isolation.
-- Documenting indicators of compromise (IOCs); domains, IPs, filenames, and behavioral patterns; enables your organization to detect the same attacker targeting other systems.
+- 真实攻击遵循可预测的链条：访问、命令与控制、凭据、横向移动、外传。识别这一模式有助于你高效地开展调查。
+- 每个阶段都会留下独特的网络证据，`tshark` 能够检测到；HTTP 下载、TLS 心跳、SMB 认证失败和 FTP 上传都讲述了故事的一部分。
+- 协议层级概览始终是任何 PCAP 调查的第一步。它会告诉你存在哪些协议，并引导你的分析。
+- 构建时间线对事件响应至关重要。它展示攻击的推进过程，并指出本可以中断攻击链的最早时间点。
+- 本实验结合了 HTTP、TLS、SMB 和 FTP 分析；这正是前四个实验中的全部技能。在真实的事件响应中，你会把这些技术结合使用，而不是孤立使用。
+- 记录入侵指标（IOC）——域名、IP、文件名和行为模式——能让你的组织检测到同一名攻击者针对其他系统的攻击。

@@ -1,158 +1,135 @@
-# Exercise 2.1: FTP Credential Extraction
+# 练习 2.1：FTP 凭据提取
 
-## Before You Begin
+## 开始之前
 
-Exercise 2.1 is the first exercise in Chapter N2 (PCAP Forensics). The workflow here differs
-from Chapter N1. Instead of downloading log files with `curl`, you SSH into an
-analyst workstation where the packet capture is already staged. You then use
-tshark; the command-line version of Wireshark; to dissect the traffic directly
-from the terminal. If you completed Exercise 1.2, you already have the basics of
-tshark. this exercise builds on that foundation with protocol-specific filtering.
+练习 2.1 是第二章 N2（PCAP 取证）的第一个练习。这里的工作流程与第一章 N1 不同。你不再用 `curl` 下载日志文件，而是 SSH 登录到一台分析工作站，抓包文件已经预先放在那里。然后你使用 tshark，也就是 Wireshark 的命令行版本，直接在终端里剖析流量。如果你完成过练习 1.2，你已经掌握了 tshark 的基础。本练习在这个基础上进一步做协议专用的过滤。
 
-Make sure you have:
+请确认你已经具备以下条件：
 
-- [ ] Completed all Chapter N1 labs
-- [ ] VPN connected and verified
-- [ ] tshark installed on your local machine (`tshark --version`)
-- [ ] SSH client available in your terminal
+- [ ] 完成第一章 N1 的全部实验
+- [ ] VPN 已连接并验证
+- [ ] 本机已安装 tshark（`tshark --version`）
+- [ ] 终端中可用 SSH 客户端
 
 ---
 
-## Scenario
+## 场景
 
-MediCare Regional Hospital's intrusion detection system has flagged unusual FTP
-activity on the medical records server. FTP transmits credentials in cleartext,
-meaning anyone who captures the network traffic can read usernames and passwords
-directly from the packets. The IDS alert suggests that unauthorized access may
-have occurred. Your task is to analyze the captured traffic, extract any
-credentials transmitted over FTP, and determine what data the attacker accessed
-after authentication.
+MediCare 区域医院的入侵检测系统标记出医疗记录服务器上有异常的 FTP 活动。FTP 以明文传输凭据，这意味着任何捕获到网络流量的人都能直接从数据包里读出用户名和密码。IDS 告警提示可能已经发生了未授权访问。你的任务是分析捕获的流量，提取通过 FTP 传输的凭据，并确定攻击者在认证之后访问了哪些数据。
 
 ---
 
-## Your Objectives
+## 你的目标
 
-- SSH into the analyst workstation and locate the PCAP file
-- Use tshark to identify FTP authentication traffic in the capture
-- Extract credentials from FTP USER and PASS commands
-- Determine whether the login attempt succeeded or failed
-- Identify what files were accessed after authentication
-- Find and submit the flag
-
----
-
-## Background: Why FTP Is Dangerous
-
-FTP (File Transfer Protocol) dates from 1971 (RFC 114) and transmits everything
-in cleartext; usernames, passwords, commands, and file contents. Unlike SFTP,
-which tunnels through SSH, FTP has no encryption layer. Anyone capturing network
-traffic between the client and server can read FTP credentials directly from the
-packets, exactly as they were typed.
-
-In healthcare environments, using FTP to transfer patient data is a compliance
-violation under HIPAA, which requires encryption for protected health information
-(PHI) in transit. Despite this, legacy FTP servers remain common in organizations
-that have not modernized their file transfer infrastructure.
+- SSH 登录分析工作站并找到 PCAP 文件
+- 用 tshark 在抓包中识别 FTP 认证流量
+- 从 FTP 的 USER 和 PASS 命令中提取凭据
+- 判断这次登录尝试是成功还是失败
+- 识别认证之后访问了哪些文件
+- 找到并提交 Flag
 
 ---
 
-## Tool Primer: FTP Display Filters in tshark
+## 背景：为什么 FTP 很危险
 
-Since this is the first protocol-specific tshark lab, the table below lists the
-display filters you will use throughout the walkthrough.
+FTP（文件传输协议）的历史可以追溯到 1971 年（RFC 114），它以明文传输一切内容：用户名、密码、命令和文件内容。与通过 SSH 建立隧道的 SFTP 不同，FTP 没有加密层。任何捕获客户端与服务器之间网络流量的人，都能直接从数据包中读出 FTP 凭据，和你敲进去的一模一样。
 
-| Filter | What It Shows |
+在医疗环境中，用 FTP 传输患者数据违反 HIPAA 合规要求，该法规要求受保护健康信息（PHI）在传输过程中必须加密。尽管如此，在尚未升级文件传输基础设施的组织里，老式 FTP 服务器依然很常见。
+
+---
+
+## 工具入门：tshark 中的 FTP 显示过滤器
+
+由于这是第一个针对具体协议的 tshark 实验，下表列出了你在整个演练中会用到的显示过滤器。
+
+| 过滤器 | 显示内容 |
 |--------|---------------|
-| `ftp` | All FTP control channel traffic |
-| `ftp.request.command == "USER"` | Username commands sent by the client |
-| `ftp.request.command == "PASS"` | Password commands sent by the client |
-| `ftp.request.command == "RETR"` | File download (retrieve) commands |
-| `ftp.response.code == 230` | Successful login responses |
-| `ftp.response.code == 530` | Failed login responses |
+| `ftp` | 全部 FTP 控制通道流量 |
+| `ftp.request.command == "USER"` | 客户端发送的用户名命令 |
+| `ftp.request.command == "PASS"` | 客户端发送的密码命令 |
+| `ftp.request.command == "RETR"` | 文件下载（取回）命令 |
+| `ftp.response.code == 230` | 登录成功的响应 |
+| `ftp.response.code == 530` | 登录失败的响应 |
 
-FTP response codes follow a pattern: codes beginning with 2 indicate success,
-codes beginning with 5 indicate permanent failure. The two you care about most
-during credential analysis are 230 (User logged in) and 530 (Login incorrect).
+FTP 响应码遵循一个规律：以 2 开头的表示成功，以 5 开头的表示永久失败。分析凭据时你最关心的是 230（用户已登录）和 530（登录不正确）这两个。
 
 ---
 
-## Walkthrough
+## 演练
 
-### Step 1: Launch the Exercise and Note Your Target IP
+### 步骤 1：启动练习并记下目标 IP
 
-Start the lab from the OpenCyberRange platform and note the target IP address
-displayed on the launch page.
+从 OpenCyberRange 平台启动实验，记下启动页上显示的目标 IP 地址。
 
-### Step 2: SSH into the Analyst Workstation
+### 步骤 2：SSH 登录分析工作站
 
-!!! kali "Connect to the analyst workstation"
-    Replace `<target_ip>` with the address shown on the launch page. The SSH session runs from your Kali terminal and lands you on the staged analyst host.
+!!! kali "连接到分析工作站"
+    把 `<target_ip>` 换成启动页显示的地址。SSH 会话从你的 Kali 终端发起，登录后落在预置好的分析主机上。
 
     ```bash
     ssh analyst@<target_ip>
     ```
 
-    When prompted, enter the password: `MediCare2024#`. You should land in the `/home/analyst` directory.
+    出现提示时输入密码：`MediCare2024#`。你应该会进入 `/home/analyst` 目录。
 
-### Step 3: Locate the PCAP File
+### 步骤 3：找到 PCAP 文件
 
-!!! target "Confirm the packet capture is staged"
-    Run this on the analyst workstation after the SSH session connects. The listing verifies the capture file is present before you begin analysis.
+!!! target "确认抓包文件已经就位"
+    在 SSH 会话连上之后，于分析工作站上运行。该列表在开始分析之前确认抓包文件存在。
 
     ```bash
     ls -lh /home/analyst/captures/
     ```
 
-    You should see `medical-records-ftp.pcap` in the listing.
+    你应该会在列表中看到 `medical-records-ftp.pcap`。
 
-If you prefer to analyze the file on your local Kali machine, SCP it from a
-separate terminal.
+如果你更想在本机 Kali 上分析这个文件，请在另一个终端里用 SCP 复制它。
 
-!!! kali "Copy the capture to Kali (optional)"
-    Run this from a fresh Kali terminal, not from inside the SSH session. The file lands in your current directory for local analysis.
+!!! kali "把抓包复制到 Kali（可选）"
+    在全新的 Kali 终端里运行，不要在 SSH 会话内运行。文件会落在当前目录，供本地分析使用。
 
     ```bash
     scp analyst@<target_ip>:/home/analyst/captures/medical-records-ftp.pcap .
     ```
 
-    For this walkthrough, all remaining commands run directly on the analyst workstation.
+    本次演练中，其余所有命令都在分析工作站上直接运行。
 
-### Step 4: Get a Protocol Overview
+### 步骤 4：查看协议概览
 
-!!! target "Get a protocol hierarchy overview"
-    Run this on the analyst workstation. The protocol hierarchy statistics (`io,phs`) show a breakdown of every protocol in the PCAP by packet count and byte volume.
+!!! target "获取协议层级概览"
+    在分析工作站上运行。协议层级统计（`io,phs`）会按数据包数量和字节量列出 PCAP 中每种协议的分布。
 
     ```bash
     tshark -r captures/medical-records-ftp.pcap -q -z io,phs
     ```
 
-    Look for `ftp` in the output to confirm that FTP control channel traffic is present.
+    在输出中找 `ftp`，确认存在 FTP 控制通道流量。
 
-### Step 5: Find the Successful Login
+### 步骤 5：找到成功的那次登录
 
-!!! target "Filter for the successful login response"
-    Run this on the analyst workstation. The filter isolates the FTP response code that indicates a successful authentication.
+!!! target "过滤出登录成功的响应"
+    在分析工作站上运行。该过滤器挑出表示认证成功的那个 FTP 响应码。
 
     ```bash
     tshark -r captures/medical-records-ftp.pcap -Y "ftp.response.code == 230" \
       -T fields -e frame.number -e ftp.response.arg
     ```
 
-    The `ftp.response.code == 230` filter captures packets where the server responded with code 230 (User logged in) and displays the frame number and response text.
+    `ftp.response.code == 230` 过滤器捕获服务器以代码 230（用户已登录）响应的数据包，并显示帧号和响应文本。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-- Frame number of the 230 response: _______________
-- Response text returned by the server: _______________
+- 230 响应对应的帧号：_______________
+- 服务器返回的响应文本：_______________
 
 ---
 
-### Step 6: Extract the Credentials
+### 步骤 6：提取凭据
 
-!!! target "Extract every credential pair"
-    Run this on the analyst workstation. The filter pulls every USER and PASS command transmitted in the capture so you can read the cleartext credentials.
+!!! target "提取每一组凭据"
+    在分析工作站上运行。该过滤器拉出抓包中传输的所有 USER 和 PASS 命令，让你读到明文凭据。
 
     ```bash
     tshark -r captures/medical-records-ftp.pcap \
@@ -160,95 +137,75 @@ separate terminal.
       -T fields -e frame.number -e ftp.request.command -e ftp.request.arg
     ```
 
-    The output shows multiple USER/PASS pairs. Most are followed by 530 (failed login) responses. One pair succeeded. Identify the credentials that preceded the 230 response you found in Step 5.
+    输出会显示多组 USER/PASS。大多数后面跟着 530（登录失败）响应。有一组成功了。找出步骤 5 中 230 响应之前的那组凭据。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-- Successful username: _______________
-- Successful password (flag): _______________
+- 成功的用户名：_______________
+- 成功的密码（Flag）：_______________
 
-| Frame | Command | Argument | Result |
+| 帧号 | 命令 | 参数 | 结果 |
 |-------|---------|----------|--------|
-| | USER | | 530 (failed) |
-| | PASS | | 530 (failed) |
-| | USER | | 230 (success) |
-| | PASS | | 230 (success) |
+| | USER | | 530（失败） |
+| | PASS | | 530（失败） |
+| | USER | | 230（成功） |
+| | PASS | | 230（成功） |
 
 ---
 
-### Step 7: Follow the TCP Stream
+### 步骤 7：跟踪 TCP 流
 
-To see the complete FTP conversation; including what the attacker did after
-logging in; follow the TCP stream that contains the successful login.
+要看到完整的 FTP 会话，包括攻击者登录之后做了什么，请跟踪包含成功登录的那条 TCP 流。
 
-!!! target "Find the TCP stream for the successful login"
-    Run this on the analyst workstation. The stream number ties together every packet in the successful FTP conversation.
+!!! target "找到成功登录对应的 TCP 流"
+    在分析工作站上运行。流编号把成功的那次 FTP 会话中的所有数据包串在一起。
 
     ```bash
     tshark -r captures/medical-records-ftp.pcap -Y "ftp.response.code == 230" \
       -T fields -e tcp.stream
     ```
 
-    Note the stream number returned; you feed it into the next command.
+    记下返回的流编号；下一步的命令要用它。
 
-!!! target "Reconstruct the full FTP conversation"
-    Run this on the analyst workstation. Replace `<stream>` with the number from the previous command to reassemble the entire conversation in readable form.
+!!! target "重建完整的 FTP 会话"
+    在分析工作站上运行。把 `<stream>` 换成上一条命令返回的编号，即可把整段会话重组成可读形式。
 
     ```bash
     tshark -r captures/medical-records-ftp.pcap -q -z follow,tcp,ascii,<stream>
     ```
 
-    In the output, look for the `RETR` command, which tells you what file the attacker downloaded. The file `patient_records.db` confirms data exfiltration from the medical records server.
+    在输出里找 `RETR` 命令，它会告诉你攻击者下载了哪个文件。`patient_records.db` 这个文件证实了数据从医疗记录服务器被外传。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. The PCAP contains several failed login attempts before the successful one.
-What usernames were tried, and what do they tell you about the attacker?**
+**1. 抓包中有多次失败的登录尝试，之后才出现成功的那次。都试过哪些用户名？这说明了攻击者的什么情况？**
 
-> The failed attempts used common/default usernames; admin, root, test, backup,
-> and ftp; all returning response code 530. The pattern is consistent with a
-> brute-force dictionary attack or automated scanning. The successful login used
-> "medrecords," which is specific to this system, suggesting the attacker had
-> prior knowledge of the target or performed reconnaissance beforehand.
+> 失败的尝试使用了常见/默认用户名：admin、root、test、backup 和 ftp，全部返回响应码 530。这种模式符合暴力字典攻击或自动化扫描。成功登录使用的是 "medrecords"，这是本系统专用的账号，说明攻击者事先了解目标，或者此前做过侦察。
 
-**2. After logging in, the attacker downloaded `patient_records.db`. How would
-you find all files accessed using tshark?**
+**2. 登录之后，攻击者下载了 `patient_records.db`。你会怎样用 tshark 找出所有被访问的文件？**
 
-> Filter for the RETR command: `tshark -r captures/medical-records-ftp.pcap -Y 'ftp.request.command == "RETR"' -T fields -e ftp.request.arg`. The filter displays the
-> filename for every RETR (file retrieval) command. You can also check for `STOR`
-> (upload), `LIST` (directory listing), and `DELE` (delete) to build a complete
-> picture of the attacker's activity.
+> 过滤 RETR 命令：`tshark -r captures/medical-records-ftp.pcap -Y 'ftp.request.command == "RETR"' -T fields -e ftp.request.arg`。该过滤器会显示每条 RETR（文件取回）命令对应的文件名。你还可以检查 `STOR`（上传）、`LIST`（目录列表）和 `DELE`（删除），以完整还原攻击者的活动。
 
-**3. What protocol should replace FTP for transferring sensitive files?**
+**3. 传输敏感文件时，应该用什么协议取代 FTP？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    SFTP (SSH File Transfer Protocol) or SCP (Secure Copy). Both encrypt the
-    entire session including credentials and file contents. FTPS (FTP over TLS)
-    is another option but less commonly deployed. In healthcare, HIPAA requires
-    encryption in transit for protected health information; unencrypted FTP is a
-    compliance violation regardless of whether an attacker is present.
+    SFTP（SSH 文件传输协议）或 SCP（安全复制）。两者都会加密整个会话，包括凭据和文件内容。FTPS（基于 TLS 的 FTP）是另一种选择，但部署得较少。在医疗领域，HIPAA 要求受保护健康信息在传输中加密；无论是否存在攻击者，未加密的 FTP 都属于合规违规。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- FTP transmits credentials and file contents in cleartext; a single packet
-  capture reveals everything, including usernames, passwords, and transferred
-  data
-- Response code 230 means successful login; 530 means failure; filter on these
-  codes to find what matters quickly and skip the noise
-- The tshark workflow you used here (protocol overview, broad filter, narrow
-  filter, stream follow) works for analyzing any protocol, not just FTP
-- Always investigate what the attacker did after authentication, not just the
-  credentials themselves; the RETR command revealed data exfiltration
-- SFTP or SCP should replace FTP wherever sensitive data is involved, especially
-  in environments subject to compliance requirements like HIPAA
+- FTP 以明文传输凭据和文件内容；一次抓包就能暴露一切，包括用户名、密码和传输的数据
+- 响应码 230 表示登录成功，530 表示失败；针对这些代码做过滤，能快速找到重点、跳过噪声
+- 你在这里使用的 tshark 流程（协议概览、宽泛过滤、收窄过滤、跟踪流）适用于分析任何协议，不只是 FTP
+- 始终要查攻击者认证之后做了什么，而不只是凭据本身；RETR 命令暴露了数据外传
+- 凡是涉及敏感数据的地方都应改用 SFTP 或 SCP 取代 FTP，尤其是在受 HIPAA 之类合规要求约束的环境中
 
 ---
 
-*Next: Exercise 2.2; SMTP Email Analysis*
+*下一节：练习 2.2：SMTP 邮件分析*
