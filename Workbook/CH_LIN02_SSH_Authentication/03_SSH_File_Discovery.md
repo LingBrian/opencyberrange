@@ -1,114 +1,114 @@
-# Exercise L2.3: SSH File Discovery
+# 练习 L2.3：SSH 文件发现
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection to the lab environment is active
-- Open a terminal window with SSH client available
-- Complete Exercises L2.1 and L2.2 before starting
+- 确认到实验环境的 VPN 连接处于活动状态
+- 打开一个终端窗口，确保 SSH 客户端可用
+- 开始前先完成练习 L2.1 与 L2.2
 
-## Scenario
+## 场景
 
-The **FinanceCorp** penetration test is progressing. **James Mitchell** has provided credentials for a web administrator account: `webadmin:WebServer2024#`. James wants to understand what sensitive data an attacker could reach through a compromised web administrator account, particularly within the web application directories.
+**FinanceCorp** 的渗透测试正在推进。**James Mitchell** 提供了 Web 管理员账户的凭据：`webadmin:WebServer2024#`。James 想了解攻击者通过一个失陷的 Web 管理员账户能够触达哪些敏感数据，尤其是 Web 应用目录中的内容。
 
-## Your Objectives
+## 你的目标
 
-- Authenticate to the target as `webadmin` using SSH
-- Navigate beyond the home directory to `/var/www/html/`
-- Use the `find` command to locate sensitive configuration files and backups
-- Extract database credentials from application configuration files
-- Discover environment variable files containing secrets
+- 使用 SSH 以 `webadmin` 身份登录目标
+- 越过主目录，进入 `/var/www/html/`
+- 使用 `find` 命令定位敏感的配置文件与备份
+- 从应用配置文件中提取数据库凭据
+- 发现包含机密的环境变量文件
 
 ---
 
-## Background: File System Exploration Beyond Home
+## 背景：主目录之外的文件系统探索
 
-In Exercise L2.2, you explored the home directory and found credentials and SSH keys. But Linux systems store their most valuable data in application directories, configuration paths, and temporary locations far from any user's home folder.
+在练习 L2.2 中，你探索了主目录，找到了凭据和 SSH 密钥。但 Linux 系统最有价值的数据往往存放在应用目录、配置路径以及远离任何用户主目录的临时位置。
 
-Web applications are especially rich targets. A typical web server stores its files under `/var/www/html/`, and those files often contain:
+Web 应用是尤其丰富的目标。典型的 Web 服务器把文件存放在 `/var/www/html/` 下，而这些文件常常包含：
 
-- **Configuration files** (`config.php`, `settings.py`); database connection strings with plaintext passwords
-- **Environment files** (`.env`); API keys, secret tokens, and service credentials
-- **Backup files** (`.bak`, `.old`, `.tar.gz`); archived versions of configuration files, sometimes with older credentials
-- **Log files**: application errors that reveal internal paths and database queries
+- **配置文件**（`config.php`、`settings.py`）；包含明文口令的数据库连接串
+- **环境文件**（`.env`）；API 密钥、机密令牌和服务凭据
+- **备份文件**（`.bak`、`.old`、`.tar.gz`）；配置文件的归档版本，有时含有更早的凭据
+- **日志文件**：暴露内部路径和数据库查询的应用错误
 
-A penetration tester who limits exploration to the home directory misses the majority of actionable findings on a web server.
+只把探索范围限制在主目录的渗透测试人员，会错过 Web 服务器上大部分可付诸行动的发现。
 
-## Tool Primer: The `find` Command
+## 工具入门：`find` 命令
 
-The `find` command searches the file system for files matching specified criteria. For penetration testing, it is the primary tool for locating sensitive files across an entire system.
+`find` 命令用于在文件系统中搜索符合指定条件的文件。对渗透测试而言，它是跨整个系统定位敏感文件的首要工具。
 
-**Basic syntax:**
+**基本语法：**
 
 ```bash
 find <starting_path> [options] [expression]
 ```
 
-**Key flags:**
+**关键参数：**
 
-| Flag | Purpose |
+| 参数 | 用途 |
 |------|---------|
-| `-name` | Match by filename (case-sensitive) |
-| `-iname` | Match by filename (case-insensitive) |
-| `-type f` | Match regular files only |
-| `-type d` | Match directories only |
-| `-user` | Match by file owner |
-| `2>/dev/null` | Suppress permission denied errors |
+| `-name` | 按文件名匹配（区分大小写） |
+| `-iname` | 按文件名匹配（不区分大小写） |
+| `-type f` | 仅匹配普通文件 |
+| `-type d` | 仅匹配目录 |
+| `-user` | 按文件属主匹配 |
+| `2>/dev/null` | 抑制权限拒绝错误 |
 
-The `2>/dev/null` redirect is essential. Without it, `find` floods your terminal with "Permission denied" errors for every directory you cannot access, burying the actual results.
+`2>/dev/null` 重定向至关重要。没有它，`find` 会为你无法访问的每个目录向终端刷出大量 "Permission denied" 错误，把真正的结果淹没。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 步骤 1：启动实验
 
-Navigate to **Exercises** then **Linux** then **Level 2**. Locate Exercise L2.3, click **Launch**, and wait for the status to show **Running**. Note the **target IP** displayed on the lab panel.
+依次进入 **Exercises**、**Linux**、**Level 2**。找到练习 L2.3，点击 **Launch**，等待状态显示为 **Running**。记录实验面板上显示的**目标 IP**。
 
-### Step 2: Authenticate as webadmin
+### 步骤 2：以 webadmin 身份认证
 
-!!! kali "Authenticate as the web administrator"
-    Connect to the target with the web administrator credentials. Replace `<target_ip>` with the address shown on the lab panel.
+!!! kali "以 Web 管理员身份认证"
+    使用 Web 管理员凭据连接目标。将 `<target_ip>` 替换为实验面板上显示的地址。
 
     ```bash
     ssh webadmin@<target_ip>
     ```
 
-    When prompted, enter the password below. A successful login drops you into the `webadmin` home directory on the target.
+    出现提示时，输入下方的口令。登录成功后你会进入到目标上的 `webadmin` 主目录。
 
     ```
     WebServer2024#
     ```
 
-### Step 3: Navigate to the Web Application Root
+### 步骤 3：进入 Web 应用根目录
 
-Verify your identity with `whoami`, then move to the web root. Unlike the previous exercise, your primary targets are outside the home directory.
+先用 `whoami` 确认身份，然后进入 Web 根目录。与上一个实验不同，本次的主要目标位于主目录之外。
 
-!!! target "Move to the web root and list files"
-    Move to the web server's document root where application files are stored.
+!!! target "进入 Web 根目录并列出文件"
+    进入存放应用文件的 Web 服务器文档根目录。
 
     ```
     cd /var/www/html/
     ```
 
-    List all files, including hidden ones:
+    列出所有文件，包括隐藏文件：
 
     ```
     ls -la
     ```
 
-    Review the output. Focus on files that are likely to store credentials or sensitive data.
+    查看输出，重点关注可能保存凭据或敏感数据的文件。
 
-### Step 5: Search for Configuration Files
+### 步骤 5：搜索配置文件
 
-!!! target "Find and read configuration files"
-    Use the `find` command to locate configuration files across the web directory. The `2>/dev/null` redirect suppresses permission-denied noise.
+!!! target "查找并读取配置文件"
+    使用 `find` 命令在 Web 目录中定位配置文件。`2>/dev/null` 重定向会抑制权限拒绝带来的干扰输出。
 
     ```
     find /var/www/html/ -name "config*" \
       -type f 2>/dev/null
     ```
 
-    Read the discovered `config.php`:
+    读取找到的 `config.php`：
 
     ```
     <?php
@@ -123,25 +123,25 @@ Verify your identity with `whoami`, then move to the web root. Unlike the previo
     ?>
     ```
 
-    Record every credential and key found. The database password and API key are reusable against other services.
+    记录找到的每一组凭据和每一个密钥。数据库口令和 API 密钥可复用于其他服务。
 
-### Step 6: Locate Environment Files
+### 步骤 6：定位环境文件
 
-!!! target "Find and read environment files"
-    Search for `.env` files that store application secrets.
+!!! target "查找并读取环境文件"
+    搜索保存应用机密信息的 `.env` 文件。
 
     ```
     find /var/www/ -name ".env" \
       -type f 2>/dev/null
     ```
 
-    Read the discovered environment file:
+    读取找到的环境文件：
 
     ```
     cat /var/www/html/.env
     ```
 
-    Expected output:
+    预期输出：
 
     ```
     APP_NAME=FinanceCorp Portal
@@ -161,12 +161,12 @@ Verify your identity with `whoami`, then move to the web root. Unlike the previo
     MAIL_PASSWORD=M4il_S3rv3r_2024
     ```
 
-    Catalog the database and mail credentials. Note `APP_DEBUG=true`, which means the application leaks detailed errors in production.
+    汇总记录数据库和邮件凭据。注意 `APP_DEBUG=true`，这意味着该应用在生产环境中会泄露详细错误信息。
 
-### Step 7: Discover Backup Files
+### 步骤 7：发现备份文件
 
-!!! target "Find and read backup files"
-    Backup files are frequently left in place after updates. Search for common backup extensions.
+!!! target "查找并读取备份文件"
+    更新之后备份文件常常被遗留在原处。搜索常见的备份扩展名。
 
     ```
     find /var/www/html/ -name "*.bak" -o \
@@ -174,73 +174,73 @@ Verify your identity with `whoami`, then move to the web root. Unlike the previo
       2>/dev/null
     ```
 
-    Read any discovered backup files:
+    读取找到的所有备份文件：
 
     ```
     cat /var/www/html/config.php.bak
     ```
 
-    Backup files often contain older credentials that may still be valid on other systems.
+    备份文件常包含较早的凭据，这些凭据可能在其他系统上仍然有效。
 
-### Step 8: Search for Credentials with grep
+### 步骤 8：用 grep 搜索凭据
 
-!!! target "Grep recursively for password strings"
-    Use `grep` to search for password strings across all files.
+!!! target "递归 grep 口令字符串"
+    使用 `grep` 在所有文件中搜索口令字符串。
 
     ```
     grep -ri "password" /var/www/html/ \
       2>/dev/null
     ```
 
-    The `-r` flag searches recursively and `-i` makes the search case-insensitive. Each match points to another file worth reading in full.
+    `-r` 参数使搜索递归进行，`-i` 使搜索不区分大小写。每一处匹配都指向另一个值得完整阅读的文件。
 
-### Step 9: Capture the Flag
+### 步骤 9：获取 Flag
 
-!!! target "Locate and read the flag"
-    Locate the flag for this exercise.
+!!! target "定位并读取 Flag"
+    定位本实验的 Flag。
 
     ```
     find /var/www/html/ -name "*flag*" \
       -type f 2>/dev/null
     ```
 
-    Read the flag file:
+    读取 Flag 文件：
 
     ```
     cat /var/www/html/flag.txt
     ```
 
-    Expected flag format: `OCR{...}`. Record the value for submission.
+    预期 Flag 格式：`OCR{...}`。记录其值以便提交。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Web Application Files**
+> **Web 应用文件**
 >
-> | File Path | Contents |
+> | 文件路径 | 内容 |
 > |-----------|----------|
 > | `/var/www/html/config.php` | __________ |
 > | `/var/www/html/.env` | __________ |
 > | __________ | __________ |
 >
-> **Discovered Credentials**
+> **发现的凭据**
 >
-> | Source | Username | Password | Service |
+> | 来源 | 用户名 | 口令 | 服务 |
 > |--------|----------|----------|---------|
 > | config.php | __________ | __________ | __________ |
 > | .env (DB) | __________ | __________ | __________ |
 > | .env (Mail) | __________ | __________ | __________ |
 > | config.php.bak | __________ | __________ | __________ |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面上按你获取到的原样输入 Flag，并保留 `OCR{...}` 外层格式。
 >
-> **Flag:** `OCR{____________}`
+> **Flag：** `OCR{____________}`
 
-### Step 10: Record the Flag
+### 步骤 10：记录 Flag
 
-Copy the flag (it follows the `OCR{...}` format) and submit it on the lab platform in the designated field to complete Exercise L2.3.
+复制 Flag（其格式为 `OCR{...}`），在实验平台的指定字段中提交，以完成练习 L2.3。
 
-!!! target "Close the SSH session"
-    Disconnect from the target by running `exit`.
+!!! target "关闭 SSH 会话"
+    运行 `exit` 断开与目标的连接。
 
     ```
     exit
@@ -248,33 +248,33 @@ Copy the flag (it follows the `OCR{...}` format) and submit it on the lab platfo
 
 ---
 
-## Analysis Questions
+## 分析题
 
-**1. Why are web application directories a higher-value target than home directories on a web server?**
+**1. 为什么在 Web 服务器上，Web 应用目录比主目录具有更高的价值？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Web application directories contain the files that power the running application; database connection strings, API keys, mail server credentials, and session secrets. A home directory might contain personal files and SSH keys, but the application directory holds credentials that grant access to databases, third-party services, and other infrastructure components serving all users.
+    Web 应用目录包含支撑应用运行的文件；数据库连接串、API 密钥、邮件服务器凭据和会话密钥。主目录可能包含个人文件和 SSH 密钥，但应用目录持有的是能够访问数据库、第三方服务以及其他服务于全体用户的基础组件的凭据。
 
-**2. What security risk does leaving backup files (`.bak`, `.old`) in a web-accessible directory create?**
+**2. 将备份文件（`.bak`、`.old`）留在可通过 Web 访问的目录中会带来什么安全风险？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Backup files may be served directly by the web server if not explicitly blocked, exposing source code and credentials to anyone who guesses the filename. Older backups may contain previous credentials that were never rotated, granting access to systems the current configuration no longer references.
+    如果未被明确阻断，备份文件可能被 Web 服务器直接提供下载，从而向任何猜到文件名的人暴露源代码和凭据。较早的备份可能包含从未轮换过的旧凭据，可借此访问当前配置已不再引用的系统。
 
-**3. How does `APP_DEBUG=true` in a production `.env` file compound the risk of credential exposure?**
+**3. 生产环境 `.env` 文件中的 `APP_DEBUG=true` 如何加剧凭据泄露风险？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Debug mode causes the application to display detailed error messages including stack traces, database queries, file paths, and sometimes the full contents of environment variables. An attacker who triggers an error; even without shell access; can harvest credentials, internal paths, and infrastructure details directly from the error page displayed in a browser.
+    调试模式会让应用显示详细的错误信息，包括堆栈跟踪、数据库查询、文件路径，有时还包括环境变量的完整内容。触发一次错误的攻击者——即使没有 shell 访问权限——也能直接从浏览器中显示的错误页面收集凭据、内部路径和基础设施细节。
 
 ---
 
-## Key Takeaways
+## 要点
 
-- **File system exploration must extend beyond the home directory**: web application directories under `/var/www/html/` contain credentials, API keys, and configuration data that represent the highest-value findings on a web server
-- **The `find` command is essential for penetration testing**: combining filename patterns with `2>/dev/null` allows efficient searching across directories where partial access restrictions apply
-- **Configuration files store credentials in plaintext** by design, making them primary targets during any authenticated file system exploration
-- **Environment files (`.env`) centralize secrets**: a single `.env` file often contains database passwords, API keys, mail credentials, and encryption keys all in one location
-- **Backup files persist after administrators forget them**: old configurations with outdated credentials remain on disk and are readable by any authenticated user
-- **Recursive `grep` for keywords like "password"** is a fast method to locate credential disclosures across thousands of files without reading each one individually
+- **文件系统探索必须超出主目录**：`/var/www/html/` 下的 Web 应用目录包含的凭据、API 密钥和配置数据，是 Web 服务器上价值最高的发现
+- **`find` 命令对渗透测试不可或缺**：把文件名模式与 `2>/dev/null` 结合使用，可在存在部分访问限制的目录中高效搜索
+- **配置文件按设计以明文保存凭据**，因此在任何已认证的文件系统探索中都是首要目标
+- **环境文件（`.env`）集中存放机密信息**：单个 `.env` 文件往往在一处同时包含数据库口令、API 密钥、邮件凭据和加密密钥
+- **备份文件会在管理员遗忘后长期留存**：带有过时凭据的旧配置仍留在磁盘上，任何已认证用户都可读取
+- **对 "password" 等关键词做递归 `grep`** 是一种快速方法，可在成千上万个文件中定位凭据泄露，而无需逐个阅读

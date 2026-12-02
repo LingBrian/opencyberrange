@@ -1,132 +1,132 @@
-# Exercise L1.5: NSE Script Enumeration
+# 练习 L1.5：NSE 脚本枚举
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- You should have completed Exercises L1.1 through L1.4.
-- You will need a terminal with Nmap installed (NSE scripts are included with Nmap).
+- 确认 VPN 连接已建立，能够访问实验网络。
+- 你应当已完成练习 L1.1 至 L1.4。
+- 你需要一个已安装 Nmap 的终端（NSE 脚本随 Nmap 一同提供）。
 
-## Scenario
+## 场景
 
-Dana Reeves at TechStart Inc is impressed with your enumeration work so far, but she wants deeper detail. Basic version detection tells you *what* is running; NSE scripts tell you *how* it is configured. Your task is to use Nmap Scripting Engine (NSE) scripts against an SSH server to enumerate its host keys, supported authentication methods, and encryption algorithms. One of the script outputs contains a hidden flag, proving that automated deep enumeration can surface information invisible to basic scans.
+TechStart Inc 的 Dana Reeves 对你迄今的枚举工作印象深刻，但她想要更深的细节。基础的版本探测只能告诉你"在跑什么"；NSE 脚本则能告诉你"它怎么配置的"。你的任务是使用 Nmap 脚本引擎（NSE）脚本对一台 SSH 服务器进行枚举，查明其主机密钥、支持的认证方式与加密算法。其中某个脚本的输出里藏着一个 Flag，这正说明自动化的深度枚举能挖出基础扫描看不到的信息。
 
-## Your Objectives
+## 你的目标
 
-- Run NSE scripts targeting the SSH service on the target
-- Enumerate SSH host keys using the `ssh-hostkey` script
-- Identify supported authentication methods using `ssh-auth-methods`
-- List encryption algorithms using `ssh2-enum-algos`
-- Find the flag hidden within the script output
+- 对目标上的 SSH 服务运行 NSE 脚本
+- 使用 `ssh-hostkey` 脚本枚举 SSH 主机密钥
+- 使用 `ssh-auth-methods` 识别支持的认证方式
+- 使用 `ssh2-enum-algos` 列出加密算法
+- 在脚本输出中找到隐藏的 Flag
 
 ---
 
-## Background: The Nmap Scripting Engine
+## 背景知识：Nmap 脚本引擎
 
-NSE extends Nmap from a port scanner into a full enumeration framework. Scripts are written in Lua and organized into categories: `auth`, `default`, `discovery`, `vuln`, `brute`, and more. Each script targets a specific service and extracts specific information.
+NSE 把 Nmap 从端口扫描器扩展为完整的枚举框架。脚本用 Lua 编写，并划分为多个类别：`auth`、`default`、`discovery`、`vuln`、`brute` 等。每个脚本针对特定服务，提取特定信息。
 
 ```mermaid
 graph TD
-    A[Nmap Core Scan]
-    A --> B[Port Discovery]
-    A --> C[Version Detection -sV]
-    A --> D[NSE Scripts --script]
+    A[Nmap 核心扫描]
+    A --> B[端口发现]
+    A --> C[版本探测 -sV]
+    A --> D[NSE 脚本 --script]
     D --> E[ssh-hostkey]
     D --> F[ssh-auth-methods]
     D --> G[ssh2-enum-algos]
-    E --> H[RSA, ECDSA, ED25519 keys]
-    F --> I[password, publickey, etc.]
-    G --> J[Ciphers, MACs, KEX algos]
+    E --> H[RSA、ECDSA、ED25519 密钥]
+    F --> I[password、publickey 等]
+    G --> J[加密算法、MAC、KEX 算法]
 ```
 
-A basic `-sV` scan tells you "OpenSSH 8.9p1." NSE scripts tell you which authentication methods the server accepts, which cryptographic algorithms it supports, and what its host key fingerprints are; details that matter when assessing configuration security.
+一次基础的 `-sV` 扫描只能告诉你"OpenSSH 8.9p1"。NSE 脚本能告诉你服务器接受哪些认证方式、支持哪些密码学算法、主机密钥指纹是什么——这些细节在评估配置安全性时都很关键。
 
-## Tool Primer: NSE Script Syntax
+## 工具入门：NSE 脚本语法
 
-**Running specific scripts:**
+**运行指定脚本：**
 
-!!! kali "Run a single NSE script"
-    The `--script` flag names one NSE script to run against the chosen port.
+!!! kali "运行单个 NSE 脚本"
+    `--script` 参数用于指定针对所选端口运行的一个 NSE 脚本。
 
     ```bash
     nmap -p 22 --script <script_name> <target_ip>
     ```
 
-    Output from the named script appears under the port entry, prefixed with `|`.
+    指定脚本的输出会出现在端口条目下方，以 `|` 前缀标示。
 
-**Running multiple scripts at once:**
+**一次运行多个脚本：**
 
-!!! kali "Run several NSE scripts together"
-    Comma-separate script names to run them all in one pass.
+!!! kali "同时运行多个 NSE 脚本"
+    用逗号分隔脚本名，即可在一趟扫描中全部运行。
 
     ```bash
     nmap -p 22 --script ssh-hostkey,\
     ssh-auth-methods,ssh2-enum-algos <target_ip>
     ```
 
-    Each script contributes its own block of output under the port.
+    每个脚本都会在端口下方贡献自己的输出块。
 
-**Key NSE scripts for SSH:**
+**SSH 常用的 NSE 脚本：**
 
-| Script              | Purpose                              |
+| 脚本                | 用途                                 |
 |---------------------|--------------------------------------|
-| `ssh-hostkey`       | Retrieves SSH host key fingerprints  |
-| `ssh-auth-methods`  | Lists accepted authentication types  |
-| `ssh2-enum-algos`   | Enumerates supported algorithms      |
+| `ssh-hostkey`       | 获取 SSH 主机密钥指纹                |
+| `ssh-auth-methods`  | 列出接受的认证类型                   |
+| `ssh2-enum-algos`   | 枚举支持的算法                       |
 
-**Script arguments (optional):**
+**脚本参数（可选）：**
 
-Some scripts accept arguments via `--script-args`.
+部分脚本通过 `--script-args` 接受参数。
 
-!!! kali "Pass arguments to an NSE script"
-    For example, `ssh-hostkey` can output full keys when you set `ssh_hostkey=full`.
+!!! kali "向 NSE 脚本传参"
+    例如，设置 `ssh_hostkey=full` 时，`ssh-hostkey` 可以输出完整密钥。
 
     ```bash
     nmap -p 22 --script ssh-hostkey \
       --script-args ssh_hostkey=full <target_ip>
     ```
 
-    Instead of just fingerprints, the full public key material prints for each host key.
+    此时输出的不只是指纹，而是每种主机密钥的完整公钥材料。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 步骤 1：启动练习
 
-Navigate to **Exercises** then **Linux** then **Level 1**, click **Launch**, wait for **Running**, note **target IP**.
+进入 **练习** → **Linux** → **第 1 级**，点击 **启动**，等待状态变为 **运行中**，记下 **目标 IP**。
 
-### Step 2: Run a Baseline Version Scan
+### 步骤 2：执行基线版本扫描
 
-!!! kali "Confirm SSH with a version scan"
-    Start with a basic scan to confirm SSH is running:
+!!! kali "用版本扫描确认 SSH"
+    先做一次基础扫描，确认 SSH 正在运行：
 
     ```bash
     nmap -p 22 -sV <target_ip>
     ```
 
-    Note the version. Now you will go far deeper than version detection alone.
+    记下版本号。接下来你要比单纯的版本探测深入得多。
 
-### Step 3: Enumerate SSH Host Keys
+### 步骤 3：枚举 SSH 主机密钥
 
-!!! kali "Enumerate SSH host keys"
-    Run the `ssh-hostkey` script to retrieve the server's public key fingerprints:
+!!! kali "枚举 SSH 主机密钥"
+    运行 `ssh-hostkey` 脚本，获取服务器的公钥指纹：
 
     ```bash
     nmap -p 22 --script ssh-hostkey <target_ip>
     ```
 
-    The output lists each key type (RSA, ECDSA, ED25519) with its fingerprint. These fingerprints uniquely identify the server; if they change unexpectedly, it may indicate a man-in-the-middle attack.
+    输出会列出每种密钥类型（RSA、ECDSA、ED25519）及其指纹。这些指纹唯一标识该服务器；若它们意外变化，可能意味着中间人攻击。
 
-### Step 4: Enumerate Authentication Methods
+### 步骤 4：枚举认证方式
 
-!!! kali "Enumerate authentication methods"
-    Run the `ssh-auth-methods` script to see how the server accepts logins:
+!!! kali "枚举认证方式"
+    运行 `ssh-auth-methods` 脚本，查看服务器如何接受登录：
 
     ```bash
     nmap -p 22 --script ssh-auth-methods <target_ip>
     ```
 
-    Expected output includes lines like:
+    预期输出类似：
 
     ```
     |   Supported authentication methods:
@@ -135,97 +135,97 @@ Navigate to **Exercises** then **Linux** then **Level 1**, click **Launch**, wai
     |_    keyboard-interactive
     ```
 
-    Read every line of the output carefully. The flag is embedded in the `ssh-auth-methods` script results. It may appear as a comment, an extra field, or an appended value within the authentication methods listing.
+    请仔细阅读输出的每一行。Flag 就嵌在 `ssh-auth-methods` 脚本结果中，可能以注释、附加字段或追加在认证方式列表中的值的形式出现。
 
-### Step 5: Enumerate Encryption Algorithms
+### 步骤 5：枚举加密算法
 
-!!! kali "Enumerate encryption algorithms"
-    Run the `ssh2-enum-algos` script to list supported cryptographic algorithms:
+!!! kali "枚举加密算法"
+    运行 `ssh2-enum-algos` 脚本，列出支持的密码学算法：
 
     ```bash
     nmap -p 22 --script ssh2-enum-algos <target_ip>
     ```
 
-    The output shows four categories:
+    输出会显示四个类别：
 
-    - **kex_algorithms**: Key Exchange methods
-    - **server_host_key_algorithms**: Host key types
-    - **encryption_algorithms**: Ciphers for data encryption
-    - **mac_algorithms**: Message Authentication Code methods
+    - **kex_algorithms**：密钥交换方法
+    - **server_host_key_algorithms**：主机密钥类型
+    - **encryption_algorithms**：数据加密算法
+    - **mac_algorithms**：消息认证码方法
 
-    Weak algorithms in any category represent a potential security finding.
+    任意类别中出现弱算法，都是一个潜在的安全发现。
 
-### Step 6: Run All Three Scripts Together
+### 步骤 6：同时运行三个脚本
 
-!!! kali "Run all three scripts at once"
-    For efficiency, combine all scripts in a single command:
+!!! kali "一次运行全部三个脚本"
+    为提高效率，把三个脚本合并到一条命令中：
 
     ```bash
     nmap -p 22 --script ssh-hostkey,\
     ssh-auth-methods,ssh2-enum-algos <target_ip>
     ```
 
-    Review the combined output. Compare it with the single-line version string from Step 2. The difference in depth is significant.
+    查看合并后的输出，并与步骤 2 那行版本字符串对比。深度差异十分明显。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target IP:** _______________
+> **目标 IP：** _______________
 >
-> **SSH Version:** _______________
+> **SSH 版本：** _______________
 >
-> | Script              | Key Findings                    |
-> |---------------------|---------------------------------|
-> | ssh-hostkey         |                                 |
-> | ssh-auth-methods    |                                 |
-> | ssh2-enum-algos     |                                 |
+> | 脚本                | 关键发现                       |
+> |---------------------|--------------------------------|
+> | ssh-hostkey         |                                |
+> | ssh-auth-methods    |                                |
+> | ssh2-enum-algos     |                                |
 >
-> **Authentication methods supported:**
+> **支持的认证方式：**
 >
 > _______________________________________________
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面按你恢复出的原样输入 Flag，保留 `OCR{...}` 外壳。
 >
-> **Flag:** `OCR{_______________}`
+> **Flag：** `OCR{_______________}`
 
-### Step 7: Record the Flag
+### 步骤 7：记录 Flag
 
-The flag for this exercise is:
+本练习的 Flag 是：
 
 ```
 OCR{________}
 ```
 
-Submit the flag on the OCR platform to mark the lab complete.
+在 OCR 平台上提交该 Flag，即可将本次实验标记为完成。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. How does NSE enumeration differ from basic version detection?**
+**1. NSE 枚举与基础版本探测有什么不同？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Version detection (`-sV`) identifies the software name and version by matching a banner against a signature database. NSE scripts actively query the service for specific configuration details; authentication methods, supported algorithms, key fingerprints; that go far beyond what a banner reveals.
+    版本探测（`-sV`）通过把 banner 与签名库比对来识别软件名称与版本。NSE 脚本则主动向服务查询具体配置细节——认证方式、支持的算法、密钥指纹——远超 banner 所能揭示的内容。
 
-**2. Why would a security assessor care about which authentication methods an SSH server supports?**
+**2. 安全评估者为什么会关心 SSH 服务器支持哪些认证方式？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    If a server accepts password authentication, it is vulnerable to brute-force attacks. Servers restricted to public key authentication are more resistant. Knowing the accepted methods helps assessors identify which attack vectors are viable and which hardening recommendations to make.
+    如果服务器接受口令认证，它就容易遭受暴力破解；仅限公钥认证的服务器抗性更强。了解被接受的认证方式，有助于评估者判断哪些攻击路径可行，以及该给出哪些加固建议。
 
-**3. What security risk do weak encryption algorithms pose?**
+**3. 弱加密算法会带来什么安全风险？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Weak ciphers and key exchange algorithms can be broken or downgraded by an attacker positioned between the client and server. If the server supports deprecated algorithms like `diffie-hellman-group1-sha1` or `arcfour`, an attacker may force a connection to use the weak option and then intercept or decrypt the session.
+    弱加密算法与密钥交换算法可能被位于客户端与服务器之间的攻击者破解或降级。如果服务器支持 `diffie-hellman-group1-sha1` 或 `arcfour` 这类已弃用算法，攻击者就可能强制连接使用弱选项，进而截获或解密会话。
 
 ---
 
-## Key Takeaways
+## 要点
 
-- **NSE scripts extend Nmap** from a scanner to a deep enumeration tool
-- **`ssh-hostkey` reveals fingerprints** that can verify server identity or detect impersonation
-- **`ssh-auth-methods` shows login options**, directly informing which attacks are possible
-- **`ssh2-enum-algos` lists cryptographic choices**, exposing weak configurations
-- **Combining scripts in one command** saves time while maximizing information gathered
-- **Version detection is the starting point; NSE is the deep dive** that separates basic scanning from professional enumeration
+- **NSE 脚本把 Nmap 扩展**为深度枚举工具
+- **`ssh-hostkey` 揭示指纹**，可用于验证服务器身份或检测冒充
+- **`ssh-auth-methods` 显示登录选项**，直接决定哪些攻击可行
+- **`ssh2-enum-algos` 列出密码学选择**，暴露薄弱配置
+- **在一条命令中组合多个脚本**既省时间又能最大化信息收集
+- **版本探测只是起点，NSE 才是深潜**，这正是基础扫描与专业枚举的分界

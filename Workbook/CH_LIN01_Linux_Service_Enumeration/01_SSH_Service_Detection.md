@@ -1,107 +1,107 @@
-# Exercise L1.1: SSH Service Detection
+# 练习 L1.1：SSH 服务探测
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- No credentials are needed for scanning; you will observe the service from the outside.
-- You should be comfortable running commands in a Linux terminal.
+- 确认 VPN 连接已建立，能够访问实验网络。
+- 扫描不需要凭据；你将从外部观察该服务。
+- 你应当熟悉在 Linux 终端中执行命令。
 
-## Scenario
+## 场景
 
-TechStart Inc, a growing SaaS startup, has hired your security team to audit their Linux infrastructure. Your project lead, **Dana Reeves**, wants to start simple: confirm whether a Secure Shell (SSH) service is running on one of the company's development servers. SSH is how the engineering team manages servers remotely, so verifying its presence and version is the first step in the assessment.
+TechStart Inc 是一家成长中的 SaaS 初创公司，聘请你的安全团队审计其 Linux 基础设施。项目负责人 **Dana Reeves** 希望从简单的开始：确认公司某台开发服务器上是否运行着 Secure Shell（SSH）服务。SSH 是工程团队远程管理服务器的方式，因此确认它是否存在及其版本，是本次评估的第一步。
 
-## Your Objectives
+## 你的目标
 
-- Launch the lab environment and note the target IP address
-- Run a targeted Nmap scan against port 22
-- Identify the SSH service version running on the target
-- Understand the difference between port state and service version
-- Record your findings and submit the flag
+- 启动实验环境并记下目标 IP 地址
+- 针对 22 端口执行一次定向 Nmap 扫描
+- 识别目标上运行的 SSH 服务版本
+- 理解"端口状态"与"服务版本"的区别
+- 记录你的发现并提交 Flag
 
 ---
 
-## Background: How SSH Works
+## 背景知识：SSH 如何工作
 
-SSH (Secure Shell) provides encrypted remote access to a system. When an SSH server starts, it binds to a port (default 22) and waits for incoming connections. During the initial handshake, the server announces its version string; a banner that identifies the software and protocol version.
+SSH（Secure Shell）为系统提供加密的远程访问。SSH 服务器启动时会绑定一个端口（默认 22），等待连接。在初始握手阶段，服务器会公布自己的版本字符串——一条标明软件与协议版本的 banner。
 
 ```mermaid
 sequenceDiagram
-    participant C as Your Machine
-    participant S as SSH Server (port 22)
-    C->>S: TCP SYN (connection request)
+    participant C as 你的机器
+    participant S as SSH 服务器（22 端口）
+    C->>S: TCP SYN（连接请求）
     S->>C: TCP SYN-ACK
     C->>S: TCP ACK
-    S->>C: SSH-2.0-OpenSSH_8.9p1 (banner)
+    S->>C: SSH-2.0-OpenSSH_8.9p1（banner）
     C->>S: SSH-2.0-client_version
-    Note over C,S: Key exchange begins
+    Note over C,S: 密钥交换开始
 ```
 
-That version banner is exactly what Nmap reads during a version scan. The server volunteers the information; no authentication required. The banner follows a standard format: the protocol version (SSH-2.0), a hyphen, and the software identifier (OpenSSH_8.9p1).
+这条版本 banner 正是 Nmap 在版本扫描时读取的内容。服务器主动提供该信息，无需任何认证。banner 遵循固定格式：协议版本（SSH-2.0）、一个连字符，然后是软件标识（OpenSSH_8.9p1）。
 
-## Tool Primer: Nmap Version Scan
+## 工具入门：Nmap 版本扫描
 
-The `-sV` flag tells Nmap to probe open ports and identify the service and version running behind them. Combined with `-p`, you can target a specific port.
+`-sV` 参数让 Nmap 探测开放端口，并识别其背后的服务与版本。与 `-p` 组合使用，即可指定单个端口。
 
-!!! kali "Version scan syntax"
-    The general form of the version scan is shown below. You will fill in the port and the target IP from your own lab session in the steps that follow.
+!!! kali "版本扫描语法"
+    版本扫描的一般形式如下。后续步骤中，你需要填入自己实验会话的端口与目标 IP。
 
     ```bash
     nmap -p <port> -sV <target_ip>
     ```
 
-**Key flags:**
+**关键参数：**
 
-| Flag  | Purpose                                      |
+| 参数  | 用途                                         |
 |-------|----------------------------------------------|
-| `-p`  | Specify port(s) to scan                      |
-| `-sV` | Probe open ports for service/version info    |
-| `-v`  | Increase verbosity (optional but helpful)    |
-| `-oN` | Save output to a normal text file            |
+| `-p`  | 指定要扫描的端口                             |
+| `-sV` | 探测开放端口的服务与版本信息                 |
+| `-v`  | 提高详细程度（可选，但很有帮助）             |
+| `-oN` | 将输出保存为普通文本文件                     |
 
-**Sample output:**
+**示例输出：**
 
 ```
 PORT   STATE SERVICE VERSION
 22/tcp open  ssh     OpenSSH 8.9p1 Ubuntu 3ubuntu0.1
 ```
 
-The output tells you the port number, its state, the service name, and the exact version string. Each field provides a different piece of the puzzle.
+输出告诉你端口号、端口状态、服务名称与确切的版本字符串。每个字段都是拼图的一部分。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 步骤 1：启动练习
 
-Navigate to **Exercises** then **Linux** then **Level 1**, click **Launch**, wait for **Running**, note **target IP**.
+进入 **练习** → **Linux** → **第 1 级**，点击 **启动**，等待状态变为 **运行中**，记下 **目标 IP**。
 
-Write down the IP address. You will use it in every command that follows.
+把该 IP 地址写下来。后续每条命令都会用到它。
 
-### Step 2: Verify Connectivity
+### 步骤 2：验证连通性
 
-!!! kali "Verify connectivity to the target"
-    Before scanning, confirm you can reach the target. The `-c 3` flag sends three ICMP echo requests and then stops.
+!!! kali "验证到目标的连通性"
+    扫描之前，先确认能够到达目标。`-c 3` 参数发送三次 ICMP 回显请求后停止。
 
     ```bash
     ping -c 3 <target_ip>
     ```
 
-    You should see replies indicating the host is reachable. If the ping times out, check your VPN connection.
+    你应当看到表示主机可达的回复。如果 ping 超时，请检查 VPN 连接。
 
-### Step 3: Run a Targeted SSH Scan
+### 步骤 3：执行定向 SSH 扫描
 
-!!! kali "Scan port 22 for the SSH version"
-    Open your terminal and run a version scan against port 22. The `-p 22` flag limits the scan to a single port, and `-sV` probes that port for the service banner.
+!!! kali "扫描 22 端口获取 SSH 版本"
+    打开终端，对 22 端口执行版本扫描。`-p 22` 将扫描限制在单个端口，`-sV` 则探测该端口的服务 banner。
 
     ```bash
     nmap -p 22 -sV <target_ip>
     ```
 
-    Replace `<target_ip>` with the IP address from Step 1. A line reading `22/tcp open ssh` confirms the service is reachable, and the VERSION column reveals the exact OpenSSH build.
+    把 `<target_ip>` 替换为步骤 1 得到的 IP 地址。出现 `22/tcp open ssh` 一行，说明服务可达；VERSION 列会给出确切的 OpenSSH 版本。
 
-### Step 4: Read the Output
+### 步骤 4：阅读输出
 
-Your output should look similar to the following:
+你的输出应当与下面类似：
 
 ```
 Starting Nmap 7.94 ( https://nmap.org )
@@ -115,85 +115,85 @@ Service detection performed.
 Nmap done: 1 IP address (1 host up) scanned in 2.31 seconds
 ```
 
-Break down what each column means:
+逐列理解其含义：
 
-- **PORT**: The port number and protocol (22/tcp)
-- **STATE**: Whether the port is open, closed, or filtered
-- **SERVICE**: The type of service Nmap identified (ssh)
-- **VERSION**: The exact software version (OpenSSH 8.9p1)
+- **PORT**：端口号与协议（22/tcp）
+- **STATE**：端口是开放、关闭还是被过滤
+- **SERVICE**：Nmap 识别出的服务类型（ssh）
+- **VERSION**：确切的软件版本（OpenSSH 8.9p1）
 
-### Step 5: Understand What Happened
+### 步骤 5：理解发生了什么
 
-Nmap completed three actions during the scan:
+Nmap 在本次扫描中完成了三件事：
 
-1. Sent a TCP SYN packet to port 22 to check if the port is open
-2. Completed the TCP handshake when the port responded
-3. Read the SSH version banner the server sent back
+1. 向 22 端口发送 TCP SYN 包，检查端口是否开放
+2. 端口响应后完成 TCP 握手
+3. 读取服务器返回的 SSH 版本 banner
 
-No password or authentication was needed. The SSH server freely shares its version with any client that connects. Understanding why is important: the SSH protocol specification requires version exchange before the encrypted channel is established.
+全程不需要口令或认证。SSH 服务器会向任何连接上来的客户端主动告知版本。理解其原因是重要的：SSH 协议规范要求在建立加密通道之前交换版本信息。
 
-### Step 6: Save Your Output (Optional)
+### 步骤 6：保存输出（可选）
 
-!!! kali "Save the scan results to a file"
-    For documentation, you can save the scan results to a file. The `-oN` flag mirrors the normal console output into the named text file.
+!!! kali "将扫描结果保存到文件"
+    为了留存文档，你可以把扫描结果保存到文件。`-oN` 参数会把控制台的普通输出原样写入指定文本文件。
 
     ```bash
     nmap -p 22 -sV -oN ssh_scan.txt <target_ip>
     ```
 
-    The command writes `ssh_scan.txt` in your current directory. Building a habit of saving scan results now will serve you well in later exercises and real engagements.
+    该命令会在当前目录写入 `ssh_scan.txt`。现在养成保存扫描结果的习惯，对后续练习和真实项目都很有用。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target IP:** _______________
+> **目标 IP：** _______________
 >
-> | Field           | Your Finding          |
+> | 字段            | 你的发现              |
 > |-----------------|-----------------------|
-> | Port            | _______________       |
-> | State           | _______________       |
-> | Service         | _______________       |
-> | Version         | _______________       |
+> | 端口            | _______________       |
+> | 状态            | _______________       |
+> | 服务            | _______________       |
+> | 版本            | _______________       |
 > | Flag            | `OCR{_______________}`|
 
-### Step 7: Record the Flag
+### 步骤 7：记录 Flag
 
-The flag for this exercise is:
+本练习的 Flag 是：
 
 ```
 OCR{________}
 ```
 
-Submit the flag on the OCR platform to mark the lab complete.
+在 OCR 平台上提交该 Flag，即可将本次实验标记为完成。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Why does an SSH server reveal its version to unauthenticated clients?**
+**1. 为什么 SSH 服务器会向未认证的客户端公开版本？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    The SSH protocol requires both sides to exchange version strings before the encrypted session begins. The server sends its banner immediately after the TCP handshake, before any authentication occurs. Protocol compatibility depends on this exchange.
+    SSH 协议要求双方在加密会话开始前交换版本字符串。服务器在 TCP 握手完成后立即发送 banner，此时尚未进行任何认证。协议兼容性正依赖这一交换过程。
 
-**2. What risk does version disclosure create for a server administrator?**
+**2. 版本泄露会给服务器管理员带来什么风险？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    An attacker can match the exact version string against public vulnerability databases. If the version has known flaws, the attacker gains a starting point for exploitation without ever logging in.
+    攻击者可以把确切的版本字符串与公开漏洞库比对。如果该版本存在已知缺陷，攻击者无需登录就能获得一个利用起点。
 
-**3. Could an administrator hide the SSH version, and would that help?**
+**3. 管理员能否隐藏 SSH 版本？这样有用吗？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Some SSH configurations allow modifying or obscuring the banner, but the protocol still requires a version exchange. Changing the banner provides minimal protection; fingerprinting techniques can often identify the true version regardless. Defense should focus on patching, not hiding.
+    某些 SSH 配置允许修改或模糊化 banner，但协议本身仍要求版本交换。修改 banner 提供的保护很有限；指纹识别技术通常仍能判断真实版本。防御应着眼于打补丁，而不是隐藏。
 
 ---
 
-## Key Takeaways
+## 要点
 
-- **Version scanning (`-sV`)** reads banners that services send during connection setup
-- **SSH announces its version** before authentication, making it visible to any scanner
-- **A single targeted port scan** runs faster than a broad scan when you know what to look for
-- **Port state matters**: open means accessible, closed means rejected, filtered means blocked by a firewall
-- **Saving scan output** with `-oN` creates a record for documentation and comparison
-- **Version strings map to vulnerabilities**: you will use this relationship throughout the chapter
+- **版本扫描（`-sV`）** 读取服务在连接建立阶段发送的 banner
+- **SSH 在认证前公布版本**，因此任何扫描器都能看到
+- **单端口定向扫描**比大范围扫描更快，前提是你知道要找什么
+- **端口状态很重要**：open 表示可访问，closed 表示被拒绝，filtered 表示被防火墙拦截
+- **用 `-oN` 保存扫描输出**，可为文档留存与后续比对留下记录
+- **版本字符串对应漏洞**：本章后续都会用到这一对应关系

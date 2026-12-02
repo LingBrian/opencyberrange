@@ -1,94 +1,94 @@
-# Chapter L1: Linux Service Enumeration
+# 第 L1 章：Linux 服务枚举
 
-## Why Linux Enumeration Comes First
+## 为什么先做 Linux 枚举
 
-Every penetration test begins with a question: what is running on the target? Before you can exploit a vulnerability, bypass authentication, or escalate privileges, you need to know which services are listening and what software is behind them. Linux servers power the majority of internet-facing infrastructure; web servers, file transfer services, remote administration tools, and databases all run on Linux. Learning to enumerate these services is the foundation of every assessment that follows.
+每一次渗透测试都始于同一个问题：目标上跑着什么？在你利用漏洞、绕过认证或提升权限之前，必须先弄清哪些服务在监听、它们背后是什么软件。互联网侧的基础设施大多由 Linux 服务器承载：Web 服务器、文件传输服务、远程管理工具和数据库都运行在 Linux 上。学会枚举这些服务，是后续一切评估工作的基础。
 
-Service enumeration is not a single step. A basic port scan tells you a door exists. Version detection tells you what is behind the door. Script-based enumeration and direct interaction reveal details that surface-level scans miss entirely. Across six labs, you will build from a single-port scan to full service analysis, learning why each layer of depth matters.
+服务枚举不是一步就能完成的动作。基础端口扫描只能告诉你"存在一扇门"；版本探测告诉你"门后是什么"；脚本枚举与直接交互则能揭示表层扫描完全看不到的细节。本章六个练习由浅入深，从单端口扫描一路走到完整的服务分析，让你体会每一层深度为何重要。
 
-In a real engagement, incomplete enumeration leads to missed vulnerabilities. A server running an outdated FTP daemon on a non-standard port will not appear in a default scan. A custom banner containing credentials will not show up in version detection output. The progression in this chapter ensures you never stop at the surface.
+在真实项目中，枚举不彻底就会漏掉漏洞。一台在非标准端口上运行旧版 FTP 服务的服务器不会出现在默认扫描结果里；一条带有凭据的自定义 banner 也不会出现在版本探测输出中。本章的递进设计，就是为了让你永远不停留在表面。
 
-## What You Will Learn
+## 你将学到什么
 
-The six labs in this chapter progress from simple to thorough:
+本章六个练习由简到全，逐步推进：
 
-- **Detect** a single SSH service using targeted port scanning
-- **Discover** multiple services running on the same host
-- **Interact** directly with services to extract information that scanners miss
-- **Scan** the full port range to find services hidden on non-standard ports
-- **Enumerate** service details using Nmap Scripting Engine (NSE) scripts
-- **Identify** vulnerable software versions and research known exploits
+- 使用定向端口扫描**探测**单个 SSH 服务
+- **发现**同一主机上运行的多个服务
+- 与服务器**直接交互**，提取扫描器漏掉的信息
+- **扫描**全部端口范围，找出藏在非标准端口上的服务
+- 使用 Nmap 脚本引擎（NSE）脚本**枚举**服务细节
+- **识别**存在漏洞的软件版本，并检索已知利用方式
 
-By the end of this chapter, you will have a repeatable methodology for enumerating any Linux host; from the first SYN packet to a vulnerability report.
+学完本章，你将拥有一套可复用的方法论，可以枚举任意 Linux 主机：从第一个 SYN 包一直到漏洞报告。
 
-## What Are Linux Services?
+## 什么是 Linux 服务
 
-A service is a program that listens on a network port, waiting for connections. Each service speaks a specific protocol and serves a specific purpose. When a client connects to the correct port, the service responds according to its protocol; an HTTP server returns web pages, an SSH server initiates an encrypted session, and an FTP server begins a file transfer negotiation.
+服务是监听在网络端口上、等待连接的程序。每个服务使用特定协议，承担特定用途。当客户端连接到正确端口时，服务按其协议作出响应：HTTP 服务器返回网页，SSH 服务器建立加密会话，FTP 服务器开始文件传输协商。
 
-The table below lists the services you will encounter most often during Linux assessments.
+下表列出 Linux 评估中最常遇到的服务。
 
-| Port | Protocol | Service   | Purpose                          |
-|------|----------|-----------|----------------------------------|
-| 21   | TCP      | FTP       | File Transfer Protocol           |
-| 22   | TCP      | SSH       | Secure Shell remote access       |
-| 80   | TCP      | HTTP      | Web server (unencrypted)         |
-| 443  | TCP      | HTTPS     | Web server (encrypted)           |
-| 3306 | TCP      | MySQL     | Database server                  |
-| 139  | TCP      | NetBIOS   | Legacy file/printer sharing      |
-| 445  | TCP      | SMB       | Server Message Block file shares |
-| 8080 | TCP      | HTTP-Alt  | Alternate web server / proxy     |
+| 端口 | 协议 | 服务      | 用途                             |
+|------|------|-----------|----------------------------------|
+| 21   | TCP  | FTP       | 文件传输协议                     |
+| 22   | TCP  | SSH       | Secure Shell 远程访问            |
+| 80   | TCP  | HTTP      | Web 服务器（未加密）             |
+| 443  | TCP  | HTTPS     | Web 服务器（加密）               |
+| 3306 | TCP  | MySQL     | 数据库服务器                     |
+| 139  | TCP  | NetBIOS   | 早期的文件/打印共享              |
+| 445  | TCP  | SMB       | SMB 文件共享                     |
+| 8080 | TCP  | HTTP-Alt  | 备用 Web 服务器 / 代理           |
 
-These port assignments are defaults defined by the Internet Assigned Numbers Authority (IANA). Administrators can; and often do; move services to non-standard ports. Your enumeration must account for that possibility, which is why Exercise L1.4 teaches full-range scanning.
+这些端口分配是互联网号码分配局（IANA）定义的默认值。管理员可以、而且经常会把服务迁移到非标准端口。你的枚举必须考虑这种可能，这正是练习 L1.4 教授全端口扫描的原因。
 
-## What Is Nmap?
+## 什么是 Nmap
 
-Nmap (Network Mapper) is an open-source tool for network discovery and security auditing. If you completed the Windows track, you already used Nmap to scan Windows services. The same tool works against Linux targets; the commands are identical, but the services you discover will differ. Linux hosts typically expose SSH instead of Remote Desktop Protocol (RDP), Apache or Nginx instead of Internet Information Services (IIS), and vsftpd instead of Windows FTP.
+Nmap（Network Mapper）是一款开源的网络发现与安全审计工具。如果你完成了 Windows 赛道，已经用 Nmap 扫描过 Windows 服务。同一款工具同样适用于 Linux 目标：命令完全一致，但发现的服务不同。Linux 主机通常暴露 SSH 而不是远程桌面协议（RDP），用 Apache 或 Nginx 而不是 IIS，用 vsftpd 而不是 Windows 的 FTP。
 
-Nmap runs on Linux, Windows, and macOS. Throughout this chapter, you will run Nmap from your Kali Linux attack machine, but the syntax is the same on any platform. Beyond port scanning, Nmap includes the Nmap Scripting Engine (NSE); a library of scripts that perform targeted enumeration tasks like retrieving SSH host keys or listing supported authentication methods. You will use NSE in Exercise L1.5.
+Nmap 可运行于 Linux、Windows 和 macOS。本章中你将在 Kali Linux 攻击机上执行 Nmap，但语法在任何平台都一样。除端口扫描外，Nmap 还包含 Nmap 脚本引擎（NSE）：一组用于定向枚举任务的脚本库，例如获取 SSH 主机密钥或列出支持的认证方式。你将在练习 L1.5 中使用 NSE。
 
-Nmap is pre-installed on Kali Linux. You can verify your installation at any time:
+Kali Linux 已预装 Nmap。你可以随时验证安装：
 
 ```bash
 nmap --version
 ```
 
-## The Nmap Commands You Will Use
+## 你将用到的 Nmap 命令
 
-Each lab builds on the previous one, adding a new Nmap capability:
+每个练习都在上一个基础上增加一项 Nmap 能力：
 
 ```mermaid
 graph LR
-    A[L1.1 Targeted Scan]
-    B[L1.2 Multi-Port]
-    C[L1.3 Direct Connect]
-    D[L1.4 Full Range]
-    E[L1.5 NSE Scripts]
-    F[L1.6 Vuln Research]
+    A[L1.1 定向扫描]
+    B[L1.2 多端口]
+    C[L1.3 直接连接]
+    D[L1.4 全端口]
+    E[L1.5 NSE 脚本]
+    F[L1.6 漏洞研究]
     A --> B --> C --> D --> E --> F
 ```
 
-| Lab  | Core Command               | What It Adds                     |
+| 练习 | 核心命令                   | 新增能力                         |
 |------|----------------------------|----------------------------------|
-| L1.1 | `nmap -p 22 -sV`          | Single-port version detection    |
-| L1.2 | `nmap -sV`                | Default top-port scanning        |
-| L1.3 | `ftp <target>`            | Direct service interaction       |
-| L1.4 | `nmap -p-`               | Full 65535-port range scan       |
-| L1.5 | `nmap --script`           | NSE script enumeration           |
-| L1.6 | `nmap -sV` + searchsploit | Version-to-vulnerability lookup  |
+| L1.1 | `nmap -p 22 -sV`          | 单端口版本探测                   |
+| L1.2 | `nmap -sV`                | 默认常见端口扫描                 |
+| L1.3 | `ftp <target>`            | 直接与服务交互                   |
+| L1.4 | `nmap -p-`               | 全 65535 端口范围扫描            |
+| L1.5 | `nmap --script`           | NSE 脚本枚举                     |
+| L1.6 | `nmap -sV` + searchsploit | 版本到漏洞的检索                 |
 
-Notice the progression: each exercise asks a deeper question about the same types of services. By the final lab, you will chain version detection with vulnerability research to produce actionable findings.
+请注意这种递进：每个练习都在追问同一批服务的更深问题。到最后一个练习，你将把版本探测与漏洞研究串起来，产出可行动的发现。
 
-## Before You Start
+## 开始之前
 
-Confirm the following before launching your first exercise:
+开始第一个练习前，请确认以下事项：
 
-- [ ] VPN connection to the lab environment is active
-- [ ] Terminal open and ready for commands
-- [ ] Nmap installed and accessible (type `nmap --version` to confirm)
-- [ ] FTP client available (type `ftp --help` to confirm)
-- [ ] Netcat installed (type `nc -h` to confirm)
-- [ ] Web browser available for HTTP interaction
-- [ ] Notebook or text editor ready for recording findings
-- [ ] Access to the OCR platform at the provided URL
+- [ ] 到实验环境的 VPN 连接已建立
+- [ ] 终端已打开，可随时执行命令
+- [ ] Nmap 已安装可用（执行 `nmap --version` 确认）
+- [ ] FTP 客户端可用（执行 `ftp --help` 确认）
+- [ ] Netcat 已安装（执行 `nc -h` 确认）
+- [ ] 有可用的浏览器用于 HTTP 交互
+- [ ] 准备好笔记或文本编辑器记录发现
+- [ ] 可通过给定 URL 访问 OCR 平台
 
-Each lab takes approximately 15 to 30 minutes. Work through them in order; later exercises assume familiarity with the tools and techniques from earlier ones.
+每个练习大约需要 15 到 30 分钟。请按顺序完成，后续练习假定你已熟悉前面练习中的工具与技术。

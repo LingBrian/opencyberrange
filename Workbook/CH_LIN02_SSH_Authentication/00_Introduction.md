@@ -1,45 +1,45 @@
-# Chapter L2: SSH Authentication & Discovery
+# 第 L2 章：SSH 认证与发现
 
-## Why SSH Authentication Matters
+## 为什么 SSH 认证很重要
 
-In Chapter L1, you scanned networks and identified open ports. You discovered that services like Secure Shell (SSH) were listening, and you gathered version banners that hinted at what lay behind those ports. But scanning only tells you what doors exist; it does not open them.
+在第 L1 章中，你扫描了网络并识别出开放端口。你发现诸如 Secure Shell（SSH）之类的服务正在监听，并收集到版本横幅，从中可以推测这些端口背后运行着什么。但扫描只能告诉你存在哪些门，并不能打开它们。
 
-SSH authentication is the first real step from reconnaissance into exploitation. When a penetration tester obtains valid credentials; whether through password spraying, credential dumps, or social engineering; an SSH login provides direct access to the target system. From that shell session, every file, every user account, and every misconfiguration becomes reachable.
+SSH 认证是从侦察迈向利用的第一个实质性步骤。当渗透测试人员取得有效凭据时——无论来自密码喷洒、凭据转储还是社会工程——一次 SSH 登录就能为其提供对目标系统的直接访问。从该 shell 会话出发，每个文件、每个用户账户以及每一处错误配置都变得触手可及。
 
-In real-world engagements, compromised SSH credentials remain one of the most common initial access vectors. Weak passwords, reused credentials, and default accounts give attackers a foothold that no firewall can prevent. Once inside, the attacker operates as a legitimate user, blending in with normal traffic and bypassing network-level defenses entirely.
+在真实世界的项目中，已泄露的 SSH 凭据始终是最常见的初始访问途径之一。弱口令、被重复使用的凭据以及默认账户为攻击者提供了立足点，这是任何防火墙都无法阻止的。一旦进入系统，攻击者便以合法用户的身份活动，混入正常流量之中，并完全绕过网络层面的防御。
 
-## What You Will Learn
+## 你将学到什么
 
-The three labs in this chapter guide you through the SSH authentication and discovery process:
+本章的三个实验将引导你走完 SSH 认证与信息发现的完整流程：
 
-- **Authenticate** to an SSH server using provided credentials and extract information from the login banner
-- **Enumerate** the logged-in user's identity, group memberships, and privilege level to map escalation paths
-- **Explore** the file system beyond the home directory to locate sensitive configuration files, credentials, and backups
+- **认证**：使用提供的凭据登录 SSH 服务器，并从登录横幅中提取信息
+- **枚举**登录用户的身份、组成员关系与权限级别，以梳理可能的权限提升路径
+- **探索**主目录之外的文件系统，定位敏感的配置文件、凭据和备份
 
-By the end of the chapter, you will understand how a single set of compromised credentials can cascade into full system access, database compromise, and lateral movement across a network.
+学完本章，你将理解一组已泄露的凭据如何层层递进，最终演变为对系统的完全控制、数据库失陷以及跨网络的横向移动。
 
-## What Is SSH Authentication?
+## 什么是 SSH 认证？
 
-SSH provides encrypted remote access to a system. Two primary authentication methods exist:
+SSH 提供对系统的加密远程访问。主要有两种认证方式：
 
-- **Password authentication**: the client sends a username and password over the encrypted channel. The server verifies them against its local database or a directory service.
-- **Key-based authentication**: the client proves ownership of a private key that matches a public key stored on the server. No password crosses the network.
+- **口令认证**：客户端通过加密通道发送用户名和口令，服务器将其与本地数据库或目录服务中的记录进行校验。
+- **密钥认证**：客户端证明自己拥有与服务器上存储的公钥相匹配的私钥，整个过程中没有口令经过网络。
 
-Once authenticated, the server spawns a shell session for the user. Every command you type travels through the encrypted tunnel, and every response returns the same way. The session persists until you type `exit` or the connection drops.
+认证完成后，服务器会为用户派生一个 shell 会话。你输入的每条命令都经由加密隧道传输，每条响应也沿同一路径返回。该会话会一直保持，直到你输入 `exit` 或连接中断。
 
-From a defender's perspective, SSH is both essential and dangerous. Administrators rely on it for remote management, but every SSH account is a potential entry point for an attacker who obtains valid credentials.
+从防御方的角度看，SSH 既不可或缺又充满风险。管理员依赖它进行远程管理，但每个 SSH 账户都可能成为获取了有效凭据的攻击者的入口。
 
-## How SSH Differs from Scanning
+## SSH 与扫描的区别
 
-Scanning with Nmap told you that port 22 was open and running OpenSSH. That was the map. Authentication is walking through the door.
+用 Nmap 扫描会告诉你 22 端口处于开放状态并运行着 OpenSSH。那只是地图。认证则是真正走进那扇门。
 
-Once inside, you operate as a real user on the system. You can read files the user owns, run commands the user is permitted to execute, and discover information that no external scan could ever reveal; database passwords in configuration files, private SSH keys for lateral movement, and sudo rules that grant root access.
+一旦进入系统，你就是以真实用户的身份在操作。你可以读取该用户拥有的文件、运行该用户被允许执行的命令，并发现任何外部扫描都无法揭示的信息——配置文件中的数据库口令、用于横向移动的 SSH 私钥，以及授予 root 访问权的 sudo 规则。
 
-The transition from scanning to authentication marks the boundary between passive reconnaissance and active exploitation. Everything you do after login leaves traces in system logs, so understanding what information to gather; and gathering it efficiently; is a core penetration testing skill.
+从扫描到认证的转变，标志着被动侦察与主动利用之间的分界。登录之后你所做的每一件事都会在系统日志中留下痕迹，因此明白该收集哪些信息——并高效地完成收集——是一项核心的渗透测试技能。
 
-## The SSH Attack Workflow
+## SSH 攻击流程
 
-The three labs follow a natural progression from login to deep file system exploration:
+三个实验遵循从登录到深入文件系统探索的自然递进：
 
 ```mermaid
 graph LR
@@ -51,17 +51,17 @@ graph LR
     C; "File System\nExploration" --> D[Ch L3]
 ```
 
-Each lab expands the scope of your discovery. Exercise L2.1 focuses on the login process itself and the information the server volunteers. Exercise L2.2 digs into user identity and privilege levels. Exercise L2.3 pushes beyond the home directory into web application files where the highest-value secrets reside.
+每个实验都扩展你的发现范围。练习 L2.1 关注登录过程本身以及服务器主动提供的信息。练习 L2.2 深入用户身份与权限级别。练习 L2.3 越过主目录，进入存放最高价值机密信息的 Web 应用文件。
 
-## Before You Start
+## 开始之前
 
-Before beginning the labs in this chapter, confirm the following:
+开始本章实验之前，请确认以下各项：
 
-- [ ] Completed all three labs in Chapter L1 (Network Scanning)
-- [ ] Connected to the lab environment VPN
-- [ ] Terminal open with SSH client available (verify with `ssh -V`)
-- [ ] Notebook ready to record credentials, flags, and findings
-- [ ] Familiar with basic Linux commands: `ls`, `cat`, `cd`, `pwd`
-- [ ] Reviewed any credentials or host information gathered in Chapter L1
+- [ ] 已完成第 L1 章（网络扫描）的全部三个实验
+- [ ] 已连接到实验环境 VPN
+- [ ] 已打开终端且 SSH 客户端可用（用 `ssh -V` 验证）
+- [ ] 已准备好笔记，用于记录凭据、Flag 和发现
+- [ ] 熟悉基本的 Linux 命令：`ls`、`cat`、`cd`、`pwd`
+- [ ] 已回顾在第 L1 章收集到的凭据或主机信息
 
-Once every item is checked, proceed to Exercise L2.1.
+所有条目都勾选之后，继续进入练习 L2.1。

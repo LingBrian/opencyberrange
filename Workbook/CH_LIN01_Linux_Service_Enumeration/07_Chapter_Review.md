@@ -1,127 +1,127 @@
-# Chapter L1: Review
+# 第 L1 章：复习
 
-## What You Learned
+## 你学到了什么
 
-Across six labs, you built a complete Linux service enumeration methodology; from a single targeted port scan to version-based vulnerability identification. Each lab added a layer of depth to your approach. Effective enumeration is a process, not a single command.
+在六个练习中，你搭建了一套完整的 Linux 服务枚举方法论——从单端口定向扫描一直到基于版本的漏洞识别。每个练习都为你的方法增加了一层深度。有效的枚举是一个过程，而不是一条命令。
 
-You started by detecting SSH on port 22 with a targeted version scan. You expanded to multi-service discovery, learning that a single host can expose multiple attack surfaces. Direct service interaction proved that automated scanners miss details that manual connections reveal. Full port scans showed why security through obscurity fails. NSE scripts gave you deep configuration insight beyond version strings. Vulnerability research connected detected versions to known exploits, completing the path from "what is running" to "what can be exploited."
+你从针对 22 端口的定向版本扫描探测 SSH 开始；接着扩展到多服务发现，了解到一台主机可能暴露多个攻击面；直接与服务交互证明了自动化扫描器会漏掉人工连接所能揭示的细节；全端口扫描说明了"以隐蔽求安全"为何失效；NSE 脚本带给你超越版本字符串的深度配置洞察；漏洞研究把探测到的版本与已知利用连接起来，补齐了从"在跑什么"到"能被利用什么"的路径。
 
-The TechStart Inc engagement demonstrated a realistic workflow. Real penetration tests follow the same progression: scan, enumerate, interact, research, report. The tools change as targets change, but the methodology stays consistent.
+TechStart Inc 的这次项目展示了一个贴近现实的工作流。真实的渗透测试遵循同样的推进顺序：扫描、枚举、交互、研究、报告。目标变了工具会变，但方法论始终一致。
 
-Along the way, you learned that default scans miss non-standard ports, that automated tools truncate service banners, and that a version string is all you need to search vulnerability databases. These are not abstract lessons; they are mistakes that real assessments make when the tester stops too early.
+过程中你学到：默认扫描会漏掉非标准端口；自动化工具会截断服务 banner；而一个版本字符串就足以去检索漏洞库。这些都不是抽象的道理——它们是真实评估中"收手太早"会犯的错误。
 
-## The Progression You Followed
+## 你走过的进阶路径
 
 ```mermaid
 graph LR
-    A[L1.1 Single Port]
-    B[L1.2 Multi-Service]
-    C[L1.3 Interaction]
-    D[L1.4 Full Range]
-    E[L1.5 NSE Scripts]
-    F[L1.6 Vuln Research]
+    A[L1.1 单端口]
+    B[L1.2 多服务]
+    C[L1.3 交互]
+    D[L1.4 全端口]
+    E[L1.5 NSE 脚本]
+    F[L1.6 漏洞研究]
     A --> B --> C --> D --> E --> F
 ```
 
-| Lab  | Skill Learned                  | Key Command                | Flag                      |
-|------|--------------------------------|----------------------------|---------------------------|
-| L1.1 | Targeted version scan          | `nmap -p 22 -sV`          | `OCR{<ssh_detected>}`     |
-| L1.2 | Multi-port service discovery   | `nmap -sV`                | `OCR{<multi_service>}`    |
-| L1.3 | Direct service interaction     | `ftp`, `nc`               | `OCR{<ftp_interact>}`     |
-| L1.4 | Full range port scanning       | `nmap -p- -sV`            | `OCR{<non_standard>}`     |
-| L1.5 | Script-based enumeration       | `nmap --script`           | `OCR{<nse_script>}`       |
-| L1.6 | Version-to-vulnerability match | `searchsploit`            | `OCR{<vuln_research>}`    |
+| 练习 | 学到的技能              | 核心命令                  | Flag                      |
+|------|-------------------------|---------------------------|---------------------------|
+| L1.1 | 定向版本扫描            | `nmap -p 22 -sV`          | `OCR{<ssh_detected>}`     |
+| L1.2 | 多端口服务发现          | `nmap -sV`                | `OCR{<multi_service>}`    |
+| L1.3 | 直接与服务交互          | `ftp`、`nc`               | `OCR{<ftp_interact>}`     |
+| L1.4 | 全范围端口扫描          | `nmap -p- -sV`            | `OCR{<non_standard>}`     |
+| L1.5 | 基于脚本的枚举          | `nmap --script`           | `OCR{<nse_script>}`       |
+| L1.6 | 版本与漏洞对应          | `searchsploit`            | `OCR{<vuln_research>}`    |
 
-## Key Concepts Revisited
+## 关键概念回顾
 
-- **Port states**: Open means the service is accepting connections. Closed means the port responds but no service is listening. Filtered means a firewall is blocking the probe.
-- **Version detection**: The `-sV` flag reads service banners to identify software names and version numbers.
-- **Banner grabbing**: Connecting directly (via `ftp`, `nc`, or `curl`) reveals information that automated version detection discards.
-- **Full range scanning**: The `-p-` flag checks all 65,535 TCP ports, defeating security-through-obscurity configurations.
-- **NSE scripts**: Extend Nmap with targeted queries for authentication methods, host keys, and algorithm support.
-- **Vulnerability research**: Matching a version string to a CVE using searchsploit completes the enumeration-to-exploitation pipeline.
+- **端口状态**：open 表示服务正在接受连接；closed 表示端口有响应但没有服务监听；filtered 表示被防火墙拦截。
+- **版本探测**：`-sV` 参数读取服务 banner，以识别软件名称与版本号。
+- **Banner 抓取**：直接连接（通过 `ftp`、`nc` 或 `curl`）能揭示自动化版本探测丢弃的信息。
+- **全范围扫描**：`-p-` 参数检查全部 65,535 个 TCP 端口，可破解"以隐蔽求安全"的配置。
+- **NSE 脚本**：为 Nmap 扩展针对认证方式、主机密钥和算法支持的定向查询。
+- **漏洞研究**：用 searchsploit 把版本字符串对应到 CVE，补齐从枚举到利用的链条。
 
-## Self-Assessment
+## 自我测验
 
-Answer each question from memory before checking the answer key at the bottom of the page.
+先凭记忆回答每题，再对照页面底部的答案。
 
-**1. What Nmap flag performs version detection on discovered services?**
-
-> &nbsp;
-
-**2. How many ports does Nmap scan by default when no `-p` flag is specified?**
+**1. 哪个 Nmap 参数对已发现的服务执行版本探测？**
 
 > &nbsp;
 
-**3. What flag scans all 65,535 TCP ports?**
+**2. 未指定 `-p` 参数时，Nmap 默认扫描多少个端口？**
 
 > &nbsp;
 
-**4. Name two tools for connecting directly to an FTP service to read its banner.**
+**3. 哪个参数会扫描全部 65,535 个 TCP 端口？**
 
 > &nbsp;
 
-**5. What NSE script lists the authentication methods an SSH server accepts?**
+**4. 说出两种可直接连接 FTP 服务读取 banner 的工具。**
 
 > &nbsp;
 
-**6. What is the CVE identifier for the vsftpd 2.3.4 backdoor?**
+**5. 哪个 NSE 脚本会列出 SSH 服务器接受的认证方式？**
 
 > &nbsp;
 
-**7. Why does Nmap not capture the full multi-line FTP banner during a version scan?**
+**6. vsftpd 2.3.4 后门对应的 CVE 编号是什么？**
 
 > &nbsp;
 
-**8. What command-line tool searches a local copy of the Exploit Database?**
+**7. 为什么 Nmap 在版本扫描时不捕获完整的多行 FTP banner？**
 
 > &nbsp;
 
-## Command Cheat Sheet
+**8. 哪个命令行工具会检索本地 Exploit Database 副本？**
 
-| Command                                        | Purpose                                  |
-|------------------------------------------------|------------------------------------------|
-| `nmap -p 22 -sV <ip>`                         | Version scan on a single port            |
-| `nmap -sV <ip>`                               | Version scan on top 1,000 ports          |
-| `nmap -p- -sV --open -T4 <ip>`               | Full range scan with version detection   |
-| `nmap -p- --open -T4 <ip>`                    | Fast port discovery without versions     |
-| `nmap --script ssh-hostkey <ip>`              | Retrieve SSH host key fingerprints       |
-| `nmap --script ssh-auth-methods <ip>`         | List SSH authentication methods          |
-| `nmap --script ssh2-enum-algos <ip>`          | Enumerate SSH encryption algorithms      |
-| `nmap --script <s1>,<s2>,<s3> <ip>`           | Run multiple NSE scripts at once         |
-| `ftp <ip>`                                     | Connect to FTP service                   |
-| `nc <ip> <port>`                               | Raw TCP connection for banner grabbing   |
-| `curl http://<ip>:<port>`                      | Fetch HTTP page content                  |
-| `ssh -p <port> <user>@<ip>`                   | SSH to a non-standard port               |
-| `searchsploit <software> <version>`           | Search for known exploits locally        |
-| `searchsploit -w <software> <version>`        | Get ExploitDB URL for an exploit         |
+> &nbsp;
 
-## Connect the Dots: What Comes Next
+## 命令速查表
 
-You now know how to find services, identify their versions, and research vulnerabilities. The next chapter; **CH_LIN02: SSH Authentication**: shifts from enumeration to access. You will use the SSH service you have been scanning throughout this chapter and attempt to authenticate through various methods: password guessing, credential lists, and key-based authentication.
+| 命令                                           | 用途                                   |
+|------------------------------------------------|----------------------------------------|
+| `nmap -p 22 -sV <ip>`                         | 单端口版本扫描                         |
+| `nmap -sV <ip>`                               | 前 1,000 端口版本扫描                  |
+| `nmap -p- -sV --open -T4 <ip>`               | 全范围扫描并做版本探测                 |
+| `nmap -p- --open -T4 <ip>`                    | 快速端口发现（不做版本探测）           |
+| `nmap --script ssh-hostkey <ip>`              | 获取 SSH 主机密钥指纹                  |
+| `nmap --script ssh-auth-methods <ip>`         | 列出 SSH 认证方式                      |
+| `nmap --script ssh2-enum-algos <ip>`          | 枚举 SSH 加密算法                      |
+| `nmap --script <s1>,<s2>,<s3> <ip>`           | 一次运行多个 NSE 脚本                  |
+| `ftp <ip>`                                     | 连接 FTP 服务                          |
+| `nc <ip> <port>`                               | 原始 TCP 连接，用于抓取 banner         |
+| `curl http://<ip>:<port>`                      | 获取 HTTP 页面内容                     |
+| `ssh -p <port> <user>@<ip>`                   | 通过非标准端口 SSH 登录                |
+| `searchsploit <software> <version>`           | 在本地检索已知利用                     |
+| `searchsploit -w <software> <version>`        | 获取利用代码的 ExploitDB 网址          |
 
-Enumeration tells you the door exists and what lock it uses. Authentication testing tries the keys.
+## 串起线索：接下来做什么
 
-The skills from this chapter carry forward directly. You will still run Nmap scans, read banners, and check versions; but now you will pair that reconnaissance with active authentication attempts. Every finding from Chapter L1 becomes input for Chapter L2.
+你现在已经知道如何发现服务、识别版本、研究漏洞。下一章——**CH_LIN02：SSH 认证**——将从枚举转向访问。你会用到本章一直在扫描的 SSH 服务，并尝试多种方式完成认证：口令猜测、凭据列表与基于密钥的认证。
 
-Consider reviewing the commands in the cheat sheet above until you can recall each one without looking. Fluency with enumeration tools frees your attention for the harder decisions that come during exploitation.
+枚举告诉你门存在、用的是什么锁；认证测试则是去试钥匙。
+
+本章的技能会直接延续。你仍要运行 Nmap 扫描、阅读 banner、检查版本，但这次要把侦察与主动认证尝试结合起来。第 L1 章的每一项发现，都会成为第 L2 章的输入。
+
+建议把上面的速查表反复过一遍，直到每个命令都能不看资料回忆出来。对枚举工具的熟练程度，能让你把注意力留给利用阶段更难的判断。
 
 ---
 
-## Self-Assessment Answer Key
+## 自我测验答案
 
-**1.** The `-sV` flag enables version detection.
+**1.** `-sV` 参数启用版本探测。
 
-**2.** Nmap scans the top 1,000 most common ports by default.
+**2.** Nmap 默认扫描最常见的 1,000 个端口。
 
-**3.** The `-p-` flag (shorthand for `-p 1-65535`) scans all TCP ports.
+**3.** `-p-` 参数（即 `-p 1-65535` 的简写）扫描全部 TCP 端口。
 
-**4.** The `ftp` client and `nc` (netcat) both connect directly to FTP and display the banner.
+**4.** `ftp` 客户端与 `nc`（netcat）都能直接连接 FTP 并显示 banner。
 
-**5.** The `ssh-auth-methods` NSE script lists accepted authentication types.
+**5.** `ssh-auth-methods` NSE 脚本列出被接受的认证类型。
 
-**6.** CVE-2011-2523 is the identifier for the vsftpd 2.3.4 backdoor vulnerability.
+**6.** CVE-2011-2523 是 vsftpd 2.3.4 后门漏洞的编号。
 
-**7.** Nmap reads only enough of the banner to match a service signature, then disconnects. Multi-line custom messages and administrative notes are discarded during version matching.
+**7.** Nmap 只读取足以匹配服务签名的 banner 内容，然后断开。多行的自定义消息与管理备注在版本匹配过程中被丢弃。
 
-**8.** searchsploit searches a local copy of the Exploit Database (ExploitDB) from the command line.
+**8.** searchsploit 从命令行检索本地 Exploit Database（ExploitDB）副本。

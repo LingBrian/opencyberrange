@@ -1,101 +1,101 @@
-# Exercise L2.1: SSH Basic Login
+# 练习 L2.1：SSH 基础登录
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection to the lab environment is active
-- Open a terminal window on your attack machine
-- Verify SSH is available by running `ssh -V`
-- Have your notebook ready to record findings
+- 确认到实验环境的 VPN 连接处于活动状态
+- 在攻击机上打开一个终端窗口
+- 运行 `ssh -V` 确认 SSH 可用
+- 准备好笔记以记录发现
 
-## Scenario
+## 场景
 
-You are conducting a penetration test for **FinanceCorp**, a mid-size financial services company. Your point of contact is **James Mitchell**, the IT Director. During the previous engagement phase, your team obtained a set of credentials through open-source intelligence gathering: `financecorp:Welcome2024#`. James has authorized you to test whether these credentials provide access to any of the company's Linux servers.
+你正在为 **FinanceCorp** 进行渗透测试，这是一家中等规模的金融服务公司。你的对接人是 IT 总监 **James Mitchell**。在此前的项目阶段，你的团队通过开源情报收集获得了一组凭据：`financecorp:Welcome2024#`。James 已授权你测试这些凭据能否访问公司的任何一台 Linux 服务器。
 
-Your first objective is to authenticate to the target system using Secure Shell (SSH) and determine what information the server reveals upon login.
+你的第一个目标是使用 Secure Shell（SSH）登录目标系统，并判断服务器在登录时会泄露哪些信息。
 
-## Your Objectives
+## 你的目标
 
-- Establish an SSH connection to the target using the provided credentials
-- Read and analyze the Message of the Day (MOTD) displayed after login
-- Identify system information disclosed in the MOTD banner
-- Document all information the server reveals to an authenticated user
-- Capture the flag embedded in the MOTD
+- 使用提供的凭据与目标建立 SSH 连接
+- 读取并分析登录后显示的每日消息（MOTD）
+- 识别 MOTD 横幅中泄露的系统信息
+- 记录服务器向已认证用户展示的全部信息
+- 获取嵌入在 MOTD 中的 Flag
 
 ---
 
-## Background: The Message of the Day (MOTD)
+## 背景：每日消息（MOTD）
 
-When a user logs into a Linux system via SSH, the server can display a banner message before presenting the shell prompt. The MOTD is configured by system administrators to communicate maintenance windows, usage policies, or system status to legitimate users.
+当用户通过 SSH 登录 Linux 系统时，服务器可以在显示 shell 提示符之前先显示一段横幅消息。MOTD 由系统管理员配置，用于向合法用户传达维护窗口、使用策略或系统状态。
 
-From a penetration tester's perspective, the MOTD is an intelligence source. Administrators often include details that help an attacker understand the environment:
+从渗透测试人员的角度来看，MOTD 是一个情报来源。管理员常常在其中加入有助于攻击者了解环境的细节：
 
-- **Operating system and version**: reveals potential vulnerabilities
-- **Hostname and domain**: maps the network topology
-- **Last login time and source IP**: shows other active users
-- **Installed services or roles**: identifies the server's purpose
-- **Legal warnings**: confirm you are on a production system
+- **操作系统与版本**：暴露潜在漏洞
+- **主机名与域名**：勾勒网络拓扑
+- **上次登录时间与来源 IP**：显示其他活跃用户
+- **已安装的服务或角色**：表明服务器的用途
+- **法律警示**：确认你正处于生产系统中
 
-Careless MOTD configurations can leak internal naming conventions, software versions, and infrastructure details that feed directly into the next phase of an engagement.
+粗心的 MOTD 配置会泄露内部命名约定、软件版本和基础设施细节，而这些信息会直接服务于项目的下一阶段。
 
-On most Linux distributions, the MOTD is controlled by files in `/etc/update-motd.d/` or the static file `/etc/motd`. Administrators who generate the MOTD dynamically (using scripts that pull system information at login time) are especially likely to disclose actionable details.
+在大多数 Linux 发行版上，MOTD 由 `/etc/update-motd.d/` 目录中的文件或静态文件 `/etc/motd` 控制。动态生成 MOTD 的管理员（即在登录时用脚本拉取系统信息）尤其容易泄露可付诸行动的细节。
 
-## Tool Primer: SSH Client
+## 工具入门：SSH 客户端
 
-The `ssh` command establishes an encrypted connection to a remote system.
+`ssh` 命令用于与远程系统建立加密连接。
 
-**Basic syntax:**
+**基本语法：**
 
 ```bash
 ssh <username>@<target_ip>
 ```
 
-**Common flags:**
+**常用参数：**
 
-| Flag | Purpose |
+| 参数 | 用途 |
 |------|---------|
-| `-p <port>` | Connect to a non-standard port |
-| `-v` | Verbose output (useful for debugging) |
-| `-i <keyfile>` | Specify a private key for authentication |
-| `-o StrictHostKeyChecking=no` | Skip host key verification (lab use only) |
+| `-p <port>` | 连接到非标准端口 |
+| `-v` | 输出详细信息（便于调试） |
+| `-i <keyfile>` | 指定用于认证的私钥 |
+| `-o StrictHostKeyChecking=no` | 跳过主机密钥校验（仅限实验环境使用） |
 
-**Sample connection:**
+**连接示例：**
 
 ```bash
 ssh financecorp@10.10.10.5
 ```
 
-After running the command, SSH prompts for a password. Type the password (characters will not appear on screen) and press Enter. A successful login displays the MOTD followed by a shell prompt.
+执行该命令后，SSH 会提示输入口令。输入口令（字符不会显示在屏幕上）并按 Enter 键。登录成功后，服务器会显示 MOTD，随后出现 shell 提示符。
 
-**First-time connection note:** When connecting to a host for the first time, SSH asks you to verify the host key fingerprint. In a lab environment, type `yes` to accept and continue. In a production engagement, you would verify the fingerprint through an out-of-band channel.
+**首次连接提示：** 首次连接某台主机时，SSH 会要求你校验主机密钥指纹。在实验环境中，输入 `yes` 接受并继续。在真实生产项目中，你应通过带外渠道核对该指纹。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 步骤 1：启动实验
 
-Navigate to **Exercises** then **Linux** then **Level 2**. Locate Exercise L2.1, click **Launch**, and wait for the status to show **Running**. Note the **target IP** displayed on the lab panel.
+依次进入 **Exercises**、**Linux**、**Level 2**。找到练习 L2.1，点击 **Launch**，等待状态显示为 **Running**。记录实验面板上显示的**目标 IP**。
 
-### Step 2: Connect via SSH
+### 步骤 2：通过 SSH 连接
 
-!!! kali "Authenticate over SSH"
-    Open your terminal and initiate an SSH connection using the provided credentials. Replace `<target_ip>` with the address shown on the lab panel.
+!!! kali "通过 SSH 认证"
+    打开终端，使用提供的凭据发起 SSH 连接。将 `<target_ip>` 替换为实验面板上显示的地址。
 
     ```bash
     ssh financecorp@<target_ip>
     ```
 
-    If prompted to verify the host key, type `yes` and press Enter. When prompted for the password, type the credential below. The password will not echo to the screen; press Enter after typing it.
+    如果提示校验主机密钥，输入 `yes` 并按 Enter 键。当提示输入口令时，输入下方的凭据。口令不会回显到屏幕上；输入完成后按 Enter 键。
 
     ```
     Welcome2024#
     ```
 
-    A successful login displays the MOTD banner followed by a shell prompt on the target.
+    登录成功后，目标上会显示 MOTD 横幅，随后出现 shell 提示符。
 
-### Step 3: Read the MOTD
+### 步骤 3：读取 MOTD
 
-Upon successful authentication, the server displays its MOTD banner before the shell prompt appears. Read the entire banner carefully. You should see output similar to:
+认证成功后，服务器会在 shell 提示符出现之前显示其 MOTD 横幅。请仔细阅读完整横幅。你应能看到类似下面的输出：
 
 ```
 *********************************************
@@ -109,49 +109,49 @@ Upon successful authentication, the server displays its MOTD banner before the s
 *********************************************
 ```
 
-Do not skip past the banner. Every line contains information relevant to your engagement.
+不要跳过横幅。每一行都包含与你的项目相关的信息。
 
-### Step 4: Extract System Information
+### 步骤 4：提取系统信息
 
-!!! target "Confirm system details on the target"
-    With the MOTD visible, identify each piece of disclosed information. Run the following commands inside the SSH session to confirm and expand on what the banner revealed.
+!!! target "在目标上确认系统详情"
+    在 MOTD 可见的情况下，逐项识别被泄露的信息。在 SSH 会话中运行以下命令，以确认并扩展横幅所揭示的内容。
 
-    Check the hostname:
+    检查主机名：
 
     ```
     hostname
     ```
 
-    Check the operating system version:
+    检查操作系统版本：
 
     ```
     cat /etc/os-release
     ```
 
-    Check the kernel version for additional vulnerability research:
+    检查内核版本，以便开展进一步的漏洞研究：
 
     ```
     uname -a
     ```
 
-    Check the current user context:
+    检查当前用户上下文：
 
     ```
     whoami
     ```
 
-    Check the last login record displayed by SSH:
+    检查 SSH 显示的上次登录记录：
 
     ```
     last -1 financecorp
     ```
 
-    Each of these commands confirms or supplements the details the MOTD already disclosed. The kernel version from `uname -a` is particularly valuable; kernel exploits are a common privilege escalation path.
+    这些命令分别确认或补充了 MOTD 已经泄露的细节。`uname -a` 输出的内核版本尤其有价值；内核利用是常见的权限提升途径。
 
-### Step 5: Review the MOTD Configuration
+### 步骤 5：查看 MOTD 配置
 
-!!! target "Inspect the MOTD source on the target"
-    Investigate how the MOTD is generated on the system. The first command lists the dynamic MOTD scripts; the second prints the static banner file.
+!!! target "在目标上检查 MOTD 的来源"
+    调查系统中 MOTD 的生成方式。第一条命令列出动态 MOTD 脚本；第二条命令输出静态横幅文件。
 
     ```
     ls -la /etc/update-motd.d/
@@ -161,81 +161,81 @@ Do not skip past the banner. Every line contains information relevant to your en
     cat /etc/motd
     ```
 
-    Understanding where the MOTD comes from helps you determine whether it is static (manually written) or dynamic (generated by scripts at login). Dynamic MOTDs tend to leak more information because they pull live system data.
+    弄清 MOTD 的来源有助于判断它是静态的（手工编写）还是动态的（登录时由脚本生成）。动态 MOTD 往往会泄露更多信息，因为它们会拉取实时系统数据。
 
-### Step 6: Document Your Findings
+### 步骤 6：记录你的发现
 
-Before moving on, record every piece of information gathered. Accurate documentation during an engagement ensures nothing is lost between sessions.
+在继续之前，记录收集到的每一条信息。项目期间准确的记录可以确保信息不会在会话之间丢失。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Login Details**
+> **登录详情**
 >
-> | Field | Value |
+> | 字段 | 值 |
 > |-------|-------|
-> | Target IP | __________ |
-> | Username | __________ |
-> | Password | __________ |
-> | Login Successful? | Yes / No |
+> | 目标 IP | __________ |
+> | 用户名 | __________ |
+> | 口令 | __________ |
+> | 登录是否成功？ | 是 / 否 |
 >
-> **MOTD Information**
+> **MOTD 信息**
 >
-> | Detail | Value |
+> | 项目 | 值 |
 > |--------|-------|
-> | Operating System | __________ |
-> | Hostname | __________ |
-> | Kernel Version | __________ |
-> | Server Role | __________ |
-> | Legal Warning Present? | Yes / No |
+> | 操作系统 | __________ |
+> | 主机名 | __________ |
+> | 内核版本 | __________ |
+> | 服务器角色 | __________ |
+> | 是否有法律警示？ | 是 / 否 |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面上按你获取到的原样输入 Flag，并保留 `OCR{...}` 外层格式。
 >
-> **Flag:** `OCR{____________}`
+> **Flag：** `OCR{____________}`
 
-### Step 7: Record the Flag
+### 步骤 7：记录 Flag
 
-Copy the flag in the `OCR{...}` format from the MOTD banner. Return to the lab platform and submit the flag in the designated field to complete Exercise L2.1.
+从 MOTD 横幅中复制 `OCR{...}` 格式的 Flag。返回实验平台，在指定字段中提交该 Flag，以完成练习 L2.1。
 
-### Step 8: Disconnect
+### 步骤 8：断开连接
 
-!!! target "Close the SSH session"
-    End your SSH session cleanly by running `exit` on the target.
+!!! target "关闭 SSH 会话"
+    在目标上运行 `exit`，干净地结束 SSH 会话。
 
     ```
     exit
     ```
 
-    Verify the session has ended by confirming your terminal prompt has returned to your local machine.
+    确认终端提示符已返回本地机器，以核实会话已经结束。
 
 ---
 
-## Analysis Questions
+## 分析题
 
-**1. Why do system administrators include detailed information in the MOTD, and how does an attacker benefit from it?**
+**1. 系统管理员为什么要在 MOTD 中加入详细信息？攻击者能从中获得什么好处？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Administrators configure the MOTD to help legitimate users identify which server they have connected to and to communicate maintenance schedules or usage policies. Attackers benefit because the banner reveals operating system versions, hostnames, server roles, and internal naming conventions; all of which inform further exploitation and lateral movement decisions.
+    管理员配置 MOTD 是为了帮助合法用户确认自己连接到了哪台服务器，并传达维护计划或使用策略。攻击者之所以获益，是因为横幅泄露了操作系统版本、主机名、服务器角色和内部命名约定；这些信息都会影响其后续利用与横向移动的决策。
 
-**2. What is the security risk of displaying the operating system version in a login banner?**
+**2. 在登录横幅中显示操作系统版本有什么安全风险？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Displaying the OS version allows an attacker to search for known vulnerabilities specific to that release. An Ubuntu 22.04 system, for example, has a defined set of CVEs that an attacker can cross-reference immediately after reading the banner, reducing the time needed to find a working exploit.
+    显示操作系统版本使攻击者能够查找该发行版特有的已知漏洞。例如，Ubuntu 22.04 系统对应一组明确的 CVE，攻击者读完横幅后即可立即交叉比对，从而缩短找到可用利用所需的时间。
 
-**3. How could an organization reduce information leakage from the MOTD without removing it entirely?**
+**3. 组织如何在不完全移除 MOTD 的前提下减少其信息泄露？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Organizations can replace detailed system information with a generic legal warning that states unauthorized access is prohibited. Removing hostnames, OS versions, and server roles from the banner eliminates the intelligence value for attackers while still serving its purpose as a legal notice for legitimate users.
+    组织可以用一段通用的法律警示（声明禁止未授权访问）来替代详细的系统信息。从横幅中移除主机名、操作系统版本和服务器角色，可以消除其对攻击者的情报价值，同时仍能作为面向合法用户的法律告知发挥作用。
 
 ---
 
-## Key Takeaways
+## 要点
 
-- **MOTD banners are intelligence sources**: always read the full banner after every SSH login, as administrators frequently include system details that aid further exploitation
-- **Password authentication over SSH** transmits credentials through an encrypted tunnel, but weak or reused passwords remain the primary risk
-- **Hostname and OS version disclosure** allows attackers to narrow their vulnerability research to a specific platform and release
-- **Kernel version information** from `uname -a` feeds directly into privilege escalation research, as kernel exploits bypass application-level controls entirely
-- **Documentation during engagement** is critical; record every credential, hostname, and version string as you discover them
-- **Clean disconnection** with `exit` ensures your session terminates properly and avoids leaving orphaned processes on the target
+- **MOTD 横幅是情报来源**：每次 SSH 登录后都要完整阅读横幅，因为管理员常常在其中加入有助于进一步利用的系统细节
+- **SSH 口令认证**通过加密隧道传输凭据，但弱口令或被重复使用的口令仍是主要风险
+- **主机名与操作系统版本泄露**使攻击者能把漏洞研究范围收窄到特定平台与发行版
+- **内核版本信息**（来自 `uname -a`）可直接用于权限提升研究，因为内核利用能够完全绕过应用层控制
+- **项目期间的记录**至关重要；发现每一组凭据、每一个主机名和版本字符串时都要即时记录
+- **用 `exit` 干净断开**可确保会话正常终止，避免在目标上留下孤儿进程

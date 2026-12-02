@@ -1,200 +1,200 @@
-# Exercise L1.3: Service Interaction
+# 练习 L1.3：服务交互
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- You should have completed Exercises L1.1 and L1.2.
-- You will need a terminal with an FTP client and basic banner-grabbing tools (netcat).
+- 确认 VPN 连接已建立，能够访问实验网络。
+- 你应当已完成练习 L1.1 和 L1.2。
+- 你需要一个带 FTP 客户端的终端，以及基础的 banner 抓取工具（netcat）。
 
-## Scenario
+## 场景
 
-After discovering multiple services on TechStart Inc's servers, Dana Reeves raises a concern. The security team's previous vendor only ran automated scans and never connected to services directly. Dana wants you to demonstrate what scanners miss. An FTP server on the next target has a detailed welcome banner that Nmap's version scan does not fully capture. Your job is to connect directly and prove that manual interaction reveals information that automated tools overlook.
+在发现 TechStart Inc 服务器上的多个服务之后，Dana Reeves 提出了一个顾虑：安全团队之前的外包方只跑自动化扫描，从未直接连接服务。Dana 希望你来证明扫描器漏掉了什么。下一个目标上的 FTP 服务器带有一段详细的欢迎 banner，Nmap 的版本扫描无法完整捕获。你的任务是直接连接上去，证明人工交互能揭示自动化工具忽略的信息。
 
-## Your Objectives
+## 你的目标
 
-- Scan the target to confirm the FTP service is running
-- Connect directly to the FTP service and observe the full welcome banner
-- Use netcat as an alternative banner-grabbing method
-- Compare what Nmap reports versus what a direct connection reveals
-- Extract the flag embedded in the FTP banner
-- Document the difference between scanning and interacting
+- 扫描目标，确认 FTP 服务正在运行
+- 直接连接 FTP 服务，观察完整的欢迎 banner
+- 使用 netcat 作为另一种 banner 抓取方式
+- 比较 Nmap 报告的内容与直接连接所揭示的内容
+- 提取嵌入在 FTP banner 中的 Flag
+- 记录"扫描"与"交互"之间的差别
 
 ---
 
-## Background: Service Banners and Why Scanners Truncate Them
+## 背景知识：服务 banner 以及扫描器为何会截断它
 
-When a service accepts a connection, it often sends a banner; a greeting message that may include the software name, version, legal warnings, or custom text set by the administrator. Nmap reads just enough of the banner to identify the service and version, then moves on. Custom messages, multi-line greetings, and non-standard text are frequently discarded.
+服务接受连接后，常常会发送一段 banner——一条问候信息，可能包含软件名称、版本、法律警告，或管理员设置的自定义文本。Nmap 只读取足够识别服务与版本的内容，然后断开。自定义消息、多行问候和非标准文本往往被丢弃。
 
 ```mermaid
 sequenceDiagram
     participant N as Nmap
-    participant F as FTP Server
-    participant M as Manual Client
-    N->>F: Connect to port 21
+    participant F as FTP 服务器
+    participant M as 手动客户端
+    N->>F: 连接 21 端口
     F->>N: 220 vsftpd 3.0.5
-    Note over N: Records version, disconnects
-    M->>F: Connect to port 21
+    Note over N: 记下版本后断开
+    M->>F: 连接 21 端口
     F->>M: 220-Welcome to TechStart FTP
     F->>M: 220-Authorized personnel only
     F->>M: 220-Flag: OCR{...}
     F->>M: 220 vsftpd 3.0.5
-    Note over M: Sees full multi-line banner
+    Note over M: 看到完整多行 banner
 ```
 
-The FTP protocol uses response code 220 for its welcome message. A single-line banner starts with `220 ` (space). A multi-line banner uses `220-` (hyphen) for continuation lines and `220 ` for the final line. Nmap typically captures only the last line containing the version identifier.
+FTP 协议用响应码 220 表示欢迎信息。单行 banner 以 `220 `（空格）开头；多行 banner 的续行使用 `220-`（连字符），最后一行用 `220 `。Nmap 通常只捕获那条含版本标识的最后一行。
 
-Understanding how FTP response codes work helps you interpret banners from any FTP server. Codes in the 200 range indicate success, codes in the 300 range indicate the server needs more input, and codes in the 500 range indicate errors.
+理解 FTP 响应码的工作方式，有助于解读任何 FTP 服务器的 banner。2xx 表示成功，3xx 表示服务器需要更多输入，5xx 表示错误。
 
-## Tool Primer: FTP Client and Banner Grabbing
+## 工具入门：FTP 客户端与 banner 抓取
 
-**FTP client connection:**
+**FTP 客户端连接：**
 
-!!! kali "Connect with the FTP client"
-    The moment you connect, the server sends its banner before prompting for credentials. Read every line carefully; the banner appears only once at connection time.
+!!! kali "使用 FTP 客户端连接"
+    连接的一瞬间，服务器会在提示输入凭据之前发送 banner。请逐行仔细阅读；banner 只在连接时出现一次。
 
     ```bash
     ftp <target_ip>
     ```
 
-    Watch the lines printed before the username prompt; those are the welcome banner.
+    注意用户名提示之前打印的行，那些就是欢迎 banner。
 
-**Alternative: Netcat for raw banner grabbing:**
+**替代方案：用 netcat 抓取原始 banner：**
 
-!!! kali "Grab the raw banner with netcat"
-    Netcat (nc) connects to a port and shows exactly what the server sends, with no interpretation or formatting. Where the FTP client may reformat text, netcat preserves the raw output.
+!!! kali "用 netcat 抓取原始 banner"
+    Netcat（nc）连接端口后原样显示服务器发送的内容，不做任何解释或格式化。FTP 客户端可能重排文本，而 netcat 保留原始输出。
 
     ```bash
     nc <target_ip> 21
     ```
 
-    The exact bytes the server sends print to your terminal, response codes and all.
+    服务器发送的确切字节（连同响应码）会打印到你的终端。
 
-| Tool | Command                | Purpose                         |
-|------|------------------------|---------------------------------|
-| ftp  | `ftp <target_ip>`      | Standard FTP client connection  |
-| nc   | `nc <target_ip> 21`    | Raw TCP connection to port 21   |
-| nmap | `nmap -p 21 -sV`       | Version scan for comparison     |
+| 工具 | 命令                   | 用途                           |
+|------|------------------------|--------------------------------|
+| ftp  | `ftp <target_ip>`      | 标准 FTP 客户端连接            |
+| nc   | `nc <target_ip> 21`    | 到 21 端口的原始 TCP 连接      |
+| nmap | `nmap -p 21 -sV`       | 用于对比的版本扫描             |
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 步骤 1：启动练习
 
-Navigate to **Exercises** then **Linux** then **Level 1**, click **Launch**, wait for **Running**, note **target IP**.
+进入 **练习** → **Linux** → **第 1 级**，点击 **启动**，等待状态变为 **运行中**，记下 **目标 IP**。
 
-### Step 2: Scan with Nmap First
+### 步骤 2：先用 Nmap 扫描
 
-!!! kali "Establish a version-scan baseline"
-    Start with a version scan to establish a baseline of what automated tools report:
+!!! kali "建立版本扫描的基线"
+    先做一次版本扫描，建立自动化工具报告内容的基线：
 
     ```bash
     nmap -p 21 -sV <target_ip>
     ```
 
-    Note what Nmap reports for the FTP service. You should see the version string but limited banner detail:
+    记下 Nmap 对 FTP 服务的报告。你应当看到版本字符串，但 banner 细节有限：
 
     ```
     PORT   STATE SERVICE VERSION
     21/tcp open  ftp     vsftpd 3.0.5
     ```
 
-    Nmap identified the service and version. Save that output; you will compare it with direct interaction results shortly.
+    Nmap 识别出了服务与版本。保存这份输出；稍后你会把它与直接交互的结果对比。
 
-### Step 3: Connect with the FTP Client
+### 步骤 3：用 FTP 客户端连接
 
-!!! kali "Read the full banner with the FTP client"
-    Now connect directly:
+!!! kali "用 FTP 客户端读取完整 banner"
+    现在直接连接：
 
     ```bash
     ftp <target_ip>
     ```
 
-    Watch the banner that appears before the login prompt. You should see multiple lines of text that Nmap did not include in its output. The welcome banner may contain a flag, administrative notes, or other information the server administrator configured.
+    注意登录提示之前出现的 banner。你应当看到多想 Nmap 输出中没有包含的文本行。欢迎 banner 可能包含 Flag、管理备注，或服务器管理员配置的其他信息。
 
-    Read every line. The flag is embedded in the banner text. When prompted for a username, you can type `anonymous` or press Ctrl+C to disconnect. The banner, and the flag, appear before authentication.
+    逐行阅读。Flag 就嵌在 banner 文本中。提示输入用户名时，可以输入 `anonymous`，或按 Ctrl+C 断开。banner（以及 Flag）在认证之前就已出现。
 
-### Step 4: Try Banner Grabbing with Netcat
+### 步骤 4：用 Netcat 抓取 banner
 
-!!! kali "Confirm the banner with netcat"
-    For an even rawer view, use netcat:
+!!! kali "用 netcat 确认 banner"
+    想要更原始的视角，使用 netcat：
 
     ```bash
     nc <target_ip> 21
     ```
 
-    Netcat shows the exact bytes the server sends. You will see the same multi-line banner, confirming what the FTP client displayed. Notice how each line begins with the 220 response code. Type `QUIT` and press Enter to disconnect cleanly.
+    Netcat 显示服务器发送的确切字节。你会看到同样的多行 banner，与 FTP 客户端显示的内容一致。注意每行都以 220 响应码开头。输入 `QUIT` 并回车即可正常断开。
 
-### Step 5: Compare the Results
+### 步骤 5：比较结果
 
-Place your findings side by side:
+把你的发现并排对照：
 
-- **Nmap reported:** service name and version only
-- **FTP client revealed:** full multi-line welcome banner including the flag
-- **Netcat confirmed:** identical raw banner with FTP response codes visible
+- **Nmap 报告：** 仅服务名与版本
+- **FTP 客户端揭示：** 包含 Flag 的完整多行欢迎 banner
+- **Netcat 确认：** 相同的原始 banner，且能看到 FTP 响应码
 
-The gap between these results is the lesson. Automated tools prioritize speed and classification. Manual interaction prioritizes completeness. A thorough assessment requires both approaches.
+这些结果之间的差距就是本课的重点。自动化工具优先考虑速度与分类，人工交互优先考虑完整性。一次彻底的评估需要两者并用。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target IP:** _______________
+> **目标 IP：** _______________
 >
-> | Method            | Information Obtained         |
+> | 方法              | 获得的信息                   |
 > |-------------------|------------------------------|
 > | Nmap -sV          |                              |
-> | FTP client banner |                              |
+> | FTP 客户端 banner |                              |
 > | Netcat banner     |                              |
 >
-> **Full banner text:**
+> **完整 banner 文本：**
 >
 > _______________________________________________
 >
 > _______________________________________________
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面按你恢复出的原样输入 Flag，保留 `OCR{...}` 外壳。
 >
-> **Flag:** `OCR{_______________}`
+> **Flag：** `OCR{_______________}`
 
-### Step 6: Record the Flag
+### 步骤 6：记录 Flag
 
-The flag for this exercise is:
+本练习的 Flag 是：
 
 ```
 OCR{________}
 ```
 
-Submit the flag on the OCR platform to mark the lab complete.
+在 OCR 平台上提交该 Flag，即可将本次实验标记为完成。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Why does Nmap not capture the full FTP banner during a version scan?**
+**1. 为什么 Nmap 在版本扫描时不捕获完整的 FTP banner？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Nmap's version detection engine reads enough data to match a known service signature, then disconnects to save time. Multi-line banners, custom messages, and administrative notes fall outside the signature database and are discarded during processing.
+    Nmap 的版本探测引擎只读取足够匹配已知服务签名的数据，然后断开以节省时间。多行 banner、自定义消息和管理备注不在签名库范围内，会在处理过程中被丢弃。
 
-**2. When would a penetration tester choose netcat over a standard FTP client?**
+**2. 渗透测试者什么时候会选择 netcat 而不是标准 FTP 客户端？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Netcat shows raw, uninterpreted server responses. A standard FTP client may format or hide certain response codes. When you need to see exactly what the server sends; byte for byte; netcat is the better tool. It also works for any TCP service, not just FTP.
+    Netcat 显示原始、未经解释的服务器响应。标准 FTP 客户端可能对某些响应码做格式化或隐藏。当你需要逐字节看清服务器发送的内容时，netcat 是更好的工具。它对任何 TCP 服务都适用，不只限于 FTP。
 
-**3. What kind of sensitive information might appear in service banners?**
+**3. 服务 banner 中可能出现哪些敏感信息？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Banners may contain internal hostnames, software versions, operating system details, administrator contact information, legal notices that reveal the organization's name, and sometimes credentials or debug information left by administrators. Every piece of banner text is reconnaissance data.
+    banner 中可能包含内部主机名、软件版本、操作系统细节、管理员联系方式、暴露组织名称的法律声明，有时还有管理员遗留的凭据或调试信息。banner 里的每一段文本都是侦察数据。
 
 ---
 
-## Key Takeaways
+## 要点
 
-- **Port scanning is not enough**: direct service interaction often reveals critical details
-- **FTP banners can be multi-line**, and Nmap captures only what it needs for version matching
-- **Netcat provides raw access** to any TCP service, showing unfiltered server responses
-- **Always compare scanner output with manual interaction** during a real engagement
-- **Banner information appears before authentication**, making it available to anyone who connects
-- **Administrative messages in banners** are a common source of information leakage
-- **The gap between automated and manual results** is where skilled penetration testers find value
+- **只做端口扫描是不够的**：直接与服务交互常能揭示关键细节
+- **FTP banner 可以是多行的**，而 Nmap 只捕获版本匹配所需的部分
+- **Netcat 提供对任意 TCP 服务的原始访问**，显示未经滤的服务器响应
+- **真实项目中要始终把扫描器输出与人工交互对比**
+- **banner 信息出现在认证之前**，任何能连接的人都能看到
+- **banner 中的管理消息**是信息泄露的常见来源
+- **自动化与人工结果的差距**，正是熟练渗透测试者体现价值之处

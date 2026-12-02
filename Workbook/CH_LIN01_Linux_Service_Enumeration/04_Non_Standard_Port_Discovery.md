@@ -1,105 +1,105 @@
-# Exercise L1.4: Non-Standard Port Discovery
+# 练习 L1.4：非标准端口发现
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- You should have completed Exercises L1.1 through L1.3.
-- You will need a terminal, curl, and an SSH client.
-- A full port scan may take several minutes; plan accordingly.
+- 确认 VPN 连接已建立，能够访问实验网络。
+- 你应当已完成练习 L1.1 至 L1.3。
+- 你需要终端、curl 以及 SSH 客户端。
+- 全端口扫描可能耗时数分钟，请合理安排时间。
 
-## Scenario
+## 场景
 
-TechStart Inc's system administrator, **Carlos Medina**, relocated some services to unusual ports, believing that moving SSH off port 22 and HTTP off port 80 would prevent attackers from finding them. Dana Reeves suspects this "security through obscurity" approach provides no real protection. Your task is to find these relocated services, prove they are accessible, and demonstrate why non-standard ports do not equal security.
+TechStart Inc 的系统管理员 **Carlos Medina** 把一些服务迁到了不寻常的端口，认为把 SSH 移出 22 端口、HTTP 移出 80 端口就能让攻击者找不到它们。Dana Reeves 怀疑这种"以隐蔽求安全"的做法并无实际保护作用。你的任务是找出这些被迁移的服务，证明它们仍然可访问，并说明为什么非标准端口不等于安全。
 
-## Your Objectives
+## 你的目标
 
-- Run a full 65,535-port scan to discover services on non-standard ports
-- Identify the HTTP service running on a high-numbered port
-- Extract credentials from the web page on the non-standard HTTP port
-- Use those credentials to authenticate to SSH on its non-standard port
-- Retrieve the flag after logging in
+- 执行全 65,535 端口扫描，发现非标准端口上的服务
+- 识别运行在高位端口上的 HTTP 服务
+- 从非标准 HTTP 端口的网页中提取凭据
+- 使用这些凭据登录非标准端口上的 SSH
+- 登录后获取 Flag
 
 ---
 
-## Background: Security Through Obscurity
+## 背景知识：以隐蔽求安全
 
-Administrators sometimes move services to non-standard ports, hoping attackers will only check the defaults. SSH on port 22222 instead of 22. HTTP on port 34567 instead of 80. The logic is simple: if attackers do not know where to look, they cannot connect.
+管理员有时会把服务迁到非标准端口，指望攻击者只检查默认端口。SSH 用 22222 而不是 22，HTTP 用 34567 而不是 80。逻辑很简单：攻击者不知道去哪里找，就连接不上。
 
-The flaw is equally simple: a full port scan checks every port.
+但这个漏洞同样简单：全端口扫描会检查每一个端口。
 
 ```mermaid
 graph LR
-    A[Default Scan]
-    A -->|Checks top 1000| B[Misses port 22222]
-    A -->|Misses port 34567| C[Services appear hidden]
-    D[Full Port Scan]
-    D -->|Checks all 65535| E[Finds port 22222]
-    D -->|Finds port 34567| F[Nothing is hidden]
+    A[默认扫描]
+    A -->|检查前 1000 端口| B[漏掉 22222 端口]
+    A -->|漏掉 34567 端口| C[服务看似隐藏]
+    D[全端口扫描]
+    D -->|检查全部 65535 端口| E[发现 22222 端口]
+    D -->|发现 34567 端口| F[没有东西藏得住]
 ```
 
-The Internet Assigned Numbers Authority (IANA) defines well-known ports (0-1023), registered ports (1024-49151), and dynamic ports (49152-65535). Services can bind to any port in any range. The only way to find them all is to scan the entire range.
+互联网号码分配局（IANA）定义了知名端口（0-1023）、注册端口（1024-49151）和动态端口（49152-65535）。服务可以绑定任意范围内的任意端口。要全部找到，唯一的办法就是扫描整个范围。
 
-## Tool Primer: Full Port Scan
+## 工具入门：全端口扫描
 
-**Syntax for a full range scan:**
+**全范围扫描语法：**
 
-!!! kali "Scan every TCP port"
-    The `-p-` flag is shorthand for `-p 1-65535`, telling Nmap to scan every TCP port.
+!!! kali "扫描每一个 TCP 端口"
+    `-p-` 参数是 `-p 1-65535` 的简写，让 Nmap 扫描所有 TCP 端口。
 
     ```bash
     nmap -p- -sV <target_ip>
     ```
 
-    The scan reports open ports anywhere in the full 65,535-port range, including high-numbered ones.
+    该扫描会报告完整 65,535 端口范围内的所有开放端口，包括高位端口。
 
-| Flag        | Purpose                                  |
+| 参数        | 用途                                     |
 |-------------|------------------------------------------|
-| `-p-`       | Scan all 65,535 ports                    |
-| `-sV`       | Version detection on discovered ports    |
-| `--open`    | Show only open ports (reduces noise)     |
-| `-T4`       | Faster timing template                   |
+| `-p-`       | 扫描全部 65,535 个端口                   |
+| `-sV`       | 对发现的端口做版本探测                   |
+| `--open`    | 只显示开放端口（减少噪声）               |
+| `-T4`       | 更快的时序模板                           |
 
-**Speed considerations:** A full scan takes longer than a default scan. Using `-T4` increases speed.
+**速度考量：** 全端口扫描比默认扫描耗时更长。使用 `-T4` 可以提速。
 
-!!! kali "Run a two-phase full scan"
-    You can run the scan in two phases: discover open ports first with a fast scan, then version-scan only the open ones.
+!!! kali "分两阶段执行全端口扫描"
+    你可以把扫描分成两段：先用快速扫描发现开放端口，然后只对开放端口做版本探测。
 
     ```bash
     nmap -p- --open -T4 <target_ip>
     nmap -p <found_ports> -sV <target_ip>
     ```
 
-    The first command finds which ports are open quickly; the second spends time on version detection only where it matters.
+    第一条命令快速找出哪些端口开放；第二条只在需要的地方花时间做版本探测。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 步骤 1：启动练习
 
-Navigate to **Exercises** then **Linux** then **Level 1**, click **Launch**, wait for **Running**, note **target IP**.
+进入 **练习** → **Linux** → **第 1 级**，点击 **启动**，等待状态变为 **运行中**，记下 **目标 IP**。
 
-### Step 2: Try a Default Scan First
+### 步骤 2：先试一次默认扫描
 
-!!! kali "Run a default scan"
-    Run a standard scan to see what the top 1,000 ports reveal:
+!!! kali "执行默认扫描"
+    做一次标准扫描，看看前 1,000 端口能揭示什么：
 
     ```bash
     nmap -sV <target_ip>
     ```
 
-    You may find no open ports, or only a partial picture. The services on non-standard ports remain invisible to a default scan.
+    你可能找不到开放端口，或只看到部分画面。非标准端口上的服务对默认扫描始终不可见。
 
-### Step 3: Run a Full Port Scan
+### 步骤 3：执行全端口扫描
 
-!!! kali "Run a full 65,535-port scan"
-    Now scan all 65,535 ports:
+!!! kali "扫描全部 65,535 端口"
+    现在扫描所有 65,535 个端口：
 
     ```bash
     nmap -p- -sV --open -T4 <target_ip>
     ```
 
-    The scan may take a few minutes. When it completes, you should see output resembling:
+    扫描可能需要几分钟。完成后你应当看到类似输出：
 
     ```
     PORT      STATE SERVICE VERSION
@@ -107,32 +107,32 @@ Navigate to **Exercises** then **Linux** then **Level 1**, click **Launch**, wai
     34567/tcp open  http    Apache httpd 2.4.54
     ```
 
-    Two services, both on ports that the default scan would never check.
+    两个服务，都位于默认扫描永远不会检查的端口上。
 
-### Step 4: Inspect the HTTP Service
+### 步骤 4：检查 HTTP 服务
 
-!!! kali "Fetch the web page on the high port"
-    The web server is on port 34567. Fetch the page:
+!!! kali "获取高位端口上的网页"
+    Web 服务器在 34567 端口。获取该页面：
 
     ```bash
     curl http://<target_ip>:34567
     ```
 
-    Read the page content carefully. The page contains credentials (a username and password) intended for SSH access. Note them down.
+    仔细阅读页面内容。页面中包含用于 SSH 访问的凭据（一组用户名和口令）。请记录下来。
 
-### Step 5: Connect to SSH on the Non-Standard Port
+### 步骤 5：连接非标准端口上的 SSH
 
-!!! kali "SSH in on the non-standard port"
-    SSH is listening on port 22222, not the default 22. Use the `-p` flag to specify the port:
+!!! kali "通过非标准端口 SSH 登录"
+    SSH 监听在 22222 端口，而不是默认的 22。用 `-p` 参数指定端口：
 
     ```bash
     ssh -p 22222 <username>@<target_ip>
     ```
 
-    Enter the password you found on the web page. A successful login drops you at a shell prompt on the target.
+    输入你在网页上找到的口令。登录成功后，你会落在目标机的 shell 提示符上。
 
-!!! target "Locate the flag file"
-    Once authenticated on the target, look for the flag. Check common locations:
+!!! target "定位 Flag 文件"
+    在目标机上完成认证后，寻找 Flag。检查常见位置：
 
     ```bash
     cat flag.txt
@@ -140,66 +140,66 @@ Navigate to **Exercises** then **Linux** then **Level 1**, click **Launch**, wai
     cat /root/flag.txt
     ```
 
-    The flag file confirms that both non-standard services were fully accessible once discovered.
+    Flag 文件表明：这两项非标准服务在被发现之后都是完全可访问的。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target IP:** _______________
+> **目标 IP：** _______________
 >
-> | Port  | Service | Version     | Standard Port |
-> |-------|---------|-------------|---------------|
-> |       | SSH     |             | 22            |
-> |       | HTTP    |             | 80            |
+> | 端口  | 服务    | 版本        | 标准端口 |
+> |-------|---------|-------------|---------|
+> |       | SSH     |             | 22      |
+> |       | HTTP    |             | 80      |
 >
-> **Credentials found on web page:**
+> **在网页上找到的凭据：**
 >
-> Username: _______________
+> 用户名：_______________
 >
-> Password: _______________
+> 口令：_______________
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面按你恢复出的原样输入 Flag，保留 `OCR{...}` 外壳。
 >
-> **Flag:** `OCR{_______________}`
+> **Flag：** `OCR{_______________}`
 
-### Step 6: Record the Flag
+### 步骤 6：记录 Flag
 
-The flag for this exercise is:
+本练习的 Flag 是：
 
 ```
 OCR{________}
 ```
 
-Submit the flag on the OCR platform to mark the lab complete.
+在 OCR 平台上提交该 Flag，即可将本次实验标记为完成。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Why is security through obscurity insufficient as a defense strategy?**
+**1. 为什么作为防御策略，以隐蔽求安全并不充分？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Moving a service to a non-standard port only prevents discovery by scanners that check default ports. Any attacker who runs a full port scan (`-p-`) will find the service regardless of which port it uses. Obscurity delays discovery by seconds or minutes, not permanently.
+    把服务迁到非标准端口，只能躲过只检查默认端口的扫描器。任何执行全端口扫描（`-p-`）的攻击者，无论服务用哪个端口都能发现它。隐蔽性只是把发现时间推迟数秒或数分钟，而不是永久。
 
-**2. What is the trade-off between a default scan and a full port scan?**
+**2. 默认扫描与全端口扫描之间的取舍是什么？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    A default scan (top 1,000 ports) completes quickly but misses services on uncommon ports. A full scan (all 65,535 ports) takes significantly longer but guarantees complete coverage. In a real engagement, testers often start with a fast default scan, then run a full scan in the background.
+    默认扫描（前 1,000 端口）完成快，但会漏掉冷门端口上的服务；全端口扫描（全部 65,535 端口）耗时明显更长，但能保证完整覆盖。真实项目中，测试者常先用快速默认扫描，再在后台跑全端口扫描。
 
-**3. How does chaining information between services (web to SSH) reflect real attack patterns?**
+**3. 在服务之间串联信息（从 Web 到 SSH）如何反映真实的攻击模式？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Attackers frequently chain discoveries across services. Credentials on a web page lead to SSH access. Database connection strings lead to backend servers. Each service may expose information that grants access to another, creating an attack path across the infrastructure.
+    攻击者经常跨服务串联发现：网页上的凭据带来 SSH 访问；数据库连接串指向后端服务器。每个服务都可能暴露通向另一个服务的访问信息，从而在整个基础设施中形成攻击路径。
 
 ---
 
-## Key Takeaways
+## 要点
 
-- **Full port scans (`-p-`)** are essential for discovering services on non-standard ports
-- **Security through obscurity fails** because scanners can check all 65,535 ports
-- **Non-standard ports slow attackers down by minutes**, not by design
-- **Information on one service often leads to access on another**: always investigate every service you find
-- **Two-phase scanning** (discovery then version detection) speeds up full-range assessments
-- **The `-p` flag in SSH** lets you connect to any port, matching the attacker's flexibility
+- **全端口扫描（`-p-`）**是发现非标准端口服务的必要手段
+- **以隐蔽求安全会失败**，因为扫描器可以检查全部 65,535 个端口
+- **非标准端口只能让攻击者多花几分钟**，而且并非设计上的安全措施
+- **一个服务上的信息常能带来另一个服务的访问**：找到的服务都要调查
+- **两阶段扫描**（先发现再版本探测）能加快全范围评估
+- **SSH 的 `-p` 参数**让你连接任意端口，与攻击者的灵活性保持一致

@@ -1,105 +1,105 @@
-# Exercise L1.2: Multi-Service Discovery
+# 练习 L1.2：多服务发现
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- You should have completed Exercise L1.1 and be comfortable reading Nmap output.
-- You will need a terminal, an FTP client, and a web browser (or curl).
+- 确认 VPN 连接已建立，能够访问实验网络。
+- 你应当已完成练习 L1.1，并能熟练阅读 Nmap 输出。
+- 你需要终端、FTP 客户端，以及浏览器（或 curl）。
 
-## Scenario
+## 场景
 
-Dana Reeves at TechStart Inc is satisfied that SSH was found on the first server. Now she wants a broader picture. A second development server is suspected to run multiple services; not just SSH. Your job is to scan the host, discover every service on the default port range, and interact with each one to gather information. The flag for this exercise is split across two services, so scanning alone will not be enough.
+TechStart Inc 的 Dana Reeves 对在第一台服务器上发现 SSH 感到满意。现在她想要更全面的画面。据怀疑，第二台开发服务器运行着多个服务，而不止 SSH。你的任务是扫描该主机、找出默认端口范围内的全部服务，并与每个服务交互收集信息。本练习的 Flag 被拆分在两项服务上，因此只扫描是不够的。
 
-## Your Objectives
+## 你的目标
 
-- Scan the target to discover all services on common ports
-- Identify FTP, SSH, and HTTP services and their versions
-- Connect to the FTP service using anonymous login
-- Inspect the HTTP service to find hidden information in the page source
-- Combine the flag halves from FTP and HTTP
+- 扫描目标，发现常见端口上的全部服务
+- 识别 FTP、SSH 和 HTTP 服务及其版本
+- 使用匿名登录连接 FTP 服务
+- 检查 HTTP 服务，在页面源码中找到隐藏信息
+- 合并来自 FTP 与 HTTP 的两段 Flag
 
 ---
 
-## Background: Multiple Services on One Host
+## 背景知识：一台主机上的多个服务
 
-Production servers often run several services simultaneously. A single Linux host might serve web pages on port 80, accept file uploads on port 21, and allow remote administration on port 22. Each service binds to its own port and operates independently.
+生产服务器通常同时运行多个服务。一台 Linux 主机可能在 80 端口提供网页、在 21 端口接受文件上传、在 22 端口允许远程管理。每个服务绑定自己的端口，独立运行。
 
 ```mermaid
 graph TD
-    A[Linux Host]
-    A --> B[Port 21 - FTP]
-    A --> C[Port 22 - SSH]
-    A --> D[Port 80 - HTTP]
-    B --> E[File transfers]
-    C --> F[Remote shell access]
-    D --> G[Web pages]
+    A[Linux 主机]
+    A --> B[21 端口 - FTP]
+    A --> C[22 端口 - SSH]
+    A --> D[80 端口 - HTTP]
+    B --> E[文件传输]
+    C --> F[远程 shell 访问]
+    D --> G[网页]
 ```
 
-Discovering all active services is essential. A forgotten FTP server or a test web application can become the weakest link in an otherwise secure system.
+发现所有活跃服务至关重要。一台被遗忘的 FTP 服务器或一个测试用 Web 应用，都可能成为原本安全系统中最薄弱的一环。
 
-## Tool Primer: Nmap Default Scan and FTP Client
+## 工具入门：Nmap 默认扫描与 FTP 客户端
 
-**Nmap default service scan:**
+**Nmap 默认服务扫描：**
 
-!!! kali "Run a default service scan"
-    When you run `nmap -sV` without specifying ports, Nmap scans the top 1,000 most common ports. For most initial assessments, the default range catches standard services.
+!!! kali "执行默认服务扫描"
+    不指定端口直接运行 `nmap -sV` 时，Nmap 会扫描最常见的 1,000 个端口。对多数初步评估而言，默认范围已能覆盖标准服务。
 
     ```bash
     nmap -sV <target_ip>
     ```
 
-    The output lists each open port with its detected service and version string.
+    输出会列出每个开放端口及其探测到的服务与版本字符串。
 
-**FTP anonymous login:**
+**FTP 匿名登录：**
 
-!!! kali "Connect to the FTP service"
-    Many FTP servers allow anonymous access; a guest account that requires no real credentials. The username is `anonymous` and any email address works as the password.
+!!! kali "连接 FTP 服务"
+    许多 FTP 服务器允许匿名访问——即一个不需要真实凭据的访客账户。用户名是 `anonymous`，口令可填任意邮件地址。
 
     ```bash
     ftp <target_ip>
     ```
 
-    A successful connection drops you at an `ftp>` prompt after the login exchange.
+    连接成功后，完成登录交换后会进入 `ftp>` 提示符。
 
-**Curl for HTTP inspection:**
+**使用 curl 检查 HTTP：**
 
-!!! kali "Fetch the web page"
-    Use curl to retrieve the raw HTML served on port 80 without a browser.
+!!! kali "获取网页"
+    用 curl 在不用浏览器的情况下取回 80 端口提供的原始 HTML。
 
     ```bash
     curl http://<target_ip>
     ```
 
-    The raw HTML, including any HTML comments, prints to your terminal.
+    原始 HTML（包括其中的 HTML 注释）会打印到终端。
 
-| Tool   | Command              | Purpose                          |
+| 工具   | 命令                 | 用途                             |
 |--------|----------------------|----------------------------------|
-| nmap   | `nmap -sV`           | Scan top 1000 ports with version |
-| ftp    | `ftp <target_ip>`    | Connect to FTP service           |
-| curl   | `curl <url>`         | Fetch web page content           |
+| nmap   | `nmap -sV`           | 扫描前 1000 端口并识别版本       |
+| ftp    | `ftp <target_ip>`    | 连接 FTP 服务                    |
+| curl   | `curl <url>`         | 获取网页内容                     |
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 步骤 1：启动练习
 
-Navigate to **Exercises** then **Linux** then **Level 1**, click **Launch**, wait for **Running**, note **target IP**.
+进入 **练习** → **Linux** → **第 1 级**，点击 **启动**，等待状态变为 **运行中**，记下 **目标 IP**。
 
-### Step 2: Run a Broad Service Scan
+### 步骤 2：执行范围较广的服务扫描
 
-!!! kali "Run a broad service scan"
-    Scan the target without specifying ports to let Nmap check its default top-1000 list:
+!!! kali "执行范围较广的服务扫描"
+    不指定端口扫描目标，让 Nmap 检查其默认的前 1000 端口列表：
 
     ```bash
     nmap -sV <target_ip>
     ```
 
-    Nmap reports every open port in the top-1000 range along with the detected service and version.
+    Nmap 会报告前 1000 端口范围内所有开放端口，以及探测到的服务与版本。
 
-### Step 3: Review the Results
+### 步骤 3：查看结果
 
-You should see three services:
+你应当看到三个服务：
 
 ```
 PORT   STATE SERVICE VERSION
@@ -108,111 +108,111 @@ PORT   STATE SERVICE VERSION
 80/tcp open  http    Apache httpd 2.4.54
 ```
 
-Three open ports means three attack surfaces to investigate. Note each service and version.
+三个开放端口意味着三个需要调查的攻击面。记下每项服务及其版本。
 
-### Step 4: Connect to FTP with Anonymous Login
+### 步骤 4：用匿名登录连接 FTP
 
-!!! kali "Connect to FTP and list files"
-    Connect to the FTP service:
+!!! kali "连接 FTP 并列出文件"
+    连接 FTP 服务：
 
     ```bash
     ftp <target_ip>
     ```
 
-    When prompted, enter `anonymous` as the username and press Enter for the password (or type any email address). Once logged in, list the files:
+    提示时输入用户名 `anonymous`，口令直接回车（或填任意邮件地址）。登录后列出文件：
 
     ```bash
     ls
     ```
 
-    Look for a text file. Download it:
+    找一个文本文件并下载：
 
     ```bash
     get <filename>
     bye
     ```
 
-    The `get` command saves the file to your current local directory, and `bye` closes the FTP session.
+    `get` 命令会把文件保存到你当前的本地目录，`bye` 结束 FTP 会话。
 
-!!! kali "Read the downloaded file"
-    Read the downloaded file on your local machine:
+!!! kali "读取下载的文件"
+    在本地机器上读取下载的文件：
 
     ```bash
     cat <filename>
     ```
 
-    The file contains the first half of the flag.
+    文件中包含 Flag 的前半段。
 
-### Step 5: Inspect the HTTP Service
+### 步骤 5：检查 HTTP 服务
 
-!!! kali "Inspect the HTTP service"
-    Open a web browser and navigate to `http://<target_ip>`, or use curl from the terminal:
+!!! kali "检查 HTTP 服务"
+    打开浏览器访问 `http://<target_ip>`，或在终端使用 curl：
 
     ```bash
     curl http://<target_ip>
     ```
 
-    The page may look ordinary at first glance. View the page source (right-click, "View Page Source" in a browser, or read the raw curl output). Look for an HTML comment containing the second half of the flag. HTML comments follow the format `<!-- comment -->`.
+    页面乍看可能很普通。查看页面源码（在浏览器中右键选择"查看页面源代码"，或直接阅读 curl 的原始输出）。寻找包含 Flag 后半段的 HTML 注释。HTML 注释的格式是 `<!-- 注释 -->`。
 
-### Step 6: Combine the Flag
+### 步骤 6：合并 Flag
 
-The two halves you found; one from FTP, one from the HTTP page source; form the complete flag when joined together.
+你找到的两段——一段来自 FTP，一段来自 HTTP 页面源码——拼接起来就是完整的 Flag。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target IP:** _______________
+> **目标 IP：** _______________
 >
-> | Port | Service | Version              |
+> | 端口 | 服务    | 版本                 |
 > |------|---------|----------------------|
 > | 21   |         |                      |
 > | 22   |         |                      |
 > | 80   |         |                      |
 >
-> **FTP flag half:** _______________
+> **FTP 段 Flag：** _______________
 >
-> **HTTP flag half:** _______________
+> **HTTP 段 Flag：** _______________
 >
-> **Combined Flag:** `OCR{_______________}`
+> **完整 Flag：** `OCR{_______________}`
 
-### Step 7: Record the Flag
+### 步骤 7：记录 Flag
 
-The complete flag for this exercise is:
+本练习的完整 Flag 是：
 
 ```
 OCR{________}
 ```
 
-Submit the flag on the OCR platform to mark the lab complete.
+在 OCR 平台上提交该 Flag，即可将本次实验标记为完成。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Why does Nmap scan only the top 1,000 ports by default instead of all 65,535?**
+**1. 为什么 Nmap 默认只扫描前 1,000 个端口，而不是全部 65,535 个？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Scanning all 65,535 ports takes significantly longer. The top 1,000 ports cover the vast majority of common services. Default scans balance speed with coverage; when you need completeness, you use the `-p-` flag (covered in Exercise L1.4).
+    扫描全部 65,535 个端口耗时明显更长。前 1,000 个端口已覆盖绝大多数常见服务。默认扫描在速度与覆盖之间取得平衡；需要完整性时，使用 `-p-` 参数（见练习 L1.4）。
 
-**2. What is the security risk of allowing anonymous FTP access?**
+**2. 允许匿名 FTP 访问有什么安全风险？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Anonymous FTP lets anyone connect without credentials. If sensitive files are stored on the server, any unauthenticated user can download them. Attackers routinely check for anonymous FTP access during enumeration.
+    匿名 FTP 让任何人无需凭据即可连接。如果服务器上存放着敏感文件，任何未认证用户都能下载。攻击者在枚举阶段常会例行检查是否存在匿名 FTP。
 
-**3. Why might a developer leave information in HTML comments?**
+**3. 开发者为什么会在 HTML 注释里留下信息？**
 
-??? note "Reveal Answer"
+??? note "展开答案"
 
-    Developers use HTML comments for notes, debugging, and documentation during development. When code moves to production without a review process, those comments remain visible to anyone who views the page source. Sensitive data in comments is a common finding in web assessments.
+    开发过程中，开发者会用 HTML 注释记录笔记、调试信息和说明。当代码未经审查流程就上线时，这些注释仍对任何查看页面源码的人可见。注释中的敏感数据是 Web 评估中的常见发现。
 
 ---
 
-## Key Takeaways
+## 要点
 
-- **Default Nmap scans** check the top 1,000 ports, which catches most standard services
-- **Multiple services on one host** multiply the attack surface; each one needs investigation
-- **Anonymous FTP** is a common misconfiguration that exposes files without authentication
-- **HTML source code** often contains comments with sensitive information invisible on the rendered page
-- **Scanning finds services; interaction reveals content**: both steps are necessary
-- **Flag data can be distributed** across services, reinforcing why complete enumeration matters
+- **Nmap 默认扫描**检查前 1,000 个端口，能覆盖多数标准服务
+- **一台主机上的多个服务**会成倍扩大攻击面，每个都需要调查
+- **匿名 FTP** 是常见错误配置，会在无认证情况下暴露文件
+- **HTML 源码**中常残留渲染页面上看不到的敏感注释
+- **扫描负责发现服务，交互负责揭示内容**，两步缺一不可
+- **Flag 数据可能分散在多个服务上**，这正说明完整枚举为何重要

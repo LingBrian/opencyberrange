@@ -1,16 +1,16 @@
-# Chapter L2: Review
+# 第 L2 章：回顾
 
-## What You Learned
+## 你学到了什么
 
-Across three labs, you moved from your first authenticated SSH login to deep file system exploration on a production server. Each lab built on the previous one, expanding your access and the scope of your discoveries.
+通过三个实验，你从第一次通过认证的 SSH 登录，走向对生产服务器的深入文件系统探索。每个实验都建立在前一个之上，不断扩展你的访问权限与发现范围。
 
-In Exercise L2.1, you authenticated to an SSH server and learned that the login process itself reveals information. The Message of the Day (MOTD) banner disclosed the operating system version, hostname, and server role; all of which an attacker uses to plan further exploitation. A simple login gave you intelligence that no external scan could provide.
+在练习 L2.1 中，你登录了一台 SSH 服务器，并了解到登录过程本身就会泄露信息。每日消息（MOTD）横幅披露了操作系统版本、主机名和服务器角色；这些都被攻击者用于规划后续利用。一次简单的登录就为你提供了任何外部扫描都无法提供的情报。
 
-In Exercise L2.2, you enumerated the logged-in user's identity, group memberships, and sudo privileges. You discovered that a single employee account had unrestricted root access through sudo, along with plaintext database credentials and SSH keys for lateral movement. Post-authentication enumeration transformed a basic shell into a map of the entire system's access controls.
+在练习 L2.2 中，你枚举了登录用户的身份、组成员关系和 sudo 特权。你发现仅一个员工账户就通过 sudo 拥有不受限制的 root 访问权，同时还有明文数据库凭据和可用于横向移动的 SSH 密钥。认证后的枚举把一次普通的 shell 访问变成了整个系统访问控制关系的地图。
 
-In Exercise L2.3, you moved beyond the home directory into the web application's file system. Using `find` and `grep`, you located configuration files, environment variables, and forgotten backup files; each containing credentials for databases, APIs, and mail servers. File system exploration revealed that a web server's most sensitive data lives not in user accounts but in the application directories that serve production traffic.
+在练习 L2.3 中，你越过主目录进入了 Web 应用的文件系统。借助 `find` 和 `grep`，你定位到配置文件、环境变量和被遗忘的备份文件；它们每一个都含有用于数据库、API 和邮件服务器的凭据。文件系统探索表明，Web 服务器最敏感的数据并不存放在用户账户中，而是存放在承载生产流量的应用目录里。
 
-## The Progression You Followed
+## 你经历的递进过程
 
 ```mermaid
 graph LR
@@ -23,89 +23,89 @@ graph LR
     C; "Credential\nHarvesting" --> D
 ```
 
-| Exercise | Focus | Key Finding |
+| 实验 | 重点 | 关键发现 |
 |-----|-------|-------------|
-| L2.1 | SSH login and MOTD analysis | Server identity and OS version disclosed in banner |
-| L2.2 | User enumeration and privilege check | Unrestricted sudo access and SSH keys for lateral movement |
-| L2.3 | File system exploration | Database credentials, API keys, and backup files in web directories |
+| L2.1 | SSH 登录与 MOTD 分析 | 横幅中泄露了服务器身份与操作系统版本 |
+| L2.2 | 用户枚举与权限检查 | 不受限制的 sudo 访问权以及可用于横向移动的 SSH 密钥 |
+| L2.3 | 文件系统探索 | Web 目录中的数据库凭据、API 密钥与备份文件 |
 
-## Self-Assessment
+## 自我评估
 
-Answer each question from memory before checking the answer key at the bottom of this page.
+先凭记忆回答每个问题，然后再查看本页底部的答案。
 
-**1. What command reveals your current username on a Linux system?**
-
-> &nbsp;
-
-**2. What does the `id` command display that `whoami` does not?**
+**1. 在 Linux 系统上，哪个命令可以显示你当前的用户名？**
 
 > &nbsp;
 
-**3. What sudo output indicates unrestricted root access?**
+**2. `id` 命令显示了哪些 `whoami` 不显示的内容？**
 
 > &nbsp;
 
-**4. Why is `2>/dev/null` appended to `find` commands during penetration testing?**
+**3. 什么样的 sudo 输出表明存在不受限制的 root 访问权？**
 
 > &nbsp;
 
-**5. Name two types of files commonly found in `/var/www/html/` that contain credentials.**
+**4. 在渗透测试中，为什么要在 `find` 命令后附加 `2>/dev/null`？**
 
 > &nbsp;
 
-**6. What does `APP_DEBUG=true` in a production `.env` file mean for an attacker?**
+**5. 请说出在 `/var/www/html/` 中常见且包含凭据的两类文件。**
 
 > &nbsp;
 
-**7. How does an SSH private key in a user's `.ssh/` directory enable lateral movement?**
+**6. 生产环境 `.env` 文件中的 `APP_DEBUG=true` 对攻击者意味着什么？**
 
 > &nbsp;
 
-**8. What `grep` flags allow a recursive, case-insensitive search for the word "password" across a directory?**
+**7. 用户 `.ssh/` 目录中的 SSH 私钥如何为横向移动提供条件？**
 
 > &nbsp;
 
-## Command Cheat Sheet
+**8. 哪些 `grep` 参数可以在整个目录中递归、不区分大小写地搜索 "password" 一词？**
 
-| Command | Purpose | Exercise |
+> &nbsp;
+
+## 命令速查表
+
+| 命令 | 用途 | 实验 |
 |---------|---------|-----|
-| `ssh user@<target_ip>` | Connect to target via SSH | L2.1 |
-| `hostname` | Display the system hostname | L2.1 |
-| `cat /etc/os-release` | Show OS version details | L2.1 |
-| `uname -a` | Display kernel version | L2.1 |
-| `whoami` | Display current username | L2.2 |
-| `id` | Show UID, GID, and group memberships | L2.2 |
-| `groups` | List group memberships | L2.2 |
-| `sudo -l` | List allowed sudo commands | L2.2 |
-| `ls -la` | List all files including hidden | L2.2 |
-| `cat ~/.bash_history` | Read command history | L2.2 |
-| `cat ~/.ssh/known_hosts` | Show previously connected hosts | L2.2 |
-| `find / -name "*.conf" 2>/dev/null` | Search for configuration files | L2.3 |
-| `find / -name ".env" 2>/dev/null` | Search for environment files | L2.3 |
-| `find / -name "*.bak" 2>/dev/null` | Search for backup files | L2.3 |
-| `grep -ri "password" /path/ 2>/dev/null` | Search for password strings | L2.3 |
-| `exit` | Disconnect SSH session | All |
+| `ssh user@<target_ip>` | 通过 SSH 连接目标 | L2.1 |
+| `hostname` | 显示系统主机名 | L2.1 |
+| `cat /etc/os-release` | 显示操作系统版本详情 | L2.1 |
+| `uname -a` | 显示内核版本 | L2.1 |
+| `whoami` | 显示当前用户名 | L2.2 |
+| `id` | 显示 UID、GID 和组成员关系 | L2.2 |
+| `groups` | 列出所属的组 | L2.2 |
+| `sudo -l` | 列出允许执行的 sudo 命令 | L2.2 |
+| `ls -la` | 列出包括隐藏文件在内的所有文件 | L2.2 |
+| `cat ~/.bash_history` | 读取命令历史 | L2.2 |
+| `cat ~/.ssh/known_hosts` | 显示此前连接过的主机 | L2.2 |
+| `find / -name "*.conf" 2>/dev/null` | 搜索配置文件 | L2.3 |
+| `find / -name ".env" 2>/dev/null` | 搜索环境文件 | L2.3 |
+| `find / -name "*.bak" 2>/dev/null` | 搜索备份文件 | L2.3 |
+| `grep -ri "password" /path/ 2>/dev/null` | 搜索口令字符串 | L2.3 |
+| `exit` | 断开 SSH 会话 | 全部 |
 
-## Connect the Dots: What Comes Next
+## 承上启下：接下来是什么
 
-You now know how to authenticate, enumerate users, and discover files. Chapter L3; **SSH Post-Exploitation**: takes you further into the system. You will execute commands to gather network configuration and running processes, analyze shell history for operational intelligence, and escalate privileges from a standard user to root. The credentials and sudo access you discovered in Chapter L2 become the tools you wield in Chapter L3.
+你现在已经掌握了如何认证、枚举用户和发现文件。第 L3 章——**SSH 后渗透**——将带你更深入地进入系统。你将执行命令来收集网络配置和运行中的进程、分析 shell 历史以获取作战情报，并将权限从普通用户提升到 root。你在第 L2 章发现的凭据和 sudo 访问权，将成为第 L3 章中使用的工具。
 
 ---
 
-## Self-Assessment Answer Key
+## 自我评估答案
 
-**1.** The `whoami` command displays the current username.
+**1.** `whoami` 命令显示当前用户名。
 
-**2.** The `id` command displays the numeric UID, primary GID, and all group memberships, while `whoami` only shows the username.
+**2.** `id` 命令显示数字 UID、主 GID 以及所有组成员关系，而 `whoami` 只显示用户名。
 
-**3.** The output `(ALL : ALL) ALL` indicates the user can run any command as any user, granting unrestricted root access.
+**3.** 输出 `(ALL : ALL) ALL` 表明该用户可以以任意用户身份运行任意命令，即拥有不受限制的 root 访问权。
 
-**4.** The `2>/dev/null` redirect suppresses "Permission denied" errors from directories the user cannot access, keeping the output clean and focused on accessible results.
+**4.** `2>/dev/null` 重定向会抑制用户无法访问的目录所产生的 "Permission denied" 错误，使输出保持干净并聚焦于可访问的结果。
 
-**5.** Configuration files (`config.php`) and environment files (`.env`) both commonly contain database credentials, API keys, and service passwords in plaintext.
+**5.** 配置文件（`config.php`）和环境文件（`.env`）通常都以明文包含数据库凭据、API 密钥和服务口令。
 
-**6.** Debug mode causes the application to display detailed error messages, stack traces, and sometimes environment variables in the browser, allowing an attacker to harvest credentials and internal paths by triggering application errors.
+**6.** 调试模式使应用在浏览器中显示详细的错误消息、堆栈跟踪，有时还有环境变量，使攻击者能够通过触发应用错误来收集凭据和内部路径。
 
-**7.** The private key can authenticate to any system where the corresponding public key is stored in `authorized_keys`. Combined with `known_hosts` entries that reveal previously connected servers, the attacker can move to other systems without needing additional passwords.
+**7.** 该私钥可用于登录任何在 `authorized_keys` 中存有对应公钥的系统。再结合 `known_hosts` 中揭示此前连接过哪些服务器的条目，攻击者无需额外口令即可转移到其他系统。
 
-**8.** The flags `-r` (recursive) and `-i` (case-insensitive) enable a broad search: `grep -ri "password" /path/`.
+**8.** `-r`（递归）和 `-i`（不区分大小写）两个参数可实现范围广泛的搜索：`grep -ri "password" /path/`。
