@@ -115,12 +115,13 @@ Docker Desktop Linux Engine 恢复为 `29.9.3`（linux/x86_64）后，补跑此�
 | 13 | CH06 MSSQL 利用（winpt 站） | 9 |
 | 14 | CH07 LDAP 枚举（winpt 站） | 8 |
 | 15 | CH08 凭据复用（winpt 站） | 7 |
+| 16 | CH09 综合评估 + 工作簿首页（winpt 站收尾） | 6 |
 
 每批的处理链路相同：翻译 → 逐文件校验（围栏代码块与 `HEAD` 逐块比对、Flag/IP/命令保留、BOM/CRLF 检查）→ 目标机 `mkdocs build` → 替换 `wiki/range/linpt` → 重建前端镜像 → 带 `wiki_auth` Cookie 实测页面 200 且为中文。
 
 CH_LIN03 五个页面实测：导论 882、命令执行 2,637、历史分析 2,819、权限提升 2,676、章节回顾 1,894 个汉字，`<html lang="zh">`。
 
-**剩余 6 篇**（CH09 评估 5、根页面 README 1）仍为英文正文。
+**全部 115 篇正文已完成**（各站点均已构建部署）。仍为英文正文。
 
 ### 目标机验收（Ubuntu 24.04 虚拟机，2026-12-02）
 

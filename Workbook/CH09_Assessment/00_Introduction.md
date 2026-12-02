@@ -1,79 +1,79 @@
-# Chapter 9: Network Assessment
+# 第 9 章：网络评估
 
-## What Is Network Assessment?
+## 什么是网络评估？
 
-A network assessment is a structured, methodical evaluation of a target environment designed to identify every exploitable weakness across all exposed services. Rather than testing one protocol at a time, a network assessment combines reconnaissance, enumeration, vulnerability identification, and exploitation into a single cohesive process. The methodology ensures that no service is overlooked and that findings from one phase inform the next.
+网络评估是对目标环境进行的一次结构化、系统化的评估，旨在识别所有暴露服务中的每一处可利用弱点。网络评估不是一次只测试一个协议，而是把侦察、枚举、漏洞识别和利用整合进一个连贯的流程。该方法论确保没有任何服务被忽略，并确保一个阶段产出的发现能够为下一个阶段提供依据。
 
-In professional penetration testing, a network assessment is the culmination of all individual techniques. Port scanning feeds into service enumeration. Service enumeration reveals misconfigurations. Misconfigurations lead to exploitation. Each phase produces data that sharpens the next, creating a feedback loop that drives the tester deeper into the target environment. The structured approach also makes the final report more credible; every finding is backed by a documented chain of evidence.
+在专业渗透测试中，网络评估是各项单独技术的集大成。端口扫描为服务枚举提供输入。服务枚举揭示配置错误。配置错误导向利用。每个阶段都会产出磨砺下一个阶段的数据，形成一个推动测试人员深入目标环境的反馈回路。结构化的方法还让最终报告更可信；每一项发现都有文档化的证据链作为支撑。
 
-## Why Attackers Care
+## 攻击者为何在意
 
-Attackers who follow a structured methodology achieve more complete compromise than those who test services in isolation. A guest-accessible SMB (Server Message Block) share might seem like a minor finding on its own, but when the same assessment discovers HTTP (Hypertext Transfer Protocol) content confirming the misconfiguration, RDP (Remote Desktop Protocol) accepting weak credentials, and SSH (Secure Shell) granting command-line access with those same credentials, the individual findings combine into a critical security gap.
+遵循结构化方法论的攻击者，比孤立测试各个服务的攻击者能实现更彻底的攻陷。单独来看，一个允许访客访问的 SMB（Server Message Block，服务器消息块）共享也许像是一个次要发现，但当事同一次评估还发现 HTTP（Hypertext Transfer Protocol，超文本传输协议）内容证实了这一配置错误、RDP（Remote Desktop Protocol，远程桌面协议）接受弱凭据，并且 SSH（Secure Shell，安全外壳）用同一套凭据授予了命令行访问时，这些单独的发现便汇合成一个严重的安全缺口。
 
-The real power of a structured assessment is credential reuse discovery. Credentials found during SMB enumeration can be tested against every other service on the target. An attacker who discovers `admin:password123` on one service will immediately spray those credentials across SMB, RDP, and SSH. When the same password works on all three, a single weak password becomes a complete compromise.
+结构化评估真正的威力在于发现凭据复用。在 SMB 枚举期间发现的凭据，可以拿到目标上的其他每一个服务上去测试。攻击者在某个服务上发现 `admin:password123` 后，会立即把这套凭据喷洒到 SMB、RDP 和 SSH 上。当同一个口令在三个服务上都有效时，一个弱口令就变成了彻底的攻陷。
 
-Automated tools like **CrackMapExec** (CME) make multi-protocol credential testing fast and systematic. Combined with enumeration tools like **enum4linux** and **smbmap**, a penetration tester can move from initial scan to full access in minutes. Understanding how to chain these tools together; and when to use each one; is the core skill that separates a checklist-follower from an effective penetration tester.
+像 **CrackMapExec**（CME）这样的自动化工具让多协议凭据测试变得快速而系统化。再加上 **enum4linux** 和 **smbmap** 这类枚举工具，渗透测试人员可以在几分钟内从初始扫描走到完全访问。理解如何把这些工具串联起来；以及何时使用每一个工具；正是区分照单勾选者与高效渗透测试人员的核心技能。
 
-## What You Will Learn
+## 你将学到什么
 
-The three labs in this chapter bring together every technique you have practiced in previous chapters. Each lab increases the complexity: from anonymous enumeration and HTTP flag retrieval, to multi-service credential exploitation, to a complete penetration test methodology that mirrors professional engagements.
+本章的三个实验把你前几章练习过的每一项技术汇聚到一起。每个实验都会提高复杂度：从匿名枚举和 HTTP Flag 获取，到多服务凭据利用，再到一套贴近专业委托项目的完整渗透测试方法论。
 
-By the end of this chapter, you will be able to:
+到本章结束时，你将能够：
 
-- Conduct a full network scan and identify all exposed services on a target
-- Enumerate SMB shares using anonymous and guest access without credentials
-- Retrieve sensitive data from misconfigured HTTP services
-- Test discovered credentials across SMB, RDP, and SSH using CrackMapExec
-- Perform null session enumeration to extract user and share information
-- Execute a complete penetration test from reconnaissance through exploitation and documentation
-- Chain individual techniques into a repeatable assessment methodology
+- 执行一次完整的网络扫描，识别目标上所有暴露的服务
+- 使用匿名和访客访问，在没有凭据的情况下枚举 SMB 共享
+- 从配置错误的 HTTP 服务中取出敏感数据
+- 使用 CrackMapExec 把发现的凭据在 SMB、RDP 和 SSH 上逐一测试
+- 执行空会话枚举，提取用户和共享信息
+- 执行一次完整的渗透测试，从侦察一直到利用和文档记录
+- 把各项单独技术串联成一套可复现的评估方法论
 
-## The Tools You Will Use
+## 你将使用的工具
 
-Each lab builds on tools you have used in previous chapters and combines them into multi-tool workflows. The table below shows every tool used in this chapter and where it first appears.
+每个实验都建立在你前几章用过的工具之上，并把它们组合成多工具工作流。下表列出了本章用到的每一个工具，以及它首次出现的位置。
 
-| Tool | Purpose | First Used |
+| 工具 | 用途 | 首次使用 |
 |------|---------|------------|
-| `nmap` | Port scanning and service version detection | Exercise 9.1 |
-| `smbclient` | SMB share listing and file access | Exercise 9.1 |
-| `smbmap` | SMB share permission mapping | Exercise 9.1 |
-| `enum4linux` | Full SMB and LDAP enumeration | Exercise 9.1 |
-| `curl` | HTTP content retrieval | Exercise 9.1 |
-| `crackmapexec` | Multi-protocol credential testing (SMB, RDP, SSH) | Exercise 9.2 |
-| `ssh` | Remote shell access and command execution | Exercise 9.2 |
+| `nmap` | 端口扫描与服务版本检测 | 练习 9.1 |
+| `smbclient` | SMB 共享列表与文件访问 | 练习 9.1 |
+| `smbmap` | SMB 共享权限映射 | 练习 9.1 |
+| `enum4linux` | 完整的 SMB 与 LDAP 枚举 | 练习 9.1 |
+| `curl` | HTTP 内容获取 | 练习 9.1 |
+| `crackmapexec` | 多协议凭据测试（SMB、RDP、SSH） | 练习 9.2 |
+| `ssh` | 远程 Shell 访问与命令执行 | 练习 9.2 |
 
-## Lab Progression
+## 实验进阶
 
-The three labs follow a deliberate progression from anonymous enumeration to authenticated exploitation to a complete penetration test. Each lab adds new services, new techniques, and greater complexity:
+这三个实验遵循一条刻意安排的进阶路线：从匿名枚举，到认证后的利用，再到一次完整的渗透测试。每个实验都会加入新的服务、新的技术和更高的复杂度：
 
 ```mermaid
 graph LR
-    A["9.1 Windows Network<br/>Assessment"] --> B["9.2 Multi-Service<br/>Exploitation"]
-    B --> C["9.3 Complete<br/>Penetration Test"]
+    A["9.1 Windows 网络<br/>评估"] --> B["9.2 多服务<br/>利用"]
+    B --> C["9.3 完整的<br/>渗透测试"]
 
     style A fill:#4a90d9,color:#fff
     style B fill:#e8a735,color:#fff
     style C fill:#6aaa64,color:#fff
 ```
 
-| Exercise | Focus | What It Adds |
+| 练习 | 重点 | 新增内容 |
 |-----|-------|-------------|
-| 9.1 | Windows Network Assessment | Guest SMB access, HTTP flag retrieval; no credentials needed |
-| 9.2 | Multi-Service Exploitation | Credential testing across SMB, RDP, and SSH with CrackMapExec |
-| 9.3 | Complete Windows Penetration Test | Null session enumeration, credential reuse, full pentest methodology |
+| 9.1 | Windows 网络评估 | 访客 SMB 访问、HTTP Flag 获取；无需凭据 |
+| 9.2 | 多服务利用 | 使用 CrackMapExec 对 SMB、RDP 和 SSH 进行凭据测试 |
+| 9.3 | 完整的 Windows 渗透测试 | 空会话枚举、凭据复用、完整的渗透测试方法论 |
 
-Notice how the authentication requirements escalate: Exercise 9.1 uses only anonymous and guest access, Exercise 9.2 introduces known credentials, and Exercise 9.3 combines unauthenticated enumeration with authenticated exploitation. Do not worry about memorizing every command variation right now. Each lab walkthrough explains the specific tools and syntax before you run them.
+注意认证要求是如何逐步升级的：练习 9.1 只使用匿名和访客访问，练习 9.2 引入已知凭据，而练习 9.3 把未经认证的枚举与认证后的利用结合起来。现在不必担心记住每一种命令变体。每个实验的操作步骤都会在你亲手运行之前解释具体的工具和语法。
 
-## Before You Start
+## 开始之前
 
-Make sure the following are in place before beginning Exercise 9.1:
+在开始练习 9.1 之前，请确认以下条件均已具备：
 
-- [ ] You have completed Chapter 2 (SMB Reconnaissance) and Chapter 3 (SMB Credential Attacks)
-- [ ] You are comfortable with `smbclient`, `smbmap`, and `enum4linux` from previous chapters
-- [ ] You understand how CrackMapExec tests credentials across multiple protocols
-- [ ] You know the basics of SSH and RDP connectivity
-- [ ] Your VPN is connected and your terminal is open
-- [ ] You have a Kali Linux terminal with nmap, smbclient, smbmap, enum4linux, crackmapexec, curl, and ssh available
-- [ ] You have verified connectivity to the target by pinging it or running a quick Nmap scan
+- [ ] 你已完成第 2 章（SMB 侦察）和第 3 章（SMB 凭据攻击）
+- [ ] 你能熟练使用前几章中的 `smbclient`、`smbmap` 和 `enum4linux`
+- [ ] 你理解 CrackMapExec 如何跨多种协议测试凭据
+- [ ] 你了解 SSH 与 RDP 连接的基础知识
+- [ ] 你的 VPN 已连接，终端已打开
+- [ ] 你的 Kali Linux 终端中已具备 nmap、smbclient、smbmap、enum4linux、crackmapexec、curl 和 ssh
+- [ ] 你已通过 ping 目标或运行一次快速 Nmap 扫描确认了与目标的连通性
 
-If SMB enumeration or credential testing concepts from Chapters 2, 3, or 8 feel unclear, review those chapters before proceeding. The labs in this chapter assume you can already enumerate shares, test credentials, and interpret tool output.
+如果第 2、3 或 8 章的 SMB 枚举或凭据测试概念对你来说还不够清晰，请在继续之前复习那些章节。本章的实验假定你已经能够枚举共享、测试凭据并解读工具输出。

@@ -1,45 +1,45 @@
-# Exercise 9.3: Complete Windows Penetration Test
+# 练习 9.3：完整的 Windows 渗透测试
 
-## Before You Begin
+## 开始之前
 
-Exercise 9.1 covered anonymous enumeration and Exercise 9.2 demonstrated authenticated credential reuse. Exercise 9.3 brings everything together into a complete penetration test; starting with zero knowledge, discovering information through null sessions, testing credentials across all services, and documenting the full attack chain. Make sure you are comfortable with `enum4linux`, `smbclient`, `smbmap`, CrackMapExec (CME), and SSH from previous labs. Your VPN must be connected and your Kali terminal ready.
+练习 9.1 覆盖了匿名枚举，练习 9.2 演示了已认证的凭据复用。练习 9.3 把所有内容汇聚成一次完整的渗透测试；从零知识开始，通过空会话发现信息，在所有服务上测试凭据，并记录完整的攻击链。在继续之前，请确认你已能熟练使用之前实验中的 `enum4linux`、`smbclient`、`smbmap`、CrackMapExec（CME）和 SSH。你的 VPN 必须已连接，Kali 终端必须已就绪。
 
-## Scenario
+## 场景
 
-You are performing the final exercise in the FinanceCorp engagement. James Mitchell, the engagement lead, wants a complete penetration test that demonstrates the full attack chain; from initial reconnaissance through exploitation and evidence collection. You are starting with no credentials and no prior knowledge of the target. Your job is to enumerate the target, discover access paths, exploit weaknesses, and retrieve the flag.
+你正在执行 FinanceCorp 委托项目中的最后一个实验。委托负责人 James Mitchell 想要一次完整的渗透测试，用来展示完整的攻击链；从初始侦察一直到利用和证据收集。你在没有任何凭据、对目标也没有任何先验知识的情况下开始。你的任务是枚举目标、发现访问路径、利用弱点并获取 Flag。
 
-## Your Objectives
+## 你的目标
 
-- Conduct a full port scan and service enumeration
-- Perform null session enumeration to extract user and share information
-- List shares anonymously to confirm unauthenticated access paths
-- Test discovered or common credentials against all exposed services
-- Enumerate authenticated SMB shares and identify sensitive data
-- Connect via SSH and retrieve the flag
-- Document every finding in a structured format
+- 执行完整的端口扫描与服务枚举
+- 执行空会话枚举，提取用户和共享信息
+- 匿名列出共享，确认未经认证的访问路径
+- 把已发现或常见的凭据在每一个暴露的服务上测试
+- 枚举已认证的 SMB 共享并识别敏感数据
+- 通过 SSH 连接并获取 Flag
+- 以结构化格式记录每一项发现
 
 ---
 
-## Background: Penetration Testing Methodology
+## 背景：渗透测试方法论
 
-A penetration test follows six distinct phases, each producing outputs that feed into the next. Skipping phases or testing out of order leads to incomplete findings and unreliable conclusions. The methodology exists to ensure reproducibility; another tester following the same steps should arrive at the same results.
+一次渗透测试遵循六个不同的阶段，每个阶段产出的结果都会输入下一个阶段。跳过阶段或乱序测试会导致发现不完整、结论不可靠。这套方法论的存在是为了保证可复现性；另一名测试人员按照同样的步骤应当得到同样的结果。
 
-The six phases are:
+这六个阶段是：
 
-1. **Reconnaissance**: Identify open ports, running services, and software versions
-2. **Enumeration**: Extract detailed information from each service (users, shares, configurations)
-3. **Vulnerability Identification**: Map findings against known weaknesses and misconfigurations
-4. **Exploitation**: Confirm vulnerabilities by demonstrating access or data extraction
-5. **Post-Exploitation**: Expand access, collect evidence, and determine full impact
-6. **Reporting**: Document every finding with evidence, severity ratings, and remediation guidance
+1. **侦察**：识别开放端口、正在运行的服务和软件版本
+2. **枚举**：从每个服务中提取详细信息（用户、共享、配置）
+3. **漏洞识别**：把发现与已知弱点和配置错误对应起来
+4. **利用**：通过演示访问或数据提取来确认漏洞
+5. **后期利用**：扩大访问、收集证据并确定完整影响
+6. **报告**：用证据、严重性评级和修复建议记录每一项发现
 
 ```mermaid
 graph LR
-    A["1. Recon"] --> B["2. Enumerate"]
-    B --> C["3. Vuln ID"]
-    C --> D["4. Exploit"]
-    D --> E["5. Post-Exploit"]
-    E --> F["6. Report"]
+    A["1. 侦察"] --> B["2. 枚举"]
+    B --> C["3. 漏洞识别"]
+    C --> D["4. 利用"]
+    D --> E["5. 后期利用"]
+    E --> F["6. 报告"]
 
     style A fill:#4a90d9,color:#fff
     style B fill:#4a90d9,color:#fff
@@ -49,249 +49,249 @@ graph LR
     style F fill:#6aaa64,color:#fff
 ```
 
-Exercise 9.3 targets a Windows server configured with `map to guest = Bad User` in its SMB (Server Message Block) configuration. The `map to guest = Bad User` setting means that any authentication attempt with an invalid username is silently mapped to the guest account instead of being rejected. An attacker can exploit this behavior by connecting with any username and receiving guest-level access; the server never reports an authentication failure. Null session and anonymous connections succeed because the server treats unknown users as guests rather than blocking them.
+练习 9.3 的目标是一台在 SMB（Server Message Block，服务器消息块）配置中设置了 `map to guest = Bad User` 的 Windows 服务器。`map to guest = Bad User` 这个设置意味着，任何使用无效用户名的认证尝试都会被静默映射到访客账户，而不是被拒绝。攻击者可以利用这一行为：用任意用户名连接即可获得访客级访问；服务器从不报告认证失败。空会话和匿名连接之所以成功，是因为服务器把未知用户当作访客处理，而不是阻止他们。
 
-## Tool Primer: enum4linux Comprehensive Enumeration
+## 工具入门：enum4linux 全面枚举
 
-The `enum4linux` tool wraps several SMB and RPC (Remote Procedure Call) queries into a single command. Running it with the `-a` flag performs all available enumeration checks and produces a consolidated report covering users, shares, groups, password policies, and OS (Operating System) information.
+`enum4linux` 工具把若干 SMB 和 RPC（Remote Procedure Call，远程过程调用）查询封装进一条命令。用 `-a` 标志运行它会执行所有可用的枚举检查，并生成一份综合报告，涵盖用户、共享、组、口令策略和操作系统（Operating System）信息。
 
-!!! kali "Run full enumeration with enum4linux"
-    Running `enum4linux` with the `-a` flag performs all available enumeration checks in one pass.
+!!! kali "使用 enum4linux 运行完整枚举"
+    用 `-a` 标志运行 `enum4linux` 会一次执行所有可用的枚举检查。
 
     ```bash
     enum4linux -a <target_ip>
     ```
 
-    The output is a consolidated report covering users, shares, groups, password policies, and OS information.
+    输出是一份综合报告，涵盖用户、共享、组、口令策略和操作系统信息。
 
-| Flag | Purpose |
+| 标志 | 用途 |
 |------|---------|
-| `-a` | Run all enumeration checks (users, shares, groups, policies, OS info) |
-| `-U` | Enumerate users only |
-| `-S` | Enumerate shares only |
-| `-G` | Enumerate groups only |
-| `-P` | Enumerate password policies only |
+| `-a` | 运行所有枚举检查（用户、共享、组、策略、操作系统信息） |
+| `-U` | 仅枚举用户 |
+| `-S` | 仅枚举共享 |
+| `-G` | 仅枚举组 |
+| `-P` | 仅枚举口令策略 |
 
-**Key output sections to review:**
+**重点查看的输出部分：**
 
-| Section | What It Reveals |
+| 部分 | 它揭示了什么 |
 |---------|----------------|
-| OS Information | Windows version, domain/workgroup name |
-| User Enumeration | Local and domain user accounts |
-| Share Enumeration | All SMB shares and their types |
-| Group Enumeration | Local and domain groups with memberships |
-| Password Policy | Lockout thresholds, password complexity requirements |
+| 操作系统信息 | Windows 版本、域/工作组名称 |
+| 用户枚举 | 本地和域用户账户 |
+| 共享枚举 | 所有 SMB 共享及其类型 |
+| 组枚举 | 本地和域组及其成员关系 |
+| 口令策略 | 锁定阈值、口令复杂度要求 |
 
-The output from `enum4linux -a` is lengthy. Focus on user accounts (potential targets for credential attacks), share names (potential data access paths), and password policy (determines whether brute force is viable without triggering lockouts).
+`enum4linux -a` 的输出很长。重点关注用户账户（凭据攻击的潜在目标）、共享名（潜在的数据访问路径）和口令策略（决定暴力破解是否可行而不会触发锁定）。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** then **Windows** then **Level 2**
-- Click **Launch** on "Complete Windows Penetration Test"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **综合评估** → **Level 2**
+- 在“完整的 Windows 渗透测试”上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Conduct Full Reconnaissance
+### 第 2 步：执行完整侦察
 
-!!! kali "Full reconnaissance scan"
-    Begin with a full Nmap scan to identify every open port and service on the target. The `-sV` flag performs service version detection, and `-sC` runs default NSE (Nmap Scripting Engine) scripts for additional enumeration.
+!!! kali "完整的侦察扫描"
+    先用一次完整的 Nmap 扫描，识别目标上每一个开放端口和服务。`-sV` 标志执行服务版本检测，`-sC` 运行默认的 NSE（Nmap Scripting Engine，Nmap 脚本引擎）脚本以获取额外枚举信息。
 
     ```bash
     nmap -sV -sC <target_ip>
     ```
 
-    You should see three services: SMB on port 445, RDP on port 3389, and SSH on port 22. Record every port, service name, and version string. The default scripts may also reveal the target's hostname, domain membership, and SMB signing configuration.
+    你应当看到三个服务：445 端口上的 SMB、3389 端口上的 RDP，以及 22 端口上的 SSH。记录每一个端口、服务名和版本字符串。默认脚本还可能揭示目标的主机名、域成员关系和 SMB 签名配置。
 
-### Step 3: Perform Null Session Enumeration
+### 第 3 步：执行空会话枚举
 
-!!! kali "Null session enumeration"
-    Run `enum4linux` with the `-a` flag to extract as much information as possible without credentials.
+!!! kali "空会话枚举"
+    用 `-a` 标志运行 `enum4linux`，在不使用凭据的情况下提取尽可能多的信息。
 
     ```bash
     enum4linux -a <target_ip>
     ```
 
-    The tool attempts null session connections and queries the target for user accounts, share listings, group memberships, and password policies. Because the target is configured with `map to guest = Bad User`, these queries succeed even though you have not provided credentials. Review the output carefully and record any usernames, share names, and policy details.
+    该工具会尝试空会话连接，并向目标查询用户账户、共享列表、组成员关系和口令策略。由于目标配置了 `map to guest = Bad User`，即使你没有提供凭据，这些查询也会成功。仔细查看输出，记录任何用户名、共享名和策略细节。
 
-### Step 4: List Shares Anonymously
+### 第 4 步：匿名列出共享
 
-!!! kali "List shares anonymously"
-    Confirm the share listings from `enum4linux` by using `smbclient` with a null session. The `-N` flag suppresses the password prompt, sending a null session request.
+!!! kali "匿名列出共享"
+    使用 `smbclient` 以空会话确认 `enum4linux` 得到的共享列表。`-N` 标志抑制口令提示，发送一个空会话请求。
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    Compare the share list against the `enum4linux` output to verify consistency. Look for non-default shares like `private`, `public`, or `data`: these are administrator-created shares that may contain sensitive files.
+    把共享列表与 `enum4linux` 的输出对比，确认二者一致。寻找 `private`、`public` 或 `data` 这类非默认共享；这些是管理员创建的共享，可能包含敏感文件。
 
-### Step 5: Test Credentials on All Services
+### 第 5 步：在所有服务上测试凭据
 
-Test common credentials against every exposed service using CrackMapExec, one protocol at a time.
+使用 CrackMapExec，一次一个协议，把所有暴露的服务都用常见凭据测试一遍。
 
-!!! kali "Test credentials on SMB"
-    Start the sweep with the SMB protocol keyword.
+!!! kali "在 SMB 上测试凭据"
+    从 SMB 协议关键字开始这轮横扫。
 
     ```bash
     crackmapexec smb <target_ip> -u admin -p password123
     ```
 
-    A `[+]` result, and especially the `(Pwn3d!)` marker, confirms administrative SMB access.
+    `[+]` 结果，尤其是 `(Pwn3d!)` 标记，确认具备管理员级 SMB 访问。
 
-!!! kali "Test credentials on SSH"
-    Repeat the test with the SSH protocol keyword.
+!!! kali "在 SSH 上测试凭据"
+    用 SSH 协议关键字重复这一测试。
 
     ```bash
     crackmapexec ssh <target_ip> -u admin -p password123
     ```
 
-    A `[+]` result confirms the same credentials open a shell service.
+    `[+]` 结果确认同一套凭据也能打开一个 Shell 服务。
 
-!!! kali "Test credentials on RDP"
-    Finish the sweep with the RDP protocol keyword.
+!!! kali "在 RDP 上测试凭据"
+    用 RDP 协议关键字完成这轮横扫。
 
     ```bash
     crackmapexec rdp <target_ip> -u admin -p password123
     ```
 
-    Record which services return `[+]` (success) and which return `[-]` (failure). Credential reuse across all three services is a critical finding.
+    记录哪些服务返回 `[+]`（成功），哪些返回 `[-]`（失败）。在三个服务上都发生凭据复用是一项严重发现。
 
-### Step 6: Enumerate Authenticated SMB Shares
+### 第 6 步：枚举已认证的 SMB 共享
 
-!!! kali "List shares with credentials"
-    With confirmed credentials, enumerate shares using an authenticated session to reveal any shares hidden from anonymous access.
+!!! kali "使用凭据列出共享"
+    在凭据已确认的情况下，用已认证的会话枚举共享，以揭示任何对匿名访问隐藏的共享。
 
     ```bash
     smbclient -L //<target_ip> -U admin%password123
     ```
 
-    Authenticated listings often reveal shares that did not appear during anonymous enumeration.
+    已认证的列表常常会揭示在匿名枚举中没有出现的共享。
 
-!!! kali "Map authenticated share permissions"
-    Map permissions on every share using `smbmap` with the validated credentials.
+!!! kali "映射已认证的共享权限"
+    用 `smbmap` 配合已验证的凭据映射每一个共享的权限。
 
     ```bash
     smbmap -H <target_ip> -u admin -p password123
     ```
 
-    Compare the authenticated share list against the anonymous listing from Step 4. Authenticated access often reveals additional shares or elevated permissions on shares that were read-only during anonymous enumeration.
+    把已认证的共享列表与第 4 步的匿名列表对比。已认证访问常常会揭示额外的共享，或在匿名枚举期间只读的共享上揭示更高的权限。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **Nmap scan output:**
+> **Nmap 扫描输出：**
 >
 > ```
 > (paste your nmap -sV -sC output here)
 > ```
 >
-> **Open ports and services:**
+> **开放端口与服务：**
 >
-> | Port | Service | Version |
+> | 端口 | 服务 | 版本 |
 > |------|---------|---------|
 > |      |         |         |
 > |      |         |         |
 > |      |         |         |
 >
-> **enum4linux findings:**
+> **enum4linux 的发现：**
 >
-> | Category | Details |
+> | 类别 | 详情 |
 > |----------|---------|
-> | Users    |         |
-> | Shares   |         |
-> | Groups   |         |
-> | OS Info  |         |
+> | 用户     |         |
+> | 共享     |         |
+> | 组       |         |
+> | 操作系统信息 |         |
 >
-> **CrackMapExec results:**
+> **CrackMapExec 结果：**
 >
-> | Protocol | Result | Admin Access? |
+> | 协议 | 结果 | 是否管理员访问？ |
 > |----------|--------|---------------|
 > | SMB      |        |               |
 > | SSH      |        |               |
 > | RDP      |        |               |
 >
-> **Authenticated share permissions (smbmap):**
+> **已认证的共享权限（smbmap）：**
 >
-> | Share Name | Access Level |
+> | 共享名 | 访问级别 |
 > |------------|-------------|
 > |            |             |
 > |            |             |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：**在练习页面上按你获取到的原始形式输入 Flag，保留 `OCR{...}` 外层包裹。
 >
-> **Flag:** ___________________________
+> **Flag：** ___________________________
 
 ---
 
-### Step 7: Connect via SSH and Retrieve the Flag
+### 第 7 步：通过 SSH 连接并获取 Flag
 
-!!! kali "Open an SSH session to the target"
-    SSH provides the most direct path to command execution. Connect to the target using the validated credentials.
+!!! kali "打开到目标的 SSH 会话"
+    SSH 提供了通往命令执行的最直接路径。使用已验证的凭据连接到目标。
 
     ```bash
     ssh admin@<target_ip>
     ```
 
-    Enter the password `password123` when prompted. A shell prompt confirms you are logged in on the target host.
+    在提示时输入口令 `password123`。出现 Shell 提示符即确认你已登录到目标主机。
 
-!!! target "Read the flag file"
-    Navigate to the flag location and read its contents from the target host.
+!!! target "读取 Flag 文件"
+    导航到 Flag 所在位置，并从目标主机读取其内容。
 
     ```bash
     cat /tmp/private/flag.txt
     ```
 
-    The flag is displayed in `OCR{...}` format. Copy the value and submit it on the platform.
+    Flag 以 `OCR{...}` 格式显示。复制该值并在平台上提交。
 
-### Step 8: Document Your Findings
+### 第 8 步：记录你的发现
 
-A complete penetration test ends with structured documentation. Review everything you discovered and organize the findings by severity:
+一次完整的渗透测试以结构化的文档记录收尾。回顾你发现的一切，并按严重性组织这些发现：
 
-| Finding | Severity | Evidence |
+| 发现 | 严重性 | 证据 |
 |---------|----------|----------|
-| Null session enumeration succeeds | High | `enum4linux -a` output shows users and shares |
-| Guest mapping enabled (`map to guest = Bad User`) | High | Anonymous SMB connections succeed without valid credentials |
-| Credential reuse across SMB, SSH, and RDP | Critical | CME shows `[+]` on all three protocols with `admin:password123` |
-| Weak password on admin account | Critical | Password `password123` is trivially guessable |
-| Sensitive data accessible via SSH | High | Flag file readable at `/tmp/private/flag.txt` |
+| 空会话枚举成功 | 高 | `enum4linux -a` 输出显示用户和共享 |
+| 启用了访客映射（`map to guest = Bad User`） | 高 | 匿名 SMB 连接在没有有效凭据的情况下成功 |
+| SMB、SSH 和 RDP 之间的凭据复用 | 严重 | CME 在三个协议上用 `admin:password123` 均显示 `[+]` |
+| admin 账户使用弱口令 | 严重 | 口令 `password123` 可被轻易猜出 |
+| 敏感数据可通过 SSH 访问 | 高 | Flag 文件可在 `/tmp/private/flag.txt` 读取 |
 
-Each finding should include the tool used, the exact command, the output received, and a remediation recommendation. The documentation phase transforms raw tool output into a professional deliverable.
-
----
-
-## Analysis Questions
-
-**1. Why should a penetration tester start with null session enumeration before attempting credential attacks?**
-
-??? note "Reveal Answer"
-
-    Null session enumeration gathers information without triggering authentication failure alerts. The user accounts, share names, and password policies discovered through null sessions help the tester build a targeted credential attack plan. Starting with credentials first risks account lockouts and generates logs that alert defenders. Null sessions reveal the attack surface while remaining as quiet as possible.
-
-**2. What does the "map to guest = Bad User" setting reveal about the server's security configuration?**
-
-??? note "Reveal Answer"
-
-    The `map to guest = Bad User` setting means the server maps authentication attempts with invalid usernames to the guest account instead of rejecting them. The server never returns an "access denied" error for unknown users; it silently grants guest-level access. The configuration effectively disables username validation, allowing anyone to connect with any username and receive guest permissions. The setting is a significant misconfiguration because it masks failed authentication attempts and grants unintended access.
-
-**3. How would you structure a penetration test report for the findings in this exercise?**
-
-??? note "Reveal Answer"
-
-    A professional report follows a standard structure: executive summary (non-technical overview for leadership), methodology (phases followed and tools used), findings (each vulnerability with severity, evidence, and remediation), and appendices (raw tool output). Each finding should include a description, risk rating, proof-of-concept steps, screenshots or command output, business impact, and specific remediation steps. The findings should be ordered by severity, with critical credential reuse and null session vulnerabilities listed first.
+每一项发现都应包含所用的工具、确切的命令、收到的输出，以及修复建议。文档记录阶段把原始的工具输出转化为一份专业的交付成果。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-- **Null session enumeration** is the first step in any Windows penetration test; the information gathered guides every subsequent attack
-- **`map to guest = Bad User`** is a common SMB misconfiguration that grants guest access to any connection, regardless of the username provided
-- **Credential reuse** across SMB, SSH, and RDP with the same `admin:password123` credentials demonstrates the catastrophic impact of weak, reused passwords
-- **Structured methodology** ensures completeness; following the six phases (recon, enumeration, vulnerability identification, exploitation, post-exploitation, reporting) prevents missed findings
-- **Documentation** transforms raw tool output into actionable intelligence; a penetration test without a report is just unauthorized access
-- Exercise 9.3 is the **capstone of the Windows assessment track**, combining every technique from Chapters 1 through 9 into a single end-to-end penetration test
+**1. 为什么渗透测试人员应当先做空会话枚举，再尝试凭据攻击？**
+
+??? note "显示答案"
+
+    空会话枚举在不触发认证失败告警的情况下收集信息。通过空会话发现的用户账户、共享名和口令策略，能帮助测试人员制定有针对性的凭据攻击计划。先测凭据则有账户锁定风险，并会产生让防御方警觉的日志。空会话在尽可能安静的前提下揭示了攻击面。
+
+**2. “map to guest = Bad User”这个设置揭示了服务器安全配置的什么问题？**
+
+??? note "显示答案"
+
+    `map to guest = Bad User` 这个设置意味着服务器把使用无效用户名的认证尝试映射到访客账户，而不是拒绝它们。服务器从不对未知用户返回“访问被拒绝”错误；它静默地授予访客级访问。该配置实际上禁用了用户名验证，允许任何人用任意用户名连接并获得访客权限。这个设置是一处严重的配置错误，因为它掩盖了失败的认证尝试并授予了非预期的访问。
+
+**3. 你会如何为本次实验中的发现组织一份渗透测试报告？**
+
+??? note "显示答案"
+
+    专业报告遵循标准结构：执行摘要（面向管理层的非技术概述）、方法论（所遵循的阶段和所用工具）、发现（每一项漏洞及其严重性、证据和修复建议），以及附录（原始工具输出）。每一项发现都应包含描述、风险评级、概念验证步骤、截图或命令输出、业务影响，以及具体的修复步骤。发现应按严重性排序，严重的凭据复用和空会话漏洞列在最前。
+
+---
+
+## 关键要点
+
+- **空会话枚举**是任何 Windows 渗透测试的第一步；收集到的信息会指导随后的每一次攻击
+- **`map to guest = Bad User`** 是一处常见的 SMB 配置错误，它对任何连接都授予访客访问，无论提供的用户名是什么
+- **凭据复用**：同一套 `admin:password123` 凭据在 SMB、SSH 和 RDP 上都有效，展示了弱口令被复用时的灾难性影响
+- **结构化方法论**确保完整性；遵循六个阶段（侦察、枚举、漏洞识别、利用、后期利用、报告）能防止遗漏发现
+- **文档记录**把原始工具输出转化为可据以行动的情报；没有报告的渗透测试只是一次未经授权的访问
+- 练习 9.3 是 **Windows 评估路径的收官之作**，把第 1 章到第 9 章的每一项技术汇集成一次端到端的完整渗透测试

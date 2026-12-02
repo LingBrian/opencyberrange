@@ -1,22 +1,22 @@
-# Windows Penetration Testing: Student Workbook
+# Windows 渗透测试：学员工作簿
 
-## What Is a Workbook?
+## 什么是工作簿？
 
-The User Manual explains how the platform works. The Workbook walks you through the actual labs; what to type, what the output means, where to record your findings, and why each step matters. Think of it as a guided companion that sits next to you while you work through each exercise.
+《用户手册》说明平台如何运作。工作簿则带你走完实际的实验：输入什么、输出意味着什么、在哪里记录你的发现，以及每一步为什么重要。可以把它看作一位向导，在你完成每个练习时陪在你身边。
 
-Each chapter covers one level of the Windows track. Inside each chapter, every lab is presented as a self-contained walkthrough with:
+每一章对应 Windows 路径中的一个等级。在每一章内，每个实验都以一份自包含的操作步骤呈现，包含：
 
-- **Background** explaining the protocol, service, or technique you are about to use; written for someone encountering it for the first time
-- **Tool Primer** covering the specific tool commands you will run, what each flag does, and how to read the output
-- **The Walkthrough** guiding you through the lab step by step, with prompts to record your actual findings along the way
-- **Analysis Questions** asking you to interpret what you found and understand what it means, rather than just copying output
-- **Key Takeaways** summarizing what you learned and how it connects to the next exercise
+- **背景**解释你即将使用的协议、服务或技术；面向第一次接触它的人编写
+- **工具入门**涵盖你将运行的特定工具命令、每个标志的作用，以及如何阅读输出
+- **操作步骤**逐步引导你完成实验，并在过程中提示你记录实际发现
+- **分析问题**要求你解读自己发现的内容并理解其含义，而不是仅仅复制输出
+- **关键要点**总结你学到了什么，以及它如何与下一个实验衔接
 
 ---
 
-## How the Workbook Is Structured
+## 工作簿的结构
 
-The Windows track has 51 labs across 9 levels. Each level becomes one chapter in the workbook:
+Windows 路径共有 9 个等级、51 个实验。每个等级在工作簿中成为一章：
 
 ```
 Workbook/
@@ -75,15 +75,15 @@ Workbook/
 
 ---
 
-## Chapter Anatomy
+## 章节结构
 
-Every chapter follows the same structure so you always know what to expect:
+每一章都遵循相同的结构，这样你总能知道会遇到什么：
 
 ```mermaid
 graph TD
-    A["Introduction"] --> B["Tool Primer"]
-    B --> C["Lab Walkthroughs"]
-    C --> D["Chapter Review"]
+    A["简介"] --> B["工具入门"]
+    B --> C["实验操作步骤"]
+    C --> D["章节复习"]
 
     style A fill:#4a90d9,color:#fff
     style B fill:#6aaa64,color:#fff
@@ -91,67 +91,67 @@ graph TD
     style D fill:#4a90d9,color:#fff
 ```
 
-| Section | What It Contains |
+| 部分 | 包含内容 |
 |---------|-----------------|
-| **Introduction** | Protocol background, why attackers target it, real-world context |
-| **Tool Primer** | Commands you will use, what each flag does, how to read the output |
-| **Lab Walkthroughs** | Step-by-step guidance, record your findings, interpret the results |
-| **Chapter Review** | Key takeaways, self-assessment quiz, command cheat sheet |
+| **简介** | 协议背景、攻击者为何以它为目标、真实世界背景 |
+| **工具入门** | 你将使用的命令、每个标志的作用、如何阅读输出 |
+| **实验操作步骤** | 逐步指导、记录你的发现、解读结果 |
+| **章节复习** | 关键要点、自我评估测验、命令速查表 |
 
-### Chapter Introduction (00_Introduction.md)
+### 章节简介（00_Introduction.md）
 
-Every chapter opens with 2-3 pages of background that explain the protocol or service in plain language. The introduction answers three questions:
+每一章都以 2-3 页的背景开篇，用平实的语言解释协议或服务。简介回答三个问题：
 
-1. **What is it?**: What the service does in a normal IT environment (for example, "SMB is the protocol Windows uses to share files and printers across a network")
-2. **Why do attackers care?**: What makes the service a target (for example, "SMB often allows anonymous access by default, which means anyone on the network can list shared folders without a password")
-3. **What will you learn in this chapter?**: A preview of the skills the upcoming labs teach, mapped to real-world penetration testing methodology
+1. **它是什么？**：该服务在正常 IT 环境中的作用（例如，“SMB 是 Windows 用来在网络中共享文件和打印机的协议”）
+2. **攻击者为何在意？**：是什么让该服务成为目标（例如，“SMB 常常默认允许匿名访问，这意味着网络上的任何人都可以在没有口令的情况下列出共享文件夹”）
+3. **你在本章将学到什么？**：预告接下来的实验将教的技能，并对应到真实世界的渗透测试方法论
 
-### Tool Primer (embedded in each walkthrough)
+### 工具入门（嵌入每个操作步骤中）
 
-Before a tool is used for the first time, the walkthrough includes a primer section that explains:
+在某个工具第一次被使用之前，操作步骤会包含一个入门小节，解释：
 
-- What the tool does in one sentence
-- The exact command syntax with every flag explained
-- A sample output block showing what a successful result looks like
-- Common mistakes and what they look like
+- 该工具用一句话说明的作用
+- 确切的命令语法，并解释每一个标志
+- 一段示例输出，展示成功结果是什么样
+- 常见错误，以及它们看起来是什么样
 
-### Lab Walkthroughs (one per lab)
+### 实验操作步骤（每个实验一份）
 
-Each lab walkthrough is the core of the workbook. It guides the student through the exercise while teaching the underlying concepts. The walkthrough format is:
+每个实验的操作步骤都是工作簿的核心。它引导学员完成练习，同时讲授背后的概念。操作步骤的格式是：
 
-> **Before You Begin**: prerequisites, VPN check, what the previous lab should have taught you
+> **开始之前**：前提条件、VPN 检查、上一个实验应当教给你的内容
 >
-> **Scenario**: the narrative context (pulled from the platform)
+> **场景**：叙述性背景（取自平台）
 >
-> **Your Objectives**: what you need to accomplish
+> **你的目标**：你需要完成的事情
 >
-> **Step-by-Step Walkthrough**: guided instructions with:
-> - The exact command to run
-> - An explanation of what the command does and why you are running it
-> - A "Record Your Findings" box where you write down your actual output
-> - An "Understanding the Output" section that explains what each line means
+> **逐步操作**：带有以下内容的指导说明：
+> - 要运行的确切命令
+> - 对该命令做什么、以及你为什么运行它的解释
+> - 一个“记录你的发现”框，用于写下你的实际输出
+> - 一个“理解输出”小节，解释每一行的含义
 >
-> **Analysis Questions**: 2-4 questions that force you to think beyond the commands:
-> - "Why did the scan return this specific set of ports?"
-> - "What does the service version tell you about potential vulnerabilities?"
-> - "If you were a system administrator, how would you prevent what you just did?"
+> **分析问题**：2-4 个迫使你跳出命令本身去思考的问题：
+> - “为什么这次扫描恰好返回这些端口？”
+> - “服务版本告诉了你哪些潜在漏洞？”
+> - “如果你是系统管理员，你会如何阻止你刚刚做的事？”
 >
-> **Key Takeaways**: 3-5 bullet points summarizing what the lab taught you
+> **关键要点**：3-5 条要点，总结该实验教会你的内容
 
-### Chapter Review (last file in each chapter)
+### 章节复习（每章最后一个文件）
 
-Each chapter ends with a review page containing:
+每一章都以一个复习页面结束，其中包含：
 
-- A **summary** of what the chapter covered and why it matters
-- A **self-assessment quiz** (5-10 questions) to test understanding
-- A **command cheat sheet** listing every command used in the chapter with a brief description
-- A **"Connect the Dots"** section that explains how the skills from the current chapter feed into the next one
+- 本章覆盖内容及其重要性的**概要**
+- 用于检验理解程度的**自我评估测验**（5-10 道题）
+- 一份**命令速查表**，列出本章用过的每条命令并附简要说明
+- 一个**“串联知识点”**小节，说明本章的技能如何衔接下一章
 
 ---
 
-## Lab Walkthrough Format: Detailed Breakdown
+## 实验操作步骤格式：详细拆解
 
-Each individual lab walkthrough uses the following template:
+每个单独的实验操作步骤都使用以下模板：
 
 ```
 # Lab X.Y: [Lab Title]
@@ -197,28 +197,28 @@ Each individual lab walkthrough uses the following template:
 
 ---
 
-## Progression Map
+## 进阶地图
 
-The 9 chapters build on each other in a deliberate sequence. Each chapter assumes you have completed the previous one:
+这 9 章按照刻意安排的顺序彼此衔接。每一章都假设你已完成上一章：
 
 ```mermaid
 graph TD
-    A["CH01: Enumeration"] --> B["CH02: SMB Recon"]
-    B --> C["CH03: SMB Credentials"]
-    A --> D["CH04: RDP"]
-    A --> E["CH05: WinRM"]
-    A --> F["CH06: MSSQL"]
-    A --> G["CH07: LDAP"]
-    C --> H["CH08: Credential Reuse"]
+    A["CH01：枚举"] --> B["CH02：SMB 侦察"]
+    B --> C["CH03：SMB 凭据"]
+    A --> D["CH04：RDP"]
+    A --> E["CH05：WinRM"]
+    A --> F["CH06：MSSQL"]
+    A --> G["CH07：LDAP"]
+    C --> H["CH08：凭据复用"]
     D --> H
     E --> H
     F --> H
     G --> H
-    H --> I["CH09: Assessment"]
+    H --> I["CH09：评估"]
 
     style A fill:#4a90d9,color:#fff
     style I fill:#6aaa64,color:#fff
     style H fill:#e8a735,color:#fff
 ```
 
-Chapter 1 (Enumeration) feeds into every subsequent chapter because scanning is the foundation of every attack. Chapters 2-7 can be done in any order (they each focus on a different service), but they all converge into Chapter 8 (Credential Reuse), which ties the services together. Chapter 9 is the capstone; a full penetration test using everything learned.
+第 1 章（枚举）为之后每一章提供输入，因为扫描是每一次攻击的基础。第 2-7 章可以按任意顺序完成（它们各自聚焦不同的服务），但它们最终都汇聚到第 8 章（凭据复用），由该章把各项服务串联起来。第 9 章是收官之作；一次运用所学全部内容的完整渗透测试。

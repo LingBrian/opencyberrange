@@ -1,34 +1,34 @@
-# Exercise 9.1: Windows Network Assessment
+# 练习 9.1：Windows 网络评估
 
-## Before You Begin
+## 开始之前
 
-Chapters 1 through 8 taught you to scan, enumerate, and attack individual services one at a time. Exercise 9.1 combines those techniques into a single assessment workflow; scanning all ports, enumerating every discovered service, and extracting data from misconfigurations. Make sure your VPN is connected and your Kali terminal is ready before launching the lab.
+第 1 章到第 8 章教你一次扫描、枚举并攻击一个单独的服务。练习 9.1 把这些技术组合成一个单一的评估工作流；扫描所有端口、枚举每一个发现的服务，并从配置错误中提取数据。在启动实验之前，请确认你的 VPN 已连接、Kali 终端已就绪。
 
-## Scenario
+## 场景
 
-You are conducting the final phase of a penetration test for FinanceCorp. The engagement lead, James Mitchell, wants a thorough network assessment of a Windows server that combines all the techniques you have learned. Your goal is to identify every exposed service, enumerate access controls, and demonstrate data extraction from any misconfigured service. No credentials have been provided; everything you find must come from anonymous or guest-level access.
+你正在为 FinanceCorp 进行渗透测试的最后阶段。委托负责人 James Mitchell 希望对一台 Windows 服务器做一次彻底的网络评估，把你学过的所有技术都用上。你的目标是识别每一个暴露的服务、枚举访问控制，并演示从任何配置错误的服务中提取数据。没有提供任何凭据；你发现的一切都必须来自匿名或访客级访问。
 
-## Your Objectives
+## 你的目标
 
-- Run a full port scan to identify all services on the target
-- Enumerate SMB shares using anonymous and guest access
-- Map share permissions to identify accessible resources
-- Retrieve the flag from the HTTP service running on the target
+- 运行一次完整的端口扫描，识别目标上的所有服务
+- 使用匿名和访客访问枚举 SMB 共享
+- 映射共享权限，识别可访问的资源
+- 从目标上运行的 HTTP 服务中取出 Flag
 
 ---
 
-## Background: Network Assessment Methodology
+## 背景：网络评估方法论
 
-A network assessment follows a structured sequence of phases, each building on the findings of the previous one. Skipping a phase or testing services in random order leads to missed findings. The methodology ensures completeness and produces documentation that supports every conclusion in the final report.
+网络评估遵循一串结构化的阶段，每个阶段都建立在前一个阶段的发现之上。跳过某个阶段或以随机顺序测试服务都会导致漏掉发现。该方法论确保完整性，并产出能够支撑最终报告中每一个结论的文档。
 
-The standard assessment phases are reconnaissance, enumeration, vulnerability identification, exploitation, and documentation. Reconnaissance identifies open ports and running services. Enumeration extracts detailed information from each service; versions, configurations, access controls, and exposed data. Vulnerability identification maps the enumerated information against known weaknesses. Exploitation confirms that the vulnerabilities are real by demonstrating impact. Documentation captures every step so the findings are reproducible.
+标准的评估阶段是侦察、枚举、漏洞识别、利用和文档记录。侦察识别开放端口和正在运行的服务。枚举从每个服务中提取详细信息；版本、配置、访问控制以及暴露的数据。漏洞识别把枚举到的信息对照已知弱点进行映射。利用通过演示影响来确认这些漏洞确实存在。文档记录捕捉每一个步骤，使发现可被复现。
 
 ```mermaid
 graph LR
-    A["Reconnaissance"] --> B["Enumeration"]
-    B --> C["Vulnerability<br/>Identification"]
-    C --> D["Exploitation"]
-    D --> E["Documentation"]
+    A["侦察"] --> B["枚举"]
+    B --> C["漏洞<br/>识别"]
+    C --> D["利用"]
+    D --> E["文档记录"]
 
     style A fill:#4a90d9,color:#fff
     style B fill:#4a90d9,color:#fff
@@ -37,72 +37,72 @@ graph LR
     style E fill:#6aaa64,color:#fff
 ```
 
-In Exercise 9.1, you will practice the first four phases. The target exposes three services: SMB on port 445, RDP on port 3389, and an nginx HTTP server on port 80. Guest access is enabled on the SMB service, and the HTTP server hosts a file containing the flag. No credentials are required for any step; guest and anonymous access are the vulnerabilities.
+在练习 9.1 中，你将练习前四个阶段。目标暴露三个服务：445 端口上的 SMB、3389 端口上的 RDP，以及 80 端口上的一个 nginx HTTP 服务器。SMB 服务启用了访客访问，HTTP 服务器托管着一个包含 Flag 的文件。任何步骤都不需要凭据；访客和匿名访问本身就是漏洞。
 
-## Tool Primer: Anonymous SMB Access
+## 工具入门：匿名 SMB 访问
 
-SMB supports several authentication modes, and two of them require no credentials at all. A **null session** sends an empty username and password. A **guest session** authenticates as the built-in guest account. Both methods bypass normal access controls when the server is misconfigured to allow them.
+SMB 支持多种认证模式，其中两种完全不需要凭据。**空会话**发送空的用户名和口令。**访客会话**以内置 guest 账户进行认证。当服务器被错误配置为允许这些方式时，两种方法都能绕过正常的访问控制。
 
-!!! kali "List shares with a null session"
-    A null session sends an empty username and password. Replace `<target_ip>` with the target shown in the Active Lab View.
+!!! kali "使用空会话列出共享"
+    空会话发送空的用户名和口令。把 `<target_ip>` 替换为活动实验视图中显示的目标。
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    | Flag | Purpose |
+    | 标志 | 用途 |
     |------|---------|
-    | `-L` | List available shares on the target |
-    | `-N` | Use a null session (no password prompt) |
+    | `-L` | 列出目标上可用的共享 |
+    | `-N` | 使用空会话（不提示口令） |
 
-    A list of share names confirms the server accepts unauthenticated connections.
+    返回共享名列表即确认服务器接受未认证连接。
 
-!!! kali "List shares as the guest user"
-    A guest session authenticates as the built-in guest account when the server is misconfigured to allow it.
+!!! kali "以 guest 用户列出共享"
+    当服务器被错误配置为允许访客访问时，访客会话会以内置 guest 账户进行认证。
 
     ```bash
     smbclient -L //<target_ip> -U guest -N
     ```
 
-    | Flag | Purpose |
+    | 标志 | 用途 |
     |------|---------|
-    | `-U guest` | Authenticate as the guest user |
-    | `-N` | Suppress the password prompt |
+    | `-U guest` | 以 guest 用户身份认证 |
+    | `-N` | 抑制口令提示 |
 
-    If the share list returns, guest access is enabled and is a reportable finding.
+    如果共享列表返回，说明访客访问已启用，这是一项应当报告的发现。
 
-!!! kali "Map share permissions with smbmap"
-    The `smbmap` tool connects to the target and reports the access level for every share.
+!!! kali "使用 smbmap 映射共享权限"
+    `smbmap` 工具连接到目标，并报告每一个共享的访问级别。
 
     ```bash
     smbmap -H <target_ip>
     ```
 
-    The tool reports the access level (READ, WRITE, or NO ACCESS) for every share. When guest access is enabled, smbmap shows which shares an unauthenticated user can read or write to; a critical finding in any assessment.
+    该工具会报告每一个共享的访问级别（READ、WRITE 或 NO ACCESS）。当访客访问启用时，smbmap 会显示未认证用户可以读取或写入哪些共享；这在任何评估中都是一项严重发现。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** then **Windows** then **Level 2**
-- Click **Launch** on "Windows Network Assessment"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **综合评估** → **Level 2**
+- 在“Windows 网络评估”上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Run a Full Service Scan
+### 第 2 步：运行完整的服务扫描
 
-!!! kali "Full service and script scan"
-    Start with a full service version scan to discover every open port and identify the software behind each service. The `-sV` flag probes each open port to determine the service name and version. The `-sC` flag runs Nmap's default NSE (Nmap Scripting Engine) scripts, which extract additional information like SMB share names, HTTP page titles, and protocol-specific metadata.
+!!! kali "完整的服务与脚本扫描"
+    先做一次完整的服务版本扫描，发现每一个开放端口，并识别每个服务背后的软件。`-sV` 标志会探测每个开放端口，以确定服务名称和版本。`-sC` 标志运行 Nmap 的默认 NSE（Nmap Scripting Engine，Nmap 脚本引擎）脚本，这些脚本会提取额外信息，例如 SMB 共享名、HTTP 页面标题以及协议特定的元数据。
 
     ```bash
     nmap -sV -sC <target_ip>
     ```
 
-    You should see three services in the output:
+    你应当在输出中看到三个服务：
 
     ```
     PORT     STATE SERVICE       VERSION
@@ -111,134 +111,134 @@ Open the platform in your browser and start the exercise environment.
     3389/tcp open  ms-wbt-server ...
     ```
 
-    Record every open port, service name, and version string. The scan results form the foundation for all subsequent enumeration.
+    记录每一个开放端口、服务名称和版本字符串。扫描结果是后续所有枚举的基础。
 
-### Step 3: Enumerate SMB Shares Anonymously
+### 第 3 步：匿名枚举 SMB 共享
 
-!!! kali "Enumerate SMB shares anonymously"
-    Use `smbclient` with a null session to list all available shares on the target.
+!!! kali "匿名枚举 SMB 共享"
+    使用带空会话的 `smbclient` 列出目标上所有可用的共享。
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    The output lists every share name and its type. Look for non-default shares; names like `public`, `data`, or `files` indicate shares that administrators created and may have misconfigured. Default shares like `IPC$` and `ADMIN$` are present on every Windows SMB server and typically require authentication.
+    输出会列出每一个共享名及其类型。寻找非默认共享；像 `public`、`data` 或 `files` 这样的名称，表明这些是管理员创建的共享，可能配置有误。像 `IPC$` 和 `ADMIN$` 这样的默认共享存在于每一台 Windows SMB 服务器上，通常需要认证。
 
-### Step 4: Map Share Permissions
+### 第 4 步：映射共享权限
 
-!!! kali "Map share access levels"
-    Run `smbmap` to determine your access level on each share.
+!!! kali "映射共享访问级别"
+    运行 `smbmap` 来确定你在每个共享上的访问级别。
 
     ```bash
     smbmap -H <target_ip>
     ```
 
-    The output shows READ, WRITE, or NO ACCESS next to each share name. Any share showing READ or WRITE access without credentials is a significant finding. In a real assessment, you would document every accessible share and its permission level.
+    输出会显示每个共享名旁边的 READ、WRITE 或 NO ACCESS。任何在没有凭据的情况下显示 READ 或 WRITE 访问的共享，都是一项重要发现。在真实评估中，你会记录每一个可访问的共享及其权限级别。
 
-### Step 5: Access the Public Share
+### 第 5 步：访问 public 共享
 
-!!! kali "Connect to the public share"
-    Connect to the accessible share and explore its contents.
+!!! kali "连接到 public 共享"
+    连接到可访问的共享，并探索其中的内容。
 
     ```bash
     smbclient //<target_ip>/public -N
     ```
 
-    Once connected, use `ls` to list files and `get <filename>` to download anything interesting. Guest-accessible shares often contain configuration files, internal documentation, or credentials stored in plaintext. Examine every file you find.
+    连接之后，使用 `ls` 列出文件，使用 `get <filename>` 下载任何有趣的内容。访客可访问的共享常常包含配置文件、内部文档或以明文存储的凭据。检查你找到的每一个文件。
 
-### Step 6: Run Full SMB Enumeration
+### 第 6 步：运行完整的 SMB 枚举
 
-!!! kali "Run full SMB enumeration"
-    Use `enum4linux` to perform a thorough enumeration of the SMB service. The tool combines multiple SMB and RPC (Remote Procedure Call) queries into a single pass.
+!!! kali "运行完整的 SMB 枚举"
+    使用 `enum4linux` 对 SMB 服务执行一次彻底的枚举。该工具把多个 SMB 和 RPC（Remote Procedure Call，远程过程调用）查询合并到单次执行中。
 
     ```bash
     enum4linux <target_ip>
     ```
 
-    The output includes user accounts, group memberships, share listings, password policies, and OS (Operating System) information. Review the output for usernames, share details, and any configuration information that could support further attacks.
+    输出包含用户账户、组成员关系、共享列表、口令策略以及 OS（Operating System，操作系统）信息。审阅输出中的用户名、共享细节，以及任何可用于支持后续攻击的配置信息。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **Nmap scan output:**
+> **Nmap 扫描输出：**
 >
 > ```
 > (paste your nmap -sV -sC output here)
 > ```
 >
-> **Open ports and services:**
+> **开放端口与服务：**
 >
-> | Port | Service | Version |
+> | 端口 | 服务 | 版本 |
 > |------|---------|---------|
 > |      |         |         |
 > |      |         |         |
 > |      |         |         |
 >
-> **SMB shares discovered:**
+> **发现的 SMB 共享：**
 >
-> | Share Name | Access Level |
+> | 共享名 | 访问级别 |
 > |------------|-------------|
 > |            |             |
 > |            |             |
 >
-> **Files found on accessible shares:**
+> **可访问共享上找到的文件：**
 >
 > ```
 > (list files here)
 > ```
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：**在练习页面上按你获取到的原始形式输入 Flag，保留 `OCR{...}` 外层包裹。
 >
-> **Flag:** ___________________________
+> **Flag：** ___________________________
 
 ---
 
-### Step 7: Retrieve the Flag via HTTP
+### 第 7 步：通过 HTTP 获取 Flag
 
-!!! kali "Retrieve the flag over HTTP"
-    The Nmap scan revealed an nginx web server on port 80. Use `curl` to retrieve the flag file directly from the HTTP service. The command sends an HTTP GET request and prints the response body to your terminal.
+!!! kali "通过 HTTP 获取 Flag"
+    Nmap 扫描发现 80 端口上有一个 nginx Web 服务器。使用 `curl` 直接从 HTTP 服务中获取 Flag 文件。该命令发送一个 HTTP GET 请求，并把响应体打印到你的终端。
 
     ```bash
     curl http://<target_ip>/flag.txt
     ```
 
-    The flag is stored in `flag.txt` at the web root. Copy the flag value in `OCR{...}` format and submit it on the platform.
+    Flag 存放在 Web 根目录下的 `flag.txt` 中。复制 `OCR{...}` 格式的 Flag 值，并在平台上提交。
 
-### Step 8: Interpret the Results
+### 第 8 步：解读结果
 
-Review everything you have gathered and consider the full picture. The target exposes three services to the network. SMB allows guest access to at least one share. The HTTP server hosts sensitive files without any authentication. RDP is listening but has not been tested yet because no credentials are available.
+回顾你收集到的一切，并考虑整体情况。目标向网络暴露了三个服务。SMB 允许对至少一个共享的访客访问。HTTP 服务器在没有任何认证的情况下托管敏感文件。RDP 正在监听，但由于没有可用凭据，尚未测试。
 
-In a professional assessment, each of these findings would be documented separately with a severity rating. Guest SMB access is a medium-to-high finding because it allows unauthenticated file access. An HTTP server hosting sensitive files without authentication is a high finding. The combination of multiple unauthenticated access paths elevates the overall risk rating for the target.
-
----
-
-## Analysis Questions
-
-**1. Why is guest access to SMB shares considered a critical misconfiguration?**
-
-??? note "Reveal Answer"
-
-    Guest access allows anyone on the network to read (and potentially write to) shared files without providing any credentials. Attackers can extract sensitive data, upload malicious files, or use the share as a staging area. The misconfiguration is especially dangerous because many organizations do not monitor guest-level SMB access, making it difficult to detect.
-
-**2. How does retrieving the flag via HTTP complement the SMB enumeration findings?**
-
-??? note "Reveal Answer"
-
-    Discovering sensitive data on both SMB and HTTP demonstrates that the target has multiple unauthenticated access paths. The SMB finding shows a file-sharing misconfiguration, while the HTTP finding shows a web server misconfiguration. Together, they prove that the target lacks a consistent access control policy; the problem is systemic, not isolated to one service.
-
-**3. Based on your findings, what would you recommend to FinanceCorp?**
-
-??? note "Reveal Answer"
-
-    Disable guest access on all SMB shares and require authentication for every connection. Remove sensitive files from the HTTP server's web root or place them behind authentication. Review the RDP configuration to ensure it requires strong credentials and Network Level Authentication (NLA). Implement network segmentation to limit which systems can reach these services.
+在专业评估中，这些发现中的每一项都会单独记录，并附上严重性评级。SMB 访客访问属于中到高级别发现，因为它允许未认证的文件访问。在无认证的情况下托管敏感文件的 HTTP 服务器属于高级别发现。多条未认证访问路径叠加，会提升该目标的整体风险评级。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-- **Guest access** on SMB shares allows unauthenticated users to list, read, and potentially write files; a critical misconfiguration that appears frequently in real environments
-- **Full-service scanning** with `nmap -sV -sC` reveals all exposed services and their configurations in a single pass
-- **Multiple unauthenticated access paths** (SMB guest access and HTTP without authentication) compound the risk; each finding alone is significant, but together they indicate systemic access control failures
-- **No credentials were needed** to extract sensitive data from the target; misconfigurations can be as dangerous as weak passwords
-- The next exercise, **Exercise 9.2**, introduces credential-based attacks against multiple services using CrackMapExec to test known credentials across SMB, RDP, and SSH
+**1. 为什么说对 SMB 共享的访客访问属于严重配置错误？**
+
+??? note "显示答案"
+
+    访客访问允许网络上的任何人在不提供任何凭据的情况下读取（并可能写入）共享文件。攻击者可以提取敏感数据、上传恶意文件，或把该共享用作暂存区。这种配置错误尤其危险，因为许多组织并不监控访客级 SMB 访问，使其难以被检测到。
+
+**2. 通过 HTTP 获取 Flag 如何补充了 SMB 枚举的发现？**
+
+??? note "显示答案"
+
+    在 SMB 和 HTTP 上同时发现敏感数据，说明目标存在多条未认证访问路径。SMB 发现展示了文件共享方面的配置错误，HTTP 发现则展示了 Web 服务器方面的配置错误。两者合在一起证明目标缺少一致的访问控制策略；问题具有系统性，并不局限于某一个服务。
+
+**3. 基于你的发现，你会向 FinanceCorp 提出什么建议？**
+
+??? note "显示答案"
+
+    在所有 SMB 共享上禁用访客访问，并对每一次连接都要求认证。从 HTTP 服务器的 Web 根目录中移除敏感文件，或将它们置于认证之后。审查 RDP 配置，确保其要求强凭据和网络级认证（NLA）。实施网络分段，限制哪些系统可以访问这些服务。
+
+---
+
+## 关键要点
+
+- SMB 共享上的**访客访问**允许未认证用户列出、读取并可能写入文件；这是一种在真实环境中频繁出现的严重配置错误
+- 使用 `nmap -sV -sC` 的**完整服务扫描**可在单次执行中揭示所有暴露的服务及其配置
+- **多条未认证访问路径**（SMB 访客访问与无认证的 HTTP）会叠加风险；每一项发现单独看都很重要，但合在一起则表明访问控制存在系统性失效
+- **不需要任何凭据**即可从目标提取敏感数据；配置错误可能与弱口令一样危险
+- 下一个实验 **练习 9.2** 将引入基于凭据的攻击，使用 CrackMapExec 在 SMB、RDP 和 SSH 上测试已知凭据，针对多个服务展开攻击
