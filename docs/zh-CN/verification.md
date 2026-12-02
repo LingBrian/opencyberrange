@@ -110,12 +110,13 @@ Docker Desktop Linux Engine 恢复为 `29.9.3`（linux/x86_64）后，补跑此�
 | 8 | CH01 Windows 枚举（winpt 站） | 7 |
 | 9 | CH02 SMB 侦察（winpt 站） | 10 |
 | 10 | CH03 SMB 凭据攻击（winpt 站） | 7 |
+| 11 | CH04 RDP 利用（winpt 站） | 8 |
 
 每批的处理链路相同：翻译 → 逐文件校验（围栏代码块与 `HEAD` 逐块比对、Flag/IP/命令保留、BOM/CRLF 检查）→ 目标机 `mkdocs build` → 替换 `wiki/range/linpt` → 重建前端镜像 → 带 `wiki_auth` Cookie 实测页面 200 且为中文。
 
 CH_LIN03 五个页面实测：导论 882、命令执行 2,637、历史分析 2,819、权限提升 2,676、章节回顾 1,894 个汉字，`<html lang="zh">`。
 
-**剩余 46 篇**（Windows 37、参考手册与根页面 9）仍为英文正文。
+**剩余 38 篇**（Windows 29、参考手册与根页面 9）仍为英文正文。
 
 ### 目标机验收（Ubuntu 24.04 虚拟机，2026-12-02）
 
