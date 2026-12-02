@@ -1,12 +1,12 @@
 
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="zh" class="no-js">
   <head>
     
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Windows penetration testing exercises for OpenCyberRange">
+        <meta name="description" content="OpenCyberRange 的 Windows 渗透测试练习">
       
       
       
@@ -17,18 +17,18 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>Exercise 12.1: Firewall Fundamentals - Controlling Inbound Traffic - Windows Penetration Testing</title>
+        <title>Exercise 12.1: Firewall Fundamentals - Controlling Inbound Traffic - Windows 渗透测试</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -75,7 +75,7 @@
       
         
         <a href="#exercise-121-firewall-fundamentals-controlling-inbound-traffic" class="md-skip">
-          Skip to content
+          跳转至
         </a>
       
     </div>
@@ -89,8 +89,8 @@
   
 
 <header class="md-header md-header--shadow" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../.." title="Windows Penetration Testing" class="md-header__button md-logo" aria-label="Windows Penetration Testing" data-md-component="logo">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="Windows 渗透测试" class="md-header__button md-logo" aria-label="Windows 渗透测试" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -104,7 +104,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            Windows Penetration Testing
+            Windows 渗透测试
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -158,16 +158,16 @@
   <label class="md-search__overlay" for="__search"></label>
   <div class="md-search__inner" role="search">
     <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
       <label class="md-search__icon md-icon" for="__search">
         
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
         
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
       </label>
-      <nav class="md-search__options" aria-label="Search">
+      <nav class="md-search__options" aria-label="查找">
         
-        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
           
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
@@ -178,7 +178,7 @@
       <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
         <div class="md-search-result" data-md-component="search-result">
           <div class="md-search-result__meta">
-            Initializing search
+            正在初始化搜索引擎
           </div>
           <ol class="md-search-result__list" role="presentation"></ol>
         </div>
@@ -212,15 +212,15 @@
 
 
 
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="Windows Penetration Testing" class="md-nav__button md-logo" aria-label="Windows Penetration Testing" data-md-component="logo">
+    <a href="../.." title="Windows 渗透测试" class="md-nav__button md-logo" aria-label="Windows 渗透测试" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    Windows Penetration Testing
+    Windows 渗透测试
   </label>
   
   <ul class="md-nav__list" data-md-scrollfix>
@@ -239,7 +239,7 @@
   <span class="md-ellipsis">
     
   
-    Home
+    首页
   
 
     
@@ -284,7 +284,7 @@
   <span class="md-ellipsis">
     
   
-    CH01 -- Enumeration
+    第 01 章：枚举
   
 
     
@@ -300,7 +300,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH01 -- Enumeration
+    第 01 章：枚举
   
 
           </label>
@@ -320,7 +320,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -348,7 +348,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 1.1 -- Basic Port Scan
+    练习 1.1：基础端口扫描
   
 
     
@@ -376,7 +376,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 1.2 -- Multiple Port Discovery
+    练习 1.2：多端口发现
   
 
     
@@ -404,7 +404,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 1.3 -- Service Version Detection
+    练习 1.3：服务版本探测
   
 
     
@@ -432,7 +432,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 1.4 -- OS Detection
+    练习 1.4：操作系统探测
   
 
     
@@ -460,7 +460,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 1.5 -- Comprehensive Enumeration
+    练习 1.5：综合枚举
   
 
     
@@ -488,7 +488,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -541,7 +541,7 @@
   <span class="md-ellipsis">
     
   
-    CH02 -- SMB Reconnaissance
+    第 02 章：SMB 侦察
   
 
     
@@ -557,7 +557,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH02 -- SMB Reconnaissance
+    第 02 章：SMB 侦察
   
 
           </label>
@@ -577,7 +577,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.1 -- Connection Test
+    练习 2.1：连接测试
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.2 -- Share Listing
+    练习 2.2：共享列表
   
 
     
@@ -661,7 +661,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.3 -- Anonymous Share Access
+    练习 2.3：匿名共享访问
   
 
     
@@ -689,7 +689,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.4 -- File Retrieval
+    练习 2.4：文件获取
   
 
     
@@ -717,7 +717,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.5 -- Null Session Connection
+    练习 2.5：空会话连接
   
 
     
@@ -745,7 +745,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.6 -- Null Session Share Enumeration
+    练习 2.6：空会话共享枚举
   
 
     
@@ -773,7 +773,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.7 -- User Enumeration via Null Session
+    练习 2.7：经空会话枚举用户
   
 
     
@@ -801,7 +801,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.8 -- Comprehensive Null Session Enumeration
+    练习 2.8：空会话综合枚举
   
 
     
@@ -829,7 +829,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -882,7 +882,7 @@
   <span class="md-ellipsis">
     
   
-    CH03 -- SMB Credential Attacks
+    第 03 章：SMB 凭据攻击
   
 
     
@@ -898,7 +898,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH03 -- SMB Credential Attacks
+    第 03 章：SMB 凭据攻击
   
 
           </label>
@@ -918,7 +918,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -946,7 +946,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 3.1 -- Manual Credential Test
+    练习 3.1：手动凭据测试
   
 
     
@@ -974,7 +974,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 3.2 -- Multiple Credential Testing
+    练习 3.2：多凭据测试
   
 
     
@@ -1002,7 +1002,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 3.3 -- Single User Brute Force
+    练习 3.3：单用户暴力破解
   
 
     
@@ -1030,7 +1030,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 3.4 -- Username Enumeration and Brute Force
+    练习 3.4：用户名枚举与暴力破解
   
 
     
@@ -1058,7 +1058,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 3.5 -- Full Credential Attack
+    练习 3.5：完整凭据攻击
   
 
     
@@ -1086,7 +1086,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -1139,7 +1139,7 @@
   <span class="md-ellipsis">
     
   
-    CH04 -- RDP Exploitation
+    第 04 章：RDP 利用
   
 
     
@@ -1155,7 +1155,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH04 -- RDP Exploitation
+    第 04 章：RDP 利用
   
 
           </label>
@@ -1175,7 +1175,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -1203,7 +1203,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 4.1 -- RDP Service Detection
+    练习 4.1：RDP 服务探测
   
 
     
@@ -1231,7 +1231,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 4.2 -- RDP Version Enumeration
+    练习 4.2：RDP 版本枚举
   
 
     
@@ -1259,7 +1259,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 4.3 -- RDP Manual Connection Test
+    练习 4.3：RDP 手动连接测试
   
 
     
@@ -1287,7 +1287,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 4.4 -- RDP Credential Guessing
+    练习 4.4：RDP 凭据猜测
   
 
     
@@ -1315,7 +1315,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 4.5 -- RDP Brute Force Attack
+    练习 4.5：RDP 暴力破解
   
 
     
@@ -1343,7 +1343,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 4.6 -- RDP Session Access and Flag Retrieval
+    练习 4.6：RDP 会话访问与 Flag 获取
   
 
     
@@ -1371,7 +1371,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -1424,7 +1424,7 @@
   <span class="md-ellipsis">
     
   
-    CH05 -- WinRM Exploitation
+    第 05 章：WinRM 利用
   
 
     
@@ -1440,7 +1440,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH05 -- WinRM Exploitation
+    第 05 章：WinRM 利用
   
 
           </label>
@@ -1460,7 +1460,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -1488,7 +1488,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 5.1 -- WinRM Service Detection
+    练习 5.1：WinRM 服务探测
   
 
     
@@ -1516,7 +1516,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 5.2 -- WinRM Version and Configuration Enumeration
+    练习 5.2：WinRM 版本与配置枚举
   
 
     
@@ -1544,7 +1544,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 5.3 -- WinRM Manual Authentication
+    练习 5.3：WinRM 手动认证
   
 
     
@@ -1572,7 +1572,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 5.4 -- WinRM Credential Brute Force
+    练习 5.4：WinRM 凭据暴力破解
   
 
     
@@ -1600,7 +1600,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 5.5 -- WinRM Command Execution
+    练习 5.5：WinRM 命令执行
   
 
     
@@ -1628,7 +1628,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 5.6 -- WinRM File Retrieval
+    练习 5.6：WinRM 文件获取
   
 
     
@@ -1656,7 +1656,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -1709,7 +1709,7 @@
   <span class="md-ellipsis">
     
   
-    CH06 -- MSSQL Exploitation
+    第 06 章：MSSQL 利用
   
 
     
@@ -1725,7 +1725,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH06 -- MSSQL Exploitation
+    第 06 章：MSSQL 利用
   
 
           </label>
@@ -1745,7 +1745,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -1773,7 +1773,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 6.1 -- MS-SQL Service Detection
+    练习 6.1：MS-SQL 服务探测
   
 
     
@@ -1801,7 +1801,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 6.2 -- MS-SQL Version and Instance Enumeration
+    练习 6.2：MS-SQL 版本与实例枚举
   
 
     
@@ -1829,7 +1829,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 6.3 -- MS-SQL Manual Authentication
+    练习 6.3：MS-SQL 手动认证
   
 
     
@@ -1857,7 +1857,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 6.4 -- MS-SQL Credential Brute Force
+    练习 6.4：MS-SQL 凭据暴力破解
   
 
     
@@ -1885,7 +1885,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 6.5 -- MS-SQL Basic Query Execution
+    练习 6.5：MS-SQL 基础查询执行
   
 
     
@@ -1913,7 +1913,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 6.6 -- MS-SQL xp_cmdshell Activation
+    练习 6.6：MS-SQL xp_cmdshell 启用
   
 
     
@@ -1941,7 +1941,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 6.7 -- MS-SQL File System Access
+    练习 6.7：MS-SQL 文件系统访问
   
 
     
@@ -1969,7 +1969,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -2022,7 +2022,7 @@
   <span class="md-ellipsis">
     
   
-    CH07 -- LDAP Enumeration
+    第 07 章：LDAP 枚举
   
 
     
@@ -2038,7 +2038,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH07 -- LDAP Enumeration
+    第 07 章：LDAP 枚举
   
 
           </label>
@@ -2058,7 +2058,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -2086,7 +2086,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 7.1 -- LDAP Service Detection
+    练习 7.1：LDAP 服务探测
   
 
     
@@ -2114,7 +2114,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 7.2 -- LDAP Anonymous Bind Test
+    练习 7.2：LDAP 匿名绑定测试
   
 
     
@@ -2142,7 +2142,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 7.3 -- LDAP Base DN Enumeration
+    练习 7.3：LDAP 基准 DN 枚举
   
 
     
@@ -2170,7 +2170,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 7.4 -- LDAP User Enumeration
+    练习 7.4：LDAP 用户枚举
   
 
     
@@ -2198,7 +2198,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 7.5 -- LDAP Group Enumeration
+    练习 7.5：LDAP 组枚举
   
 
     
@@ -2226,7 +2226,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 7.6 -- LDAP Comprehensive Enumeration
+    练习 7.6：LDAP 综合枚举
   
 
     
@@ -2254,7 +2254,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -2307,7 +2307,7 @@
   <span class="md-ellipsis">
     
   
-    CH08 -- Credential Reuse
+    第 08 章：凭据复用
   
 
     
@@ -2323,7 +2323,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH08 -- Credential Reuse
+    第 08 章：凭据复用
   
 
           </label>
@@ -2343,7 +2343,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -2371,7 +2371,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 8.1 -- Single Service Credential Discovery
+    练习 8.1：单服务凭据发现
   
 
     
@@ -2399,7 +2399,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 8.2 -- Cross-Service Credential Reuse
+    练习 8.2：跨服务凭据复用
   
 
     
@@ -2427,7 +2427,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 8.3 -- Multi-Service Credential Reuse
+    练习 8.3：多服务凭据复用
   
 
     
@@ -2455,7 +2455,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 8.4 -- Credential Discovery and Reuse Chain
+    练习 8.4：凭据发现与复用链
   
 
     
@@ -2483,7 +2483,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 8.5 -- CME Credential Reuse Automation
+    练习 8.5：CME 凭据复用自动化
   
 
     
@@ -2511,7 +2511,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -2564,7 +2564,7 @@
   <span class="md-ellipsis">
     
   
-    CH09 -- Assessment
+    第 09 章：综合评估
   
 
     
@@ -2580,7 +2580,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH09 -- Assessment
+    第 09 章：综合评估
   
 
           </label>
@@ -2600,7 +2600,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -2628,7 +2628,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 9.1 -- Windows Network Assessment
+    练习 9.1：Windows 网络评估
   
 
     
@@ -2656,7 +2656,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 9.2 -- Multi-Service Exploitation
+    练习 9.2：多服务利用
   
 
     
@@ -2684,7 +2684,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 9.3 -- Complete Windows Penetration Test
+    练习 9.3：Windows 完整渗透测试
   
 
     
@@ -2712,7 +2712,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -2746,7 +2746,7 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+<nav class="md-nav md-nav--secondary" aria-label="目录">
   
   
   
@@ -2755,7 +2755,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      目录
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -3601,7 +3601,7 @@
           <button type="button" class="md-top md-icon" data-md-component="top" hidden>
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
-  Back to top
+  回到页面顶部
 </button>
         
       </main>
@@ -3633,10 +3633,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/mermaid-fix.js?v=4"></script>
       

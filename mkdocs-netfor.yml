@@ -1,11 +1,12 @@
-site_name: "Network Forensics"
-site_description: "Network forensics exercises for OpenCyberRange"
+site_name: "网络取证"
+site_description: "OpenCyberRange 的网络取证练习"
 site_url: ""
 docs_dir: Workbook
 site_dir: _site_netfor
 
 theme:
   name: material
+  language: zh
   palette:
     - scheme: slate
       primary: deep-purple
@@ -61,22 +62,22 @@ extra_javascript:
   - https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js
 
 nav:
-  - Home: index.md
-  - "CH N1 -- Log Analysis":
-    - Introduction: CH_NET01_Log_Analysis/00_Introduction.md
-    - "Exercise 1.1 -- Port Scan Detection": CH_NET01_Log_Analysis/01_Port_Scan_Detection.md
-    - "Exercise 1.2 -- HTTP Traffic Analysis": CH_NET01_Log_Analysis/02_HTTP_Traffic_Analysis.md
-    - "Exercise 1.3 -- DNS Anomaly Detection": CH_NET01_Log_Analysis/03_DNS_Anomaly_Detection.md
-    - "Exercise 1.4 -- Failed Login Analysis": CH_NET01_Log_Analysis/04_Failed_Login_Analysis.md
-    - Chapter Review: CH_NET01_Log_Analysis/05_Chapter_Review.md
-  - "CH N2 -- PCAP Forensics":
-    - Introduction: CH_NET02_PCAP_Forensics/00_Introduction.md
-    - "Exercise 2.1 -- FTP Credential Extraction": CH_NET02_PCAP_Forensics/01_FTP_Credential_Extraction.md
-    - "Exercise 2.2 -- SMTP Email Analysis": CH_NET02_PCAP_Forensics/02_SMTP_Email_Analysis.md
-    - "Exercise 2.3 -- HTTP Session Hijacking": CH_NET02_PCAP_Forensics/03_HTTP_Session_Hijacking.md
-    - "Exercise 2.4 -- DNS Data Exfiltration": CH_NET02_PCAP_Forensics/04_DNS_Data_Exfiltration.md
-    - "Exercise 2.5 -- Attack Chain Analysis": CH_NET02_PCAP_Forensics/05_Attack_Chain_Analysis.md
-    - Chapter Review: CH_NET02_PCAP_Forensics/06_Chapter_Review.md
-  - "CH N3 -- Firewalls":
-    - "Exercise 3.1 -- Firewall Fundamentals": CH_NETSY12_Firewalls/01_Firewall_Fundamentals.md
-    - "Exercise 3.2 -- Firewall Policy Hardening": CH_NETSY12_Firewalls/02_Firewall_Policy_Hardening.md
+  - 首页: index.md
+  - "第 N1 章：日志分析":
+    - 导论: CH_NET01_Log_Analysis/00_Introduction.md
+    - "练习 1.1：端口扫描检测": CH_NET01_Log_Analysis/01_Port_Scan_Detection.md
+    - "练习 1.2：HTTP 流量分析": CH_NET01_Log_Analysis/02_HTTP_Traffic_Analysis.md
+    - "练习 1.3：DNS 异常检测": CH_NET01_Log_Analysis/03_DNS_Anomaly_Detection.md
+    - "练习 1.4：登录失败分析": CH_NET01_Log_Analysis/04_Failed_Login_Analysis.md
+    - 本章回顾: CH_NET01_Log_Analysis/05_Chapter_Review.md
+  - "第 N2 章：PCAP 取证":
+    - 导论: CH_NET02_PCAP_Forensics/00_Introduction.md
+    - "练习 2.1：FTP 凭据提取": CH_NET02_PCAP_Forensics/01_FTP_Credential_Extraction.md
+    - "练习 2.2：SMTP 邮件分析": CH_NET02_PCAP_Forensics/02_SMTP_Email_Analysis.md
+    - "练习 2.3：HTTP 会话劫持": CH_NET02_PCAP_Forensics/03_HTTP_Session_Hijacking.md
+    - "练习 2.4：DNS 数据外传": CH_NET02_PCAP_Forensics/04_DNS_Data_Exfiltration.md
+    - "练习 2.5：攻击链分析": CH_NET02_PCAP_Forensics/05_Attack_Chain_Analysis.md
+    - 本章回顾: CH_NET02_PCAP_Forensics/06_Chapter_Review.md
+  - "第 N3 章：防火墙":
+    - "练习 3.1：防火墙基础": CH_NETSY12_Firewalls/01_Firewall_Fundamentals.md
+    - "练习 3.2：防火墙策略加固": CH_NETSY12_Firewalls/02_Firewall_Policy_Hardening.md

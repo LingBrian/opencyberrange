@@ -1,11 +1,12 @@
-site_name: "Linux Penetration Testing"
-site_description: "Linux penetration testing exercises for OpenCyberRange"
+site_name: "Linux 渗透测试"
+site_description: "OpenCyberRange 的 Linux 渗透测试练习"
 site_url: ""
 docs_dir: Workbook
 site_dir: _site_linpt
 
 theme:
   name: material
+  language: zh
   palette:
     - scheme: slate
       primary: green
@@ -61,25 +62,25 @@ extra_javascript:
   - https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js
 
 nav:
-  - Home: index.md
-  - "CH L1 -- Linux Service Enumeration":
-    - Introduction: CH_LIN01_Linux_Service_Enumeration/00_Introduction.md
-    - "Exercise L1.1 -- SSH Service Detection": CH_LIN01_Linux_Service_Enumeration/01_SSH_Service_Detection.md
-    - "Exercise L1.2 -- Multi-Service Discovery": CH_LIN01_Linux_Service_Enumeration/02_Multi_Service_Discovery.md
-    - "Exercise L1.3 -- Service Interaction": CH_LIN01_Linux_Service_Enumeration/03_Service_Interaction.md
-    - "Exercise L1.4 -- Non-Standard Port Discovery": CH_LIN01_Linux_Service_Enumeration/04_Non_Standard_Port_Discovery.md
-    - "Exercise L1.5 -- NSE Script Enumeration": CH_LIN01_Linux_Service_Enumeration/05_NSE_Script_Enumeration.md
-    - "Exercise L1.6 -- Version Vulnerability Identification": CH_LIN01_Linux_Service_Enumeration/06_Version_Vulnerability_Identification.md
-    - Chapter Review: CH_LIN01_Linux_Service_Enumeration/07_Chapter_Review.md
-  - "CH L2 -- SSH Authentication":
-    - Introduction: CH_LIN02_SSH_Authentication/00_Introduction.md
-    - "Exercise L2.1 -- SSH Basic Login": CH_LIN02_SSH_Authentication/01_SSH_Basic_Login.md
-    - "Exercise L2.2 -- SSH User Discovery": CH_LIN02_SSH_Authentication/02_SSH_User_Discovery.md
-    - "Exercise L2.3 -- SSH File Discovery": CH_LIN02_SSH_Authentication/03_SSH_File_Discovery.md
-    - Chapter Review: CH_LIN02_SSH_Authentication/04_Chapter_Review.md
-  - "CH L3 -- SSH Post-Exploitation":
-    - Introduction: CH_LIN03_SSH_Post_Exploitation/00_Introduction.md
-    - "Exercise L3.1 -- SSH Command Execution": CH_LIN03_SSH_Post_Exploitation/01_SSH_Command_Execution.md
-    - "Exercise L3.2 -- SSH History Analysis": CH_LIN03_SSH_Post_Exploitation/02_SSH_History_Analysis.md
-    - "Exercise L3.3 -- SSH Privilege Escalation": CH_LIN03_SSH_Post_Exploitation/03_SSH_Privilege_Escalation.md
-    - Chapter Review: CH_LIN03_SSH_Post_Exploitation/04_Chapter_Review.md
+  - 首页: index.md
+  - "第 L1 章：Linux 服务枚举":
+    - 导论: CH_LIN01_Linux_Service_Enumeration/00_Introduction.md
+    - "练习 L1.1：SSH 服务探测": CH_LIN01_Linux_Service_Enumeration/01_SSH_Service_Detection.md
+    - "练习 L1.2：多服务发现": CH_LIN01_Linux_Service_Enumeration/02_Multi_Service_Discovery.md
+    - "练习 L1.3：服务交互": CH_LIN01_Linux_Service_Enumeration/03_Service_Interaction.md
+    - "练习 L1.4：非标准端口发现": CH_LIN01_Linux_Service_Enumeration/04_Non_Standard_Port_Discovery.md
+    - "练习 L1.5：NSE 脚本枚举": CH_LIN01_Linux_Service_Enumeration/05_NSE_Script_Enumeration.md
+    - "练习 L1.6：版本漏洞识别": CH_LIN01_Linux_Service_Enumeration/06_Version_Vulnerability_Identification.md
+    - 本章回顾: CH_LIN01_Linux_Service_Enumeration/07_Chapter_Review.md
+  - "第 L2 章：SSH 认证":
+    - 导论: CH_LIN02_SSH_Authentication/00_Introduction.md
+    - "练习 L2.1：SSH 基础登录": CH_LIN02_SSH_Authentication/01_SSH_Basic_Login.md
+    - "练习 L2.2：SSH 用户发现": CH_LIN02_SSH_Authentication/02_SSH_User_Discovery.md
+    - "练习 L2.3：SSH 文件发现": CH_LIN02_SSH_Authentication/03_SSH_File_Discovery.md
+    - 本章回顾: CH_LIN02_SSH_Authentication/04_Chapter_Review.md
+  - "第 L3 章：SSH 后渗透":
+    - 导论: CH_LIN03_SSH_Post_Exploitation/00_Introduction.md
+    - "练习 L3.1：SSH 命令执行": CH_LIN03_SSH_Post_Exploitation/01_SSH_Command_Execution.md
+    - "练习 L3.2：SSH 历史命令分析": CH_LIN03_SSH_Post_Exploitation/02_SSH_History_Analysis.md
+    - "练习 L3.3：SSH 提权": CH_LIN03_SSH_Post_Exploitation/03_SSH_Privilege_Escalation.md
+    - 本章回顾: CH_LIN03_SSH_Post_Exploitation/04_Chapter_Review.md

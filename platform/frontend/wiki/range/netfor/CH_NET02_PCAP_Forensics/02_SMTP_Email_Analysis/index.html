@@ -1,12 +1,12 @@
 
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="zh" class="no-js">
   <head>
     
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Network forensics exercises for OpenCyberRange">
+        <meta name="description" content="OpenCyberRange 的网络取证练习">
       
       
       
@@ -21,18 +21,18 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>Exercise 2.2 -- SMTP Email Analysis - Network Forensics</title>
+        <title>练习 2.2：SMTP 邮件分析 - 网络取证</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -79,7 +79,7 @@
       
         
         <a href="#exercise-22-smtp-email-analysis" class="md-skip">
-          Skip to content
+          跳转至
         </a>
       
     </div>
@@ -93,8 +93,8 @@
   
 
 <header class="md-header md-header--shadow" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../.." title="Network Forensics" class="md-header__button md-logo" aria-label="Network Forensics" data-md-component="logo">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="网络取证" class="md-header__button md-logo" aria-label="网络取证" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -108,13 +108,13 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            Network Forensics
+            网络取证
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Exercise 2.2 -- SMTP Email Analysis
+              练习 2.2：SMTP 邮件分析
             
           </span>
         </div>
@@ -162,16 +162,16 @@
   <label class="md-search__overlay" for="__search"></label>
   <div class="md-search__inner" role="search">
     <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
       <label class="md-search__icon md-icon" for="__search">
         
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
         
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
       </label>
-      <nav class="md-search__options" aria-label="Search">
+      <nav class="md-search__options" aria-label="查找">
         
-        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
           
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
@@ -182,7 +182,7 @@
       <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
         <div class="md-search-result" data-md-component="search-result">
           <div class="md-search-result__meta">
-            Initializing search
+            正在初始化搜索引擎
           </div>
           <ol class="md-search-result__list" role="presentation"></ol>
         </div>
@@ -216,15 +216,15 @@
 
 
 
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="Network Forensics" class="md-nav__button md-logo" aria-label="Network Forensics" data-md-component="logo">
+    <a href="../.." title="网络取证" class="md-nav__button md-logo" aria-label="网络取证" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    Network Forensics
+    网络取证
   </label>
   
   <ul class="md-nav__list" data-md-scrollfix>
@@ -243,7 +243,7 @@
   <span class="md-ellipsis">
     
   
-    Home
+    首页
   
 
     
@@ -288,7 +288,7 @@
   <span class="md-ellipsis">
     
   
-    CH N1 -- Log Analysis
+    第 N1 章：日志分析
   
 
     
@@ -304,7 +304,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH N1 -- Log Analysis
+    第 N1 章：日志分析
   
 
           </label>
@@ -324,7 +324,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -352,7 +352,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 1.1 -- Port Scan Detection
+    练习 1.1：端口扫描检测
   
 
     
@@ -380,7 +380,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 1.2 -- HTTP Traffic Analysis
+    练习 1.2：HTTP 流量分析
   
 
     
@@ -408,7 +408,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 1.3 -- DNS Anomaly Detection
+    练习 1.3：DNS 异常检测
   
 
     
@@ -436,7 +436,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 1.4 -- Failed Login Analysis
+    练习 1.4：登录失败分析
   
 
     
@@ -464,7 +464,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -517,7 +517,7 @@
   <span class="md-ellipsis">
     
   
-    CH N2 -- PCAP Forensics
+    第 N2 章：PCAP 取证
   
 
     
@@ -533,7 +533,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH N2 -- PCAP Forensics
+    第 N2 章：PCAP 取证
   
 
           </label>
@@ -553,7 +553,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -581,7 +581,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.1 -- FTP Credential Extraction
+    练习 2.1：FTP 凭据提取
   
 
     
@@ -618,7 +618,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.2 -- SMTP Email Analysis
+    练习 2.2：SMTP 邮件分析
   
 
     
@@ -636,7 +636,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.2 -- SMTP Email Analysis
+    练习 2.2：SMTP 邮件分析
   
 
     
@@ -648,7 +648,7 @@
       
         
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+<nav class="md-nav md-nav--secondary" aria-label="目录">
   
   
   
@@ -657,7 +657,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      目录
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -866,7 +866,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.3 -- HTTP Session Hijacking
+    练习 2.3：HTTP 会话劫持
   
 
     
@@ -894,7 +894,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.4 -- DNS Data Exfiltration
+    练习 2.4：DNS 数据外传
   
 
     
@@ -922,7 +922,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 2.5 -- Attack Chain Analysis
+    练习 2.5：攻击链分析
   
 
     
@@ -950,7 +950,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -1003,7 +1003,7 @@
   <span class="md-ellipsis">
     
   
-    CH N3 -- Firewalls
+    第 N3 章：防火墙
   
 
     
@@ -1019,7 +1019,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH N3 -- Firewalls
+    第 N3 章：防火墙
   
 
           </label>
@@ -1039,7 +1039,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 3.1 -- Firewall Fundamentals
+    练习 3.1：防火墙基础
   
 
     
@@ -1067,7 +1067,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise 3.2 -- Firewall Policy Hardening
+    练习 3.2：防火墙策略加固
   
 
     
@@ -1101,7 +1101,7 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+<nav class="md-nav md-nav--secondary" aria-label="目录">
   
   
   
@@ -1110,7 +1110,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      目录
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -1423,7 +1423,7 @@ displayed on the launch page.</p>
 <div class="admonition target">
 <p class="admonition-title">List all SMTP packets</p>
 <p>Run this on the analyst workstation. The broad <code>smtp</code> filter shows every SMTP packet with its source and destination so you can see the scope of email traffic.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>tshark<span class="w"> </span>-r<span class="w"> </span>captures/email-exfiltration.pcap<span class="w"> </span>-Y<span class="w"> </span><span class="s2">&quot;smtp&quot;</span><span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>tshark<span class="w"> </span>-r<span class="w"> </span>captures/email-exfiltration.pcap<span class="w"> </span>-Y<span class="w"> </span><span class="s2">"smtp"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>-T<span class="w"> </span>fields<span class="w"> </span>-e<span class="w"> </span>frame.number<span class="w"> </span>-e<span class="w"> </span>ip.src<span class="w"> </span>-e<span class="w"> </span>ip.dst
 </code></pre></div>
 <p>Use this to gauge how many distinct conversations you are dealing with.</p>
@@ -1432,7 +1432,7 @@ displayed on the launch page.</p>
 <p class="admonition-title">Extract sender addresses (MAIL FROM)</p>
 <p>Run this on the analyst workstation. The filter pulls the sender declared in each MAIL FROM command.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>tshark<span class="w"> </span>-r<span class="w"> </span>captures/email-exfiltration.pcap<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">&#39;smtp.req.command == &quot;MAIL&quot;&#39;</span><span class="w"> </span>-T<span class="w"> </span>fields<span class="w"> </span>-e<span class="w"> </span>smtp.req.parameter
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">'smtp.req.command == "MAIL"'</span><span class="w"> </span>-T<span class="w"> </span>fields<span class="w"> </span>-e<span class="w"> </span>smtp.req.parameter
 </code></pre></div>
 <p>Record each sender address you see.</p>
 </div>
@@ -1440,7 +1440,7 @@ displayed on the launch page.</p>
 <p class="admonition-title">Extract recipient addresses (RCPT TO)</p>
 <p>Run this on the analyst workstation. The filter pulls the recipient declared in each RCPT TO command along with the source IP.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>tshark<span class="w"> </span>-r<span class="w"> </span>captures/email-exfiltration.pcap<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">&#39;smtp.req.command == &quot;RCPT&quot;&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">'smtp.req.command == "RCPT"'</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-T<span class="w"> </span>fields<span class="w"> </span>-e<span class="w"> </span>frame.number<span class="w"> </span>-e<span class="w"> </span>ip.src<span class="w"> </span>-e<span class="w"> </span>smtp.req.parameter
 </code></pre></div>
 <p>You should see several <code>@medicare.local</code> addresses, which are legitimate internal emails that act as noise you need to filter through.</p>
@@ -1483,7 +1483,7 @@ displayed on the launch page.</p>
 <p class="admonition-title">Exclude internal recipients</p>
 <p>Run this on the analyst workstation. Piping the RCPT TO output through <code>grep -v</code> drops every internal recipient so the external one stands out.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>tshark<span class="w"> </span>-r<span class="w"> </span>captures/email-exfiltration.pcap<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">&#39;smtp.req.command == &quot;RCPT&quot;&#39;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">'smtp.req.command == "RCPT"'</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>-T<span class="w"> </span>fields<span class="w"> </span>-e<span class="w"> </span>frame.number<span class="w"> </span>-e<span class="w"> </span>ip.src<span class="w"> </span>-e<span class="w"> </span>smtp.req.parameter<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>medicare.local
 </code></pre></div>
@@ -1494,7 +1494,7 @@ displayed on the launch page.</p>
 <p class="admonition-title">Search for external mail providers</p>
 <p>Run this on the analyst workstation. The filter matches any SMTP packet mentioning a common external provider.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>tshark<span class="w"> </span>-r<span class="w"> </span>captures/email-exfiltration.pcap<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">&#39;smtp contains &quot;protonmail&quot; || smtp contains &quot;gmail&quot;&#39;</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">'smtp contains "protonmail" || smtp contains "gmail"'</span>
 </code></pre></div>
 <p>A hit on protonmail or gmail confirms an email leaving the organization.</p>
 </div>
@@ -1503,7 +1503,7 @@ displayed on the launch page.</p>
 <p class="admonition-title">Find the suspicious email's TCP stream</p>
 <p>Run this on the analyst workstation. The stream number ties together every packet in the suspicious email conversation.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>tshark<span class="w"> </span>-r<span class="w"> </span>captures/email-exfiltration.pcap<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">&#39;smtp contains &quot;protonmail&quot;&#39;</span><span class="w"> </span>-T<span class="w"> </span>fields<span class="w"> </span>-e<span class="w"> </span>tcp.stream
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>-Y<span class="w"> </span><span class="s1">'smtp contains "protonmail"'</span><span class="w"> </span>-T<span class="w"> </span>fields<span class="w"> </span>-e<span class="w"> </span>tcp.stream
 </code></pre></div>
 <p>Note the stream number returned; you feed it into the next command.</p>
 </div>
@@ -1519,12 +1519,12 @@ displayed on the launch page.</p>
 <hr />
 <p><strong>Record Your Findings</strong></p>
 <ul>
-<li>Sender: <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
-<li>Recipient: <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
-<li>Subject: <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
-<li>Patient record count mentioned: <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
-<li>Credentials found in email body: <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
-<li>Flag: <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
+<li>Sender: _______________</li>
+<li>Recipient: _______________</li>
+<li>Subject: _______________</li>
+<li>Patient record count mentioned: _______________</li>
+<li>Credentials found in email body: _______________</li>
+<li>Flag: _______________</li>
 </ul>
 <hr />
 <h3 id="step-8-document-the-evidence">Step 8: Document the Evidence</h3>
@@ -1604,7 +1604,7 @@ email are still valid.</p>
           <button type="button" class="md-top md-icon" data-md-component="top" hidden>
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
-  Back to top
+  回到页面顶部
 </button>
         
       </main>
@@ -1636,10 +1636,10 @@ email are still valid.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/mermaid-fix.js?v=4"></script>
       

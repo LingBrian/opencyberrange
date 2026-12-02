@@ -1,12 +1,12 @@
 
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="zh" class="no-js">
   <head>
     
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Web application penetration testing exercises for OpenCyberRange">
+        <meta name="description" content="OpenCyberRange 的 Web 应用渗透测试练习">
       
       
       
@@ -17,18 +17,18 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>Exercise 1.1: Port Scan Detection - Web Application Penetration Testing</title>
+        <title>Exercise 1.1: Port Scan Detection - Web 应用渗透测试</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -75,7 +75,7 @@
       
         
         <a href="#exercise-11-port-scan-detection" class="md-skip">
-          Skip to content
+          跳转至
         </a>
       
     </div>
@@ -89,8 +89,8 @@
   
 
 <header class="md-header md-header--shadow" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../.." title="Web Application Penetration Testing" class="md-header__button md-logo" aria-label="Web Application Penetration Testing" data-md-component="logo">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="Web 应用渗透测试" class="md-header__button md-logo" aria-label="Web 应用渗透测试" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -104,7 +104,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            Web Application Penetration Testing
+            Web 应用渗透测试
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -158,16 +158,16 @@
   <label class="md-search__overlay" for="__search"></label>
   <div class="md-search__inner" role="search">
     <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
       <label class="md-search__icon md-icon" for="__search">
         
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
         
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
       </label>
-      <nav class="md-search__options" aria-label="Search">
+      <nav class="md-search__options" aria-label="查找">
         
-        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
           
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
@@ -178,7 +178,7 @@
       <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
         <div class="md-search-result" data-md-component="search-result">
           <div class="md-search-result__meta">
-            Initializing search
+            正在初始化搜索引擎
           </div>
           <ol class="md-search-result__list" role="presentation"></ol>
         </div>
@@ -212,15 +212,15 @@
 
 
 
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="Web Application Penetration Testing" class="md-nav__button md-logo" aria-label="Web Application Penetration Testing" data-md-component="logo">
+    <a href="../.." title="Web 应用渗透测试" class="md-nav__button md-logo" aria-label="Web 应用渗透测试" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    Web Application Penetration Testing
+    Web 应用渗透测试
   </label>
   
   <ul class="md-nav__list" data-md-scrollfix>
@@ -239,7 +239,7 @@
   <span class="md-ellipsis">
     
   
-    Home
+    首页
   
 
     
@@ -284,7 +284,7 @@
   <span class="md-ellipsis">
     
   
-    CH W1 -- Web Reconnaissance
+    第 W1 章：Web 侦察
   
 
     
@@ -300,7 +300,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH W1 -- Web Reconnaissance
+    第 W1 章：Web 侦察
   
 
           </label>
@@ -320,7 +320,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -348,7 +348,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise W1.1 -- Basic Directory Enumeration
+    练习 W1.1：基础目录枚举
   
 
     
@@ -376,7 +376,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise W1.2 -- Technology Identification
+    练习 W1.2：技术识别
   
 
     
@@ -404,7 +404,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise W1.3 -- HTTP Methods Enumeration
+    练习 W1.3：HTTP 方法枚举
   
 
     
@@ -432,7 +432,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise W1.4 -- Header Analysis
+    练习 W1.4：响应头分析
   
 
     
@@ -460,7 +460,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise W1.5 -- Subdomain Discovery
+    练习 W1.5：子域发现
   
 
     
@@ -488,7 +488,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise W1.6 -- Comprehensive Web Reconnaissance
+    练习 W1.6：Web 综合侦察
   
 
     
@@ -516,7 +516,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -569,7 +569,7 @@
   <span class="md-ellipsis">
     
   
-    CH W2 -- Web Exploitation
+    第 W2 章：Web 漏洞利用
   
 
     
@@ -585,7 +585,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    CH W2 -- Web Exploitation
+    第 W2 章：Web 漏洞利用
   
 
           </label>
@@ -605,7 +605,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    导论
   
 
     
@@ -633,7 +633,7 @@
   <span class="md-ellipsis">
     
   
-    Exercise W2.1 -- Basic SQL Injection
+    练习 W2.1：基础 SQL 注入
   
 
     
@@ -661,7 +661,7 @@
   <span class="md-ellipsis">
     
   
-    Chapter Review
+    本章回顾
   
 
     
@@ -695,7 +695,7 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+<nav class="md-nav md-nav--secondary" aria-label="目录">
   
   
   
@@ -704,7 +704,7 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      目录
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
@@ -924,15 +924,15 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>http://&lt;target_ip&gt;/firewall.log<span class="w"> </span>-o<span class="w"> </span>firewall.log
 </code></pre></div>
 <p><strong><code>grep</code></strong> filters lines that match a pattern. You can also invert the match with <code>-v</code> to exclude lines. Log files often contain comment lines starting with <code>#</code>, which you strip out before analysis.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">&#39;^#&#39;</span><span class="w"> </span>firewall.log<span class="w">        </span><span class="c1"># exclude comment lines</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>grep<span class="w"> </span><span class="s2">&quot;DENY&quot;</span><span class="w"> </span>firewall.log<span class="w">         </span><span class="c1"># show only denied connections</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^#'</span><span class="w"> </span>firewall.log<span class="w">        </span><span class="c1"># exclude comment lines</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>grep<span class="w"> </span><span class="s2">"DENY"</span><span class="w"> </span>firewall.log<span class="w">         </span><span class="c1"># show only denied connections</span>
 </code></pre></div>
 <p><strong><code>awk '{print $N}'</code></strong> extracts a specific column from whitespace-delimited output. Column numbering starts at 1.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>awk<span class="w"> </span><span class="s1">&#39;{print $3}&#39;</span><span class="w">                 </span><span class="c1"># extract the third column</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>awk<span class="w"> </span><span class="s1">'{print $3}'</span><span class="w">                 </span><span class="c1"># extract the third column</span>
 </code></pre></div>
 <p><strong><code>cut -d':' -f1</code></strong> splits a field on a delimiter and selects a sub-field. Splitting on a colon is useful when a column like <code>203.0.113.66:45123</code> contains both an IP and a port joined by a colon.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cut<span class="w"> </span>-d<span class="s1">&#39;:&#39;</span><span class="w"> </span>-f1<span class="w">                    </span><span class="c1"># extract everything before the colon</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cut<span class="w"> </span>-d<span class="s1">&#39;:&#39;</span><span class="w"> </span>-f2<span class="w">                    </span><span class="c1"># extract everything after the colon</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cut<span class="w"> </span>-d<span class="s1">':'</span><span class="w"> </span>-f1<span class="w">                    </span><span class="c1"># extract everything before the colon</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cut<span class="w"> </span>-d<span class="s1">':'</span><span class="w"> </span>-f2<span class="w">                    </span><span class="c1"># extract everything after the colon</span>
 </code></pre></div>
 <p><strong><code>sort | uniq -c | sort -rn</code></strong> is the counting pipeline. It sorts input so identical lines are adjacent, counts consecutive duplicates, then sorts the counts in descending numerical order. The pipeline tells you which values appear most often.</p>
 <p><strong><code>wc -l</code></strong> counts lines, which is useful for getting totals after filtering.</p>
@@ -952,7 +952,7 @@
 <div class="admonition kali">
 <p class="admonition-title">Preview the log structure</p>
 <p>Look at the first few non-comment lines to understand the structure of the data. The <code>grep -v '^#'</code> strips comment lines so you see only real log records.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">&#39;^#&#39;</span><span class="w"> </span>firewall.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^#'</span><span class="w"> </span>firewall.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-10
 </code></pre></div>
 </div>
 <p>Each line follows this format:</p>
@@ -1008,7 +1008,7 @@
 <div class="admonition kali">
 <p class="admonition-title">Count connection attempts per source IP</p>
 <p>Now build the analysis pipeline. You want to know how many connection attempts each source IP made. Strip comments, extract the source address column, split off the port number, then count and rank.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">&#39;^#&#39;</span><span class="w"> </span>firewall.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">&#39;{print $4}&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">&#39;:&#39;</span><span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^#'</span><span class="w"> </span>firewall.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $4}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">':'</span><span class="w"> </span>-f1<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>uniq<span class="w"> </span>-c<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-rn
 </code></pre></div>
 <p>The output shows each source IP alongside its total number of connection attempts, sorted from most to least.</p>
 </div>
@@ -1051,7 +1051,7 @@
 <div class="admonition kali">
 <p class="admonition-title">Isolate traffic from the suspicious IP</p>
 <p>Filter the log to show only entries from the suspicious IP. Replace the IP below with the one you identified in Step 4.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>grep<span class="w"> </span><span class="s2">&quot;203.0.113.66&quot;</span><span class="w"> </span>firewall.log
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>grep<span class="w"> </span><span class="s2">"203.0.113.66"</span><span class="w"> </span>firewall.log
 </code></pre></div>
 </div>
 <p>Examine the output. You are looking for two indicators of a port scan:</p>
@@ -1064,25 +1064,25 @@
 <div class="admonition kali">
 <p class="admonition-title">Count unique destination ports targeted</p>
 <p>Quantify the scan by counting how many distinct destination ports the suspicious IP targeted.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>grep<span class="w"> </span><span class="s2">&quot;203.0.113.66&quot;</span><span class="w"> </span>firewall.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">&#39;{print $6}&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">&#39;:&#39;</span><span class="w"> </span>-f2<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>grep<span class="w"> </span><span class="s2">"203.0.113.66"</span><span class="w"> </span>firewall.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $6}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s1">':'</span><span class="w"> </span>-f2<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
 </code></pre></div>
 <p>The <code>grep | awk | cut | sort -u | wc -l</code> pipeline filters for the suspicious IP, extracts the destination address column, splits off the port number, removes duplicates, and counts the remaining unique values.</p>
 </div>
 <hr />
 <p><strong>Record Your Findings</strong></p>
 <ul>
-<li>Suspicious source IP: <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
-<li>Total connection attempts from this IP: <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
-<li>Number of unique destination ports targeted: <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
-<li>Action on all attempts (ALLOW or DENY): <strong><em>_</em></strong><strong><em>_</em></strong>_</li>
+<li>Suspicious source IP: _______________</li>
+<li>Total connection attempts from this IP: _______________</li>
+<li>Number of unique destination ports targeted: _______________</li>
+<li>Action on all attempts (ALLOW or DENY): _______________</li>
 </ul>
-<p>Based on these findings, does the traffic pattern match a port scan? <strong><em>_</em></strong><strong><em>_</em></strong>_</p>
+<p>Based on these findings, does the traffic pattern match a port scan? _______________</p>
 <hr />
 <h3 id="step-7-find-the-flag">Step 7: Find the Flag</h3>
 <div class="admonition kali">
 <p class="admonition-title">Search the log for the flag</p>
 <p>The flag is embedded in the log file itself, inside a comment line. Search for the flag prefix.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>grep<span class="w"> </span><span class="s2">&quot;OCR{&quot;</span><span class="w"> </span>firewall.log
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>grep<span class="w"> </span><span class="s2">"OCR{"</span><span class="w"> </span>firewall.log
 </code></pre></div>
 <p>You should see a line beginning with <code>#</code> that contains the flag. Copy it and submit it in the lab interface.</p>
 </div>
@@ -1135,7 +1135,7 @@
           <button type="button" class="md-top md-icon" data-md-component="top" hidden>
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
-  Back to top
+  回到页面顶部
 </button>
         
       </main>
@@ -1167,10 +1167,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/mermaid-fix.js?v=4"></script>
       

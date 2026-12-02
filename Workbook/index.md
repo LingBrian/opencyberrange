@@ -1,42 +1,42 @@
-# OpenCyberRange Workbook
+# OpenCyberRange 学习手册
 
-Welcome to the OpenCyberRange student workbook. Each exercise walkthrough guides you step by step, explains the underlying concepts, and prompts you to record and interpret your findings.
+欢迎使用 OpenCyberRange 学生手册。每个练习的讲解都会带你逐步完成操作、解释背后的概念，并提示你记录和解读自己的发现。
 
-## Available Tracks
+## 可用赛道
 
-### Windows Penetration Testing
+### Windows 渗透测试
 
-| Chapter | Focus | Exercises |
-|---------|-------|------|
-| CH01; Enumeration | Port scanning, service detection, OS fingerprinting | 5 exercises |
-| CH02; SMB Reconnaissance | Anonymous shares, null sessions, user enumeration | 8 exercises |
-| CH03; SMB Credential Attacks | Manual auth, brute force, credential chains | 5 exercises |
-| CH04; RDP Exploitation | Service detection, enumeration, brute force, session access | 6 exercises |
-| CH05; WinRM Exploitation | Service detection, authentication, command execution, file retrieval | 6 exercises |
-| CH06; MSSQL Exploitation | Service detection, authentication, queries, file system access | 7 exercises |
-| CH07; LDAP Enumeration | Service detection, anonymous bind, users, groups, full dump | 6 exercises |
+| 章节 | 重点 | 练习数 |
+|------|------|------|
+| 第 01 章；枚举 | 端口扫描、服务探测、操作系统指纹识别 | 5 个练习 |
+| 第 02 章；SMB 侦察 | 匿名共享、空会话、用户枚举 | 8 个练习 |
+| 第 03 章；SMB 凭据攻击 | 手动认证、暴力破解、凭据链 | 5 个练习 |
+| 第 04 章；RDP 利用 | 服务探测、枚举、暴力破解、会话访问 | 6 个练习 |
+| 第 05 章；WinRM 利用 | 服务探测、认证、命令执行、文件获取 | 6 个练习 |
+| 第 06 章；MSSQL 利用 | 服务探测、认证、查询、文件系统访问 | 7 个练习 |
+| 第 07 章；LDAP 枚举 | 服务探测、匿名绑定、用户、组、完整导出 | 6 个练习 |
 
-### Linux Penetration Testing
+### Linux 渗透测试
 
-| Chapter | Focus | Exercises |
-|---------|-------|------|
-| CH L1; Linux Service Enumeration | SSH detection, multi-service discovery, NSE scripts, vulnerability ID | 6 exercises |
-| CH L2; SSH Authentication | Basic login, user discovery, file discovery | 3 exercises |
-| CH L3; SSH Post-Exploitation | Command execution, history analysis, privilege escalation | 3 exercises |
+| 章节 | 重点 | 练习数 |
+|------|------|------|
+| 第 L1 章；Linux 服务枚举 | SSH 探测、多服务发现、NSE 脚本、漏洞识别 | 6 个练习 |
+| 第 L2 章；SSH 认证 | 基础登录、用户发现、文件发现 | 3 个练习 |
+| 第 L3 章；SSH 后渗透 | 命令执行、历史命令分析、权限提升 | 3 个练习 |
 
-### Network Forensics
+### 网络取证
 
-| Chapter | Focus | Exercises |
-|---------|-------|------|
-| CH N1; Log Analysis | Firewall logs, DNS logs, SSH auth logs, HTTP PCAP | 4 exercises |
-| CH N2; PCAP Forensics | FTP, SMTP, HTTP sessions, DNS tunneling, attack chains | 5 exercises |
+| 章节 | 重点 | 练习数 |
+|------|------|------|
+| 第 N1 章；日志分析 | 防火墙日志、DNS 日志、SSH 认证日志、HTTP PCAP | 4 个练习 |
+| 第 N2 章；PCAP 取证 | FTP、SMTP、HTTP 会话、DNS 隧道、攻击链 | 5 个练习 |
 
-## How to Use This Workbook
+## 如何使用本手册
 
-1. **Launch an exercise** in the OpenCyberRange platform
-2. **Click the Workbook button** to open the walkthrough for that exercise
-3. **Follow the steps** in the walkthrough while working in your terminal
-4. **Record your findings** in the spaces provided
-5. **Answer the analysis questions** to deepen your understanding
+1. 在 OpenCyberRange 平台中**启动一个练习**
+2. 点击 **Workbook（学习手册）按钮**，打开该练习的讲解
+3. 在终端中操作的同时，**按讲解步骤推进**
+4. 在预留的空位中**记录你的发现**
+5. **回答分析问题**，加深理解
 
-Each walkthrough includes background concepts, tool primers, guided steps, and analysis questions. The chapter reviews provide self-assessment quizzes and command cheat sheets.
+每篇讲解都包含背景概念、工具入门、分步指引和分析问题。各章回顾提供自评测验和命令速查表。

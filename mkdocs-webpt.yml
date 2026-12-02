@@ -1,11 +1,12 @@
-site_name: "Web Application Penetration Testing"
-site_description: "Web application penetration testing exercises for OpenCyberRange"
+site_name: "Web 应用渗透测试"
+site_description: "OpenCyberRange 的 Web 应用渗透测试练习"
 site_url: ""
 docs_dir: Workbook
 site_dir: _site_webpt
 
 theme:
   name: material
+  language: zh
   palette:
     - scheme: slate
       primary: red
@@ -61,17 +62,17 @@ extra_javascript:
   - https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js
 
 nav:
-  - Home: index.md
-  - "CH W1 -- Web Reconnaissance":
-    - Introduction: CH_WEB01_Web_Reconnaissance/00_Introduction.md
-    - "Exercise W1.1 -- Basic Directory Enumeration": CH_WEB01_Web_Reconnaissance/01_Basic_Directory_Enumeration.md
-    - "Exercise W1.2 -- Technology Identification": CH_WEB01_Web_Reconnaissance/02_Technology_Identification.md
-    - "Exercise W1.3 -- HTTP Methods Enumeration": CH_WEB01_Web_Reconnaissance/03_HTTP_Methods_Enumeration.md
-    - "Exercise W1.4 -- Header Analysis": CH_WEB01_Web_Reconnaissance/04_Header_Analysis.md
-    - "Exercise W1.5 -- Subdomain Discovery": CH_WEB01_Web_Reconnaissance/05_Subdomain_Discovery.md
-    - "Exercise W1.6 -- Comprehensive Web Reconnaissance": CH_WEB01_Web_Reconnaissance/06_Comprehensive_Web_Reconnaissance.md
-    - Chapter Review: CH_WEB01_Web_Reconnaissance/07_Chapter_Review.md
-  - "CH W2 -- Web Exploitation":
-    - Introduction: CH_WEB02_Web_Exploitation/00_Introduction.md
-    - "Exercise W2.1 -- Basic SQL Injection": CH_WEB02_Web_Exploitation/01_Basic_SQL_Injection.md
-    - Chapter Review: CH_WEB02_Web_Exploitation/02_Chapter_Review.md
+  - 首页: index.md
+  - "第 W1 章：Web 侦察":
+    - 导论: CH_WEB01_Web_Reconnaissance/00_Introduction.md
+    - "练习 W1.1：基础目录枚举": CH_WEB01_Web_Reconnaissance/01_Basic_Directory_Enumeration.md
+    - "练习 W1.2：技术识别": CH_WEB01_Web_Reconnaissance/02_Technology_Identification.md
+    - "练习 W1.3：HTTP 方法枚举": CH_WEB01_Web_Reconnaissance/03_HTTP_Methods_Enumeration.md
+    - "练习 W1.4：响应头分析": CH_WEB01_Web_Reconnaissance/04_Header_Analysis.md
+    - "练习 W1.5：子域发现": CH_WEB01_Web_Reconnaissance/05_Subdomain_Discovery.md
+    - "练习 W1.6：Web 综合侦察": CH_WEB01_Web_Reconnaissance/06_Comprehensive_Web_Reconnaissance.md
+    - 本章回顾: CH_WEB01_Web_Reconnaissance/07_Chapter_Review.md
+  - "第 W2 章：Web 漏洞利用":
+    - 导论: CH_WEB02_Web_Exploitation/00_Introduction.md
+    - "练习 W2.1：基础 SQL 注入": CH_WEB02_Web_Exploitation/01_Basic_SQL_Injection.md
+    - 本章回顾: CH_WEB02_Web_Exploitation/02_Chapter_Review.md
