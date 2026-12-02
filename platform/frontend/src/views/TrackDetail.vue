@@ -117,7 +117,7 @@
                     :title="t('track.kvmHint')"
                   >{{ t('track.needsKvm') }}</span>
                 </h4>
-                <p v-if="lab.scenario_brief" class="lab-row__scenario-brief">{{ lab.scenario_brief }}</p>
+                <p v-if="lab.scenario_brief" class="lab-row__scenario-brief">{{ exerciseText(lab, lab.scenario_brief) }}</p>
                 <div class="lab-row__meta">
                   <span class="lab-difficulty" :class="`lab-difficulty--${lab.difficulty}`">
                     {{ difficultyLabel(lab.difficulty) }}
@@ -279,7 +279,7 @@
                 <TargetIcon />
                 {{ t('track.scenario') }}
               </h3>
-              <div class="scenario-content" v-html="renderScenario(activeLab.lab.scenario)"></div>
+              <div class="scenario-content" v-html="renderScenario(exerciseText(activeLab.lab, activeLab.lab.scenario))"></div>
             </div>
             <!-- Objectives -->
             <div class="panel-section">

@@ -94,6 +94,14 @@ Docker Desktop Linux Engine 恢复为 `29.9.3`（linux/x86_64）后，补跑此�
 
 **本次仍未验证：** 真实 WireGuard 客户端握手与靶场流量隔离、靶场容器实际启动与判题、从另一台局域网设备访问、断电/重启后的完整恢复演练。`SETUP_TOKEN` 在初始化完成后仍保留在 `.env`（仅 root 可读），可在确认无需重建管理员后移除。
 
+### 场景描述中文化（源码基线见提交 `feat(i18n): localize lab scenario prose`）
+
+题库 `scenario` 字段原先直接渲染英文正文。现在 `TrackDetail` 的题目详情与列表摘要均经显示层解析，覆盖 100 道英文场景；其余 21 道源文件已是中文，因此 121/121 题目的场景在 zh-CN 下均为中文。英文源文件未改，`en-US` 下仍显示原文，未匹配或教师改写的文本自动回退英文。
+
+校验：`node platform/frontend/scripts/scenario-coverage.test.mjs` 逐题断言（源文本精确匹配、zh-CN 命中、en-US 不变、未知文本回退），并断言 `TrackDetail.vue` 确实通过 `exerciseText` 渲染 `scenario` 与 `scenario_brief`；`npm run check:i18n` 共 22 项通过；生产构建成功，产物 `defensiveContent-*.js` 内含译文中句，已在部署后从 Nginx 静态资源核实。
+
+尚未翻译：题目 `hints`（502 段、约 65 万字符）与各题 `README.md` 仍为英文；`/curriculum`、`/exercises` 页面的题目详情在本机以新建管理员访问时未见可点击题目（无学生课程上下文），故未做浏览器级截图验证。
+
 ### 教学覆盖收官（源码基线 `8020476`）
 
 四个赛道的**全部 121 道题目**的标题、简介与每个学习目标均已有中文。Web、Linux、Windows 为源文件直达中文；Network 通过按稳定 slug 与原文精确匹配的显示层提供中文。`node scripts/audit-lab-i18n.mjs --verify-diff` 已确认所有被改动 YAML 的 Flag、IP、端口、判题与其它受保护字段逐字节未变；`--coverage` 报告已提交内容 119/121，剩余 2 道为本地未提交的 Windows 草稿（工作区扫描为 121/121）。

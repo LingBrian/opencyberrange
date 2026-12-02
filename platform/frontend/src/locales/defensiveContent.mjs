@@ -1,3 +1,5 @@
+import { scenarioCatalogs } from './scenarioContent.mjs'
+
 // Presentation-only pairs. Match both the stable slug and exact upstream text:
 // custom/updated curricula should fall back rather than show stale translations.
 const failedLogins = new Map([
@@ -151,5 +153,8 @@ export function matchesExerciseSearch(locale, lab, query) {
 }
 
 export function localizeExerciseText(locale, slug, text) {
-  return locale === 'zh-CN' ? (catalogs.get(slug)?.get(text) ?? text) : text
+  if (locale !== 'zh-CN') return text
+  // Scenario prose lives in a separate catalog; it is longer than the title /
+  // objective strings and must still fall back to the exact English original.
+  return catalogs.get(slug)?.get(text) ?? scenarioCatalogs.get(slug)?.get(text) ?? text
 }
