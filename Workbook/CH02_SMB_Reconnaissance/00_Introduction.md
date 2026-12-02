@@ -1,91 +1,91 @@
-# Chapter 2: SMB Reconnaissance
+# 第 2 章：SMB 侦察
 
-## Why SMB Reconnaissance Matters
+## 为什么 SMB 侦察很重要
 
-In Chapter 1 you discovered that port 445 was open on the target and identified it as SMB. Now you will interact with that service directly. Knowing a port is open is only the beginning; the next step is to connect to the service, learn what it exposes, and pull information from it.
+在第 1 章中，你发现目标上的 445 端口是开放的，并确认它就是 SMB。现在你要直接与该服务交互。知道某个端口开放只是开始；下一步是连接到该服务，弄清它暴露了什么，并从中提取信息。
 
-SMB (Server Message Block) is how Windows machines share files and printers across a network. It is one of the most frequently targeted services in penetration testing because it often exposes sensitive data and supports multiple forms of unauthenticated access. Misconfigured SMB shares are everywhere in corporate environments, lab networks, and CTF challenges alike.
+SMB（Server Message Block，服务器消息块）是 Windows 机器在网络上共享文件和打印机的方式。它是渗透测试中最常被针对的服务之一，因为它经常暴露敏感数据，并且支持多种形式的未认证访问。配置错误的 SMB 共享在企业环境、实验网络和 CTF 挑战中随处可见。
 
-A misconfigured SMB share is one of the fastest paths from "I found an open port" to "I am reading the target's files." This chapter teaches you how to walk that path methodically.
+配置错误的 SMB 共享，是从“我发现了一个开放端口”走到“我正在读目标上的文件”最快的路径之一。本章教你如何有条不紊地走完这条路。
 
-## What You Will Learn
+## 你将学到什么
 
-By the end of this chapter, you will be able to:
+到本章结束时，你将能够：
 
-- Connect to an SMB service and read its server information
-- List all available shares on a target
-- Access shares that allow anonymous (guest) connections
-- Download files from accessible shares
-- Establish null sessions through the IPC$ share
-- Enumerate shares, users, and groups through null session RPC calls
-- Perform full automated enumeration with enum4linux
+- 连接到 SMB 服务并读取其服务器信息
+- 列出目标上所有可用的共享
+- 访问允许匿名（来宾）连接的共享
+- 从可访问的共享下载文件
+- 通过 IPC$ 共享建立空会话
+- 通过空会话 RPC 调用枚举共享、用户和组
+- 用 enum4linux 执行完整的自动化枚举
 
-## What Is SMB?
+## 什么是 SMB？
 
-**Server Message Block** is a network protocol originally created by IBM and later adopted and extended by Microsoft. Modern SMB runs directly over TCP on **port 445**. Legacy systems may use **port 139**, which wraps SMB inside the older NetBIOS session layer. In most environments you will encounter today, port 445 is the one that matters.
+**Server Message Block**（服务器消息块）是一种网络协议，最初由 IBM 创建，后来被 Microsoft 采用并扩展。现代 SMB 直接运行在 TCP 之上，使用 **445 端口**。老式系统可能使用 **139 端口**，它把 SMB 封装在更古老的 NetBIOS 会话层里。在你今天会遇到的大多数环境中，重要的是 445 端口。
 
-In a normal IT environment, SMB handles file sharing (mapping network drives), printer sharing, and inter-process communication through special shares called **named pipes** (the most notable being **IPC$**). Domain-joined Windows machines use SMB constantly; it is woven into authentication, group policy distribution, and software deployment.
+在普通的 IT 环境中，SMB 负责文件共享（映射网络驱动器）、打印机共享，以及通过称为**命名管道**的特殊共享进行的进程间通信（其中最著名的是 **IPC$**）。加入域的 Windows 机器时刻都在使用 SMB；它已经融入身份认证、组策略分发和软件部署之中。
 
-Attackers care about SMB because shares are sometimes readable without any credentials (guest access), null sessions can reveal usernames, groups, and password policies through the RPC interface, and the service version string can point directly to known exploits. A single unauthenticated connection can yield enough information to plan the rest of an engagement.
+攻击者关注 SMB，是因为共享有时无需任何凭据即可读取（来宾访问），空会话可以通过 RPC 接口泄露用户名、组和密码策略，而服务版本字符串可以直接指向已知漏洞。一次未认证的连接就可能产出足够的信息，用来规划整个项目余下的工作。
 
-## Anonymous Access vs Null Sessions
+## 匿名访问与空会话的区别
 
-Before starting the labs, you need to understand the difference between these two forms of unauthenticated SMB access:
+开始实验之前，你需要理解这两种未认证 SMB 访问形式的区别：
 
-- **Anonymous/Guest Access**: Connecting to file shares (such as "public") without providing a password. The `-N` flag in `smbclient` suppresses the password prompt. You can browse directories, read files, and download them. Exercises 2.1 through 2.4 focus on this path.
+- **匿名/来宾访问**：不提供密码就连接到文件共享（例如 “public”）。`smbclient` 中的 `-N` 标志会抑制密码提示。你可以浏览目录、读取并下载文件。练习 2.1 到 2.4 聚焦于这条路径。
 
-- **Null Sessions**: Connecting to the **IPC$** share with an empty username and password to make RPC calls. You use `rpcclient` for this. You cannot browse files through a null session, but you can enumerate users, groups, shares, and password policies through the RPC interface. Exercises 2.5 through 2.8 focus on this path.
+- **空会话**：用空用户名和空密码连接到 **IPC$** 共享，以发起 RPC 调用。你使用 `rpcclient` 来完成这件事。通过空会话无法浏览文件，但可以通过 RPC 接口枚举用户、组、共享和密码策略。练习 2.5 到 2.8 聚焦于这条路径。
 
 ```mermaid
 graph TD
-    A["Anonymous Access"] --> B["smbclient"]
-    B --> C["File Shares"]
-    C --> D["Browse and Download Files"]
+    A["匿名访问"] --> B["smbclient"]
+    B --> C["文件共享"]
+    C --> D["浏览并下载文件"]
 
-    E["Null Session"] --> F["rpcclient"]
+    E["空会话"] --> F["rpcclient"]
     F --> G["IPC$"]
-    G --> H["Enumerate Users / Groups / Shares / Policies"]
+    G --> H["枚举用户 / 组 / 共享 / 策略"]
 
     style A fill:#4a90d9,color:#fff
     style E fill:#4a90d9,color:#fff
 ```
 
-## The SMB Commands You Will Use
+## 你将用到的 SMB 命令
 
-The eight labs in this chapter introduce SMB enumeration incrementally. Each lab adds one new capability:
+本章的八个实验循序渐进地介绍 SMB 枚举。每个实验增加一项新能力：
 
 ```mermaid
 graph TD
-    A["2.1 Connection Test"] --> B["2.2 Share Listing"]
-    B --> C["2.3 Anonymous Access"]
-    C --> D["2.4 File Retrieval"]
-    D --> E["2.5 Null Session"]
-    E --> F["2.6 Share Enum"]
-    F --> G["2.7 User Enum"]
-    G --> H["2.8 Comprehensive"]
+    A["2.1 连接测试"] --> B["2.2 共享列表"]
+    B --> C["2.3 匿名访问"]
+    C --> D["2.4 文件获取"]
+    D --> E["2.5 空会话"]
+    E --> F["2.6 共享枚举"]
+    F --> G["2.7 用户枚举"]
+    G --> H["2.8 综合枚举"]
 
     style A fill:#4a90d9,color:#fff
     style H fill:#6aaa64,color:#fff
 ```
 
-| Exercise | Title | Primary Command | What It Adds |
+| 练习 | 标题 | 主要命令 | 新增能力 |
 |-----|-------|----------------|-------------|
-| 2.1 | Connection Test | `smbclient -L //<target> -N` | First SMB connection |
-| 2.2 | Share Listing | `smbclient -L` (detailed) | Understanding share types |
-| 2.3 | Anonymous Share Access | `smbclient //<target>/share -N` | Interactive file browsing |
-| 2.4 | File Retrieval | `get`, `mget` | Downloading files from shares |
-| 2.5 | Null Session Connection | `rpcclient -U "" -N <target>` | RPC-based enumeration |
-| 2.6 | Null Session Share Enum | `netshareenum` | Share discovery via RPC |
-| 2.7 | User Enumeration | `enumdomusers` | Username discovery |
-| 2.8 | Comprehensive Enumeration | `enum4linux -a <target>` | Automated full enumeration |
+| 2.1 | 连接测试 | `smbclient -L //<target> -N` | 第一次 SMB 连接 |
+| 2.2 | 共享列表 | `smbclient -L`（详细输出） | 理解共享类型 |
+| 2.3 | 匿名共享访问 | `smbclient //<target>/share -N` | 交互式文件浏览 |
+| 2.4 | 文件获取 | `get`、`mget` | 从共享下载文件 |
+| 2.5 | 空会话连接 | `rpcclient -U "" -N <target>` | 基于 RPC 的枚举 |
+| 2.6 | 空会话共享枚举 | `netshareenum` | 通过 RPC 发现共享 |
+| 2.7 | 用户枚举 | `enumdomusers` | 发现用户名 |
+| 2.8 | 综合枚举 | `enum4linux -a <target>` | 自动化完整枚举 |
 
-Do not memorize all of the commands right now. Each lab walkthrough explains the specific command you will use before you run it.
+现在不要急着背下所有这些命令。每个实验的操作流程都会在你运行之前解释你要用的那条具体命令。
 
-## Before You Start
+## 开始之前
 
-Make sure the following are in place before beginning Exercise 2.1:
+开始练习 2.1 之前，请确认以下事项都已就位：
 
-- [ ] You have completed Chapter 1 (Enumeration) and can run Nmap scans confidently
-- [ ] Your VPN is connected and working
-- [ ] You have a terminal open on your Kali Linux VM
-- [ ] You have verified connectivity to the lab network
+- [ ] 你已完成第 1 章（枚举），并能自信地运行 Nmap 扫描
+- [ ] 你的 VPN 已连接并工作正常
+- [ ] 你已在 Kali Linux 虚拟机上打开终端
+- [ ] 你已验证与实验网络的连通性

@@ -1,84 +1,84 @@
-# Exercise 2.2: SMB Share Listing
+# 练习 2.2：SMB 共享列表
 
-## Before You Begin
+## 开始之前
 
-In Exercise 2.1, you connected to the SMB service and saw a basic share listing. this exercise presents a target with more shares; each one representing a different type of data that an organization might expose. Your job is to enumerate all of them, understand what the share names and types tell you, and assess the security implications.
+在练习 2.1 中，你连接到了 SMB 服务并看到了一个基础的共享列表。本次练习给出的目标有更多共享，每一个都代表组织可能暴露的一类不同数据。你的任务是枚举全部共享，理解共享名和类型告诉了你什么，并评估其安全影响。
 
-Your VPN must be connected and your terminal open. You should be comfortable running `smbclient` from the previous exercise.
+你的 VPN 必须已连接，终端必须已打开。你应当已经能熟练使用上一个练习中的 `smbclient`。
 
-## Scenario
+## 场景
 
-Your connection test to FinanceCorp's SMB service was successful. James Mitchell, the engagement lead, wants to know what shares are available and whether any sensitive information might be exposed through improperly configured shares. Your task is to produce a complete inventory of every share on the target and assess what each one might contain based on its name and type.
+你对 FinanceCorp SMB 服务的连接测试成功了。项目负责人 James Mitchell 想知道有哪些共享可用，以及是否有敏感信息可能通过配置不当的共享暴露出去。你的任务是产出一份目标上每个共享的完整清单，并根据名称和类型评估每个共享可能包含什么。
 
-## Your Objectives
+## 你的目标
 
-- List all SMB shares on the target using `smbclient -L`
-- Understand share enumeration techniques and what the output reveals
-- Identify all available shares and categorize them by type
-- Capture the flag from the share listing output
-
----
-
-## Background: Understanding Windows Share Types
-
-Windows systems can have several categories of shares, and recognizing them quickly is an important skill during enumeration.
-
-**Default/Administrative shares**: ADMIN$, C$, D$; are hidden by convention (the `$` suffix signals that the share should not appear in casual browse lists). These shares map directly to system drives and usually require administrative credentials to access.
-
-**System shares**: IPC$ is the most common. It is always present on Windows systems and Samba servers. IPC$ is used for inter-process communication (RPC) and does not map to a folder on disk. You cannot browse it like a normal share, but it plays a role in further enumeration techniques covered in later chapters.
-
-**User-created shares**: public, data, backup, HR, finance; are created by administrators for specific business purposes. Their names are chosen by the people who set them up, and those names often reveal their contents. A share named "backup" suggests copies of critical data. A share named "HR" suggests employee records. A share named "finance" suggests financial documents. The share name itself is intelligence.
-
-Each share also has a **type**:
-
-- **Disk**: a standard file system share that maps to a directory on the server
-- **IPC**: an inter-process communication endpoint, not a browsable file share
-- **Printer**: a shared printer resource
-
-Understanding these categories helps you quickly sort through enumeration output and prioritize which shares deserve further investigation.
+- 使用 `smbclient -L` 列出目标上所有 SMB 共享
+- 理解共享枚举技术以及输出揭示了什么
+- 识别所有可用的共享并按类型分类
+- 从共享列表输出中获取 Flag
 
 ---
 
-## Tool Primer: smbclient (Recap)
+## 背景：理解 Windows 共享类型
 
-You used `smbclient` in Exercise 2.1 to connect to a single share. The same tool can list all shares on a target:
+Windows 系统上的共享可以分为几类，快速辨认它们是一项重要的枚举技能。
+
+**默认/管理共享**：ADMIN$、C$、D$ 按惯例是隐藏的（`$` 后缀表示该共享不应出现在普通的浏览列表中）。这些共享直接映射到系统驱动器，通常需要管理员凭据才能访问。
+
+**系统共享**：IPC$ 是最常见的一个。它总是存在于 Windows 系统和 Samba 服务器上。IPC$ 用于进程间通信（RPC），并不映射到磁盘上的某个文件夹。你不能像浏览普通共享那样浏览它，但它在后续章节介绍的进一步枚举技术中会发挥作用。
+
+**用户创建的共享**：public、data、backup、HR、finance 等，由管理员为特定的业务目的创建。它们的名字由搭建者自行决定，而这些名字常常暴露其内容。名为 “backup” 的共享暗示其中是重要数据的副本。名为 “HR” 的共享暗示其中有员工记录。名为 “finance” 的共享暗示其中有财务文档。共享名本身就是情报。
+
+每个共享还有一个**类型**：
+
+- **Disk**：标准的文件系统共享，映射到服务器上的某个目录
+- **IPC**：进程间通信端点，不是可浏览的文件共享
+- **Printer**：共享的打印机资源
+
+理解这些类别能帮助你在枚举输出中快速筛选，并判断哪些共享值得进一步调查。
+
+---
+
+## 工具入门：smbclient（回顾）
+
+你在练习 2.1 中使用 `smbclient` 连接到一个共享。同一个工具也可以列出目标上的所有共享：
 
 ```bash
 smbclient -L //<target_ip> -N
 ```
 
-- `-L` tells smbclient to list shares instead of connecting to one
-- `-N` suppresses the password prompt for anonymous (null session) access
+- `-L` 让 smbclient 列出共享，而不是连接到某一个共享
+- `-N` 抑制密码提示，用于匿名（空会话）访问
 
-Running this command on a target with more shares produces a richer listing. Where Exercise 2.1 showed one or two shares, this target has several; and each entry in the output includes a name, type, and comment field.
+在一个共享更多的目标上运行这条命令，会产生更丰富的列表。练习 2.1 只显示了一两个共享，而这个目标有好几个；输出中的每条记录都包含名称、类型和注释字段。
 
-**Alternative tools** you may want to try after the main walkthrough:
+**替代工具**，你可以在完成主要操作流程之后尝试：
 
-- `enum4linux -S <target_ip>`: a wrapper script that automates SMB enumeration and formats the output differently
-- `nmap --script smb-enum-shares -p 445 <target_ip>`: uses Nmap's scripting engine to discover shares, sometimes revealing details that smbclient does not
+- `enum4linux -S <target_ip>`：一个封装脚本，自动化 SMB 枚举并以不同方式格式化输出
+- `nmap --script smb-enum-shares -p 445 <target_ip>`：使用 Nmap 的脚本引擎来发现共享，有时会揭示 smbclient 没有暴露的细节
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** and locate Exercise 2.2; SMB Share Listing
-- Click **Launch** and wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到**练习**并找到练习 2.2：SMB 共享列表
+- 点击**启动**，等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: List All Shares
+### 第 2 步：列出所有共享
 
-!!! kali "Enumerate all SMB shares"
-    Run the share listing command. Replace `<target_ip>` with the IP shown in the Active Lab View. The `-N` flag connects without a password so you can test for anonymous access.
+!!! kali "枚举所有 SMB 共享"
+    运行共享列表命令。把 `<target_ip>` 替换为活动实验视图中显示的 IP。`-N` 标志在不提供密码的情况下连接，以便你测试匿名访问。
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    The output will look similar to this:
+    输出看起来会类似这样：
 
     ```
     Sharename       Type      Comment
@@ -89,66 +89,66 @@ Open the platform in your browser and start the exercise environment.
     IPC$            IPC       IPC Service (Samba Server)
     ```
 
-    Your output may differ slightly in formatting, but you should see four entries: three user-created shares and one system share.
+    你的输出在格式上可能略有不同，但你应该会看到四条记录：三个用户创建的共享和一个系统共享。
 
-### Step 3: Analyze Each Share
+### 第 3 步：分析每个共享
 
-Go through the listing line by line. For each share, note three things: its name, its type, and its comment.
+逐行看过整个列表。对每一个共享，记下三件事：它的名称、它的类型和它的注释。
 
-- **public**: Type: Disk. The name suggests content that was intentionally made available. The public share is likely the lowest-priority target for sensitive data, but it may still contain useful information.
-- **data**: Type: Disk. A generic name that could contain anything. In a real engagement, a generic share name like this warrants investigation because it could hold anything.
-- **backup**: Type: Disk. The name immediately stands out. Backups often contain complete copies of databases, configuration files, credentials, and other sensitive material. An attacker would prioritize this share. The comment field on this share contains the flag for this exercise. Note that comments are set by administrators and can contain any text; in a real engagement, comments sometimes reveal internal notes or descriptions.
-- **IPC$**: Type: IPC. The IPC$ entry is a system share present on every SMB server. It is not a file share and cannot be browsed for documents. It exists for inter-process communication and is used by tools that perform deeper enumeration (such as querying user lists or group memberships).
+- **public**：类型：Disk。这个名字暗示其中的内容是刻意开放出来的。public 共享大概是敏感数据优先级最低的目标，但它仍可能包含有用的信息。
+- **data**：类型：Disk。一个泛泛的名字，可能装着任何东西。在真实项目中，这样泛泛的共享名值得调查，因为它可能装任何内容。
+- **backup**：类型：Disk。这个名字立刻就很扎眼。备份往往包含数据库的完整副本、配置文件、凭据和其他敏感材料。攻击者会优先关注这个共享。这个共享的注释字段里包含本次练习的 Flag。注意，注释由管理员设置，可以包含任何文字；在真实项目中，注释有时会泄露内部备注或描述。
+- **IPC$**：类型：IPC。IPC$ 记录是一个存在于每台 SMB 服务器上的系统共享。它不是文件共享，无法在其中浏览文档。它用于进程间通信，并被那些执行更深层枚举的工具使用（例如查询用户列表或组成员关系）。
 
-### Step 4: Consider the Security Implications
+### 第 4 步：思考安全影响
 
-You have not accessed any of these shares yet; you have only listed them. But the listing alone tells you a great deal:
+你还没有访问这些共享中的任何一个；你只是列出了它们。但仅仅这份列表就告诉了你很多：
 
-- The organization has at least three distinct data repositories exposed over SMB
-- One of them is explicitly named "backup," which signals high-value contents
-- All of this information was available without any credentials (anonymous access)
+- 该组织至少有三个不同的数据存储通过 SMB 暴露出来
+- 其中一个直接命名为 “backup”，这暗示内容价值很高
+- 所有这些信息都是在没有任何凭据的情况下获得的（匿名访问）
 
-In a real assessment, this share inventory would go directly into your report and would shape your next steps.
+在真实的评估中，这份共享清单会直接写进你的报告，并决定你接下来的行动。
 
-### Step 5: Record the Flag
+### 第 5 步：记录 Flag
 
-The flag in `OCR{<flag_here>}` format appears in the comment field of the `backup` share. Copy it and paste it into the **Submit Flag** form on the platform.
+`OCR{<flag_here>}` 格式的 Flag 出现在 `backup` 共享的注释字段里。复制它，粘贴到平台上的**提交 Flag**表单中。
 
-### Step 6: (Optional) Try Alternative Tools
+### 第 6 步：（可选）尝试替代工具
 
-If you want to see how other tools present the same information, try these commands.
+如果你想看看其他工具如何呈现同样的信息，可以试试这些命令。
 
-!!! kali "Enumerate shares with enum4linux"
-    The `enum4linux -S` command produces a more verbose output that includes share information alongside other SMB details.
+!!! kali "用 enum4linux 枚举共享"
+    `enum4linux -S` 命令会产出更冗长的输出，其中除共享信息外还包含其他 SMB 细节。
 
     ```bash
     enum4linux -S <target_ip>
     ```
 
-!!! kali "Enumerate shares with the Nmap scripting engine"
-    The `smb-enum-shares` script uses Nmap's scripting engine. The output format is different and may include additional details such as access permissions for each share.
+!!! kali "用 Nmap 脚本引擎枚举共享"
+    `smb-enum-shares` 脚本使用 Nmap 的脚本引擎。它的输出格式不同，可能包含额外细节，例如每个共享的访问权限。
 
     ```bash
     nmap --script smb-enum-shares -p 445 <target_ip>
     ```
 
-Compare the output from all three tools. Each one presents the same underlying data in a different format, and different tools occasionally surface details that others miss.
+比较这三个工具的输出。它们呈现的是同样的底层数据，只是格式不同；不同的工具偶尔会暴露出其他工具漏掉的细节。
 
 ---
 
-## Record Your Findings
+## 记录你的发现
 
-> Copy your full share listing output and paste it below.
+> 复制你完整的共享列表输出，粘贴到下面。
 >
-> **My smbclient output:**
+> **我的 smbclient 输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **Share analysis:**
+> **共享分析：**
 >
-> | Sharename | Type | Comment | What the name suggests | Security concern (Y/N) |
+> | 共享名 | 类型 | 注释 | 名称暗示的内容 | 安全隐患（Y/N） |
 > |-----------|------|---------|------------------------|------------------------|
 > |           |      |         |                        |                        |
 > |           |      |         |                        |                        |
@@ -157,32 +157,32 @@ Compare the output from all three tools. Each one presents the same underlying d
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Three of the shares are user-created (public, data, backup) and one is a system share (IPC$). How can you tell the difference?**
+**1. 其中三个共享是用户创建的（public、data、backup），一个是系统共享（IPC$）。你如何区分它们？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    IPC$ has the IPC type rather than the Disk type, and its name ends with the `$` suffix; a convention that marks system and administrative shares. The user-created shares have the Disk type and human-readable names chosen by an administrator. In a longer listing, you might also see ADMIN$ and C$, which follow the same `$` suffix convention for hidden system shares.
+    IPC$ 的类型是 IPC 而不是 Disk，而且它的名称以 `$` 后缀结尾；这一惯例用来标记系统和管理的共享。用户创建的共享是 Disk 类型，名称是管理员选择的、人能读懂的名字。在更长的列表里，你可能还会看到 ADMIN$ 和 C$，它们遵循同样的 `$` 后缀惯例，属于隐藏的系统共享。
 
-**2. A share named "backup" is visible to anonymous connections. Even if you cannot access its contents yet, why is this a finding worth reporting?**
+**2. 一个名为 “backup” 的共享对匿名连接可见。即使你目前还无法访问其内容，为什么这仍是一个值得报告的发现？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    The name alone reveals that backups exist and are hosted on this server. Backups often contain complete copies of databases, configuration files, and credentials. An attacker would prioritize attempting to access this share because a single successful connection could yield a large volume of sensitive data. The fact that the share name is visible without authentication means the organization is leaking information about its internal data storage practices.
+    仅凭名称就泄露了这台服务器上存在并托管着备份。备份往往包含数据库的完整副本、配置文件和凭据。攻击者会优先尝试访问这个共享，因为一次成功连接就可能拿到大量敏感数据。共享名在未认证的情况下就可见，说明该组织正在泄露有关其内部数据存储方式的信息。
 
-**3. How would you use share names to plan the next phase of your assessment?**
+**3. 你会如何利用共享名来规划评估的下一阶段？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Share names create a target priority list. "backup" likely contains the most sensitive information; full system or database copies; and should be tested first. "data" is a generic name that warrants investigation because it could hold anything. "public" might contain intentionally shared content with lower sensitivity, but should still be checked. Each share should be tested for anonymous access, and any that require credentials become targets for credential attacks in later chapters.
+    共享名构成一份目标优先级清单。“backup” 可能包含最敏感的信息——完整的系统或数据库副本——应当最先测试。“data” 是泛泛的名称，值得调查，因为它可能装任何内容。“public” 可能包含刻意共享的低敏感内容，但仍应检查。每个共享都应测试匿名访问，而任何需要凭据的共享都会成为后续章节中凭据攻击的目标。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- Share names are intelligence; they reveal what data the organization stores and where
-- User-created shares (Disk type, no `$` suffix) are the primary targets for data access
-- System shares (IPC$, ADMIN$, C$) serve specific purposes and are usually locked down
-- Multiple tools can enumerate shares (smbclient, enum4linux, nmap scripts); different tools may reveal different details
-- You now know what shares exist. The next step is testing whether you can actually access them; Exercise 2.3 explores anonymous share access
+- 共享名就是情报；它们揭示了组织存储了什么数据、放在哪里
+- 用户创建的共享（Disk 类型、没有 `$` 后缀）是数据访问的主要目标
+- 系统共享（IPC$、ADMIN$、C$）服务于特定用途，通常被严格限制
+- 多个工具都可以枚举共享（smbclient、enum4linux、nmap 脚本）；不同的工具可能揭示不同的细节
+- 你现在已经知道有哪些共享存在。下一步是测试你是否真的能访问它们；练习 2.3 会研究匿名共享访问

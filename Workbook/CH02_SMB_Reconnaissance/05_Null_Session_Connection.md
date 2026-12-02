@@ -1,42 +1,42 @@
-# Exercise 2.5: Null Session Connection
+# 练习 2.5：空会话连接
 
-## Before You Begin
+## 开始之前
 
-Exercises 2.1 through 2.4 focused on one type of anonymous access: connecting to file shares as a guest and browsing their contents. Exercise 2.5 introduces a fundamentally different technique; **null sessions**: which opens up a separate set of information that file share access cannot reveal. Null sessions mark a key moment in the chapter: you are moving from file-level enumeration to system-level enumeration.
+练习 2.1 到 2.4 聚焦于一种匿名访问：以来宾身份连接到文件共享并浏览其内容。练习 2.5 引入一种截然不同的技术——**空会话**——它开辟了一组文件共享访问无法揭示的信息。空会话标志着本章的一个关键时刻：你正从文件级枚举转向系统级枚举。
 
-## Scenario
+## 场景
 
-Your ongoing SMB assessment of FinanceCorp has revealed that the target allows anonymous access to file shares. James Mitchell now wants you to test for null session connections. A null session can provide additional enumeration opportunities even when anonymous file access is restricted; and when both are available, the combination is significantly more powerful than either alone.
+你对 FinanceCorp 正在进行的 SMB 评估已发现，目标允许匿名访问文件共享。James Mitchell 现在希望你测试空会话连接。即使匿名文件访问受到限制，空会话也能提供额外的枚举机会；而当两者都可用时，它们的组合远比任何单一方式更强大。
 
-## Your Objectives
+## 你的目标
 
-- Connect to the target using a null session
-- Understand the difference between null sessions and anonymous file access
-- Enumerate server information through the RPC interface
-- Find and submit the flag
+- 使用空会话连接到目标
+- 理解空会话与匿名文件访问的区别
+- 通过 RPC 接口枚举服务器信息
+- 找到并提交 Flag
 
 ---
 
-## Background: Null Sessions: A Different Kind of Anonymous Access
+## 背景：空会话——另一种匿名访问
 
-In Exercises 2.1 through 2.4, you connected to SMB file shares without a password and browsed their contents. That is **anonymous file access**: you are a guest user looking at shared folders. It is straightforward: you see files, you download files.
+在练习 2.1 到 2.4 中，你在不提供密码的情况下连接到 SMB 文件共享并浏览其内容。那是**匿名文件访问**：你是一个查看共享文件夹的来宾用户。它很直接：你看到文件，你下载文件。
 
-A **null session** is something different entirely. Instead of connecting to a file share, you connect to a hidden administrative share called **IPC$** (Inter-Process Communication) with an empty username *and* an empty password. The null session does not give you access to any files. What it gives you is access to the **RPC interface**: a set of functions that let you query the server for system-level information: usernames, group memberships, password policies, and server configuration.
+**空会话**则完全是另一回事。空会话不连接到文件共享，而是用空用户名*和*空密码连接到一个名为 **IPC$**（Inter-Process Communication，进程间通信）的隐藏管理共享。空会话不会让你访问任何文件。它给你的是对 **RPC 接口**的访问：一组函数，让你向服务器查询系统级信息，包括用户名、组成员关系、密码策略和服务器配置。
 
-Think of it this way:
+可以这样理解：
 
 ```mermaid
 graph TD
-    A["SMB Service<br/>Port 445"] --> B["Anonymous File Access<br/>(Exercises 2.1-2.4)"]
-    A --> C["Null Session<br/>(Exercises 2.5-2.8)"]
+    A["SMB 服务<br/>445 端口"] --> B["匿名文件访问<br/>（练习 2.1-2.4）"]
+    A --> C["空会话<br/>（练习 2.5-2.8）"]
 
     B --> D["smbclient"]
-    D --> E["File Shares<br/>(public, data, etc.)"]
-    E --> F["Files and Data"]
+    D --> E["文件共享<br/>（public、data 等）"]
+    E --> F["文件与数据"]
 
     C --> G["rpcclient"]
-    G --> H["IPC$ Share"]
-    H --> I["Users, Groups,<br/>Policies, Server Info"]
+    G --> H["IPC$ 共享"]
+    H --> I["用户、组、<br/>策略、服务器信息"]
 
     style B fill:#5b9bd5,color:#fff
     style C fill:#ed7d31,color:#fff
@@ -44,48 +44,48 @@ graph TD
     style I fill:#ed7d31,color:#fff
 ```
 
-These are two separate attack surfaces on the same service. A server might allow one but not the other, both, or neither. A thorough assessment always tests for both.
+这是同一服务上的两个独立攻击面。服务器可能允许其中一个而不允许另一个，也可能两个都允许或都不允许。彻底的评估总会对两者都进行测试。
 
-**Historical context:** Null sessions were enabled by default in older Windows versions (NT 4.0, 2000, early XP) because many networked applications depended on them for backward compatibility. Microsoft has progressively tightened the defaults in newer versions, but many systems; especially those in legacy environments or running Samba with permissive configurations; still allow them.
+**历史背景：** 在较老的 Windows 版本（NT 4.0、2000、早期 XP）中，空会话默认启用，因为许多联网应用依赖它们实现向后兼容。Microsoft 在新版本中逐步收紧了默认设置，但许多系统仍然允许空会话，尤其是遗留环境中的系统，或运行着宽松配置的 Samba 的系统。
 
 ---
 
-## Tool Primer: `rpcclient`
+## 工具入门：`rpcclient`
 
-Exercise 2.5 is your first time using `rpcclient`, so here is a full introduction.
+练习 2.5 是你第一次使用 `rpcclient`，因此这里给出完整的介绍。
 
-**What it is:** `rpcclient` is a Samba tool that executes Microsoft RPC (Remote Procedure Call) functions against Windows and Samba servers. Where `smbclient` talks to file shares, `rpcclient` talks to the RPC interface; a completely different channel for extracting information.
+**它是什么：** `rpcclient` 是一个 Samba 工具，用于对 Windows 和 Samba 服务器执行 Microsoft RPC（Remote Procedure Call，远程过程调用）函数。`smbclient` 与文件共享通信，而 `rpcclient` 与 RPC 接口通信；这是一条完全不同的信息提取通道。
 
-**Null session syntax:**
+**空会话语法：**
 
 ```bash
 rpcclient -U "" -N <target_ip>
 ```
 
-**Flags:**
+**标志：**
 
-| Flag | Meaning |
+| 标志 | 含义 |
 |------|---------|
-| `-U ""` | Empty username (the "null" in null session) |
-| `-N` | No password prompt; sends an empty password |
+| `-U ""` | 空用户名（空会话中的「空」） |
+| `-N` | 不提示输入密码；发送空密码 |
 
-When the connection succeeds, you see a new prompt:
+连接成功后，你会看到一个新的提示符：
 
 ```
 rpcclient $>
 ```
 
-You are now inside an interactive RPC session. From here, you issue commands that query the server directly.
+你现在已进入一个交互式 RPC 会话。在这里，你可以发出直接查询服务器的命令。
 
-**Essential first commands:**
+**首先要掌握的命令：**
 
-| Command | What It Returns |
+| 命令 | 返回内容 |
 |---------|-----------------|
-| `srvinfo` | Server name, version, operating system, and server type string |
-| `querydominfo` | Domain or workgroup name, total number of users, total number of groups |
-| `exit` | Disconnects from the session |
+| `srvinfo` | 服务器名称、版本、操作系统和服务器类型字符串 |
+| `querydominfo` | 域或工作组名称、用户总数、组总数 |
+| `exit` | 断开与当前会话的连接 |
 
-**Sample `srvinfo` output:**
+**`srvinfo` 输出示例：**
 
 ```
 rpcclient $> srvinfo
@@ -95,9 +95,9 @@ rpcclient $> srvinfo
         server type     :       0x809a03
 ```
 
-The first line contains the server name followed by capability flags. The `srvinfo` command confirms that the null session works, but Samba truncates the long server-string description in this view, so the flag does not appear here.
+第一行包含服务器名称，其后是能力标志。`srvinfo` 命令确认了空会话可用，但 Samba 在这个视图中会截断较长的服务器字符串描述，因此 Flag 不会出现在这里。
 
-**Reading the full server string with `smbclient -L`:** The server advertises a longer **server string**: a description the server publishes about itself, which is where administrators (or lab authors) embed identifying information. To see it in full, list the shares with `smbclient` and an empty session. The complete server string prints alongside the listing:
+**用 `smbclient -L` 读取完整的服务器字符串：** 服务器会公布一个更长的**服务器字符串**：这是服务器对外发布的自我介绍，管理员（或实验作者）往往会把识别信息嵌入其中。要完整看到它，就用 `smbclient` 和空会话列出共享。完整的服务器字符串会与列表一同打印出来：
 
 ```bash
 smbclient -L //<target_ip> -N
@@ -113,147 +113,147 @@ smbclient -L //<target_ip> -N
         YOURSERVER           Windows Server - Null Session: OCR{<flag_here>}
 ```
 
-The flag appears in the full server string that `smbclient -L` prints; the `srvinfo` view truncates it.
+Flag 出现在 `smbclient -L` 打印的完整服务器字符串中；`srvinfo` 的视图会把它截断。
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** and locate the Null Session Connection lab
-- Click **Launch** and wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到**练习**并找到空会话连接实验
+- 点击**启动**，等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Attempt a Null Session Connection
+### 第 2 步：尝试建立空会话连接
 
-!!! kali "Open a null session with rpcclient"
-    Open your terminal and connect to the target with empty credentials. Replace `<target_ip>` with the IP shown in the Active Lab View.
+!!! kali "用 rpcclient 打开空会话"
+    打开你的终端，用空凭据连接到目标。把 `<target_ip>` 替换为活动实验视图中显示的 IP。
 
     ```bash
     rpcclient -U "" -N <target_ip>
     ```
 
-    If the connection succeeds, you see the `rpcclient $>` prompt. The prompt means the target accepts null sessions; you are now authenticated (with empty credentials) and connected to the IPC$ share's RPC interface.
+    如果连接成功，你会看到 `rpcclient $>` 提示符。该提示符意味着目标接受空会话；你现在已（以空凭据）完成认证，并连接到了 IPC$ 共享的 RPC 接口。
 
-    If you receive an error such as `NT_STATUS_ACCESS_DENIED`, the server is rejecting null sessions. In this exercise, the connection should succeed.
+    如果你收到诸如 `NT_STATUS_ACCESS_DENIED` 的错误，说明服务器拒绝空会话。在本次练习中，连接应当会成功。
 
-### Step 3: Enumerate Server Information
+### 第 3 步：枚举服务器信息
 
-!!! kali "Query server information"
-    At the `rpcclient $>` prompt, run the server information command.
+!!! kali "查询服务器信息"
+    在 `rpcclient $>` 提示符下，运行服务器信息命令。
 
     ```
     srvinfo
     ```
 
-    Read the output carefully. The first line confirms the server name and that the null session is working. Samba truncates the long server-string description in this view, so the flag is not visible here; you read it with `smbclient -L` in Step 6.
+    仔细阅读输出。第一行确认了服务器名称，也确认空会话工作正常。Samba 在这个视图中会截断较长的服务器字符串描述，因此这里看不到 Flag；你在第 6 步中会用 `smbclient -L` 读取它。
 
-### Step 4: Enumerate Domain Information
+### 第 4 步：枚举域信息
 
-!!! kali "Query domain information"
-    Still at the `rpcclient $>` prompt, run the domain information command.
+!!! kali "查询域信息"
+    仍在 `rpcclient $>` 提示符下，运行域信息命令。
 
     ```
     querydominfo
     ```
 
-    The `querydominfo` command returns the domain or workgroup name, the total number of users, and the total number of groups on the system. Record all of these values; they tell you the scope of what you could enumerate further with a null session.
+    `querydominfo` 命令返回域或工作组名称、系统上的用户总数和组总数。把这些值全部记录下来；它们能告诉你还可以用空会话进一步枚举多大范围。
 
-### Step 5: Disconnect
+### 第 5 步：断开连接
 
-!!! kali "Close the session"
-    When you have recorded your findings, exit the session.
+!!! kali "关闭会话"
+    记录完你的发现后，退出会话。
 
     ```
     exit
     ```
 
-    The `exit` command returns you to your normal shell prompt.
+    `exit` 命令会让你回到正常的 shell 提示符。
 
-### Step 6: Read the Flag from the Full Server String
+### 第 6 步：从完整的服务器字符串中读取 Flag
 
-!!! kali "Read the full server string with smbclient"
-    Back at your normal shell prompt, list the shares with an empty session. The complete server string prints alongside the listing, in the IPC$ comment and in the server summary at the bottom:
+!!! kali "用 smbclient 读取完整的服务器字符串"
+    回到正常的 shell 提示符后，用空会话列出共享。完整的服务器字符串会与列表一同打印出来，出现在 IPC$ 的注释里以及底部的服务器摘要中：
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    Look for the flag in `OCR{...}` format inside the server string. The `srvinfo` command in Step 3 proves the null session works; `smbclient -L` shows the complete server string that `srvinfo` truncates.
+    在服务器字符串中寻找 `OCR{...}` 格式的 Flag。第 3 步中的 `srvinfo` 命令证明了空会话可用；`smbclient -L` 则展示了被 `srvinfo` 截断的完整服务器字符串。
 
-### Step 7: Submit the Flag
+### 第 7 步：提交 Flag
 
-Paste the flag you read from the `smbclient -L` server string into the **Submit Flag** form on the platform and click **Submit**.
+把你从 `smbclient -L` 服务器字符串中读到的 Flag 粘贴到平台上的**提交 Flag**表单中，然后点击**提交**。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **My `srvinfo` output:**
+> **我的 `srvinfo` 输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **My `querydominfo` output:**
+> **我的 `querydominfo` 输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **My `smbclient -L` server string (contains the flag):**
+> **我的 `smbclient -L` 服务器字符串（包含 Flag）：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **Extracted information:**
+> **提取的信息：**
 >
-> | Field | Value |
+> | 字段 | 值 |
 > |-------|-------|
-> | Server name | |
-> | Domain / Workgroup | |
-> | OS version | |
-> | Total users | |
-> | Total groups | |
+> | 服务器名称 | |
+> | 域 / 工作组 | |
+> | 操作系统版本 | |
+> | 用户总数 | |
+> | 组总数 | |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **如何提交：**在练习页面上按你恢复 Flag 时的原样输入，保留 `OCR{...}` 外层包裹。
 >
-> **Flag:** `OCR{____________________}`
+> **Flag：** `OCR{____________________}`
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-Take a moment to think through these questions. They reinforce the concepts behind what you just did.
+花点时间思考这些问题。它们会巩固你刚刚所做操作背后的概念。
 
-**1. What is the difference between the anonymous file access you used in Exercises 2.1 through 2.4 and the null session you just established?**
+**1. 你在练习 2.1 到 2.4 中使用的匿名文件访问，与你刚刚建立的空会话之间有什么区别？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Anonymous file access connects to named file shares (like "public") and lets you browse and download data stored on the server. Null sessions connect to the IPC$ share and let you query the RPC interface for system information; usernames, groups, password policies, and server configuration. They are two different attack surfaces on the same service, and each reveals information the other cannot.
+    匿名文件访问连接到具名文件共享（如 “public”），让你浏览并下载服务器上存储的数据。空会话连接到 IPC$ 共享，让你向 RPC 接口查询系统信息，包括用户名、组、密码策略和服务器配置。它们是同一服务上的两个不同攻击面，各自揭示对方无法获得的信息。
 
-**2. The `srvinfo` command returned the server's operating system and version. How is this similar to and different from Nmap's OS detection (`-O`)?**
+**2. `srvinfo` 命令返回了服务器的操作系统和版本。这与 Nmap 的操作系统探测（`-O`）有何相似与不同之处？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Both reveal the operating system. Nmap's `-O` flag guesses the OS by analyzing subtle differences in how the target's TCP/IP stack behaves; an indirect, inference-based method. The `srvinfo` command asks the server directly through the RPC interface and gets the answer the server advertises about itself. The RPC answer is typically more specific and reliable, but it can be spoofed or altered by the administrator. Nmap's approach works even when RPC access is blocked.
+    两者都揭示操作系统。Nmap 的 `-O` 标志通过分析目标 TCP/IP 协议栈行为上的细微差异来猜测操作系统，这是一种间接的、基于推断的方法。`srvinfo` 命令则通过 RPC 接口直接询问服务器，得到服务器对自身的公开答案。RPC 的答案通常更具体、更可靠，但它可能被管理员伪造或篡改。即使 RPC 访问被阻断，Nmap 的方法仍然有效。
 
-**3. Why would a system administrator want to disable null sessions?**
+**3. 系统管理员为什么会想要禁用空会话？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Null sessions allow completely unauthenticated users to enumerate usernames, group memberships, and password policies. The enumerated detail directly enables credential attacks; an attacker who knows valid usernames can target them with password spraying or brute-force attempts, and knowledge of the password policy tells them exactly what to try. Disabling null sessions forces attackers to authenticate before they can learn anything about the system's users or configuration.
+    空会话允许完全未认证的用户枚举用户名、组成员关系和密码策略。枚举到的细节直接为凭据攻击铺路；知道有效用户名的攻击者可以用密码喷洒或暴力破解针对这些账户，而了解密码策略则告诉他们该尝试什么。禁用空会话会迫使攻击者在获取任何关于系统用户或配置的信息之前先完成认证。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- Null sessions connect to the **IPC$ share** with an empty username and empty password, then query the server's **RPC interface** for system information
-- `rpcclient -U "" -N <target_ip>` is the primary tool for establishing a null session from Linux
-- Null sessions reveal **system-level information** (server name, OS version, domain, user and group counts) that file share access cannot provide
-- Anonymous file access and null sessions are **two separate attack surfaces**: always test for both during an SMB assessment
-- The null session is established. The next labs use it to enumerate increasingly valuable information: shares (Exercise 2.6), users (Exercise 2.7), and everything at once (Exercise 2.8)
+- 空会话用空用户名和空密码连接到 **IPC$ 共享**，然后通过服务器的 **RPC 接口**查询系统信息
+- `rpcclient -U "" -N <target_ip>` 是在 Linux 上建立空会话的主要工具
+- 空会话揭示**系统级信息**（服务器名称、操作系统版本、域、用户和组数量），这是文件共享访问无法提供的
+- 匿名文件访问和空会话是**两个独立的攻击面**：在 SMB 评估中始终要对两者都进行测试
+- 空会话已经建立。接下来的实验会用它枚举越来越有价值的信息：共享（练习 2.6）、用户（练习 2.7），以及一次性获取全部信息（练习 2.8）

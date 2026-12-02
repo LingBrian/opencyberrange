@@ -1,52 +1,52 @@
-# Exercise 2.7: User Enumeration via Null Session
+# 练习 2.7：通过空会话进行用户枚举
 
-## Before You Begin
+## 开始之前
 
-Exercise 2.6 showed that null sessions can enumerate shares. this exercise reveals what many consider the most dangerous null session capability: **user enumeration**. A list of valid usernames is half of every credential attack; and null sessions hand it over for free.
+练习 2.6 表明空会话可以枚举共享。本次练习揭示许多人认为最危险的会话能力：**用户枚举**。一份有效用户名列表就是每一次凭据攻击的一半；而空会话把它免费奉上。
 
-## Scenario
+## 场景
 
-FinanceCorp's null session enumeration has already revealed significant information disclosure. James Mitchell is particularly concerned about user enumeration, as this can aid credential attacks and social engineering. Your task is to use the null session to enumerate all user accounts on the target, understand what each account's RID tells you, and capture the flag.
+FinanceCorp 的空会话枚举已经揭示了大量信息泄露。James Mitchell 尤其担心用户枚举，因为这可助长凭据攻击与社会工程。你的任务是利用空会话枚举目标上的所有用户账户，理解每个账户的 RID 告诉了你什么，并获取 Flag。
 
-## Your Objectives
+## 你的目标
 
-- Enumerate all user accounts on the target through a null session using rpcclient
-- Understand RID significance and what it reveals about each account
-- Identify the built-in Administrator account by its RID
-- Capture the flag
+- 使用 rpcclient 通过空会话枚举目标上的所有用户账户
+- 理解 RID 的意义以及它揭示了每个账户的哪些信息
+- 通过 RID 识别内置 Administrator 账户
+- 获取 Flag
 
 ---
 
-## Background: Why User Enumeration Is the Most Dangerous Null Session Capability
+## 背景：为什么用户枚举是最危险的会话能力
 
-Every credential attack needs two things: a **username** and a **password**. When a null session exposes the full list of valid usernames, it eliminates half the guesswork. An attacker no longer needs to guess *who* exists; only *what their password is*.
+每一次凭据攻击都需要两样东西：一个**用户名**和一个**密码**。当空会话暴露了完整有效的用户名列表，它就消除了另一半猜测。攻击者不再需要猜*谁*存在；只需猜*他们的密码是什么*。
 
-Windows assigns each account a **Relative Identifier (RID)**, a numeric value appended to the domain's Security Identifier (SID). Certain RIDs are fixed and always mean the same thing:
+Windows 为每个账户分配一个**相对标识符（RID）**，这是一个附加到域安全标识符（SID）之后的数值。某些 RID 是固定的，含义始终相同：
 
-| RID (Decimal) | RID (Hex) | Account |
+| RID（十进制） | RID（十六进制） | 账户 |
 |---------------|-----------|---------|
-| 500 | 0x1f4 | Built-in Administrator (always exists, cannot be deleted) |
-| 501 | 0x1f5 | Guest account |
-| 1000+ | 0x3e8+ | Regular user accounts created by administrators |
+| 500 | 0x1f4 | 内置 Administrator（始终存在，无法删除） |
+| 501 | 0x1f5 | 来宾账户 |
+| 1000+ | 0x3e8+ | 由管理员创建的普通用户账户 |
 
-Low RIDs indicate built-in or privileged accounts. The built-in Administrator (RID 500) is a high-value target in every penetration test because it always exists and typically holds the highest privileges on the system. Even if an administrator renames this account, its RID remains 500.
+低 RID 表示内置或特权账户。内置 Administrator（RID 500）在每一次渗透测试中都是高价值目标，因为它始终存在，且通常拥有系统上的最高权限。即使管理员重命名了该账户，它的 RID 仍然是 500。
 
-User enumeration feeds directly into Chapter 3 (credential attacks). this exercise is the bridge between reconnaissance and exploitation; the user list you gather here becomes the input for brute force and password spraying attacks later.
+用户枚举直接服务于第 3 章（凭据攻击）。本次练习是侦察与利用之间的桥梁；你在此收集的用户列表将成为后续暴力破解和密码喷洒攻击的输入。
 
-**Converting hex RIDs to decimal:** The output from rpcclient displays RIDs in hexadecimal. To convert, use standard hex-to-decimal conversion. For example, `0x1f4` = (1 x 256) + (15 x 16) + 4 = 500. The most important ones to recognize on sight are 0x1f4 (500) and 0x1f5 (501).
+**将十六进制 RID 转换为十进制：** rpcclient 的输出以十六进制显示 RID。要进行转换，使用标准的十六进制转十进制方法。例如，`0x1f4` = (1 x 256) + (15 x 16) + 4 = 500。最需要在看到时立即认出的是 0x1f4（500）和 0x1f5（501）。
 
-## Tool Primer: rpcclient User Enumeration Commands
+## 工具入门：rpcclient 用户枚举命令
 
-You used rpcclient in Exercise 2.5 to establish a null session. this exercise introduces new commands for user and group enumeration:
+你在练习 2.5 中使用 rpcclient 建立了空会话。本次练习介绍用于用户和组枚举的新命令：
 
-| Command | What It Returns |
+| 命令 | 返回内容 |
 |---------|----------------|
-| `enumdomusers` | List all domain/local users with their RIDs |
-| `queryuser <RID>` | Detailed info about a specific user (description, last logon, etc.) |
-| `enumdomgroups` | List all groups on the domain/machine |
-| `lookupnames <username>` | Look up a specific username and return its SID/RID |
+| `enumdomusers` | 列出所有域/本地用户及其 RID |
+| `queryuser <RID>` | 特定用户的详细信息（描述、上次登录等） |
+| `enumdomgroups` | 列出域/机器上的所有组 |
+| `lookupnames <username>` | 查找特定用户名并返回其 SID/RID |
 
-The output format for `enumdomusers` looks like this:
+`enumdomusers` 的输出格式如下：
 
 ```
 user:[admin] rid:[0x3e8]
@@ -54,148 +54,148 @@ user:[user1] rid:[0x3e9]
 user:[guest] rid:[0x1f5]
 ```
 
-Each line gives you the account name in brackets and its RID in hexadecimal. In this exercise, you should expect to find three accounts: admin, user1, and guest.
+每一行给出方括号中的账户名及其十六进制 RID。在本次练习中，你应当会找到三个账户：admin、user1 和 guest。
 
-Note that `queryuser` takes the RID as its argument, not the username. To query the built-in Administrator, you would pass `0x1f4`: the hex form of RID 500.
+注意，`queryuser` 将 RID 作为参数，而不是用户名。要查询内置 Administrator，你会传入 `0x1f4`：即 RID 500 的十六进制形式。
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment. The target has SMB running on port 445 with null sessions enabled.
+在浏览器中打开平台并启动练习环境。目标的 445 端口上运行着 SMB，且已启用空会话。
 
-- Navigate to the appropriate learning path and locate Exercise 2.7
-- Click **Launch** and wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到练习 → Windows → Level 1，找到练习 2.7
+- 点击**启动**，等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Establish a Null Session
+### 第 2 步：建立空会话
 
-!!! kali "Establish a null session with rpcclient"
-    Connect to the target using rpcclient with empty credentials:
+!!! kali "用 rpcclient 建立空会话"
+    用空凭据通过 rpcclient 连接到目标：
 
     ```bash
     rpcclient -U "" -N <target_ip>
     ```
 
-    The `-U ""` flag specifies an empty username, and `-N` suppresses the password prompt. You should see the `rpcclient $>` prompt, confirming the null session is established.
+    `-U ""` 标志指定空用户名，`-N` 抑制密码提示。你应当会看到 `rpcclient $>` 提示符，确认空会话已建立。
 
-### Step 3: Enumerate Users
+### 第 3 步：枚举用户
 
-!!! kali "Enumerate domain users"
-    At the rpcclient prompt, list all user accounts:
+!!! kali "枚举域用户"
+    在 rpcclient 提示符下，列出所有用户账户：
 
     ```bash
     rpcclient $> enumdomusers
     ```
 
-    You should see output listing each user account with its RID in the format `user:[username] rid:[0xHEX]`. Note every username and its corresponding RID; you will need these for the Record Your Findings section below.
+    你应当会看到以 `user:[username] rid:[0xHEX]` 格式列出每个用户账户及其 RID 的输出。记下每个用户名及其对应的 RID；下面的「记录你的发现」部分会用到它们。
 
-    Pay close attention to the hex values and which RID ranges they fall into. Any account with a RID below 1000 (0x3e8) is a built-in account. Accounts at 1000 and above were created by an administrator after initial setup.
+    密切关注十六进制数值以及它们所属的 RID 范围。任何 RID 低于 1000（0x3e8）的账户都是内置账户。RID 在 1000 及以上的账户是管理员在初始安装后创建的。
 
-### Step 4: Query a Specific User
+### 第 4 步：查询特定用户
 
-!!! kali "Query the built-in Administrator account"
-    Use the RID to pull detailed information about the built-in Administrator account:
+!!! kali "查询内置 Administrator 账户"
+    使用 RID 获取内置 Administrator 账户的详细信息：
 
     ```bash
     rpcclient $> queryuser 0x1f4
     ```
 
-    The `queryuser` command returns extended details including the account description, last logon time, and account flags. Review the output and note the description field and when the account last logged in. Such detail can reveal whether an account is actively used, which informs your attack prioritization in later chapters.
+    `queryuser` 命令返回扩展详情，包括账户描述、上次登录时间和账户标志。查看输出，记下描述字段以及该账户上次登录的时间。这样的细节可以揭示某个账户是否在被积极使用，从而为你在后续章节中的攻击优先级判断提供依据。
 
-### Step 5: Enumerate Groups
+### 第 5 步：枚举组
 
-!!! kali "Enumerate domain groups"
-    List all groups on the target:
+!!! kali "枚举域组"
+    列出目标上的所有组：
 
     ```bash
     rpcclient $> enumdomgroups
     ```
 
-    Group names reveal how the system is organized and which groups might grant elevated privileges. Note any groups that suggest administrative access. Common groups to look for include Domain Admins, Administrators, and Remote Desktop Users.
+    组名揭示了系统的组织方式，以及哪些组可能授予提升的权限。记下任何暗示管理访问的组。要留意的常见组包括 Domain Admins、Administrators 和 Remote Desktop Users。
 
-### Step 6: Exit rpcclient
+### 第 6 步：退出 rpcclient
 
-!!! kali "Close the null session"
-    Close the null session cleanly:
+!!! kali "关闭空会话"
+    干净地关闭空会话：
 
     ```bash
     rpcclient $> exit
     ```
 
-    You are now back at your regular shell prompt.
+    你现在已回到常规 shell 提示符。
 
-### Step 7: Find the Flag
+### 第 7 步：找到 Flag
 
-!!! kali "List shares and read the server string"
-    Use smbclient to list available shares and look for the flag in the server string:
+!!! kali "列出共享并读取服务器字符串"
+    使用 smbclient 列出可用共享，并在服务器字符串中寻找 Flag：
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    The server string in the output contains the flag. Look for the line that reads "DC01 - Users Enumerable"; the flag in `OCR{...}` format appears in this server description string. Copy the flag and submit it on the platform.
+    输出中的服务器字符串包含 Flag。找到内容为 “DC01 - Users Enumerable” 的那一行；`OCR{...}` 格式的 Flag 出现在这个服务器描述字符串中。复制该 Flag 并在平台上提交。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **My enumdomusers output:**
+> **我的 enumdomusers 输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **Users discovered:**
+> **发现的用户：**
 >
-> | Username | RID (Hex) | RID (Decimal) | Account Type |
+> | 用户名 | RID（十六进制） | RID（十进制） | 账户类型 |
 > |----------|-----------|---------------|--------------|
 > |          |           |               |              |
 > |          |           |               |              |
 > |          |           |               |              |
 >
-> **My queryuser output for RID 0x1f4:**
+> **我对 RID 0x1f4 的 queryuser 输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **如何提交：**在练习页面上按你恢复 Flag 时的原样输入，保留 `OCR{...}` 外层包裹。
 >
-> **Flag:** `___________________________`
+> **Flag：** `___________________________`
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-Think through each question before reading the provided answer.
+在阅读所提供的答案之前，先思考每个问题。
 
-**1. You discovered a user with RID 500. Why is this account significant in a penetration test?**
+**1. 你发现了一个 RID 为 500 的用户。为什么这个账户在渗透测试中很重要？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    RID 500 is the built-in Administrator account. It cannot be deleted, is often targeted first in credential attacks, and typically holds the highest privileges on the system. Even if an administrator renames it, the RID remains 500; making it always identifiable through enumeration.
+    RID 500 是内置 Administrator 账户。它无法被删除，通常在凭据攻击中首先被针对，并且通常拥有系统上的最高权限。即使管理员重命名了它，RID 仍然是 500；这使得它始终可以通过枚举识别出来。
 
-**2. How does the user list you just discovered directly enable the attacks in Chapter 3?**
+**2. 你刚刚发现的用户列表如何直接为第 3 章的攻击创造条件？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Chapter 3 focuses on credential attacks such as brute force and password spraying. Having a confirmed list of valid usernames eliminates half the guesswork. Instead of guessing both usernames and passwords, you only need to guess passwords. Narrowing the search to passwords alone dramatically increases the success rate of credential attacks and reduces the number of failed attempts, which in turn lowers the risk of detection.
+    第 3 章聚焦于凭据攻击，例如暴力破解和密码喷洒。拥有一份确认有效的用户名列表就消除了另一半猜测。你不再需要同时猜用户名和密码，只需猜密码。把搜索范围缩小到只猜密码，能大幅提高凭据攻击的成功率，并减少失败尝试的次数，这反过来又降低了被检测到的风险。
 
-**3. An administrator renamed the Administrator account to "sysadmin" for security. Does this protect against the technique you just used?**
+**3. 管理员为了安全把 Administrator 账户重命名为 “sysadmin”。这能防护你刚使用的技术吗？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    No. The `enumdomusers` command returns the account regardless of its display name, and the RID remains 500. RID-based enumeration bypasses name-based obscurity entirely. An attacker who sees RID 0x1f4 knows immediately that this is the built-in Administrator, no matter what it has been renamed to.
+    不能。`enumdomusers` 命令无论账户的显示名称如何都会返回该账户，而且 RID 仍然是 500。基于 RID 的枚举完全绕过了基于名称的隐匿。看到 RID 0x1f4 的攻击者立刻就知道这是内置 Administrator，无论它被重命名成了什么。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- `enumdomusers` lists all user accounts accessible through null sessions, providing both usernames and RIDs
-- RIDs identify account types: 500 is always the built-in Administrator, 501 is Guest, and 1000+ are regular user accounts created by administrators
-- User enumeration is the most dangerous null session capability because it directly enables credential attacks by providing half of every username-password pair
-- Renaming accounts does not change their RIDs; RID 500 is always the built-in Administrator, regardless of its display name
-- You have now enumerated shares, server info, and users individually. The final lab in this chapter combines everything into a single automated enumeration pass.
+- `enumdomusers` 列出可通过空会话访问的所有用户账户，同时提供用户名和 RID
+- RID 标识账户类型：500 始终是内置 Administrator，501 是来宾，1000+ 是由管理员创建的普通用户账户
+- 用户枚举是最危险的会话能力，因为它提供了每一对用户名-密码中的一半，从而直接为凭据攻击创造条件
+- 重命名账户不会改变它们的 RID；RID 500 始终是内置 Administrator，无论其显示名称是什么
+- 你现在已经分别枚举了共享、服务器信息和用户。本章的最后一个实验把这一切整合成一次自动化枚举运行。

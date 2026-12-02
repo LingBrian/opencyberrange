@@ -1,71 +1,71 @@
-# Exercise 2.3: Anonymous Share Access
+# 练习 2.3：匿名共享访问
 
-## Before You Begin
+## 开始之前
 
-In Exercise 2.2, you listed the shares on the target and noted their names and types. But listing shares and accessing them are two different things. A share might appear in the listing but reject your connection when you try to open it. this exercise tests whether you can actually browse the contents of a share without providing any credentials.
+在练习 2.2 中，你列出了目标上的共享，并记下了它们的名称和类型。但列出共享和访问共享是两回事。某个共享可能出现在列表里，但当你尝试打开它时却拒绝你的连接。本次练习测试你是否真的能在不提供任何凭据的情况下浏览某个共享的内容。
 
-Your VPN must be connected and your terminal open. You should be comfortable listing shares with `smbclient -L` from the previous exercise.
+你的 VPN 必须已连接，终端必须已打开。你应当已经能熟练使用上一个练习中的 `smbclient -L` 列出共享。
 
-## Scenario
+## 场景
 
-Your share enumeration of FinanceCorp's SMB service revealed several available shares, including one named "public." James Mitchell, the engagement lead, is concerned that some shares might be accessible without authentication, exposing sensitive information to anyone on the network. Your task is to connect directly to the public share, browse its contents, and determine what data is exposed.
+你对 FinanceCorp SMB 服务的共享枚举发现了几个可用的共享，其中包括一个名为 “public” 的共享。项目负责人 James Mitchell 担心有些共享可能在未认证的情况下就能访问，从而把敏感信息暴露给网络上的任何人。你的任务是直接连接到 public 共享，浏览其内容，并确定暴露了哪些数据。
 
-## Your Objectives
+## 你的目标
 
-- Connect to the public share without credentials and list its contents
-- Understand SMB anonymous access and interactive smbclient commands
-- Browse directories and identify exposed files
-- Capture the flag
-
----
-
-## Background: Anonymous Access: What It Means and Why It Is Dangerous
-
-Anonymous access means connecting to a file share without providing a username or password. When you connect this way, the SMB server maps your session to a built-in "guest" account. Depending on how the administrator configured the share, that guest account may have limited permissions or surprisingly broad ones.
-
-The risk depends on the level of access granted:
-
-- **Read-only anonymous access** exposes every file in the share to anyone who can reach the server. Sensitive documents, configuration files, database exports, and credentials left behind by administrators are all visible and downloadable.
-- **Read-write anonymous access** is worse. An attacker can read existing files and also upload new ones; backdoors, malware, phishing documents; or modify files that legitimate users trust and open without suspicion.
-
-In real environments, anonymous shares frequently contain data that administrators never intended to expose. A "public" share might start as a place for non-sensitive documents, but over time, someone drops a spreadsheet with passwords in it, or a backup script writes credentials into a log file. The share becomes a liability that no one monitors.
-
-The Samba configuration directive that controls this behavior is `guest ok = yes`. When this is set on a share definition, the server allows connections without any authentication. Identifying this misconfiguration and proving what data it exposes is a core penetration testing skill.
+- 在不提供凭据的情况下连接到 public 共享并列出其内容
+- 理解 SMB 匿名访问和 smbclient 的交互式命令
+- 浏览目录并识别暴露的文件
+- 获取 Flag
 
 ---
 
-## Tool Primer: smbclient Interactive Mode
+## 背景：匿名访问的含义与危险性
 
-In Exercises 2.1 and 2.2, you used smbclient with the `-L` flag to list shares. That was a one-shot command; it printed the listing and returned you to your shell. this exercise introduces **interactive mode**, where you connect to a specific share and stay connected, issuing commands inside the share just like you would in an FTP session.
+匿名访问指的是在不提供用户名或密码的情况下连接到文件共享。以这种方式连接时，SMB 服务器会把你的会话映射到一个内置的 “guest” 账户。取决于管理员如何配置该共享，这个 guest 账户可能权限有限，也可能宽得令人意外。
 
-**Connecting to a specific share:**
+风险取决于所授予的访问级别：
+
+- **只读匿名访问**会把共享中的每个文件暴露给任何能访问到服务器的人。敏感文档、配置文件、数据库导出，以及管理员遗留的凭据，全部可见并可下载。
+- **读写匿名访问**更糟。攻击者既能读取现有文件，也能上传新文件——后门、恶意软件、钓鱼文档——或者修改合法用户信任并会毫无戒心打开的文件。
+
+在真实环境中，匿名共享里经常含有管理员从未打算暴露的数据。一个 “public” 共享最初也许只是放非敏感文档的地方，但随着时间推移，有人往里丢了一份带密码的表格，或者某个备份脚本把凭据写进了日志文件。这个共享就变成了一项无人监控的负担。
+
+控制这一行为的 Samba 配置指令是 `guest ok = yes`。当它被设置在某个共享定义上时，服务器就允许在完全不做认证的情况下连接。识别这种配置错误并证明它暴露了哪些数据，是一项核心的渗透测试技能。
+
+---
+
+## 工具入门：smbclient 交互模式
+
+在练习 2.1 和 2.2 中，你用带 `-L` 标志的 smbclient 列出共享。那是一条一次性命令；它打印出列表后就回到你的 shell。本次练习引入**交互模式**：你连接到一个具体的共享并保持连接，在该共享内部发出命令，就像在一个 FTP 会话中一样。
+
+**连接到具体的共享：**
 
 ```bash
 smbclient //<target_ip>/public -N
 ```
 
-Notice the difference from previous labs. There is no `-L` flag. Instead, you specify the full path to the share: `//<target_ip>/public`. The `-N` flag still means "no password." If the connection succeeds, your prompt changes:
+注意这里与之前实验的区别。没有 `-L` 标志。取而代之的是，你指定共享的完整路径：`//<target_ip>/public`。`-N` 标志仍然表示“无密码”。如果连接成功，你的提示符会改变：
 
 ```
 smb: \>
 ```
 
-The `smb: \>` prompt means you are now inside the share. You are no longer in your local shell. Every command you type is interpreted by smbclient and executed against the remote share.
+`smb: \>` 提示符表示你现在已经在该共享内部。你不再处于本地 shell 中。你输入的每条命令都由 smbclient 解释，并在远程共享上执行。
 
-**Essential commands:**
+**常用命令：**
 
-| Command | What It Does |
+| 命令 | 作用 |
 |---------|-------------|
-| `ls` or `dir` | List files and directories in the current location |
-| `cd <dir>` | Change into a directory on the remote share |
-| `pwd` | Show your current directory within the share |
-| `get <file>` | Download a file from the share to your local machine |
-| `put <file>` | Upload a file from your local machine to the share (if write access is allowed) |
-| `exit` or `quit` | Disconnect from the share and return to your local shell |
+| `ls` 或 `dir` | 列出当前位置的文件和目录 |
+| `cd <dir>` | 切换到远程共享上的某个目录 |
+| `pwd` | 显示你在该共享内的当前目录 |
+| `get <file>` | 把共享中的文件下载到你的本地机器 |
+| `put <file>` | 把你的本地文件上传到共享（如果允许写访问） |
+| `exit` 或 `quit` | 断开与该共享的连接并回到本地 shell |
 
-**Reading the `ls` output:**
+**解读 `ls` 的输出：**
 
-When you run `ls` inside the share, the output looks like this:
+当你在共享内部运行 `ls` 时，输出看起来是这样：
 
 ```
   .                                   D        0  Wed Feb 18 10:23:45 2026
@@ -77,16 +77,16 @@ When you run `ls` inside the share, the output looks like this:
 		12345678 blocks of size 1024. 9876543 blocks available
 ```
 
-Each line shows:
+每一行显示：
 
-- The **filename** on the left
-- A **type flag**: `D` means directory, `N` means a normal file
-- The **file size** in bytes
-- A **timestamp** showing when the file was last modified
+- 左侧是**文件名**
+- 一个**类型标志**：`D` 表示目录，`N` 表示普通文件
+- 以字节计的**文件大小**
+- 一个**时间戳**，显示文件最后修改的时间
 
-The last line shows disk space information for the share, which is generally not relevant to your assessment.
+最后一行显示该共享的磁盘空间信息，这通常与你的评估无关。
 
-**A sample interactive session:**
+**一次示例交互会话：**
 
 ```
 smb: \> ls
@@ -106,138 +106,138 @@ getting file \reports\q4_summary.txt of size 1024 as q4_summary.txt (250.0 KiloB
 smb: \reports\> exit
 ```
 
-Notice how the prompt changes as you navigate. `smb: \>` means you are at the root of the share. `smb: \reports\>` means you are inside the `reports` directory.
+注意提示符会随着你的浏览而改变。`smb: \>` 表示你在该共享的根目录。`smb: \reports\>` 表示你在 `reports` 目录内部。
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** and locate Exercise 2.3; Anonymous Share Access
-- Click **Launch** and wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到**练习**并找到练习 2.3：匿名共享访问
+- 点击**启动**，等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Connect to the Public Share
+### 第 2 步：连接到 public 共享
 
-!!! kali "Connect to the public share"
-    Connect to the "public" share without credentials. Replace `<target_ip>` with the IP shown in the Active Lab View.
+!!! kali "连接到 public 共享"
+    在不提供凭据的情况下连接到 “public” 共享。把 `<target_ip>` 替换为活动实验视图中显示的 IP。
 
     ```bash
     smbclient //<target_ip>/public -N
     ```
 
-    If the connection succeeds, your prompt changes to `smb: \>`. If it fails, you will see an error message; verify that the lab is running and that your VPN is connected.
+    如果连接成功，你的提示符会变成 `smb: \>`。如果失败，你会看到错误信息；请确认实验正在运行，并且你的 VPN 已连接。
 
-### Step 3: List the Contents
+### 第 3 步：列出内容
 
-!!! kali "List the share contents"
-    Once you are inside the share, list the files and directories.
+!!! kali "列出共享内容"
+    进入共享之后，列出其中的文件和目录。
 
     ```
     smb: \> ls
     ```
 
-    Note everything that appears. Look for filenames that suggest sensitive content; documents, configuration files, text files, and any subdirectories that might contain additional material.
+    记下出现的所有内容。留意那些暗示敏感内容的文件名：文档、配置文件、文本文件，以及任何可能装有更多材料的子目录。
 
-### Step 4: Browse Directories
+### 第 4 步：浏览目录
 
-!!! kali "Browse into subdirectories"
-    If the listing shows any directories, change into them and list their contents.
+!!! kali "浏览子目录"
+    如果列表中出现任何目录，进入它们并列出其内容。
 
     ```
     smb: \> cd <dirname>
     smb: \<dirname>\> ls
     ```
 
-    Repeat this for every directory you find. In a real engagement, you would methodically explore the entire share structure.
+    对你找到的每个目录重复这一操作。在真实项目中，你会系统地探索整个共享结构。
 
-### Step 5: Download the Flag
+### 第 5 步：下载 Flag
 
-!!! kali "Download the flag file"
-    Look for a file named `flag.txt` or similar. When you find it, download it to your local machine.
+!!! kali "下载 Flag 文件"
+    寻找名为 `flag.txt` 或类似名称的文件。找到之后，把它下载到你的本地机器。
 
     ```
     smb: \> get flag.txt
     ```
 
-    The `get` command copies the file from the remote share to your current working directory on your local machine. You will see a message confirming the download with the file size and transfer speed.
+    `get` 命令把文件从远程共享复制到你本地机器上的当前工作目录。你会看到一条确认下载的消息，其中包含文件大小和传输速度。
 
-### Step 6: Exit the Share
+### 第 6 步：退出共享
 
-!!! kali "Disconnect from the share"
-    Disconnect from the share and return to your local shell.
+!!! kali "断开与共享的连接"
+    断开与该共享的连接并回到本地 shell。
 
     ```
     smb: \> exit
     ```
 
-### Step 7: Read the Flag
+### 第 7 步：读取 Flag
 
-!!! kali "Read the downloaded flag"
-    Now that the file is on your local machine, read it.
+!!! kali "读取已下载的 Flag"
+    现在文件已在你的本地机器上，读取它。
 
     ```bash
     cat flag.txt
     ```
 
-    The flag is in `OCR{<flag_here>}` format.
+    Flag 为 `OCR{<flag_here>}` 格式。
 
-Copy it and paste it into the **Submit Flag** form on the platform and click **Submit**.
+复制它，粘贴到平台上的**提交 Flag**表单中并点击**提交**。
 
 ---
 
-## Record Your Findings
+## 记录你的发现
 
-> **Share listing (from inside the share):**
+> **共享列表（在共享内部获得）：**
 >
 > ```
 > (paste your smb: \> ls output here)
 > ```
 >
-> **Files found:**
+> **找到的文件：**
 >
-> | Filename | Type (File/Dir) | Size |
+> | 文件名 | 类型（文件/目录） | 大小 |
 > |----------|----------------|------|
 > |          |                |      |
 > |          |                |      |
 > |          |                |      |
 > |          |                |      |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **如何提交：**在练习页面上按你恢复 Flag 时的原样输入，保留 `OCR{...}` 外层包裹。
 >
-> **Flag:** ___________________________
+> **Flag：** ___________________________
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. The share is configured as read-write. Beyond reading files, what could an attacker do with write access to an anonymous share?**
+**1. 该共享被配置为读写。除了读取文件之外，攻击者还能利用对匿名共享的写访问做什么？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    An attacker with write access could upload malicious files such as backdoors or malware, modify existing documents to inject malicious content, plant phishing documents designed to harvest credentials from legitimate users, or use the share as a staging area for tools and payloads during lateral movement. A writable anonymous share effectively gives an attacker a foothold on the server's file system without ever needing to authenticate.
+    拥有写访问权限的攻击者可以上传后门或恶意软件之类的恶意文件，修改现有文档以注入恶意内容，放置旨在从合法用户那里骗取凭据的钓鱼文档，或者把该共享当作横向移动期间存放工具和载荷的落脚点。一个可写的匿名共享，实际上让攻击者在完全不需要认证的情况下就在服务器的文件系统上获得了立足点。
 
-**2. How would you test whether a share allows write access without causing damage?**
+**2. 你会如何在不造成破坏的前提下测试某个共享是否允许写访问？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Create a small, harmless test file on your local machine and attempt to upload it with `put test.txt`. If the upload succeeds, immediately remove it with `del test.txt`. If the upload is rejected with an access denied error, the share is read-only. The upload-then-delete test confirms write access without leaving persistent changes or disrupting existing files.
+    在你的本地机器上创建一个小的无害测试文件，并尝试用 `put test.txt` 上传它。如果上传成功，立即用 `del test.txt` 删除它。如果上传被拒绝并报访问被拒错误，说明该共享是只读的。这种“先上传再删除”的测试能确认写访问，同时不留下持久改动，也不干扰现有文件。
 
-**3. Why might an administrator intentionally create an anonymous share?**
+**3. 管理员为什么会刻意创建匿名共享？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Common reasons include distributing public files to users who do not have domain accounts, hosting printer drivers that any machine on the network needs to download, deploying software packages across the organization, or providing a shared drop-off location for external partners. The risk is that these shares are often created for a short-term purpose and then forgotten, or that over time someone places sensitive files in them without realizing the share is accessible to everyone on the network.
+    常见原因包括：向没有域账户的用户分发公开文件，托管网络上任何机器都需要下载的打印机驱动，在整个组织内部署软件包，或者为外部合作伙伴提供一个共享的文件投放位置。风险在于，这些共享往往是为短期目的创建的，然后就被遗忘了；或者随着时间推移，有人把敏感文件放了进去，却没有意识到该共享对网络上的所有人都是可访问的。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- `smbclient //<target_ip>/public -N` connects to a specific share without credentials; this is different from `-L`, which only lists shares
-- The interactive `smb: \>` prompt works like an FTP client; use `ls`, `cd`, `get`, and `put` to navigate and transfer files
-- Anonymous access to file shares is a critical misconfiguration that exposes real data to anyone who can reach the server
-- Read-write anonymous access is even more dangerous; it allows attackers to upload, modify, and delete files on the share
-- You can now browse anonymous shares and confirm what they contain. The next exercise focuses on the most impactful action: downloading files to prove data exposure
+- `smbclient //<target_ip>/public -N` 在不提供凭据的情况下连接到具体共享；这一点与 `-L` 不同，后者只列出共享
+- 交互式的 `smb: \>` 提示符用起来像 FTP 客户端；用 `ls`、`cd`、`get` 和 `put` 来浏览和传输文件
+- 文件共享的匿名访问是一种严重的配置错误，会把真实数据暴露给任何能访问到服务器的人
+- 读写匿名访问更加危险；它允许攻击者上传、修改和删除共享上的文件
+- 现在你可以浏览匿名共享并确认其中有什么。下一个实验聚焦于最有影响力的动作：下载文件，以证明数据确实被暴露

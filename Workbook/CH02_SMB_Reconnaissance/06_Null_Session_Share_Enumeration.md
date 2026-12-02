@@ -1,52 +1,52 @@
-# Exercise 2.6: Null Session Share Enumeration
+# 练习 2.6：空会话共享枚举
 
-## Before You Begin
+## 开始之前
 
-In Exercise 2.5, you established a null session and used `srvinfo` to pull basic server information. But null sessions can do much more. this exercise uses the same connection to enumerate shares through the RPC interface; and the results may reveal information that `smbclient -L` did not show.
+在练习 2.5 中，你建立了空会话并用 `srvinfo` 获取了基本的服务器信息。但空会话能做的事情远不止这些。本次练习使用同一个连接，通过 RPC 接口枚举共享；其结果可能揭示 `smbclient -L` 未能显示的信息。
 
-Your VPN must be connected and your terminal open. You should be comfortable establishing a null session with `rpcclient` from the previous exercise.
+你的 VPN 必须已连接，终端必须已打开。你应当已经能熟练使用上一个练习中的方法用 `rpcclient` 建立空会话。
 
-## Scenario
+## 场景
 
-Your null session connection to a FinanceCorp server was successful. James Mitchell, the engagement lead, wants to understand what information can be enumerated through null sessions, as this represents a significant security risk. Your task is to enumerate shares through the RPC interface and compare those results with what you found using `smbclient -L` earlier in the assessment.
+你对 FinanceCorp 服务器的空会话连接成功了。项目负责人 James Mitchell 想了解通过空会话能枚举出哪些信息，因为这代表着重大安全风险。你的任务是通过 RPC 接口枚举共享，并把这些结果与你在评估早期用 `smbclient -L` 得到的结果进行比较。
 
-## Your Objectives
+## 你的目标
 
-- Enumerate shares using a null session and `rpcclient`
-- Understand how RPC share enumeration differs from SMB share listing
-- Capture the flag
-
----
-
-## Background: Enumerating Shares Through RPC vs SMB
-
-In Exercise 2.2, you listed shares using `smbclient -L`. That command uses the SMB protocol directly; it asks the server to list its available shares through the standard file-sharing interface.
-
-Through a null session, you can list shares using RPC calls instead. The `netshareenum` command in `rpcclient` queries the Server Service (srvsvc) interface, which is a different pathway to the same information; but not always the same results.
-
-RPC enumeration sometimes reveals additional details that `smbclient -L` does not show:
-
-- **Physical paths**: the actual directory location on the server's file system (e.g., `/tmp/public` or `C:\Shares\data`)
-- **Hidden shares**: shares that are configured to be invisible to SMB browse requests but still exist and respond to RPC queries
-- **Extended comments**: remarks or descriptions set by the administrator that may contain sensitive details
-
-The two methods complement each other. Always use both in an assessment. A share that appears in `smbclient -L` might show a different comment in `netshareenum`, and a share that is hidden from SMB browsing might still appear in RPC results.
-
-Physical paths are particularly valuable. They reveal the directory structure on the server, which tells you about the operating system, how the administrator organizes data, and where interesting files might live outside the shared directories.
+- 使用空会话和 `rpcclient` 枚举共享
+- 理解 RPC 共享枚举与 SMB 共享列表的区别
+- 获取 Flag
 
 ---
 
-## Tool Primer: rpcclient Share Enumeration Commands
+## 背景：通过 RPC 与 SMB 枚举共享
 
-You already know how to establish a null session with `rpcclient` from Exercise 2.5. this exercise introduces three new commands for enumerating share information:
+在练习 2.2 中，你用 `smbclient -L` 列出了共享。该命令直接使用 SMB 协议；它通过标准的文件共享接口请求服务器列出其可用共享。
 
-| Command | What It Returns |
+通过空会话，你可以改用 RPC 调用来列出共享。`netshareenum` 命令（位于 `rpcclient` 中）查询 Server Service（srvsvc）接口，这是通向同一信息的另一条路径；但结果并不总是相同。
+
+RPC 枚举有时会揭示 `smbclient -L` 不显示的额外细节：
+
+- **物理路径**：服务器文件系统上的实际目录位置（例如 `/tmp/public` 或 `C:\Shares\data`）
+- **隐藏共享**：被配置为对 SMB 浏览请求不可见，但仍然存在并会响应 RPC 查询的共享
+- **扩展注释**：管理员设置的备注或描述，其中可能包含敏感细节
+
+这两种方法相互补充。在评估中要始终同时使用两者。一个在 `smbclient -L` 中出现的共享，在 `netshareenum` 中可能显示不同的注释；而一个对 SMB 浏览隐藏的共享，仍可能出现在 RPC 结果中。
+
+物理路径尤其有价值。它们揭示服务器上的目录结构，从而告诉你操作系统是什么、管理员如何组织数据，以及共享目录之外可能存放着哪些有趣的文件。
+
+---
+
+## 工具入门：rpcclient 共享枚举命令
+
+你已经从练习 2.5 中知道如何用 `rpcclient` 建立空会话。本次练习介绍三个用于枚举共享信息的新命令：
+
+| 命令 | 返回内容 |
 |---------|----------------|
-| `netshareenum` | Lists all shares with their types and comments |
-| `netshareenumall` | Extended share listing (may include hidden shares) |
-| `netsharegetinfo <sharename>` | Detailed info about a specific share including its physical path |
+| `netshareenum` | 列出所有共享及其类型和注释 |
+| `netshareenumall` | 扩展的共享列表（可能包含隐藏共享） |
+| `netsharegetinfo <sharename>` | 某个特定共享的详细信息，包括其物理路径 |
 
-**Sample `netshareenum` output:**
+**`netshareenum` 输出示例：**
 
 ```
 netname: public
@@ -63,136 +63,136 @@ path:   /tmp
 password:
 ```
 
-Each share entry includes a `netname` (the share name), a `remark` (the administrator's comment), a `path` (the physical location on disk), and a `password` field (almost always empty).
+每个共享条目包含一个 `netname`（共享名称）、一个 `remark`（管理员的注释）、一个 `path`（磁盘上的物理位置），以及一个 `password` 字段（几乎总是为空）。
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** and locate Exercise 2.6; Null Session Share Enumeration
-- Click **Launch** and wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到**练习**并找到练习 2.6：空会话共享枚举
+- 点击**启动**，等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Establish a Null Session
+### 第 2 步：建立空会话
 
-!!! kali "Establish a null session with rpcclient"
-    Connect to the target using `rpcclient` with empty credentials:
+!!! kali "用 rpcclient 建立空会话"
+    用空凭据通过 `rpcclient` 连接到目标：
 
     ```bash
     rpcclient -U "" -N <target_ip>
     ```
 
-    Replace `<target_ip>` with the IP shown in the Active Lab View. You should see the `rpcclient $>` prompt, confirming the null session is established.
+    把 `<target_ip>` 替换为活动实验视图中显示的 IP。你应当会看到 `rpcclient $>` 提示符，确认空会话已建立。
 
-### Step 3: Enumerate Shares
+### 第 3 步：枚举共享
 
-!!! kali "Enumerate shares through RPC"
-    Run the `netshareenum` command to list all shares:
+!!! kali "通过 RPC 枚举共享"
+    运行 `netshareenum` 命令列出所有共享：
 
     ```bash
     rpcclient $> netshareenum
     ```
 
-    Review the output carefully. You should see three shares: `public`, `admin_backup`, and `IPC$`. Each entry includes the share name, a remark (comment), and the physical path on the server.
+    仔细查看输出。你应当会看到三个共享：`public`、`admin_backup` 和 `IPC$`。每个条目包含共享名称、一个 remark（注释）以及服务器上的物理路径。
 
-    Pay close attention to the remark field of the `admin_backup` share. It contains the flag in `OCR{<flag_here>}` format.
+    特别留意 `admin_backup` 共享的 remark 字段。它包含 `OCR{<flag_here>}` 格式的 Flag。
 
-    Copy this value and paste it into the **Submit Flag** form on the platform.
+    复制该值，粘贴到平台上的**提交 Flag**表单中。
 
-### Step 4: Try Extended Enumeration
+### 第 4 步：尝试扩展枚举
 
-!!! kali "Run extended share enumeration"
-    Run the extended share enumeration command:
+!!! kali "运行扩展共享枚举"
+    运行扩展共享枚举命令：
 
     ```bash
     rpcclient $> netshareenumall
     ```
 
-    Compare the output with what `netshareenum` returned. In some configurations, `netshareenumall` reveals additional shares; particularly administrative shares like `ADMIN$` or `C$`: that the standard enumeration does not include.
+    把输出与 `netshareenum` 返回的结果进行比较。在某些配置下，`netshareenumall` 会揭示额外的共享，尤其是像 `ADMIN$` 或 `C$` 这样标准枚举不包含的管理共享。
 
-### Step 5: Get Detailed Share Information
+### 第 5 步：获取详细的共享信息
 
-!!! kali "Query detailed share information"
-    Query detailed information about a specific share:
+!!! kali "查询详细的共享信息"
+    查询某个特定共享的详细信息：
 
     ```bash
     rpcclient $> netsharegetinfo public
     ```
 
-    Note the physical path returned. The path tells you exactly where on the server's file system the share is mapped. Repeat this for the other shares to build a picture of the server's directory layout.
+    记下返回的物理路径。该路径准确告诉你该共享映射在服务器文件系统上的什么位置。对其他共享重复这一操作，以勾勒出服务器的目录结构。
 
-### Step 6: Exit the Session
+### 第 6 步：退出会话
 
-!!! kali "Disconnect the null session"
-    Disconnect from the null session:
+!!! kali "断开空会话"
+    断开与空会话的连接：
 
     ```bash
     rpcclient $> exit
     ```
 
-### Step 7: Compare with smbclient
+### 第 7 步：与 smbclient 比较
 
-!!! kali "List shares over SMB for comparison"
-    Run the standard SMB share listing for comparison:
+!!! kali "通过 SMB 列出共享以作比较"
+    运行标准的 SMB 共享列表以作比较：
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    Compare the shares, comments, and any differences in detail between this output and your `netshareenum` results. Note whether the comments match, whether any shares appear in one listing but not the other, and whether the RPC results provided information (like physical paths) that the SMB listing did not.
+    比较这份输出与你的 `netshareenum` 结果之间的共享、注释以及任何细节差异。注意注释是否一致、是否有共享只出现在其中一个列表中、以及 RPC 结果是否提供了 SMB 列表所没有的信息（如物理路径）。
 
 ---
 
-## Record Your Findings
+## 记录你的发现
 
-> **netshareenum output:**
+> **netshareenum 输出：**
 >
 > ```
 > (paste your netshareenum output here)
 > ```
 >
-> **Share comparison:**
+> **共享对比：**
 >
-> | Share Name | smbclient Comment | rpcclient Comment | Physical Path |
+> | 共享名称 | smbclient 注释 | rpcclient 注释 | 物理路径 |
 > |------------|-------------------|-------------------|---------------|
 > |            |                   |                   |               |
 > |            |                   |                   |               |
 > |            |                   |                   |               |
 >
-> **Flag value:** `______________________________`
+> **Flag 值：** `______________________________`
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Your `netshareenum` results included physical paths (like `/tmp/public`). Why is this information more valuable than just the share name?**
+**1. 你的 `netshareenum` 结果包含了物理路径（如 `/tmp/public`）。为什么这些信息比单纯的共享名称更有价值？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Physical paths reveal the directory structure on the server. An attacker learns where data is stored on disk, which helps identify the operating system, understand the file system layout, and plan post-exploitation activities. For example, seeing `/tmp/admin_backup` tells you the server is Linux-based and that backups are stored in a temporary directory; both details that inform further attack planning. Share names are labels; physical paths are blueprints.
+    物理路径揭示服务器上的目录结构。攻击者由此得知数据存储在磁盘上的位置，这有助于识别操作系统、理解文件系统布局并规划后渗透活动。例如，看到 `/tmp/admin_backup` 就告诉你该服务器基于 Linux，且备份存放在临时目录中；这两个细节都会为后续攻击规划提供依据。共享名称只是标签；物理路径则是蓝图。
 
-**2. You used both `smbclient -L` and `netshareenum` to list shares. When might these two methods return different results?**
+**2. 你同时使用了 `smbclient -L` 和 `netshareenum` 来列出共享。这两种方法何时可能返回不同的结果？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Some shares may be configured to be invisible to SMB browse lists but still enumerable via RPC. Administrative shares (`ADMIN$`, `C$`) may appear in RPC results but not in `smbclient` listings depending on configuration. Comments and descriptions can also differ between the two interfaces if they are set independently. The discrepancies are why a thorough assessment always uses both methods; each one can surface information the other misses.
+    某些共享可能被配置为对 SMB 浏览列表不可见，但仍可通过 RPC 枚举。管理共享（`ADMIN$`、`C$`）视配置而定，可能出现在 RPC 结果中而不出现在 `smbclient` 列表里。如果注释和描述是分别设置的，两个接口之间也可能不同。这些差异正是彻底的评估总要同时使用两种方法的原因；每一种方法都能发现另一种所遗漏的信息。
 
-**3. The admin_backup share is visible through enumeration. What does the name suggest about its contents, and why is this a security concern?**
+**3. admin_backup 共享可通过枚举看到。这个名称暗示了它的内容是什么，为什么这是一个安全隐忧？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    The name suggests it contains administrative backups, which likely include system configurations, databases, user accounts, or credentials. Even if the share requires authentication to access, knowing it exists creates a high-priority target for credential attacks. An attacker now knows exactly which share to focus on after obtaining valid credentials; and the word "admin" in the name implies that its contents carry elevated privileges or sensitive system-level data.
+    这个名称暗示它包含管理备份，其中很可能有系统配置、数据库、用户账户或凭据。即使该共享在访问时需要认证，知道它存在也就形成了一个高优先级的凭据攻击目标。攻击者现在确切知道在获得有效凭据后该聚焦于哪个共享；而名称中的 “admin” 一词还暗示其内容带有更高权限或敏感的系统级数据。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- `netshareenum` enumerates shares through the RPC interface via a null session
-- RPC share enumeration can reveal physical paths and hidden shares that `smbclient -L` misses
-- `netsharegetinfo` provides detailed information about individual shares, including their physical location on disk
-- Always enumerate shares with both SMB (`smbclient -L`) and RPC (`netshareenum`) for complete coverage
-- Share names tell you where data lives. The next exercise reveals something even more valuable: who has access to it; user enumeration through null sessions
+- `netshareenum` 通过空会话在 RPC 接口上枚举共享
+- RPC 共享枚举能揭示 `smbclient -L` 遗漏的物理路径和隐藏共享
+- `netsharegetinfo` 提供单个共享的详细信息，包括其在磁盘上的物理位置
+- 始终同时使用 SMB（`smbclient -L`）和 RPC（`netshareenum`）枚举共享，以获得完整覆盖
+- 共享名称告诉你了数据在哪里。下一个练习将揭示更有价值的东西：谁有权访问它，即通过空会话进行用户枚举

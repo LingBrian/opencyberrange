@@ -1,185 +1,185 @@
-# Exercise 2.4: File Retrieval
+# 练习 2.4：文件获取
 
-## Before You Begin
+## 开始之前
 
-In Exercise 2.3, you connected to an anonymous share and browsed its contents. You saw file names and directories; but seeing a file name and having the file on your machine are two different things. In a penetration test, downloading files is how you prove impact. this exercise focuses on the mechanics of extracting files from SMB shares.
+在练习 2.3 中，你连接到一个匿名共享并浏览了其内容。你看到了文件名和目录；但看到文件名与把文件拿到你自己的机器上是两回事。在渗透测试中，下载文件才是证明影响的方式。本次练习聚焦于从 SMB 共享中提取文件的具体机制。
 
-Your VPN must be connected and your terminal open. You should be comfortable connecting to SMB shares and navigating them interactively from the previous exercise.
+你的 VPN 必须已连接，终端必须已打开。你应当已经能熟练使用上一个练习中的方法连接到 SMB 共享并以交互方式浏览它们。
 
-## Scenario
+## 场景
 
-Your SMB assessment of FinanceCorp has confirmed that anonymous access to certain shares is possible. James Mitchell, the engagement lead, wants to understand the full impact by seeing what files can actually be retrieved. Listing files proves visibility; downloading them proves exposure. Your task is to download files from the anonymous share and demonstrate what an attacker could walk away with.
+你对 FinanceCorp 的 SMB 评估已确认，某些共享可以匿名访问。项目负责人 James Mitchell 想通过查看究竟能取回哪些文件来了解完整的影响。列出文件证明了可见性；下载它们才证明了暴露。你的任务是从匿名共享下载文件，并演示攻击者能带走什么。
 
-## Your Objectives
+## 你的目标
 
-- Download a file from an anonymous SMB share using `smbclient`
-- Understand the difference between interactive and non-interactive file retrieval
-- Capture the flag from the downloaded file
-
----
-
-## Background: From Browsing to Exfiltration
-
-In a penetration test report, "the share was accessible" is a finding. "Here is the data I downloaded" is proof. Both matter, but they carry different weight.
-
-Browsing a share tells you what exists. Downloading files demonstrates real-world impact; it shows that an attacker with the same level of access could exfiltrate that data. A file listing says "this data is visible." A downloaded file says "this data is now in someone else's hands."
-
-`smbclient` provides two approaches for downloading files. The first is **interactive mode**, where you connect to the share, navigate its contents, and use download commands within the session. The second is a **non-interactive one-liner** using the `-c` flag, which runs a command and exits immediately; useful for scripting and for documenting reproducible proof-of-concept commands in your report.
-
-One detail that catches beginners off guard: downloaded files land in your **current working directory**: wherever you were in your local file system when you ran `smbclient`. If you launched `smbclient` from your home directory, the files appear in your home directory. If you launched it from `/tmp`, they land in `/tmp`. Keep this in mind when organizing your assessment output.
+- 使用 `smbclient` 从匿名 SMB 共享下载文件
+- 理解交互式与非交互式文件获取的区别
+- 从已下载的文件中获取 Flag
 
 ---
 
-## Tool Primer: File Download Commands
+## 背景：从浏览到窃取数据
 
-You already know how to connect to a share and list its contents from Exercise 2.3. this exercise extends that knowledge with download-focused commands.
+在渗透测试报告中，「该共享可访问」是一个发现。「这是我下载到的数据」是证据。两者都重要，但分量不同。
 
-**Interactive download commands** (used inside an smbclient session):
+浏览共享告诉你存在什么。下载文件则展示了真实世界中的影响；它表明具有同等访问级别的攻击者可以窃取这些数据。一份文件列表只是说「这些数据可见」。一个已下载的文件则说「这些数据现在落到了别人手里」。
 
-- `get <remote_file>`: download a single file to your current working directory
-- `get <remote_file> <local_name>`: download a file and save it with a different local name
-- `mget <pattern>`: download multiple files matching a pattern (e.g., `mget *.txt`)
-- `prompt`: toggle the per-file confirmation prompt for `mget` (turn it off for bulk downloads)
-- `lcd <local_dir>`: change the local directory where downloaded files will be saved
+`smbclient` 提供两种下载文件的方式。第一种是**交互模式**：你连接到共享、浏览其内容，并在会话内使用下载命令。第二种是使用 `-c` 标志的**非交互式单行命令**：它执行一条命令后立即退出，适用于编写脚本，以及在报告中记录可复现的概念验证命令。
 
-**Non-interactive one-liner:**
+有一个细节常让初学者措手不及：下载的文件会落在你的**当前工作目录**里，也就是你运行 `smbclient` 时所在的本地文件系统位置。如果你从主目录启动 `smbclient`，文件就会出现在你的主目录中；如果你从 `/tmp` 启动，它们就落在 `/tmp`。在整理评估输出时请记住这一点。
+
+---
+
+## 工具入门：文件下载命令
+
+你已经从练习 2.3 中知道如何连接到共享并列出其内容。本次练习将在这一基础上扩展，介绍以下载为核心的相关命令。
+
+**交互式下载命令**（在 smbclient 会话内使用）：
+
+- `get <remote_file>`：把单个文件下载到你的当前工作目录
+- `get <remote_file> <local_name>`：下载文件并以不同的本地名称保存
+- `mget <pattern>`：下载所有匹配某个模式的文件（例如 `mget *.txt`）
+- `prompt`：切换 `mget` 的逐文件确认提示（批量下载时把它关掉）
+- `lcd <local_dir>`：更改下载文件的本地保存目录
+
+**非交互式单行命令：**
 
 ```bash
 smbclient //<target_ip>/public -N -c 'get flag.txt'
 ```
 
-The `-c` flag tells `smbclient` to execute the specified command and then exit. The non-interactive form is the approach you would use when scripting downloads across multiple targets or when you want a single command you can paste into a report as a proof of concept.
+`-c` 标志告诉 `smbclient` 执行指定的命令然后退出。当你编写针对多个目标的下载脚本，或想要一条可以直接粘贴到报告中作为概念验证的命令时，就会采用这种非交互式形式。
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** and locate Exercise 2.4; File Retrieval
-- Click **Launch** and wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到**练习**并找到练习 2.4：文件获取
+- 点击**启动**，等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Connect to the Share
+### 第 2 步：连接到共享
 
-!!! kali "Connect to the public share"
-    Connect to the public share using anonymous access. Replace `<target_ip>` with the IP shown in the Active Lab View.
+!!! kali "连接到 public 共享"
+    以匿名访问方式连接到 public 共享。把 `<target_ip>` 替换为活动实验视图中显示的 IP。
 
     ```bash
     smbclient //<target_ip>/public -N
     ```
 
-    You should see the `smb: \>` prompt, indicating a successful connection.
+    你应当会看到 `smb: \>` 提示符，表示连接成功。
 
-### Step 3: List the Contents
+### 第 3 步：列出内容
 
-!!! kali "List the share contents"
-    Confirm what files are available on the share.
+!!! kali "列出共享内容"
+    确认该共享上有哪些文件可用。
 
     ```bash
     smb: \> ls
     ```
 
-    You should see `flag.txt` in the listing. Note its size; 45 bytes. In a real engagement, you would document every file and directory you can see before downloading anything.
+    你应当会在列表中看到 `flag.txt`。记下它的大小：45 字节。在真实项目中，你会在下载任何东西之前先记录下你能看到的每一个文件和目录。
 
-### Step 4: Download the File
+### 第 4 步：下载文件
 
-!!! kali "Download the flag file"
-    Download `flag.txt` to your local machine.
+!!! kali "下载 Flag 文件"
+    把 `flag.txt` 下载到你的本地机器。
 
     ```bash
     smb: \> get flag.txt
     ```
 
-    `smbclient` will confirm the download with a message showing the number of bytes transferred. The file is now on your machine, in whatever directory you were in when you launched `smbclient`.
+    `smbclient` 会显示一条包含已传输字节数的消息，确认下载完成。文件现在已在你机器上，位于你启动 `smbclient` 时所在的那个目录。
 
-### Step 5: Exit the Session
+### 第 5 步：退出会话
 
-!!! kali "Disconnect from the share"
-    Disconnect from the share.
+!!! kali "断开与共享的连接"
+    断开与该共享的连接。
 
     ```bash
     smb: \> exit
     ```
 
-### Step 6: Read the Downloaded File
+### 第 6 步：读取已下载的文件
 
-!!! kali "Read the downloaded file"
-    Back at your local terminal prompt, read the file you just downloaded.
+!!! kali "读取已下载的文件"
+    回到本地终端提示符后，读取你刚下载的文件。
 
     ```bash
     cat flag.txt
     ```
 
-    The file contains the flag in `OCR{<flag_here>}` format.
+    该文件包含的 Flag 为 `OCR{<flag_here>}` 格式。
 
-Copy this value and paste it into the **Submit Flag** form on the platform.
+复制该值，粘贴到平台上的**提交 Flag**表单中。
 
-### Step 7: (Alternative) Non-Interactive Method
+### 第 7 步：（可选）非交互式方法
 
-!!! kali "Download the file with a one-liner"
-    You can accomplish the same result with a single command that does not require an interactive session. The `smbclient -c` one-liner connects to the share, downloads the file, and exits.
+!!! kali "用单行命令下载文件"
+    你也能用一条不需要交互式会话的命令完成同样的事。`smbclient -c` 单行命令会连接到共享、下载文件然后退出。
 
     ```bash
     smbclient //<target_ip>/public -N -c 'get flag.txt'
     ```
 
-    Verify the download the same way:
+    用同样的方式验证下载：
 
     ```bash
     cat flag.txt
     ```
 
-The one-liner approach is useful when you already know the exact file you want, when you are scripting downloads across multiple targets, or when you need a clean, reproducible command for your report.
+当你已经知道确切的文件、当你编写针对多个目标的下载脚本、或当你需要一条干净且可复现的命令写进报告时，单行命令这种方式就很有用。
 
 ---
 
-## Record Your Findings
+## 记录你的发现
 
-> **File listing from the share:**
+> **从共享获得的文件列表：**
 >
 > ```
 > (paste your ls output here)
 > ```
 >
-> **Downloaded files:**
+> **已下载的文件：**
 >
-> | Filename | Size | Contents / Notes |
+> | 文件名 | 大小 | 内容 / 备注 |
 > |----------|------|------------------|
 > |          |      |                  |
 >
-> **Flag value:** `______________________________`
+> **Flag 值：** `______________________________`
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. What is the difference between listing a file in a share and downloading it? Why does a penetration test report need both?**
+**1. 在共享中列出某个文件与下载它之间有什么区别？为什么一份渗透测试报告两者都需要？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Listing proves the file exists and is visible to anyone with the same level of access. Downloading proves the data can be exfiltrated; that an attacker could take a copy and leave. A report that includes both shows the vulnerability (files are visible without credentials) and the impact (the actual data is exposed and retrievable). Listing is the finding; downloading is the evidence.
+    列出文件证明了该文件存在，并且对任何具有同等访问级别的人可见。下载则证明数据可以被窃取；也就是攻击者能够复制一份并离开。一份同时包含两者的报告既展示了漏洞（无需凭据即可看到文件），也展示了影响（实际数据已暴露且可被取回）。列出是发现；下载是证据。
 
-**2. When would you use the non-interactive `-c` flag instead of connecting interactively?**
+**2. 在什么情况下你会使用非交互式的 `-c` 标志，而不是以交互方式连接？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    When you know exactly what you want; a specific filename on a specific share; there is no reason to open an interactive session. The `-c` flag is also the better choice when scripting downloads across multiple targets, when automating data collection, or when documenting a reproducible proof-of-concept command for a report. A reviewer can copy and paste a single one-liner to verify your finding.
+    当你知道自己想要什么时，即某个特定共享上的某个特定文件名，就没有理由再打开交互式会话。当你编写针对多个目标的下载脚本、自动化数据收集，或为报告记录一条可复现的概念验证命令时，`-c` 标志也是更好的选择。审阅者可以复制粘贴一条单行命令来验证你的发现。
 
-**3. You downloaded a 45-byte text file. In a real environment, what types of files would make this vulnerability critical?**
+**3. 你下载了一个 45 字节的文本文件。在真实环境中，哪些类型的文件会使这个漏洞变得严重？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Database backups, configuration files containing credentials, SSH private keys, password files, financial records, customer PII, source code, internal documentation with network diagrams, and API keys or tokens. Any file whose exposure causes regulatory, financial, or reputational damage transforms this from a low-severity misconfiguration into a critical finding. The vulnerability is the same; anonymous read access; but the impact depends entirely on what the share contains.
+    数据库备份、包含凭据的配置文件、SSH 私钥、密码文件、财务记录、客户个人身份信息（PII）、源代码、带有网络拓扑图的内部文档，以及 API 密钥或令牌。任何一旦暴露就会造成监管、财务或声誉损害的文件，都会把这一处低危的配置错误变成严重发现。漏洞本身是一样的，即匿名读访问；但影响完全取决于该共享里装着什么。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- `get` downloads a single file; `mget` downloads multiple files matching a pattern
-- Downloaded files land in your current working directory; use `lcd` inside the session to change the local destination
-- The `-c` flag provides a non-interactive one-liner for scripting and documentation
-- Downloading files is how you prove impact in a penetration test; it turns a finding into evidence
-- You have now completed the anonymous access portion of SMB reconnaissance: connecting, listing, browsing, and downloading. The next exercise introduces a different technique; null sessions; which reveals information that anonymous file access cannot
+- `get` 下载单个文件；`mget` 下载所有匹配某个模式的多个文件
+- 下载的文件会落在你的当前工作目录；在会话内用 `lcd` 更改本地目标目录
+- `-c` 标志提供了一条非交互式单行命令，便于编写脚本和撰写文档
+- 下载文件是你在渗透测试中证明影响的方式；它把一个发现变成了证据
+- 至此你已完成 SMB 侦察中匿名访问的部分：连接、列出、浏览和下载。下一个练习引入另一种技术——空会话——它能揭示匿名文件访问所无法获得的信息

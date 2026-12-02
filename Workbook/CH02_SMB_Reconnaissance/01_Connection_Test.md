@@ -1,61 +1,61 @@
-# Exercise 2.1: SMB Connection Test
+# 练习 2.1：SMB 连接测试
 
-## Before You Begin
+## 开始之前
 
-Your Nmap scans in Chapter 1 found port 445 open and identified it as SMB. Until now, you have only observed the service from the outside; sending probes and reading responses. this exercise is the first time you will connect to a service and interact with it directly. You are moving from reconnaissance into active enumeration.
+你在第 1 章中的 Nmap 扫描发现 445 端口是开放的，并确认它是 SMB。到目前为止，你只是在外部观察这个服务：发送探测包并读取响应。本次练习是你第一次连接到一个服务并与它直接交互。你正从侦察阶段进入主动枚举阶段。
 
-## Scenario
+## 场景
 
-You are conducting a penetration test for FinanceCorp. During your initial enumeration in Chapter 1, you discovered SMB services running on their Windows server. The engagement lead, James Mitchell, wants to understand what information is exposed through SMB and whether anonymous access is permitted. Your job is to connect to the SMB service, list its shares, and report what you find.
+你正在为 FinanceCorp 执行一次渗透测试。在第 1 章的初步枚举中，你发现他们的 Windows 服务器上运行着 SMB 服务。项目负责人 James Mitchell 想了解通过 SMB 暴露了哪些信息，以及是否允许匿名访问。你的任务是连接到 SMB 服务，列出它的共享，并汇报你的发现。
 
-## Your Objectives
+## 你的目标
 
-- Connect to the SMB service on the target using smbclient
-- Understand the basic smbclient connection syntax
-- Test whether the server allows anonymous (no-password) access
-- Identify the available shares and capture the flag
-
----
-
-## Background: Your First Direct Service Connection
-
-In Chapter 1, Nmap told you the door exists. Now you walk through it.
-
-When you ran Nmap against port 445, you learned that SMB was listening. But a port scan only tells you that something is there; it does not tell you what is being shared, how the server is configured, or whether it requires credentials. To answer those questions, you need to connect to the service directly.
-
-An SMB connection using smbclient gives you a list of available **shares** (shared folders and system resources) along with server information. Think of it like walking up to a building directory in a lobby; you can see which offices exist and read their posted descriptions before deciding which door to try.
-
-The key concept in this exercise is **anonymous access**. The `-N` flag tells smbclient to connect without providing a password. If the server accepts this connection and returns its share listing, it means the server is configured to allow unauthenticated users to see what is available. Anonymous access is a significant finding in any penetration test.
-
-What you see in a share listing:
-
-- **Sharename**: the name of the shared resource
-- **Type**: what kind of share it is (Disk, IPC, or Printer)
-- **Comment**: a description set by the administrator
+- 使用 smbclient 连接到目标上的 SMB 服务
+- 理解 smbclient 连接的基本语法
+- 测试服务器是否允许匿名（无密码）访问
+- 识别可用的共享并获取 Flag
 
 ---
 
-## Tool Primer: `smbclient`
+## 背景：你的第一次直接服务连接
 
-Exercise 2.1 is your first time using smbclient. The tool is part of the **Samba suite**, a collection of tools that implement the SMB/CIFS networking protocol on Linux. While SMB is a Windows-native protocol, smbclient lets you interact with SMB servers from your Kali machine. It provides an FTP-like interface; you can list shares, browse directories, and transfer files.
+在第 1 章里，Nmap 告诉你那扇门存在。现在你要走进去。
 
-**Basic listing syntax:**
+当你对 445 端口运行 Nmap 时，你得知 SMB 正在监听。但端口扫描只能告诉你那里有东西；它不会告诉你共享了什么、服务器是如何配置的，或者它是否需要凭据。要回答这些问题，你需要直接连接到该服务。
+
+使用 smbclient 建立 SMB 连接，会给你一份可用**共享**（共享文件夹和系统资源）的列表，以及服务器信息。可以把它想象成走到大堂里的楼层索引牌前：你能看到有哪些办公室，读到它们张贴的说明，然后再决定去试哪扇门。
+
+本次练习的核心概念是**匿名访问**。`-N` 标志告诉 smbclient 在不提供密码的情况下连接。如果服务器接受这次连接并返回共享列表，就说明该服务器被配置为允许未认证用户查看有哪些内容可用。在任何渗透测试中，匿名访问都是一项重要发现。
+
+你在共享列表中看到的内容：
+
+- **共享名**：共享资源的名称
+- **类型**：这是哪种共享（Disk、IPC 或 Printer）
+- **注释**：由管理员设置的描述
+
+---
+
+## 工具入门：`smbclient`
+
+练习 2.1 是你第一次使用 smbclient。这个工具属于 **Samba 套件**，那是一组在 Linux 上实现 SMB/CIFS 网络协议的工具。虽然 SMB 是 Windows 原生的协议，但 smbclient 让你可以从 Kali 机器上与 SMB 服务器交互。它提供类似 FTP 的界面：你可以列出共享、浏览目录并传输文件。
+
+**基本列表语法：**
 
 ```bash
 smbclient -L //<target_ip> -N
 ```
 
-The `smbclient -L -N` command connects to the target and asks it to list all available shares without providing any credentials.
+`smbclient -L -N` 命令连接到目标，并在不提供任何凭据的情况下要求它列出所有可用的共享。
 
-**Flag breakdown:**
+**标志拆解：**
 
-| Flag | Purpose |
+| 标志 | 作用 |
 |------|---------|
-| `-L` | List the shares available on the target server |
-| `-N` | No password; connect anonymously without prompting for credentials |
-| `//<target_ip>` | The target address in UNC path format (two forward slashes followed by the IP) |
+| `-L` | 列出目标服务器上可用的共享 |
+| `-N` | 不使用密码；以匿名方式连接，不提示输入凭据 |
+| `//<target_ip>` | UNC 路径格式的目标地址（两个正斜杠后跟 IP） |
 
-**Sample output:**
+**示例输出：**
 
 ```
 	Sharename       Type      Comment
@@ -64,122 +64,122 @@ The `smbclient -L -N` command connects to the target and asks it to list all ava
 	IPC$            IPC       IPC Service (FinanceCorp SMB - OCR{<flag_here>})
 ```
 
-**Reading the columns:**
+**解读各列：**
 
-- **Sharename**: the name you would use to connect to that specific share. Share names like `public`, `data`, or `hr_documents` often reveal the purpose of the share and the structure of the organization.
-- **Type**: the kind of resource being shared:
-  - **Disk**: a file share, a directory on the server that has been made available over the network. These are the shares you will want to explore for files.
-  - **IPC**: Inter-Process Communication, a system share used internally by Windows for administrative tasks and communication between processes. It appears on every SMB server.
-  - **Printer**: a shared printer resource.
-- **Comment**: a free-text description set by the server administrator. The comment field is optional, but administrators often use it to describe the share's purpose. Sometimes it contains server names, department information, or other details that are useful during a penetration test.
+- **共享名**：连接该特定共享时要使用的名称。像 `public`、`data` 或 `hr_documents` 这样的共享名，常常会暴露该共享的用途以及组织的结构。
+- **类型**：被共享的资源种类：
+  - **Disk**：文件共享，即服务器上通过网络开放出来的一个目录。这些就是你会想进去找文件的共享。
+  - **IPC**：进程间通信（Inter-Process Communication），一种系统共享，供 Windows 内部用于管理任务和进程之间的通信。它出现在每一台 SMB 服务器上。
+  - **Printer**：共享的打印机资源。
+- **注释**：由服务器管理员设置的自由文本描述。注释字段是可选的，但管理员常用它来描述该共享的用途。有时它包含服务器名称、部门信息或其他在渗透测试中有用的细节。
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** → **Windows** → **Level 1**
-- Click **Launch** on "SMB Connection Test"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **Windows** → **Level 1**
+- 在“SMB 连接测试”上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Verify SMB Is Running
+### 第 2 步：验证 SMB 正在运行
 
-!!! kali "Confirm port 445 is open"
-    Before connecting with smbclient, confirm that port 445 is open on the target. You already know how to do this from Chapter 1. The `-p 445` flag tells Nmap to scan only port 445 instead of the default 1,000 ports.
+!!! kali "确认 445 端口开放"
+    在用 smbclient 连接之前，先确认目标上的 445 端口是开放的。你在第 1 章已经知道怎么做。`-p 445` 标志告诉 Nmap 只扫描 445 端口，而不是默认的 1,000 个端口。
 
     ```bash
     nmap -p 445 <target_ip>
     ```
 
-    You should see output confirming that port 445 is open:
+    你应该会看到确认 445 端口开放的输出：
 
     ```
     PORT    STATE SERVICE
     445/tcp open  microsoft-ds
     ```
 
-    If the port shows as closed or filtered, the lab environment may not be fully started. Wait a moment and scan again.
+    如果端口显示为关闭或被过滤，实验环境可能还没有完全启动。稍等片刻再扫描一次。
 
-### Step 3: Connect and List Shares
+### 第 3 步：连接并列出共享
 
-!!! kali "List SMB shares anonymously"
-    Now use smbclient to connect to the SMB service and list available shares. The command connects anonymously and asks the server for its share listing.
+!!! kali "匿名列出 SMB 共享"
+    现在用 smbclient 连接到 SMB 服务并列出可用的共享。该命令以匿名方式连接，并请求服务器返回它的共享列表。
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    If the connection succeeds, you will see a table of shares with their names, types, and comments.
+    如果连接成功，你会看到一张共享表格，列出它们的名称、类型和注释。
 
-### Step 4: Read the Output
+### 第 4 步：解读输出
 
-Examine the share listing carefully. For each share, note:
+仔细检查共享列表。对每一个共享，记下：
 
-- The **name** of the share and what it might tell you about the server's purpose
-- The **type**: is it a Disk share you could browse, or a system IPC share?
-- The **comment** field; does it contain any useful information?
+- 共享的**名称**，以及它可能透露的关于服务器用途的信息
+- **类型**：它是你可以浏览的 Disk 共享，还是系统的 IPC 共享？
+- **注释**字段：它包含任何有用的信息吗？
 
-Look at the IPC$ share. The comment field for this share contains the flag in `OCR{...}` format.
+看看 IPC$ 共享。这个共享的注释字段里包含 `OCR{...}` 格式的 Flag。
 
-### Step 5: Record the Flag
+### 第 5 步：记录 Flag
 
-The flag is visible in the IPC$ comment field in `OCR{<flag_here>}` format.
+Flag 以 `OCR{<flag_here>}` 格式显示在 IPC$ 的注释字段中。
 
-Copy it and paste it into the **Submit Flag** form on the platform and click **Submit**.
+复制它，粘贴到平台上的**提交 Flag**表单中并点击**提交**。
 
 ---
 
-## Record Your Findings
+## 记录你的发现
 
-> **Nmap confirmation output:**
+> **Nmap 确认输出：**
 >
 > ```
 > (paste your nmap -p 445 output here)
 > ```
 >
-> **smbclient share listing:**
+> **smbclient 共享列表：**
 >
-> | Sharename | Type | Comment |
+> | 共享名 | 类型 | 注释 |
 > |-----------|------|---------|
 > |           |      |         |
 > |           |      |         |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **如何提交：**在练习页面上按你恢复 Flag 时的原样输入，保留 `OCR{...}` 外层包裹。
 >
-> **Flag:** ___________________________
+> **Flag：** ___________________________
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. What is the IPC$ share and why does it appear on every SMB server?**
+**1. IPC$ 共享是什么？为什么它出现在每一台 SMB 服务器上？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    IPC$ is the Inter-Process Communication share. It is a system share created automatically by Windows and used for communication between processes, administrative tools, and null session enumeration. It cannot be removed or disabled; it exists on every machine running SMB, regardless of how the server is configured.
+    IPC$ 是进程间通信共享。它是由 Windows 自动创建的系统共享，用于进程之间、管理工具以及空会话枚举的通信。它无法被删除或禁用；无论服务器如何配置，每一台运行 SMB 的机器上都有它。
 
-**2. The server comment in the IPC$ line contains the flag. In a real environment, what kind of information might appear in server comments?**
+**2. IPC$ 那一行的服务器注释里包含 Flag。在真实环境中，服务器注释里可能出现哪些信息？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Administrator notes, the server's intended purpose, department names, internal hostnames, software versions, or other organizational information. Attackers use these details to map out the internal network structure, identify high-value targets, and craft more targeted attacks. Information that seems harmless to an administrator; like "HR File Server" or "backup-dc02"; gives an attacker context they would not otherwise have.
+    管理员备注、服务器的预期用途、部门名称、内部主机名、软件版本或其他组织信息。攻击者利用这些细节来摸清内部网络结构、识别高价值目标，并设计更有针对性的攻击。对管理员来说似乎无害的信息——比如 “HR File Server” 或 “backup-dc02”——会给攻击者提供他们本来得不到的背景信息。
 
-**3. You connected without providing any credentials. What does this tell you about the SMB server's configuration?**
+**3. 你在没有提供任何凭据的情况下就连上了。这说明 SMB 服务器的配置如何？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Anonymous or guest access is enabled. The server accepted a connection with no username and no password and returned its full share listing. In a secure configuration, the server would reject connections that do not provide valid credentials, or at minimum restrict what information is returned to unauthenticated users. Unauthenticated share enumeration is a finding you would report to the client.
+    匿名或来宾访问已启用。服务器接受了没有用户名、没有密码的连接，并返回了完整的共享列表。在安全的配置下，服务器会拒绝不提供有效凭据的连接，或者至少限制返回给未认证用户的信息。未认证的共享枚举是你应当报告给客户的发现。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- `smbclient -L` lists the shares available on an SMB server
-- The `-N` flag connects without a password, testing for anonymous or guest access
-- SMB shares have three types: Disk (file shares), IPC (system communication), and Printer
-- Server comments and share descriptions often leak useful information about the organization and its infrastructure
-- Now that you can connect and see what shares exist, the next exercise examines those shares in detail; what types they are and what their names reveal about the organization
+- `smbclient -L` 列出 SMB 服务器上可用的共享
+- `-N` 标志在不提供密码的情况下连接，用于测试匿名或来宾访问
+- SMB 共享有三种类型：Disk（文件共享）、IPC（系统通信）和 Printer
+- 服务器注释和共享描述经常泄露有关组织及其基础设施的有用信息
+- 现在你已能连接并看到有哪些共享，下一个实验会详细检查这些共享：它们是哪些类型，以及它们的名称揭示了组织的什么信息

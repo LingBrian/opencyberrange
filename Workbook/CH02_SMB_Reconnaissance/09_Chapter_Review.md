@@ -1,22 +1,22 @@
-# Chapter 2: Review
+# 第 2 章：复习
 
-## What You Learned
+## 你学到了什么
 
-Over eight labs, you learned to interact with SMB; the protocol Windows uses for file sharing. You started by connecting to the service and listing available shares, then accessed anonymous shares and downloaded files. In the second half of the chapter, you shifted to null sessions; a different technique that uses empty credentials over the IPC$ share to enumerate users, groups, shares, and password policies through the RPC interface. You ended by automating everything with enum4linux.
+在八个实验中，你学会了与 SMB 交互；这是 Windows 用于文件共享的协议。你从连接服务并列出可用共享开始，然后访问匿名共享并下载文件。在本章后半部分，你转向空会话；这是一种不同的技术，它通过 IPC$ 共享使用空凭据，经由 RPC 接口枚举用户、组、共享和密码策略。最后你用 enum4linux 把一切自动化。
 
-## The Progression You Followed
+## 你走过的进阶路径
 
-Each lab added one new layer to your SMB reconnaissance capability:
+每个实验都为你的 SMB 侦察能力增加了一个新层次：
 
 ```mermaid
 graph LR
-    A["2.1 Connect"] --> B["2.2 List Shares"]
-    B --> C["2.3 Anonymous Access"]
-    C --> D["2.4 File Retrieval"]
+    A["2.1 连接"] --> B["2.2 共享列表"]
+    B --> C["2.3 匿名访问"]
+    C --> D["2.4 文件获取"]
 
-    E["2.5 Null Session"] --> F["2.6 Share Enum"]
-    F --> G["2.7 User Enum"]
-    G --> H["2.8 Comprehensive"]
+    E["2.5 空会话"] --> F["2.6 共享枚举"]
+    F --> G["2.7 用户枚举"]
+    G --> H["2.8 综合枚举"]
 
     style A fill:#4a90d9,color:#fff
     style D fill:#6aaa64,color:#fff
@@ -24,111 +24,111 @@ graph LR
     style H fill:#6aaa64,color:#fff
 ```
 
-| Exercise | What You Added | Why It Matters |
+| 练习 | 你新增的能力 | 为什么重要 |
 |-----|---------------|----------------|
-| 2.1 | SMB connection test | Confirmed the service accepts connections |
-| 2.2 | Share listing | Discovered what shares exist on the target |
-| 2.3 | Anonymous share access | Proved files can be browsed without credentials |
-| 2.4 | File retrieval | Demonstrated data exfiltration from anonymous shares |
-| 2.5 | Null session connection | Opened the RPC channel for deeper enumeration |
-| 2.6 | Null session share enumeration | Revealed physical paths and hidden shares via RPC |
-| 2.7 | User enumeration | Discovered valid usernames; the most dangerous capability |
-| 2.8 | Comprehensive enumeration | Automated everything with enum4linux |
+| 2.1 | SMB 连接测试 | 确认服务接受连接 |
+| 2.2 | 共享列表 | 发现目标上存在哪些共享 |
+| 2.3 | 匿名共享访问 | 证明无需凭据即可浏览文件 |
+| 2.4 | 文件获取 | 演示从匿名共享窃取数据 |
+| 2.5 | 空会话连接 | 打开 RPC 通道以进行更深入的枚举 |
+| 2.6 | 空会话共享枚举 | 通过 RPC 揭示物理路径和隐藏共享 |
+| 2.7 | 用户枚举 | 发现有效用户名；最危险的能力 |
+| 2.8 | 综合枚举 | 用 enum4linux 将一切自动化 |
 
-## Self-Assessment
+## 自我评估
 
-Answer the following questions without looking back at the walkthroughs. If you get stuck, that topic is worth revisiting.
+在不回头看操作流程的情况下回答以下问题。如果你卡住了，说明那个主题值得重新温习。
 
-**1.** What is the difference between anonymous SMB access and a null session?
-
-> &nbsp;
->
-> &nbsp;
-
-**2.** What command lists available shares on an SMB server without credentials?
+**1.** 匿名 SMB 访问与空会话之间有什么区别？
 
 > &nbsp;
 >
 > &nbsp;
 
-**3.** How do you download a file from an SMB share using smbclient?
+**2.** 哪条命令可以在无凭据的情况下列出 SMB 服务器上的可用共享？
 
 > &nbsp;
 >
 > &nbsp;
 
-**4.** What does the `-N` flag do in smbclient?
+**3.** 如何使用 smbclient 从 SMB 共享下载文件？
 
 > &nbsp;
 >
 > &nbsp;
 
-**5.** What rpcclient command lists domain users?
+**4.** smbclient 中的 `-N` 标志有什么作用？
 
 > &nbsp;
 >
 > &nbsp;
 
-**6.** What is the significance of RID 500?
+**5.** 哪条 rpcclient 命令列出域用户？
 
 > &nbsp;
 >
 > &nbsp;
 
-**7.** What does `enum4linux -a` do?
+**6.** RID 500 有什么重要意义？
 
 > &nbsp;
 >
 > &nbsp;
 
-**8.** Why is user enumeration considered the most dangerous null session capability?
+**7.** `enum4linux -a` 做什么？
 
 > &nbsp;
 >
 > &nbsp;
 
-## Command Cheat Sheet
+**8.** 为什么用户枚举被认为是最危险的会话能力？
 
-Keep the following reference handy throughout the rest of the workbook.
+> &nbsp;
+>
+> &nbsp;
 
-| Command | What It Does |
+## 命令速查表
+
+在余下的工作簿中，把下面的参考放在手边。
+
+| 命令 | 作用 |
 |---------|-------------|
-| `smbclient -L //<target> -N` | List shares without credentials |
-| `smbclient //<target>/<share> -N` | Connect to a share anonymously |
-| `smbclient //<target>/<share> -N -c 'get file.txt'` | Download a file non-interactively |
-| `smb: \> ls` | List files in current share directory |
-| `smb: \> cd <dir>` | Change directory in share |
-| `smb: \> get <file>` | Download a file |
-| `smb: \> mget <pattern>` | Download multiple files |
-| `rpcclient -U "" -N <target>` | Establish null session |
-| `rpcclient $> srvinfo` | Get server information |
-| `rpcclient $> netshareenum` | List shares via RPC |
-| `rpcclient $> netsharegetinfo <share>` | Get share details |
-| `rpcclient $> enumdomusers` | List domain users |
-| `rpcclient $> queryuser <rid>` | Query specific user by RID |
-| `rpcclient $> enumdomgroups` | List domain groups |
-| `enum4linux -a <target>` | Comprehensive automated enumeration |
+| `smbclient -L //<target> -N` | 无凭据列出共享 |
+| `smbclient //<target>/<share> -N` | 匿名连接到共享 |
+| `smbclient //<target>/<share> -N -c 'get file.txt'` | 非交互式下载文件 |
+| `smb: \> ls` | 列出当前共享目录中的文件 |
+| `smb: \> cd <dir>` | 在共享中切换目录 |
+| `smb: \> get <file>` | 下载文件 |
+| `smb: \> mget <pattern>` | 下载多个文件 |
+| `rpcclient -U "" -N <target>` | 建立空会话 |
+| `rpcclient $> srvinfo` | 获取服务器信息 |
+| `rpcclient $> netshareenum` | 通过 RPC 列出共享 |
+| `rpcclient $> netsharegetinfo <share>` | 获取共享详情 |
+| `rpcclient $> enumdomusers` | 列出域用户 |
+| `rpcclient $> queryuser <rid>` | 通过 RID 查询特定用户 |
+| `rpcclient $> enumdomgroups` | 列出域组 |
+| `enum4linux -a <target>` | 综合自动化枚举 |
 
-## Connect the Dots: What Comes Next
+## 串联线索：接下来是什么
 
-You now know what shares exist, what files they contain, and; critically; what user accounts are on the system. But knowing a username is only half the puzzle. To access the protected shares you discovered (like `private` or `admin_backup`), you need passwords. Chapter 3 takes the usernames you enumerated here and tests them with passwords; starting with manual guesses and building up to automated brute force attacks.
+你现在知道了存在哪些共享、它们包含哪些文件，以及；至关重要的；系统上有哪些用户账户。但知道一个用户名只是谜题的一半。要访问你发现的受保护共享（如 `private` 或 `admin_backup`），你需要密码。第 3 章将用你在此枚举的用户名去配合密码测试；从手动猜测开始，逐步升级到自动化暴力破解攻击。
 
 ---
 
-## Self-Assessment Answer Key
+## 自我评估答案
 
-**1.** Anonymous SMB access lets you browse file shares using the guest account. A null session connects to the IPC$ share with empty credentials and queries the RPC interface for system information like users, groups, and policies. Different protocols, different information.
+**1.** 匿名 SMB 访问让你使用来宾账户浏览文件共享。空会话用空凭据连接到 IPC$ 共享，并向 RPC 接口查询用户、组和策略等系统信息。不同的协议，不同的信息。
 
 **2.** `smbclient -L //<target> -N`
 
-**3.** Connect with `smbclient //<target>/<share> -N`, then use `get <filename>`, or non-interactively: `smbclient //<target>/<share> -N -c 'get filename'`
+**3.** 用 `smbclient //<target>/<share> -N` 连接，然后使用 `get <filename>`，或非交互式地：`smbclient //<target>/<share> -N -c 'get filename'`
 
-**4.** `-N` suppresses the password prompt and connects without providing a password (no-password mode).
+**4.** `-N` 抑制密码提示，在不提供密码的情况下连接（无密码模式）。
 
 **5.** `enumdomusers`
 
-**6.** RID 500 is always the built-in Administrator account. It cannot be deleted and usually has the highest privileges on the system.
+**6.** RID 500 始终是内置 Administrator 账户。它无法删除，通常拥有系统上的最高权限。
 
-**7.** `enum4linux -a` runs a full enumeration that combines user listing, share listing, group listing, OS detection, and password policy extraction into one automated pass.
+**7.** `enum4linux -a` 运行一次完整枚举，把用户列表、共享列表、组列表、操作系统检测和密码策略提取整合到一次自动化运行中。
 
-**8.** Because valid usernames are half of the credential puzzle. With a list of real usernames, an attacker can attempt targeted password attacks (Chapter 3) instead of guessing both the username and password.
+**8.** 因为有效用户名是凭据谜题的一半。拥有真实用户名列表，攻击者就可以尝试有针对性的密码攻击（第 3 章），而无需同时猜测用户名和密码。
