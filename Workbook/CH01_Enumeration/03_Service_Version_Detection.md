@@ -1,49 +1,49 @@
-# Exercise 1.3: Service Version Detection
+# 练习 1.3：服务版本识别
 
-## Before You Begin
+## 开始之前
 
-In Exercise 1.2, you scanned all 65,535 ports and found services the default scan missed. But the SERVICE column was still just a guess based on port numbers; Nmap had not actually confirmed what was running. this exercise teaches you to interrogate each open port and identify the exact software and version behind it. Your VPN must be connected and your terminal open.
+在练习 1.2 中，你扫描了全部 65,535 个端口，发现了默认扫描漏掉的服务。但 SERVICE 列仍然只是基于端口号的猜测；Nmap 并没有真正确认运行的是什么。本练习教你逐个询问每个开放端口，识别它背后确切的软件与版本。你的 VPN 必须已连接，终端必须已打开。
 
-## Scenario
+## 场景
 
-You are continuing the FinanceCorp network assessment. James Mitchell, the IT director, has reviewed your port scan results and wants more detail. Knowing that ports 80, 445, and 3389 are open is a start, but the security team needs exact software names and version numbers before they can check for known vulnerabilities. Your job is to run a version detection scan and deliver precise findings.
+你在继续 FinanceCorp 的网络评估。IT 总监 James Mitchell 已经看过你的端口扫描结果，想要更多细节。知道 80、445 和 3389 端口开放只是个开始，但安全团队在核查已知漏洞之前，需要确切的软件名称和版本号。你的任务是运行一次版本识别扫描，并交付精确的发现。
 
-## Your Objectives
+## 你的目标
 
-- Use Nmap version detection (`-sV`) to identify the software and version running on each open port
-- Interpret the VERSION column and understand what each result means
-- Understand why version detection matters for vulnerability assessment
-- Retrieve and submit the flag
+- 使用 Nmap 版本识别（`-sV`）确定每个开放端口上运行的软件与版本
+- 解读 VERSION 列，并理解每个结果的含义
+- 理解版本识别为何对漏洞评估很重要
+- 取得并提交 Flag
 
 ---
 
-## Background: What Is Version Detection and Why Does It Matter?
+## 背景：什么是版本识别，为什么它重要？
 
-In Exercises 1.1 and 1.2, the SERVICE column in your scan results was based entirely on port numbers. Nmap looked up the port in a well-known list and printed the service typically associated with it. Port 80 became "http," port 445 became "microsoft-ds," and port 3389 became "ms-wbt-server." But these are assumptions, not facts. Any service can run on any port, and the port number alone tells you nothing about the actual software or its version.
+在练习 1.1 和 1.2 中，扫描结果里的 SERVICE 列完全基于端口号。Nmap 在知名端口列表里查这个端口，然后打印与之通常关联的服务。80 端口变成“http”，445 端口变成“microsoft-ds”，3389 端口变成“ms-wbt-server”。但这些只是假设，不是事实。任何服务都可以跑在任何端口上，仅凭端口号根本无法告诉你实际的软件或其版本。
 
-Version detection changes that. When you pass the `-sV` flag, Nmap does not stop at discovering open ports. It sends **protocol-specific probes** to each open port; HTTP requests, SMB negotiation packets, TLS handshakes, and hundreds of other protocol signatures. It then compares the responses against its **nmap-service-probes** database to identify the exact application and version string. The result is the difference between knowing "something is listening on port 445" and knowing "Samba smbd 4.15.5 is listening on port 445."
+版本识别改变了这一点。当你传入 `-sV` 标志时，Nmap 不会在发现开放端口后就停下。它会向每个开放端口发送**协议专用的探测**——HTTP 请求、SMB 协商数据包、TLS 握手，以及数百种其他协议特征。然后它把响应与自己的 **nmap-service-probes** 数据库比对，识别出确切的应用与版本字符串。结果就是“知道 445 端口上有东西在监听”和“知道 445 端口上有 Samba smbd 4.15.5 在监听”之间的差别。
 
-Why does precision matter? Because vulnerabilities are tied to specific versions. A generic "http" label does not help you search for CVEs, but "nginx 1.24.0" does. You can look up that exact version in the National Vulnerability Database, check whether it is end-of-life, and determine whether known exploits exist. Version detection turns a list of open ports into an actionable inventory; the foundation of every vulnerability assessment and penetration test.
+为什么精确性重要？因为漏洞是与具体版本绑定的。一个笼统的“http”标签无法帮你搜索 CVE，但“nginx 1.24.0”可以。你可以到国家漏洞数据库里查那个确切版本，检查它是否已停止维护，并判断是否存在已知的利用方式。版本识别把一份开放端口清单变成可执行的资产清单——它是每一次漏洞评估与渗透测试的基础。
 
-## Tool Primer: `nmap -sV`
+## 工具入门：`nmap -sV`
 
-!!! kali "Add the version detection flag"
-    The version detection scan adds one flag to the basic Nmap command:
+!!! kali "加上版本识别标志"
+    版本识别扫描只是在基础 Nmap 命令上加一个标志：
 
     ```bash
     nmap -sV <target_ip>
     ```
 
-    Nmap probes each open port and prints a VERSION column with the exact software and version string it identifies.
+    Nmap 会探测每个开放端口，并打印一个 VERSION 列，其中是它识别出的确切软件与版本字符串。
 
-**Flags:**
+**标志：**
 
-| Flag | Purpose |
+| 标志 | 用途 |
 |------|---------|
-| `-sV` | Service Version detection; probes each open port to identify the running software and its version |
-| `--version-intensity <0-9>` | Controls how many probes Nmap sends (default is 7). Lower values are faster but less accurate; higher values try more probes and may identify obscure services |
+| `-sV` | 服务版本识别；探测每个开放端口以识别正在运行的软件及其版本 |
+| `--version-intensity <0-9>` | 控制 Nmap 发送多少探测（默认 7）。值越低越快但越不准确；值越高会尝试更多探测，可能识别出冷门的服务 |
 
-The key difference from a basic scan is the **VERSION** column that appears in the output:
+与基础扫描的关键差别是输出中出现的 **VERSION** 列：
 
 ```
 Starting Nmap 7.94 ( https://nmap.org )
@@ -58,14 +58,14 @@ PORT     STATE SERVICE        VERSION
 Nmap done: 1 IP address (1 host up) scanned in 12.84 seconds
 ```
 
-Notice that the SERVICE column may also change. In a basic scan, port 445 showed as "microsoft-ds." With version detection, Nmap identified the actual protocol as "netbios-ssn" and the software as "Samba smbd 4.15.5."
+注意 SERVICE 列也可能发生变化。在基础扫描中，445 端口显示为“microsoft-ds”。而在版本识别下，Nmap 识别出实际协议是“netbios-ssn”，软件是“Samba smbd 4.15.5”。
 
 ```mermaid
 graph LR
-    A["Basic Scan<br/>Port 445 = microsoft-ds"] -->|"-sV probe"| B["Version Scan<br/>Port 445 = Samba smbd 4.15.5"]
-    B --> C["CVE Search<br/>Samba 4.15.5 vulnerabilities"]
-    B --> D["Patch Check<br/>Is 4.15.5 current?"]
-    B --> E["Exploit Selection<br/>Known exploits for 4.15.5"]
+    A["基础扫描<br/>445 端口 = microsoft-ds"] -->|"-sV 探测"| B["版本扫描<br/>445 端口 = Samba smbd 4.15.5"]
+    B --> C["CVE 搜索<br/>Samba 4.15.5 的漏洞"]
+    B --> D["补丁核查<br/>4.15.5 是否最新？"]
+    B --> E["利用选择<br/>针对 4.15.5 的已知利用"]
 
     style A fill:#d9534f,color:#fff
     style B fill:#6aaa64,color:#fff
@@ -76,42 +76,42 @@ graph LR
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** and locate the **Service Version Detection** lab
-- Click **Launch** and wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习**，找到**服务版本识别**实验
+- 点击**启动**，等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Run a Basic Scan as a Baseline
+### 第 2 步：跑一次基础扫描作为基线
 
-!!! kali "Run a basic scan as a baseline"
-    Before running version detection, perform a standard scan so you can compare the results side by side:
+!!! kali "跑一次基础扫描作为基线"
+    在运行版本识别之前，先做一次标准扫描，好把结果并排比较：
 
     ```bash
     nmap <target_ip>
     ```
 
-    Replace `<target_ip>` with the IP shown in the Active Lab View. Record the output; pay attention to the SERVICE column. You should see entries like "http," "microsoft-ds," and "ms-wbt-server." These are guesses based on port numbers, not confirmed identifications.
+    把 `<target_ip>` 替换为活动实验视图中显示的 IP。记录输出；留意 SERVICE 列。你应当看到“http”、“microsoft-ds”和“ms-wbt-server”之类的条目。这些是基于端口号的猜测，不是已确认的识别结果。
 
 ---
 
-### Record Your Findings: Basic Scan
+### 记录你的发现：基础扫描
 
-> Copy the full Nmap output from your basic scan and paste it below.
+> 从基础扫描中复制完整的 Nmap 输出并粘贴到下面。
 >
-> **My basic scan output:**
+> **我的基础扫描输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **Open ports I found:**
+> **我发现的开放端口：**
 >
-> | Port | Service (from basic scan) |
+> | 端口 | 服务（来自基础扫描） |
 > |------|---------------------------|
 > |      |                           |
 > |      |                           |
@@ -119,67 +119,67 @@ Open the platform in your browser and start the exercise environment.
 
 ---
 
-### Step 3: Run Version Detection
+### 第 3 步：运行版本识别
 
-!!! kali "Run version detection"
-    Now run the same scan with the `-sV` flag:
+!!! kali "运行版本识别"
+    现在用 `-sV` 标志运行同样的扫描：
 
     ```bash
     nmap -sV <target_ip>
     ```
 
-    The `-sV` scan takes longer than the basic scan because Nmap is actively probing each open port with protocol-specific requests. Watch the terminal; you may see a progress indicator as Nmap works through its probe list.
+    `-sV` 扫描比基础扫描更久，因为 Nmap 要用协议专用请求主动探测每个开放端口。观察终端；你可能会看到 Nmap 逐项走过探测列表时的进度指示。
 
-    When the scan completes, look at the output. You now have a **VERSION** column that was not present before. The VERSION column contains the actual software name and version string that Nmap extracted from each service's response.
+    扫描完成后，看输出。你现在有了之前不存在的 **VERSION** 列。VERSION 列包含 Nmap 从每个服务响应中提取的实际软件名与版本字符串。
 
-### Step 4: Interpret the Results
+### 第 4 步：解读结果
 
-Compare your version scan output against the basic scan. For each open port, consider what the version information reveals:
+把版本扫描的输出与基础扫描比较。对每个开放端口，想一想版本信息揭示了什么：
 
-- **Port 80; nginx 1.24.0**: The web server is not Apache or IIS; it is nginx, version 1.24.0. The exact software name and version tell you precisely what to research for vulnerabilities. It also suggests the server may be running Linux, since nginx is far more common on Linux hosts than on Windows
-- **Port 445; Samba smbd 4.15.5**: The basic scan labeled this "microsoft-ds," implying Windows SMB. The version scan reveals it is actually **Samba**, the open-source SMB implementation that runs on Linux and Unix systems. The version string "4.15.5" gives you a precise target for CVE searches
-- **Port 3389; xrdp**: The basic scan labeled this "ms-wbt-server," which is the standard name for Microsoft Remote Desktop. The version scan shows it is **xrdp**, an open-source RDP server. The xrdp identification further confirms that the target is likely running Linux, not Windows
+- **80 端口：nginx 1.24.0**：Web 服务器不是 Apache 也不是 IIS，而是 nginx，版本 1.24.0。确切的软件名与版本告诉你该针对什么去研究漏洞。它还暗示这台服务器可能运行 Linux，因为 nginx 在 Linux 主机上远比在 Windows 上常见
+- **445 端口：Samba smbd 4.15.5**：基础扫描把它标为“microsoft-ds”，暗示是 Windows SMB。版本扫描揭示它实际上是 **Samba**，即运行在 Linux 和 Unix 系统上的开源 SMB 实现。版本字符串“4.15.5”给了你一个精确的 CVE 搜索目标
+- **3389 端口：xrdp**：基础扫描把它标为“ms-wbt-server”，这是 Microsoft 远程桌面的标准名称。版本扫描显示它是 **xrdp**，一个开源的 RDP 服务器。xrdp 的识别进一步确认目标很可能运行 Linux，而不是 Windows
 
 ```mermaid
 graph TD
-    A["Version Scan Results"] --> B["Port 80<br/>nginx 1.24.0"]
-    A --> C["Port 445<br/>Samba smbd 4.15.5"]
-    A --> D["Port 3389<br/>xrdp"]
-    B --> E["Search: CVE nginx 1.24.0"]
-    C --> F["Search: CVE Samba 4.15.5"]
-    D --> G["Search: CVE xrdp"]
+    A["版本扫描结果"] --> B["80 端口<br/>nginx 1.24.0"]
+    A --> C["445 端口<br/>Samba smbd 4.15.5"]
+    A --> D["3389 端口<br/>xrdp"]
+    B --> E["搜索：CVE nginx 1.24.0"]
+    C --> F["搜索：CVE Samba 4.15.5"]
+    D --> G["搜索：CVE xrdp"]
 
     style B fill:#5bc0de,color:#fff
     style C fill:#6aaa64,color:#fff
     style D fill:#f0ad4e,color:#fff
 ```
 
-### Step 5: Retrieve the Flag
+### 第 5 步：取得 Flag
 
-!!! kali "Retrieve the flag from the SMB public share"
-    Your version scan confirmed Samba on port 445. The target exposes an anonymous share named `public` that holds a `flag.txt` file. Use `smbclient` to connect with no password (`-N`) and print the file to your screen:
+!!! kali "从 SMB public 共享取得 Flag"
+    你的版本扫描确认了 445 端口上的 Samba。目标暴露了一个名为 `public` 的匿名共享，其中放着 `flag.txt` 文件。用 `smbclient` 以无密码方式（`-N`）连接，并把文件打印到屏幕上：
 
     ```bash
     smbclient //<target_ip>/public -N -c 'get flag.txt -'
     ```
 
-    The trailing `-` after `flag.txt` prints the file to standard output instead of saving it to disk. The response contains the flag in `OCR{<flag_here>}` format. Paste the value into the **Submit Flag** form on the platform and click **Submit**.
+    `flag.txt` 后面的 `-` 会把文件打印到标准输出，而不是保存到磁盘。响应中包含 `OCR{<flag_here>}` 格式的 Flag。把这个值粘贴到平台的**提交 Flag**表单中并点击**提交**。
 
 ---
 
-### Record Your Findings: Version Comparison
+### 记录你的发现：版本对比
 
-> Compare your basic scan and version scan results in the table below. A side-by-side view highlights exactly what version detection adds.
+> 在下面的表格中对比你的基础扫描与版本扫描结果。并排视图能清楚显示版本识别到底增加了什么。
 >
-> **Version scan comparison:**
+> **版本扫描对比：**
 >
-> | Port | Basic Scan SERVICE | Version Scan SERVICE | Version Scan VERSION |
+> | 端口 | 基础扫描 SERVICE | 版本扫描 SERVICE | 版本扫描 VERSION |
 > |------|--------------------|----------------------|----------------------|
 > |      |                    |                      |                      |
 > |      |                    |                      |                      |
 > |      |                    |                      |                      |
 >
-> **Flag value:**
+> **Flag 值：**
 >
 > ```
 > (paste your flag here)
@@ -187,34 +187,34 @@ graph TD
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-Take a moment to think through these questions. Write your answers in the spaces provided.
+花一点时间把这些问题的思路走一遍。把你的答案写在提供的空白处。
 
-**1. Your basic scan showed "microsoft-ds" on port 445. Your version scan shows "Samba smbd 4.15.5." Why is the version information more useful than the port-based label?**
+**1. 你的基础扫描在 445 端口显示“microsoft-ds”，版本扫描显示“Samba smbd 4.15.5”。为什么版本信息比基于端口的标签更有用？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    The port-based label "microsoft-ds" only tells you that something is listening on port 445, which is typically associated with Windows SMB. The version string "Samba smbd 4.15.5" tells you the exact software and its version. With that information, you can search the National Vulnerability Database for CVEs specific to Samba 4.15.5, determine whether that version has been patched, and check Exploit-DB for working exploits. Generic port labels do not give you enough specificity to do any of that.
+    基于端口的标签“microsoft-ds”只告诉你 445 端口上有东西在监听，而这个端口通常与 Windows SMB 关联。版本字符串“Samba smbd 4.15.5”告诉你确切的软件及其版本。有了这个信息，你可以到国家漏洞数据库里搜索针对 Samba 4.15.5 的 CVE，判断该版本是否已打补丁，并在 Exploit-DB 中查看是否有可用的利用代码。笼统的端口标签给不了你这样程度的精确性。
 
-**2. You found nginx on port 80 instead of Microsoft IIS. What does that tell you about the server, and why does it matter?**
+**2. 你在 80 端口上发现的是 nginx 而不是 Microsoft IIS。这说明服务器是什么情况，为什么这很重要？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Nginx is overwhelmingly deployed on Linux systems, while IIS runs exclusively on Windows. Finding nginx strongly suggests the target is a Linux host, not a Windows machine. The platform matters because your attack methodology, privilege escalation techniques, and post-exploitation tools differ significantly between operating systems. It also demonstrates why assumptions based on port numbers are dangerous; the basic scan label "http" told you nothing about the underlying platform.
+    nginx 绝大多数部署在 Linux 系统上，而 IIS 只运行在 Windows 上。发现 nginx 强烈提示目标是 Linux 主机，而不是 Windows 机器。平台之所以重要，是因为你的攻击方法、提权技术和后渗透工具在不同操作系统之间差别很大。这也说明了为什么基于端口号的假设很危险——基础扫描的“http”标签对底层平台什么也没告诉你。
 
-**3. How would you use the version string "Samba smbd 4.15.5" in the next phase of a penetration test?**
+**3. 在渗透测试的下一阶段，你会如何使用“Samba smbd 4.15.5”这个版本字符串？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    You would search CVE databases (such as NIST NVD or MITRE) for known vulnerabilities affecting Samba 4.15.5 specifically. You would check Exploit-DB and GitHub for public proof-of-concept exploits targeting that version. You would also check whether 4.15.5 is still receiving security updates or has reached end-of-life, since unsupported versions are unlikely to be patched against newly discovered vulnerabilities. Version-specific research turns a generic "open port" into a concrete attack surface.
+    你会到 CVE 数据库（例如 NIST NVD 或 MITRE）搜索影响 Samba 4.15.5 的已知漏洞。你会在 Exploit-DB 和 GitHub 上查找针对该版本的公开概念验证利用代码。你还会检查 4.15.5 是否仍在接收安全更新，或者已经停止维护，因为不再受支持的版本不太可能针对新发现的漏洞打补丁。针对具体版本的研究，能把笼统的“开放端口”变成具体的攻击面。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- Version detection (`-sV`) actively probes each open port with protocol-specific requests rather than guessing the service from its port number
-- The VERSION column reveals exact software names and version numbers; critical information for vulnerability research and CVE lookups
-- Different services on the same machine may run entirely different software stacks (nginx, Samba, and xrdp all on one host), and only version detection reveals this
-- Version strings are the starting point for CVE searches, Exploit-DB lookups, and patch-level assessments; they bridge enumeration and exploitation
-- Now that you know what software is running, the next step is identifying the operating system underneath; that is the focus of Exercise 1.4
+- 版本识别（`-sV`）用协议专用请求主动探测每个开放端口，而不是根据端口号猜测服务
+- VERSION 列揭示确切的软件名称与版本号——这是漏洞研究与 CVE 查询的关键信息
+- 同一台机器上的不同服务可能运行完全不同的软件栈（nginx、Samba 和 xrdp 都在同一台主机上），只有版本识别才能揭示这一点
+- 版本字符串是 CVE 搜索、Exploit-DB 查询和补丁级别评估的起点——它们把枚举与利用连接起来
+- 现在你知道了运行的是什么软件，下一步是识别底层操作系统——那是练习 1.4 的重点

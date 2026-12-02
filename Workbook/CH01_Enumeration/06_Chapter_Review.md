@@ -1,115 +1,115 @@
-# Chapter 1: Review
+# 第 1 章：回顾
 
-## What You Learned
+## 你学到了什么
 
-Over five labs, you built a complete enumeration toolkit; starting from a single command that checks common ports and ending with a unified scan that combines port discovery, version detection, OS fingerprinting, and automated vulnerability scripts into one pass. Every future chapter in this workbook starts with an Nmap scan, so the skills from Chapter 1 are not just foundational; they are something you will use every single time you sit down to work on a lab.
+在五个实验中，你构建了一套完整的枚举工具包；从一条检查常见端口的单一命令开始，到一次统一扫描结束——它把端口发现、版本识别、操作系统指纹识别和自动化漏洞脚本合并为一次扫描。本工作簿后续的每一章都从一次 Nmap 扫描开始，所以第 1 章的技能不只是基础；你每次坐下做实验时都会用到它们。
 
-## The Progression You Followed
+## 你走过的进阶路径
 
-Each lab added one new layer to your scanning capability:
+每个实验都为你的扫描能力增加了一层：
 
 ```mermaid
 graph LR
-    A["1.1 Basic Scan"] --> B["1.2 Full Range"]
-    B --> C["1.3 Version Detection"]
-    C --> D["1.4 OS Detection"]
-    D --> E["1.5 Aggressive Scan"]
+    A["1.1 基础扫描"] --> B["1.2 全端口范围"]
+    B --> C["1.3 版本识别"]
+    C --> D["1.4 操作系统检测"]
+    D --> E["1.5 综合扫描"]
 
     style A fill:#4a90d9,color:#fff
     style E fill:#6aaa64,color:#fff
 ```
 
-| Exercise | What You Added | Why It Matters |
+| 练习 | 新增能力 | 为什么重要 |
 |-----|---------------|----------------|
-| 1.1 | Basic port scan | Discovered which ports are open; the starting point for everything |
-| 1.2 | Full-range scan | Found services hiding on non-standard ports |
-| 1.3 | Version detection | Identified the exact software and version on each port; critical for finding known vulnerabilities |
-| 1.4 | OS fingerprinting | Determined the operating system, which narrows down which exploits and tools apply |
-| 1.5 | Comprehensive scan | Combined everything into a single command for efficiency |
+| 1.1 | 基础端口扫描 | 发现哪些端口开放；一切工作的起点 |
+| 1.2 | 全端口范围扫描 | 找到藏在非常用端口上的服务 |
+| 1.3 | 版本识别 | 识别每个端口上的确切软件与版本；对查找已知漏洞至关重要 |
+| 1.4 | 操作系统指纹识别 | 确定操作系统，从而缩小哪些漏洞利用和工具适用 |
+| 1.5 | 综合扫描 | 把一切合并到一条命令中以提高效率 |
 
-## Self-Assessment
+## 自我评估
 
-Answer the following questions without looking back at the walkthroughs. If you get stuck, that topic is worth revisiting.
+不要回看操作流程，回答以下问题。如果卡住了，那个主题就值得重新温习。
 
-**1.** What is the difference between an "open" port and a "filtered" port?
-
-> &nbsp;
->
-> &nbsp;
-
-**2.** You run `nmap 10.100.5.10` and see 3 open ports. You then run `nmap -p- 10.100.5.10` and see 5 open ports. Why?
+**1.** “开放”端口和“被过滤”端口有什么区别？
 
 > &nbsp;
 >
 > &nbsp;
 
-**3.** What does the `-sV` flag do, and why is it more useful than the SERVICE column in a basic scan?
+**2.** 你运行 `nmap 10.100.5.10`，看到 3 个开放端口。接着你运行 `nmap -p- 10.100.5.10`，看到 5 个开放端口。为什么？
 
 > &nbsp;
 >
 > &nbsp;
 
-**4.** Why does `-O` (OS detection) require `sudo` (root privileges)?
+**3.** `-sV` 标志做什么，为什么它比基础扫描中的 SERVICE 列更有用？
 
 > &nbsp;
 >
 > &nbsp;
 
-**5.** What does `nmap -A` do, and when would you choose it over running individual flags?
+**4.** 为什么 `-O`（操作系统检测）需要 `sudo`（root 权限）？
 
 > &nbsp;
 >
 > &nbsp;
 
-**6.** You found that a target is running "Microsoft IIS httpd 10.0" on port 80. What can you do with that version information?
+**5.** `nmap -A` 做什么，你什么时候会选择它而不是分别运行各个标志？
 
 > &nbsp;
 >
 > &nbsp;
 
-## Command Cheat Sheet
+**6.** 你发现某目标在 80 端口上运行“Microsoft IIS httpd 10.0”。你能用这条版本信息做什么？
 
-Keep the following reference handy throughout the rest of the workbook. Every chapter starts with at least one of these commands.
+> &nbsp;
+>
+> &nbsp;
 
-| Command | What It Does |
+## 命令速查表
+
+在本工作簿余下的部分随身保留这份参考。每一章都至少从其中一条命令开始。
+
+| 命令 | 用途 |
 |---------|-------------|
-| `nmap <target>` | Scan the top 1,000 ports |
-| `nmap -p- <target>` | Scan all 65,535 ports |
-| `nmap -p 80,445,3389 <target>` | Scan specific ports only |
-| `nmap -sV <target>` | Detect service versions on open ports |
-| `sudo nmap -O <target>` | Detect the operating system |
-| `nmap -sC <target>` | Run default NSE scripts against open ports |
-| `nmap -A <target>` | Aggressive scan (version + OS + scripts + traceroute) |
-| `nmap -T4 <target>` | Speed up the scan (good for labs, noisy on real networks) |
-| `nmap -oN scan.txt <target>` | Save output to a text file |
-| `nmap -oX scan.xml <target>` | Save output as XML (useful for importing into other tools) |
+| `nmap <target>` | 扫描前 1,000 个端口 |
+| `nmap -p- <target>` | 扫描全部 65,535 个端口 |
+| `nmap -p 80,445,3389 <target>` | 只扫描指定端口 |
+| `nmap -sV <target>` | 检测开放端口上的服务版本 |
+| `sudo nmap -O <target>` | 检测操作系统 |
+| `nmap -sC <target>` | 对开放端口运行默认 NSE 脚本 |
+| `nmap -A <target>` | 激进扫描（版本 + 操作系统 + 脚本 + 路由追踪） |
+| `nmap -T4 <target>` | 加快扫描（适合实验，在真实网络上很吵） |
+| `nmap -oN scan.txt <target>` | 把输出保存到文本文件 |
+| `nmap -oX scan.xml <target>` | 把输出保存为 XML（便于导入其他工具） |
 
-**Combining flags**: Nmap flags can be chained together. A common combination for labs:
+**组合标志**：Nmap 标志可以串联使用。实验中常用的一种组合：
 
 ```bash
 nmap -sV -sC -O -T4 -p- <target>
 ```
 
-Translates to: scan all ports, detect versions, run default scripts, fingerprint the OS, and do it fast.
+它相当于：扫描所有端口、检测版本、运行默认脚本、对操作系统做指纹识别，并且快速完成。
 
-## Connect the Dots: What Comes Next
+## 串联线索：接下来是什么
 
-You now know what services are running on the target and what software versions they use. The next step is to pick one of those services and dig deeper.
+你现在知道了目标上运行着什么服务，以及它们使用什么软件版本。下一步是挑其中一项服务深入挖掘。
 
-**Chapter 2 (SMB Reconnaissance)** focuses on port 445; the SMB file-sharing service you discovered in your scans. You will learn how to connect to SMB shares, list available files, and extract data without needing a password. The enumeration skills from Chapter 1 told you the door exists. Chapter 2 teaches you to open it.
+**第 2 章（SMB 侦察）**聚焦 445 端口；也就是你在扫描中发现的 SMB 文件共享服务。你将学习如何连接 SMB 共享、列出可用文件，并在无需密码的情况下提取数据。第 1 章的枚举技能告诉你那扇门存在。第 2 章教你怎么打开它。
 
 ---
 
-## Self-Assessment Answer Key
+## 自我评估答案
 
-**1.** An open port has a service actively listening and accepting connections. A filtered port has a firewall silently dropping packets; you cannot tell whether a service is behind it or not.
+**1.** 开放端口有服务正在主动监听并接受连接。被过滤端口有防火墙在静默丢弃数据包；你无法判断背后是否有服务。
 
-**2.** The default scan only checks the 1,000 most common ports. The full-range scan checks all 65,535. The 2 additional ports were on non-standard numbers outside the top 1,000.
+**2.** 默认扫描只检查最常见的 1,000 个端口。全端口范围扫描检查全部 65,535 个。多出来的 2 个端口位于前 1,000 之外的非常用端口号上。
 
-**3.** `-sV` actively probes each open port to identify the running software and its version. The SERVICE column in a basic scan is just a guess based on the port number; it does not actually interrogate the service.
+**3.** `-sV` 会主动探测每个开放端口，识别正在运行的软件及其版本。基础扫描中的 SERVICE 列只是基于端口号的猜测；它并没有真正询问服务。
 
-**4.** OS fingerprinting sends raw network packets that require low-level access to the network interface. Regular user accounts are not allowed to craft raw packets, so root privileges are needed.
+**4.** 操作系统指纹识别会发送原始网络数据包，这需要对网络接口的低层访问权限。普通用户账户不被允许构造原始数据包，所以需要 root 权限。
 
-**5.** `-A` enables OS detection, version detection, script scanning, and traceroute in a single pass. Use it when you want a thorough scan of a single target and do not mind the extra time. For large networks, running individual flags selectively is more efficient.
+**5.** `-A` 在一次扫描中启用操作系统检测、版本识别、脚本扫描和路由追踪。当你想彻底扫描单个目标并且不在意额外时间时使用它。对大型网络，有选择地运行各个标志更高效。
 
-**6.** Search for known vulnerabilities specific to IIS 10.0, check whether the version is out of date (missing patches), and use that information to choose targeted exploitation techniques in later chapters.
+**6.** 搜索针对 IIS 10.0 的已知漏洞，检查该版本是否已过时（缺少补丁），并用这些信息在后续章节中选择有针对性的利用技术。

@@ -1,191 +1,191 @@
-# Exercise 1.2: Multiple Port Discovery
+# 练习 1.2：多端口发现
 
-## Before You Begin
+## 开始之前
 
-In Exercise 1.1, you ran a basic Nmap scan that checked the 1,000 most common ports. That scan likely found a few open ports, but it only looked at a fraction of the total range. Services sometimes run on unusual port numbers; either intentionally (to avoid detection) or because the administrator chose a non-standard configuration. Exercise 1.2 teaches you to scan the full port range so nothing slips past.
+在练习 1.1 中，你运行了一次基础 Nmap 扫描，检查了最常见的 1,000 个端口。那次扫描很可能发现了几个开放端口，但它只看了整个范围的一小部分。服务有时会运行在不常见的端口号上——要么是有意为之（为了躲避检测），要么是因为管理员选择了非标准配置。练习 1.2 教你扫描完整的端口范围，让任何东西都溜不过去。
 
-## Scenario
+## 场景
 
-The target machine has been reconfigured. Intelligence suggests that additional services may be running on non-standard ports; ports that a default Nmap scan would miss entirely. Your job is to perform a full port scan that covers every possible port and identify all exposed services.
+目标机器已被重新配置。情报显示可能有额外服务运行在非标准端口上——这些端口是默认 Nmap 扫描完全会漏掉的。你的任务是执行一次覆盖所有可能端口的全端口扫描，并识别出所有暴露的服务。
 
-## Your Objectives
+## 你的目标
 
-- Scan all 65,535 TCP ports on the target
-- Identify every open port, including any on non-standard numbers
-- Compare the results to your Exercise 1.1 findings
-- Find and submit the flag
+- 扫描目标上全部 65,535 个 TCP 端口
+- 识别每一个开放端口，包括那些位于非标准编号上的端口
+- 把结果与你在练习 1.1 中的发现做比较
+- 找到并提交 Flag
 
 ---
 
-## Background: Why Scan All Ports?
+## 背景：为什么要扫描所有端口？
 
-The first 1,024 ports (called "well-known ports") are assigned to specific services by convention. Ports 1,024 through 49,151 are "registered ports" used by common applications. Ports 49,152 through 65,535 are "dynamic" or "ephemeral" ports.
+前 1,024 个端口（称为“知名端口”）按惯例分配给特定服务。1,024 到 49,151 是“注册端口”，供常见应用使用。49,152 到 65,535 是“动态”或“临时”端口。
 
-A default Nmap scan only checks the 1,000 most commonly seen ports. That means:
+默认的 Nmap 扫描只检查最常见的 1,000 个端口。这意味着：
 
-- **64,535 ports go unchecked** in a default scan
-- An administrator who moves SSH from port 22 to port 2222 (a common hardening tactic) would be invisible to the default scan
-- Backdoors, custom applications, and misconfigured services frequently bind to high-numbered ports
-- A penetration tester who only runs the default scan may miss critical entry points
+- 默认扫描会**漏掉 64,535 个端口**
+- 管理员把 SSH 从 22 端口移到 2222 端口（一种常见的加固手段）后，默认扫描就完全看不到它
+- 后门、定制应用和配置错误的服务经常绑定在高位端口上
+- 只跑默认扫描的渗透测试人员可能错过关键入口
 
 ```mermaid
 graph LR
-    A["65,535<br/>total ports"] --> B["1,000 scanned<br/>by default"]
-    A --> C["64,535<br/>not scanned"]
+    A["65,535<br/>个端口总计"] --> B["1,000 个<br/>默认扫描"]
+    A --> C["64,535 个<br/>未扫描"]
 
     style B fill:#6aaa64,color:#fff
     style C fill:#d9534f,color:#fff
 ```
 
-The tradeoff is time. Scanning 1,000 ports takes a few seconds. Scanning all 65,535 takes significantly longer; anywhere from 30 seconds to several minutes depending on network conditions and the target's response speed.
+代价是时间。扫描 1,000 个端口只需几秒；扫描全部 65,535 个则要长得多——视网络状况和目标的响应速度，从 30 秒到好几分钟不等。
 
-## Tool Primer: Full-Range Scanning
+## 工具入门：全范围扫描
 
-!!! kali "Scan the full 65,535-port range"
-    To tell Nmap to scan every port instead of just the top 1,000, you use the `-p` flag followed by a port range:
+!!! kali "扫描全部 65,535 个端口"
+    要让 Nmap 扫描每一个端口，而不只是前 1,000 个，用 `-p` 标志加上端口范围：
 
     ```bash
     nmap -p 1-65535 <target_ip>
     ```
 
-    A common shorthand that does exactly the same thing:
+    一条效果完全相同的常见简写：
 
     ```bash
     nmap -p- <target_ip>
     ```
 
-    The `-p-` notation is Nmap shorthand for "start at port 1, end at port 65535." Both forms produce the same result; use whichever you find easier to remember.
+    `-p-` 这种写法是 Nmap 对“从 1 端口开始、到 65535 端口结束”的简写。两种写法结果相同——用你觉得更容易记住的那种。
 
-**Speeding things up:**
+**加快速度：**
 
-!!! kali "Add a timing template to speed up the scan"
-    Full-range scans take longer, but you can speed them up with timing flags. Nmap has timing templates from `-T0` (slowest, stealthiest) to `-T5` (fastest, noisiest):
+!!! kali "加入时序模板来加速扫描"
+    全范围扫描耗时更长，但你可以用时序标志加速。Nmap 的时序模板从 `-T0`（最慢、最隐蔽）到 `-T5`（最快、最吵）：
 
     ```bash
     nmap -p- -T4 <target_ip>
     ```
 
-    `-T4` is commonly used in lab environments where stealth does not matter. It increases the number of packets Nmap sends in parallel, cutting scan time considerably.
+    `-T4` 常用于隐蔽性无关紧要的实验环境。它会增加 Nmap 并行发送的数据包数量，显著缩短扫描时间。
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Start the exercise environment on the platform.
+在平台上启动练习环境。
 
-- Navigate to **Exercises** → **Windows** → **Level 1**
-- Click **Launch** on "Multiple Port Discovery"
-- Wait for the status to change to **Running**
-- Note the **target IP**
+- 导航到 **练习** → **Windows** → **Level 1**
+- 在“多端口发现”上点击**启动**
+- 等待状态变为**运行中**
+- 记下**目标 IP**
 
-### Step 2: Run a Default Scan First
+### 第 2 步：先跑一次默认扫描
 
-!!! kali "Run a default scan as a baseline"
-    Before scanning all ports, run the default scan to establish a baseline:
+!!! kali "先跑一次默认扫描作为基线"
+    在扫描所有端口之前，先运行默认扫描建立基线：
 
     ```bash
     nmap <target_ip>
     ```
 
-    Record the open ports it finds; you will compare them against the full-range scan in the next step.
+    记录它发现的开放端口；下一步你会把这些结果与全范围扫描做比较。
 
 ---
 
-### Record Your Findings: Default Scan
+### 记录你的发现：默认扫描
 
-> **Open ports from the default (top 1,000) scan:**
+> **默认（前 1,000 个端口）扫描发现的开放端口：**
 >
-> | Port | Service |
+> | 端口 | 服务 |
 > |------|---------|
 > |      |         |
 > |      |         |
 
 ---
 
-### Step 3: Run the Full-Range Scan
+### 第 3 步：运行全范围扫描
 
-!!! kali "Run the full-range scan"
-    Now scan every port:
+!!! kali "运行全范围扫描"
+    现在扫描每一个端口：
 
     ```bash
     nmap -p- -T4 <target_ip>
     ```
 
-    The scan will take longer than the default. Watch the progress percentage in your terminal; Nmap shows how far along it is during longer scans.
+    扫描会比默认扫描更久。观察终端里的进度百分比；Nmap 在较长的扫描中会显示进度。
 
 ---
 
-### Record Your Findings: Full-Range Scan
+### 记录你的发现：全范围扫描
 
-> **Open ports from the full-range scan:**
+> **全范围扫描发现的开放端口：**
 >
-> | Port | Service |
+> | 端口 | 服务 |
 > |------|---------|
 > |      |         |
 > |      |         |
 > |      |         |
 > |      |         |
 >
-> **New ports found that the default scan missed:**
+> **默认扫描漏掉的、新发现的端口：**
 >
-> | Port | Service | Why the default scan missed it |
+> | 端口 | 服务 | 默认扫描为何漏掉它 |
 > |------|---------|-------------------------------|
 > |      |         |                               |
 
 ---
 
-### Step 4: Compare the Two Scans
+### 第 4 步：比较两次扫描
 
-Look at your two sets of results side by side. The full-range scan should have found everything the default scan found, plus additional ports that were outside the top 1,000 list.
+把两组结果并排看。全范围扫描应当找到了默认扫描找到的一切，再加上那些位于前 1,000 个之外的新端口。
 
-For each new port you discovered:
+对你发现的每个新端口：
 
-- Note the port number; is it in the well-known range (1-1024), the registered range (1025-49151), or the dynamic range (49152-65535)?
-- Look at the service name Nmap guessed; does it look like a standard service running on a non-standard port, or something unusual?
-- Consider why an administrator might put a service on that port number
+- 记下端口号；它属于知名端口范围（1-1024）、注册端口范围（1025-49151），还是动态端口范围（49152-65535）？
+- 看 Nmap 猜出的服务名；它看起来像是运行在非标准端口上的标准服务，还是某种不寻常的东西？
+- 想一想管理员为什么可能把某个服务放在那个端口号上
 
-### Step 5: Find and Submit the Flag
+### 第 5 步：找到并提交 Flag
 
-!!! kali "Retrieve the flag from the web server"
-    One of the services you discovered is an HTTP server on port 80. Use curl to retrieve the flag from the web server:
+!!! kali "从 Web 服务器取得 Flag"
+    你发现的服务之一是 80 端口上的 HTTP 服务器。用 curl 从 Web 服务器取得 Flag：
 
     ```bash
     curl http://<target_ip>/flag.txt
     ```
 
-    The response contains the flag in `OCR{...}` format. Submit the flag on the platform when you find it.
+    响应中包含 `OCR{...}` 格式的 Flag。找到后在平台上提交该 Flag。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Your default scan found some open ports. Your full scan may have found more. What would have happened if you stopped after the default scan?**
+**1. 你的默认扫描发现了一些开放端口，全范围扫描可能发现了更多。如果你在默认扫描后就停下来，会怎样？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    You might have missed services entirely. In a real penetration test, those overlooked services might be the weakest points on the machine. A web application running on port 8080 instead of port 80, for example, might be a development server with no authentication; but you would never know if you did not scan for it.
+    你可能会完全错过那些服务。在真实的渗透测试中，那些被忽视的服务可能正是机器上最薄弱的环节。例如，一个运行在 8080 端口而不是 80 端口上的 Web 应用，可能是一个没有身份验证的开发服务器——但如果你不去扫描，就永远不会知道。
 
-**2. The full scan took much longer than the default scan. On a real engagement with hundreds of targets, how would you balance speed versus thoroughness?**
+**2. 全范围扫描比默认扫描慢得多。在涉及数百个目标的真实项目中，你会如何权衡速度与彻底性？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    A common approach is to run the default scan first against all targets (fast, broad), identify the most interesting machines, and then run full-range scans against those specific targets (slower, deep). Penetration testers often run full-range scans overnight against the complete target list so results are ready in the morning.
+    常见做法是先对所有目标跑默认扫描（快、广），找出最有趣的机器，再针对这些特定目标跑全范围扫描（慢、深）。渗透测试人员常常在夜间对整个目标清单跑全范围扫描，这样早上就能拿到结果。
 
-**3. An administrator moves SSH from port 22 to port 54321 "for security." Does that actually make the machine safer?**
+**3. 管理员“为了安全”把 SSH 从 22 端口移到 54321 端口。这真的让机器更安全了吗？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Moving a service to a non-standard port is called "security through obscurity." It stops automated scanners that only check default ports, but it does not stop a penetration tester who runs `-p-`. The service itself is no more secure on port 54321 than it was on port 22; the same vulnerabilities apply regardless of port number. Real security comes from strong authentication, patching, and access controls; not from hiding.
+    把服务移到非标准端口被称为“隐晦式安全”（security through obscurity）。它能挡住只检查默认端口的自动化扫描器，但挡不住运行 `-p-` 的渗透测试人员。同一个服务在 54321 端口上并不比在 22 端口上更安全——无论端口号是多少，同样的漏洞依然存在。真正的安全来自强身份验证、及时打补丁和访问控制，而不是靠隐藏。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- The default Nmap scan checks only **1,000 of 65,535 ports**: always run a full scan when thoroughness matters
-- Use **`-p-`** or **`-p 1-65535`** to scan the complete range
-- Use **`-T4`** in lab environments to speed up full-range scans
-- Services on non-standard ports are common and easy to miss; never assume the default scan found everything
-- The **comparison** between a default scan and a full scan is itself a valuable finding: it tells you what is hidden from casual observation
-- In real engagements, combine a fast default scan (breadth) with targeted full scans (depth)
+- 默认 Nmap 扫描只检查 65,535 个端口中的 **1,000 个**——只要彻底性重要，就一定要跑全范围扫描
+- 使用 **`-p-`** 或 **`-p 1-65535`** 扫描完整范围
+- 在实验环境里用 **`-T4`** 加速全范围扫描
+- 非标准端口上的服务很常见，也很容易漏——永远不要以为默认扫描已经找到了一切
+- 默认扫描与全范围扫描之间的**对比**本身就是有价值的发现——它告诉你有什么被隐藏在日常观察之外
+- 在真实项目中，把快速默认扫描（广度）与有针对性的全范围扫描（深度）结合起来

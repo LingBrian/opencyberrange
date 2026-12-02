@@ -1,45 +1,45 @@
-# Exercise 1.5: Comprehensive Enumeration
+# 练习 1.5：综合枚举
 
-## Before You Begin
+## 开始之前
 
-Over the past four labs, you built up individual scanning capabilities one at a time: basic port scanning, full-range discovery, version detection, and OS fingerprinting. Each lab added one layer. Exercise 1.5 combines everything into a single full scan; the way experienced penetration testers actually work. Your VPN must be connected and your terminal open. You need root privileges (`sudo`) because the scan includes OS fingerprinting.
+在过去的四个实验中，你逐项构建了扫描能力：基础端口扫描、全端口范围发现、版本识别和操作系统指纹识别。每个实验都增加了一层。练习 1.5 把所有内容合并为一次完整扫描；这也是有经验的渗透测试人员的实际工作方式。你的 VPN 必须已连接，终端必须已打开。你需要 root 权限（`sudo`），因为扫描包含操作系统指纹识别。
 
-## Scenario
+## 场景
 
-You are wrapping up the reconnaissance phase of the FinanceCorp engagement. James Mitchell has reviewed the individual scan results from your earlier work and now needs a single full report that combines port scanning, version detection, OS fingerprinting, and script-based enumeration into one deliverable. Rather than running four separate scans and stitching the results together, you will run one command that does it all. Your task is to identify every service, confirm its version, fingerprint the operating system, and document the complete picture.
+你正在为 FinanceCorp 项目收尾侦察阶段。James Mitchell 已经查看了你先前工作的各项扫描结果，现在需要一份完整的单一报告，把端口扫描、版本识别、操作系统指纹识别和基于脚本的枚举合并为一份交付物。与其运行四次独立扫描再把结果拼接起来，你将运行一条命令完成全部工作。你的任务是识别每一个服务、确认它的版本、对操作系统做指纹识别，并记录完整的全貌。
 
-## Your Objectives
+## 你的目标
 
-- Perform a full enumeration scan that combines multiple techniques in a single pass
-- Identify all Windows services running on the target (SMB, RDP, LDAP, NetBIOS)
-- Interpret NSE script results alongside version and OS data
-- Apply a complete enumeration workflow from start to finish
-- Retrieve and submit the flag
+- 在一次扫描中结合多种技术执行完整枚举
+- 识别目标上运行的所有 Windows 服务（SMB、RDP、LDAP、NetBIOS）
+- 结合版本与操作系统数据解读 NSE 脚本结果
+- 从头到尾应用完整的枚举工作流
+- 取得并提交 Flag
 
 ---
 
-## Background: Combining Everything Into One Pass
+## 背景：把所有内容合并为一次扫描
 
-In the previous labs, you ran separate commands for each enumeration task: `nmap` for port discovery, `-sV` for version detection, and `-O` for OS fingerprinting. That approach works, but it is inefficient. Each scan opens its own connections, sends its own probes, and processes the target independently. Running three or four scans against the same target means three or four rounds of packet exchange, three or four waits for results, and three or four chances for network conditions to change between scans.
+在之前的实验里，你为每项枚举任务分别运行命令：`nmap` 用于端口发现，`-sV` 用于版本识别，`-O` 用于操作系统指纹识别。这种方式可行，但效率低下。每次扫描都会打开自己的连接、发送自己的探测包，并独立处理目标。对同一目标运行三次或四次扫描，意味着三轮或四轮数据包交换、三次或四次等待结果，以及三次或四次扫描之间网络状况发生变化的机会。
 
-In practice, penetration testers combine these techniques into a single pass using the `-A` flag. The `-A` flag tells Nmap to enable **aggressive scanning**, which aggregates four capabilities into one command:
+在实践中，渗透测试人员用 `-A` 标志把这些技术合并为一次扫描。`-A` 标志告诉 Nmap 启用**激进扫描**，它把四项能力汇聚到一条命令中：
 
-- **`-sV`**: version detection (probe each port for software and version strings)
-- **`-O`**: OS fingerprinting (analyze TCP/IP stack behavior to identify the operating system)
-- **`-sC`**: default NSE scripts (run a curated set of Nmap Scripting Engine scripts against detected services)
-- **`--traceroute`**: trace the network path to the target
+- **`-sV`**：版本识别（探测每个端口以获取软件和版本字符串）
+- **`-O`**：操作系统指纹识别（分析 TCP/IP 栈行为以识别操作系统）
+- **`-sC`**：默认 NSE 脚本（对检测到的服务运行一组精选的 Nmap 脚本引擎脚本）
+- **`--traceroute`**：追踪到目标的网络路径
 
-The **Nmap Scripting Engine (NSE)** deserves special attention. NSE is a framework built into Nmap that runs Lua scripts against discovered services. The "default" script category includes dozens of scripts that automate common enumeration tasks; for example, `smb-os-discovery` queries an SMB service for its claimed operating system and domain membership, and `smb-security-mode` checks whether SMB signing is enabled. These scripts extract information that basic scanning and version detection cannot reach.
+**Nmap 脚本引擎（NSE）**值得特别关注。NSE 是内置于 Nmap 的框架，对发现的服务运行 Lua 脚本。“default”脚本类别包含数十个脚本，它们自动完成常见的枚举任务；例如，`smb-os-discovery` 会向 SMB 服务查询它声称的操作系统与域成员身份，而 `smb-security-mode` 会检查是否启用了 SMB 签名。这些脚本能提取基础扫描和版本识别触及不到的信息。
 
-The trade-off is straightforward: a full scan is more thorough, but it is also **slower and noisier**. It sends more packets, triggers more log entries on the target, and takes longer to complete. In a real engagement, you weigh thoroughness against stealth. For this exercise, thoroughness is the priority.
+权衡很直接：完整扫描更彻底，但也**更慢、更吵**。它发送更多数据包，在目标上触发更多日志条目，并且需要更长时间才能完成。在真实项目中，你要在彻底性与隐蔽性之间权衡。对本练习而言，彻底性是优先事项。
 
 ```mermaid
 graph TD
-    A["nmap -A"] --> B["-sV<br/>Version Detection"]
-    A --> C["-O<br/>OS Fingerprinting"]
-    A --> D["-sC<br/>Default NSE Scripts"]
-    A --> E["--traceroute<br/>Network Path"]
-    B --> F["Combined<br/>Results"]
+    A["nmap -A"] --> B["-sV<br/>版本识别"]
+    A --> C["-O<br/>操作系统指纹识别"]
+    A --> D["-sC<br/>默认 NSE 脚本"]
+    A --> E["--traceroute<br/>网络路径"]
+    B --> F["汇总<br/>结果"]
     C --> F
     D --> F
     E --> F
@@ -52,38 +52,38 @@ graph TD
     style F fill:#d9a34a,color:#fff
 ```
 
-## Tool Primer: `nmap -A`
+## 工具入门：`nmap -A`
 
-!!! kali "Run the aggressive shorthand scan"
-    There are two approaches to running a full scan. The first is the shorthand flag:
+!!! kali "运行激进扫描简写"
+    运行完整扫描有两种方式。第一种是简写标志：
 
     ```bash
     sudo nmap -A <target_ip>
     ```
 
-    The `-A` flag enables version detection, OS fingerprinting, default scripts, and traceroute in one shot. It scans the default 1,000 ports.
+    `-A` 标志一次性启用版本识别、操作系统指纹识别、默认脚本和路由追踪。它扫描默认的 1,000 个端口。
 
-!!! kali "Run the explicit-flags equivalent"
-    The second approach gives you more control by specifying each flag individually:
+!!! kali "运行等价的显式标志版本"
+    第二种方式通过逐个指定标志给你更多控制：
 
     ```bash
     sudo nmap -sV -O -sC -T4 -p- <target_ip>
     ```
 
-    The explicit-flags version lets you add options that `-A` does not include by default; for example, `-p-` scans all 65,535 ports instead of the top 1,000, and `-T4` increases the timing template for faster execution on reliable networks.
+    显式标志版本让你可以添加 `-A` 默认不含的选项；例如，`-p-` 扫描全部 65,535 个端口而不是前 1,000 个，而 `-T4` 提高时序模板（timing template），在可靠网络上执行更快。
 
-**Key flags:**
+**关键标志：**
 
-| Flag | Purpose |
+| 标志 | 用途 |
 |------|---------|
-| `-A` | Aggressive scan; enables `-sV`, `-O`, `-sC`, and `--traceroute` together |
-| `-sC` | Runs the default category of NSE scripts against each detected service |
-| `--traceroute` | Maps the network path (hops) between your machine and the target |
-| `-T4` | Timing template; faster than default (`-T3`) but still reliable on most networks |
+| `-A` | 激进扫描；同时启用 `-sV`、`-O`、`-sC` 和 `--traceroute` |
+| `-sC` | 对每个检测到的服务运行 default 类别的 NSE 脚本 |
+| `--traceroute` | 绘制你的机器与目标之间的网络路径（跳） |
+| `-T4` | 时序模板；比默认（`-T3`）更快，但在大多数网络上仍然可靠 |
 
-**Reading the output:**
+**阅读输出：**
 
-A full scan produces significantly more output than any individual scan. The results contain four distinct categories:
+完整扫描产生的输出远多于任何单项扫描。结果包含四个不同的部分：
 
 ```
 Starting Nmap 7.94 ( https://nmap.org )
@@ -117,86 +117,86 @@ HOP RTT     ADDRESS
 Nmap done: 1 IP address (1 host up) scanned in 48.21 seconds
 ```
 
-Notice the four categories: the **port and version table** at the top, the **script results** section in the middle (prefixed with `|`), the **OS details** block, and the **traceroute** at the bottom. Each section corresponds to one of the four techniques that `-A` combines.
+注意这四个部分：顶部的**端口与版本表**、中部的**脚本结果**区域（以 `|` 为前缀）、**OS details** 块，以及底部的**路由追踪**。每个部分对应 `-A` 合并的四种技术之一。
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** and locate the **Comprehensive Enumeration** lab
-- Click **Launch** and wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到**练习**，找到**综合枚举**实验
+- 点击**启动**，等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Run the Full Scan
+### 第 2 步：运行完整扫描
 
-!!! kali "Run the full aggressive scan"
-    Run the aggressive scan with the `-A` flag:
+!!! kali "运行完整激进扫描"
+    用 `-A` 标志运行激进扫描：
 
     ```bash
     sudo nmap -A <target_ip>
     ```
 
-    Replace `<target_ip>` with the IP shown in the Active Lab View. The scan takes noticeably longer than anything you have run in previous labs; expect it to take 30 seconds to a minute or more. Nmap is performing port discovery, version probing, OS fingerprinting, script execution, and traceroute all in sequence.
+    把 `<target_ip>` 替换为活动实验视图中显示的 IP。这个扫描明显比你之前在实验里跑过的任何扫描都久；预计需要 30 秒到一分钟甚至更长时间。Nmap 正在依次执行端口发现、版本探测、操作系统指纹识别、脚本执行和路由追踪。
 
-!!! kali "Run the equivalent scan with individual flags"
-    If you want finer control, you can run the equivalent command with individual flags:
+!!! kali "用单独标志运行等价扫描"
+    如果你想要更精细的控制，可以用单独标志运行等价命令：
 
     ```bash
     sudo nmap -sV -O -sC -T4 <target_ip>
     ```
 
-    Both approaches produce the same categories of results. Use whichever you prefer.
+    两种方式产生的结果类别相同。用你更喜欢的那一种。
 
-### Step 3: Interpret the Port Table
+### 第 3 步：解读端口表
 
-Examine the port table in your output. You should see four services:
+检查输出中的端口表。你应当看到四个服务：
 
-- **Port 139 (netbios-ssn)**: NetBIOS Session Service, the older Windows networking protocol used for name resolution and session management. It often runs alongside SMB on legacy or domain-joined Windows systems. Its presence confirms you are looking at a Windows host with traditional networking enabled.
+- **139 端口（netbios-ssn）**：NetBIOS 会话服务，用于名称解析和会话管理的较老 Windows 网络协议。在传统或加入域的 Windows 系统上，它通常与 SMB 并存。它的存在确认你面对的是一台启用了传统网络功能的 Windows 主机。
 
-- **Port 389 (ldap)**: Lightweight Directory Access Protocol. LDAP is the protocol that Active Directory uses to store and retrieve directory information; user accounts, group memberships, computer objects, and organizational structure. Seeing LDAP open on a Windows machine is a strong indicator that this server is a **domain controller**.
+- **389 端口（ldap）**：轻量目录访问协议。LDAP 是 Active Directory 用来存储和检索目录信息的协议；用户账户、组成员身份、计算机对象和组织结构。在 Windows 机器上看到 LDAP 开放，是这台服务器为**域控制器**的强力指示。
 
-- **Port 445 (microsoft-ds)**: Server Message Block (SMB), the primary Windows file-sharing and inter-process communication protocol. On a domain controller, SMB handles SYSVOL replication, Group Policy distribution, and file shares. You have seen this port in every previous exercise; now you are seeing it in context alongside the other services.
+- **445 端口（microsoft-ds）**：服务器消息块（SMB），Windows 主要的文件共享和进程间通信协议。在域控制器上，SMB 负责 SYSVOL 复制、组策略分发和文件共享。你在之前的每个练习中都见过这个端口；现在你在上下文中看到它与其他服务并存。
 
-- **Port 3389 (ms-wbt-server)**: Remote Desktop Protocol (RDP), which allows graphical remote access to the machine. Administrators use RDP to manage servers remotely. An open RDP port means someone can attempt to log in with a graphical desktop session if they have valid credentials.
+- **3389 端口（ms-wbt-server）**：远程桌面协议（RDP），它允许对机器进行图形化远程访问。管理员使用 RDP 远程管理服务器。RDP 端口开放意味着，如果有人拥有有效凭据，就可以尝试以图形桌面会话登录。
 
-Together, these four ports paint a clear picture: this is a **Windows Server acting as a domain controller** with remote administration enabled.
+合在一起，这四个端口勾勒出一幅清晰的图画：这是一台**充当域控制器的 Windows Server**，并且启用了远程管理。
 
-### Step 4: Review the Script Results
+### 第 4 步：查看脚本结果
 
-Below the port table, look for the **Host script results** section. The NSE default scripts have queried the target's services and extracted additional information that port scanning and version detection alone could not provide.
+在端口表下方，寻找 **Host script results** 区域。NSE 默认脚本已经查询了目标的服务，并提取了仅靠端口扫描和版本识别无法获得的额外信息。
 
-- **smb-os-discovery**: The script queried the SMB service directly and retrieved the server's claimed operating system, computer name, domain name, and fully qualified domain name (FQDN). Those details come from the SMB protocol itself, not from TCP/IP fingerprinting. It may report details that `-O` does not, such as the Active Directory domain name.
+- **smb-os-discovery**：该脚本直接查询 SMB 服务，取回了服务器声称的操作系统、计算机名、域名和完全限定域名（FQDN）。这些细节来自 SMB 协议本身，而不是 TCP/IP 指纹识别。它可能报告 `-O` 未提供的细节，例如 Active Directory 域名。
 
-- **smb-security-mode**: This script checked whether SMB message signing is enabled or required. Message signing prevents man-in-the-middle attacks on SMB traffic. If signing is not required, that is a finding worth noting in a penetration test report.
+- **smb-security-mode**：该脚本检查了是否启用或要求 SMB 消息签名。消息签名可防止针对 SMB 流量的中间人攻击。如果签名不是必需项，那就是渗透测试报告中值得记录的一个发现。
 
-- **LDAP scripts**: Depending on the target configuration, LDAP scripts may reveal directory entries, naming contexts, or domain information. Any data returned here adds to your understanding of the Active Directory environment.
+- **LDAP 脚本**：取决于目标配置，LDAP 脚本可能揭示目录条目、命名上下文或域信息。这里返回的任何数据都会增进你对 Active Directory 环境的理解。
 
-Review each script result and note what it tells you that the port table and version strings did not.
+查看每一条脚本结果，记下它告诉了你哪些端口表和版本字符串没有提供的信息。
 
-### Step 5: Find the Flag
+### 第 5 步：取得 Flag
 
-!!! kali "List SMB shares and read the server comment"
-    The flag is embedded in the SMB server string. Use `smbclient` to list shares and read the server comment:
+!!! kali "列出 SMB 共享并读取服务器注释"
+    Flag 嵌入在 SMB 服务器字符串中。用 `smbclient` 列出共享并读取服务器注释：
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    The `-L` flag lists available shares and `-N` connects without a password (null session). Look at the server comment line in the output; the server string contains the flag in `OCR{<flag_here>}` format.
+    `-L` 标志列出可用共享，`-N` 以无密码方式（空会话）连接。查看输出中的服务器注释行；服务器字符串中包含 `OCR{<flag_here>}` 格式的 Flag。
 
-Copy the flag and paste it into the **Submit Flag** form on the platform and click **Submit**.
+复制 Flag 并粘贴到平台上的**提交 Flag**表单中，然后点击**提交**。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> Paste the full output of your scan below.
+> 在下面粘贴你扫描的完整输出。
 >
-> **My scan output:**
+> **我的扫描输出：**
 >
 > ```
 > (paste your output here)
@@ -204,11 +204,11 @@ Copy the flag and paste it into the **Submit Flag** form on the platform and cli
 
 ---
 
-> Record the services you discovered in the table below.
+> 在下面的表格中记录你发现的服务。
 >
-> **Services discovered:**
+> **发现的服务：**
 >
-> | Port | Service | Version | Notes |
+> | 端口 | 服务 | 版本 | 备注 |
 > |------|---------|---------|-------|
 > | 139  |         |         |       |
 > | 389  |         |         |       |
@@ -217,32 +217,32 @@ Copy the flag and paste it into the **Submit Flag** form on the platform and cli
 
 ---
 
-> Record the OS detection results.
+> 记录操作系统检测结果。
 >
-> **OS detection:**
+> **操作系统检测：**
 >
-> | Field | Your Finding |
+> | 字段 | 你的发现 |
 > |-------|-------------|
-> | OS detected | |
-> | Confidence % | |
-> | CPE string | |
-> | Network distance | |
+> | 检测到的操作系统 | |
+> | 置信度 % | |
+> | CPE 字符串 | |
+> | 网络距离 | |
 
 ---
 
-> Summarize the most important findings from the NSE script results.
+> 总结 NSE 脚本结果中最重要的发现。
 >
-> **Script results summary:**
+> **脚本结果总结：**
 >
-> | Script Name | Key Finding |
+> | 脚本名称 | 关键发现 |
 > |-------------|-------------|
 > | smb-os-discovery | |
 > | smb-security-mode | |
-> | Other scripts | |
+> | 其他脚本 | |
 
 ---
 
-> **Flag found:**
+> **找到的 Flag：**
 >
 > ```
 > (paste your flag here)
@@ -250,41 +250,41 @@ Copy the flag and paste it into the **Submit Flag** form on the platform and cli
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-Take a moment to think through these questions. Write your answers in the spaces provided.
+花一点时间把这些问题的思路走一遍。把你的答案写在提供的空白处。
 
-**1. What is the advantage of `-A` over running `-sV`, `-O`, and `-sC` as separate commands?**
+**1. 与分别运行 `-sV`、`-O` 和 `-sC` 相比，`-A` 有什么优势？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Running `-A` performs all four techniques in a single pass. The approach saves time because Nmap only needs to establish connections and exchange packets once, rather than repeating the process for each individual scan. The results are also consistent; all data comes from the same scan at the same point in time, eliminating the possibility of services changing between separate scans. In practice, a single full scan is the standard starting point for most assessments.
+    运行 `-A` 会在一次扫描中执行全部四项技术。这种方式节省时间，因为 Nmap 只需要建立连接并交换一次数据包，而不必为每次单项扫描重复该过程。结果也更一致；所有数据都来自同一时间点的同一次扫描，消除了服务在多次独立扫描之间发生变化的可能。在实践中，单次完整扫描是大多数评估的标准起点。
 
-**2. The script results show smb-os-discovery output. How does script-based detection compare to `-O` fingerprinting?**
+**2. 脚本结果显示 smb-os-discovery 的输出。基于脚本的检测与 `-O` 指纹识别相比如何？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    They work in fundamentally different ways. The `-O` flag fingerprints the OS by analyzing low-level TCP/IP stack behavior; packet TTL values, window sizes, and options ordering. It infers the OS from how the network stack behaves. The smb-os-discovery script takes a direct approach: it queries the SMB service and asks what OS the server claims to be running. Scripts get their answer from the application layer (what the service reports about itself), while `-O` gets its answer from the transport layer (how the TCP/IP stack behaves). The two methods may return different results; for example, a Linux host running Samba may report "Windows" via SMB while `-O` fingerprints it as Linux.
+    两者以根本不同的方式工作。`-O` 标志通过分析低层 TCP/IP 栈行为来对操作系统做指纹识别；数据包 TTL 值、窗口大小和选项顺序。它从网络栈的行为方式推断操作系统。smb-os-discovery 脚本采取直接方式：它查询 SMB 服务，问服务器声称自己运行的是什么操作系统。脚本从应用层得到答案（服务如何描述自己），而 `-O` 从传输层得到答案（TCP/IP 栈的行为方式）。两种方法可能返回不同结果；例如，一台运行 Samba 的 Linux 主机可能通过 SMB 报告“Windows”，而 `-O` 却把它指纹识别为 Linux。
 
-**3. You see LDAP (port 389) open. What does this suggest about the server's role in the network?**
+**3. 你看到 LDAP（389 端口）开放。这对该服务器在网络中的角色有什么提示？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    LDAP on a Windows server is a strong indicator that the machine is an Active Directory domain controller. Domain controllers use LDAP to serve the directory database that stores all user accounts, group memberships, computer objects, and Group Policy information for the domain. A domain controller is one of the highest-value targets in any Windows network; compromising it typically means compromising the entire domain. A domain controller discovery would be flagged as critical in a penetration test report and would shape the direction of the entire engagement.
+    Windows 服务器上的 LDAP 是该机器为 Active Directory 域控制器的强力指示。域控制器使用 LDAP 提供目录数据库服务，该数据库为该域存储所有用户账户、组成员身份、计算机对象和组策略信息。域控制器是任何 Windows 网络中价值最高的目标之一；攻陷它通常意味着攻陷整个域。发现域控制器会在渗透测试报告中被标记为严重，并会决定整个项目的方向。
 
-**4. As a defender, what single change would most reduce the information an attacker gathers from this full scan?**
+**4. 作为防御方，哪一个单一改动最能减少攻击者从这次完整扫描中收集到的信息？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Implementing a host-based firewall that restricts which ports are accessible from untrusted networks. If ports 139, 389, 445, and 3389 are only reachable from authorized management subnets, an attacker scanning from an untrusted network segment sees nothing; all ports appear filtered, and no version strings, OS fingerprints, or script results are returned. Network segmentation and firewall rules are the most effective way to reduce your attack surface, because they eliminate the exposure that every other enumeration technique depends on.
+    实施基于主机的防火墙，限制哪些端口可从不受信任的网络访问。如果 139、389、445 和 3389 端口只能从授权的管理子网访问，那么从不受信任网段发起扫描的攻击者什么也看不到；所有端口都显示为被过滤，不会返回任何版本字符串、操作系统指纹或脚本结果。网络分段和防火墙规则是缩减攻击面最有效的方式，因为它们消除了其他每一种枚举技术所依赖的暴露面。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- `nmap -A` combines version detection, OS fingerprinting, script scanning, and traceroute into one command; the standard starting point for most penetration tests
-- NSE scripts like smb-os-discovery extract information that basic scanning and version detection cannot reach, including domain names, computer names, and security configurations
-- LDAP on a Windows machine typically indicates a domain controller; a critical asset that stores all user accounts and controls authentication for the entire domain
-- Full scans are louder and slower than individual techniques, but they provide the most complete picture in the fewest steps
-- The complete output from a single `-A` scan provides everything needed to plan the next phase of a penetration test: what ports are open, what software is running, what OS is underneath, and what the scripts could extract
-- You now know what services are running, what versions they are, and what operating system is underneath. Chapter 2 takes the next step: connecting to one of those services; SMB; and extracting real data from it.
+- `nmap -A` 把版本识别、操作系统指纹识别、脚本扫描和路由追踪合为一条命令；这是大多数渗透测试的标准起点
+- 像 smb-os-discovery 这样的 NSE 脚本能提取基础扫描和版本识别触及不到的信息，包括域名、计算机名和安全配置
+- Windows 机器上的 LDAP 通常意味着域控制器；这是一项关键资产，它存储所有用户账户并控制整个域的身份验证
+- 完整扫描比单项技术更吵、更慢，但能在最少的步骤内提供最完整的全貌
+- 单次 `-A` 扫描的完整输出提供了规划渗透测试下一阶段所需的一切：哪些端口开放、运行什么软件、底层是什么操作系统，以及脚本能提取出什么
+- 现在你知道了运行的是什么服务、它们的版本是什么，以及底层是什么操作系统。第 2 章迈出下一步：连接到其中一项服务；SMB；并从中提取真实数据。

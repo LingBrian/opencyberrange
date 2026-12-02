@@ -1,55 +1,55 @@
-# Exercise 1.1: Basic Port Scan
+# 练习 1.1：基础端口扫描
 
-## Before You Begin
+## 开始之前
 
-You should have read the Chapter 1 Introduction, which explains what ports are, why enumeration matters, and what Nmap does at a high level. Your VPN must be connected and your terminal open. No prior scanning experience is required; the walkthrough starts from zero.
+你应当已经读过第 1 章的引言，其中说明了什么是端口、为什么枚举重要，以及 Nmap 在高层面上做什么。你的 VPN 必须已连接，终端必须已打开。不需要任何扫描经验——操作流程从零开始。
 
-## Scenario
+## 场景
 
-You have been given the IP address of a single Windows machine on the network. Your task is to perform a basic port scan to discover which services are running. The organization suspects that file-sharing services may be exposed. Your job is to confirm what is open.
+你拿到了网络上一台 Windows 机器的 IP 地址。你的任务是执行一次基础端口扫描，发现哪些服务正在运行。该组织怀疑文件共享服务可能已经暴露。你要做的就是确认哪些端口是开放的。
 
-## Your Objectives
+## 你的目标
 
-- Perform a basic Nmap scan against the target
-- Identify the open port(s) and the service associated with each one
-- Find and submit the flag
+- 对目标执行一次基础 Nmap 扫描
+- 识别开放的端口，以及每个端口对应的服务
+- 找到并提交 Flag
 
 ---
 
-## Background: What Does a Port Scan Actually Do?
+## 背景：端口扫描实际上做了什么？
 
-When Nmap scans a target, it sends a **SYN packet** (the first step of a normal TCP connection) to each port it wants to check. What happens next depends on whether anything is listening on that port:
+当 Nmap 扫描一个目标时，它会向每个想检查的端口发送一个 **SYN 数据包**（正常 TCP 连接的第一步）。接下来会发生什么，取决于该端口上是否有东西在监听：
 
 ```mermaid
 graph LR
-    A["Your machine<br/>sends SYN"] --> B{"Target<br/>port"}
-    B -->|"Open<br/>(service listening)"| C["Target replies<br/>SYN-ACK"]
-    B -->|"Closed<br/>(nothing listening)"| D["Target replies<br/>RST"]
-    B -->|"Filtered<br/>(firewall blocks)"| E["No reply<br/>(packet dropped)"]
+    A["你的机器<br/>发送 SYN"] --> B{"目标<br/>端口"}
+    B -->|"开放<br/>（服务在监听）"| C["目标回复<br/>SYN-ACK"]
+    B -->|"关闭<br/>（无监听）"| D["目标回复<br/>RST"]
+    B -->|"被过滤<br/>（防火墙拦截）"| E["无回复<br/>（数据包被丢弃）"]
 
     style C fill:#6aaa64,color:#fff
     style D fill:#d9534f,color:#fff
     style E fill:#888,color:#fff
 ```
 
-- **Open**: a service replied. Something is listening on that port and accepting connections
-- **Closed**: the machine replied but said "nothing here." The port exists but no service is using it
-- **Filtered**: no reply at all. A firewall or network device is silently dropping your packets
+- **开放**：有服务做了回复。该端口上有东西在监听并接受连接
+- **关闭**：机器回复了，但表示“这里什么也没有”。端口存在，但没有服务在使用它
+- **被过滤**：完全没有回复。防火墙或网络设备正在静默丢弃你的数据包
 
-By default, Nmap scans the **1,000 most common ports** (out of 65,535 total). These 1,000 ports cover the vast majority of services you will encounter, including web servers, file shares, databases, and remote management tools.
+默认情况下，Nmap 扫描**最常见的 1,000 个端口**（总共 65,535 个中的 1,000 个）。这 1,000 个端口覆盖了你将会遇到的服务中的绝大多数，包括 Web 服务器、文件共享、数据库和远程管理工具。
 
-## Tool Primer: Your First Nmap Command
+## 工具入门：你的第一条 Nmap 命令
 
-!!! kali "Run the simplest Nmap scan"
-    The simplest Nmap scan is just the tool name followed by the target IP address:
+!!! kali "运行最简单的 Nmap 扫描"
+    最简单的 Nmap 扫描就是工具名后面跟上目标 IP 地址：
 
     ```bash
     nmap <target_ip>
     ```
 
-    No flags, no options; just `nmap` and an IP. Nmap sends SYN packets to the 1,000 most common ports and reports back which ones are open.
+    没有标志，没有选项——只有 `nmap` 和一个 IP。Nmap 向最常见的 1,000 个端口发送 SYN 数据包，并报告哪些是开放的。
 
-**Reading the output:**
+**阅读输出：**
 
 ```
 Starting Nmap 7.94 ( https://nmap.org )
@@ -64,64 +64,64 @@ PORT    STATE SERVICE
 Nmap done: 1 IP address (1 host up) scanned in 3.42 seconds
 ```
 
-Each line in the results table has three columns:
+结果表中的每一行包含三列：
 
-- **PORT**: the port number and protocol (almost always TCP in these exercises)
-- **STATE**: open, closed, or filtered
-- **SERVICE**: Nmap's best guess at what the service is, based on the port number alone (not by actually interrogating the service; that comes in Exercise 1.3)
+- **PORT**：端口号与协议（在这些练习中几乎总是 TCP）
+- **STATE**：开放、关闭或被过滤
+- **SERVICE**：Nmap 仅根据端口号对服务作出的最佳猜测（而不是真正去询问服务——那要等到练习 1.3）
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment. You need running containers before your scan will find anything.
+在浏览器中打开平台并启动练习环境。你需要容器处于运行状态，扫描才能发现东西。
 
-- Navigate to **Exercises** → **Windows** → **Level 1**
-- Click **Launch** on "Basic Port Scan"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **Windows** → **Level 1**
+- 在“基础端口扫描”上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Verify VPN Connectivity
+### 第 2 步：验证 VPN 连通性
 
-!!! kali "Verify VPN connectivity with a ping"
-    Before scanning, confirm your VPN tunnel is active and can reach the target. Run a quick ping:
+!!! kali "用 ping 验证 VPN 连通性"
+    扫描之前，先确认你的 VPN 隧道是通的，能够到达目标。运行一个快速的 ping：
 
     ```bash
     ping -c 3 <target_ip>
     ```
 
-    Replace `<target_ip>` with the IP shown in the Active Lab View.
+    把 `<target_ip>` 替换为活动实验视图中显示的 IP。
 
-    You should see three replies with round-trip times. If the ping times out, your VPN is not connected; go back to the VPN Setup Guide before continuing.
+    你应该会看到三次带往返时间的回复。如果 ping 超时，说明 VPN 没有连上；继续之前先回到 VPN 设置指南。
 
-### Step 3: Run Your First Scan
+### 第 3 步：运行你的第一次扫描
 
-!!! kali "Run your first port scan"
-    Now run the basic Nmap scan:
+!!! kali "运行你的第一次端口扫描"
+    现在运行基础 Nmap 扫描：
 
     ```bash
     nmap <target_ip>
     ```
 
-    Nmap will take a few seconds to complete. Watch the terminal as it works; you will see a progress indicator followed by the results table.
+    Nmap 需要几秒钟才能完成。观察终端的运行过程——你会先看到进度指示，然后是结果表。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> Copy the full Nmap output from your terminal and paste it below. In a physical workbook, you would write this by hand. In a digital copy, paste the text.
+> 从终端复制完整的 Nmap 输出并粘贴到下面。在纸质工作簿里，你会手写这些内容；在电子版里，直接粘贴文本。
 >
-> **My Nmap output:**
+> **我的 Nmap 输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **Open ports I found:**
+> **我发现的开放端口：**
 >
-> | Port | Service |
+> | 端口 | 服务 |
 > |------|---------|
 > |      |         |
 > |      |         |
@@ -129,60 +129,60 @@ Open the platform in your browser and start the exercise environment. You need r
 
 ---
 
-### Step 4: Interpret the Results
+### 第 4 步：解读结果
 
-Look at the open ports in your output. For each one, consider what it tells you about the target:
+查看输出中开放的端口。对每一个端口，想一想它告诉了你关于目标的什么信息：
 
-- **Port 445 (microsoft-ds)**: the target is running SMB, the Windows file-sharing protocol. An entire chapter of this workbook (Chapter 2) focuses on investigating SMB
-- **Any other open ports**: note them. You may see ports for HTTP (80), RDP (3389), or other services. Each one is a potential entry point that later chapters explore
+- **445 端口（microsoft-ds）**：目标正在运行 SMB，即 Windows 文件共享协议。本工作簿有一整章（第 2 章）专门研究 SMB
+- **其他任何开放的端口**：记下它们。你可能会看到 HTTP（80）、RDP（3389）或其他服务的端口。每一个都是潜在的入口，后续章节会逐一探讨
 
-The SERVICE column at this stage is just a guess based on the port number. Nmap knows that port 445 is *usually* SMB, but it has not actually verified that. Version detection (Exercise 1.3) confirms what is truly running.
+在这个阶段，SERVICE 列只是基于端口号的猜测。Nmap 知道 445 端口*通常*是 SMB，但它并没有真正验证过。版本识别（练习 1.3）才能确认真正运行的是什么。
 
-### Step 5: Find and Submit the Flag
+### 第 5 步：找到并提交 Flag
 
-Now that your scan is complete, look for the flag on the target machine. Knowing which services are open tells you how to connect. Port 445 is open, which means SMB file sharing is running, and the target exposes an anonymous share named `public` that holds a `flag.txt` file.
+扫描完成后，到目标机器上寻找 Flag。知道哪些服务是开放的，你就知道该怎么连接。445 端口开放，意味着 SMB 文件共享正在运行，而目标上暴露了一个名为 `public` 的匿名共享，其中放着 `flag.txt` 文件。
 
-!!! kali "Read the flag from the SMB public share"
-    Use `smbclient` to connect to the `public` share with no password (`-N`) and download `flag.txt` to your screen in a single command:
+!!! kali "从 SMB public 共享读取 Flag"
+    用 `smbclient` 以无密码方式（`-N`）连接 `public` 共享，并在一条命令里把 `flag.txt` 下载到屏幕上：
 
     ```bash
     smbclient //<target_ip>/public -N -c 'get flag.txt -'
     ```
 
-    Replace `<target_ip>` with the IP shown in the Active Lab View. The trailing `-` after `flag.txt` tells `smbclient` to print the file to standard output instead of saving it to disk. Chapter 2 covers `smbclient` in depth; for now, run the command exactly as shown.
+    把 `<target_ip>` 替换为活动实验视图中显示的 IP。`flag.txt` 后面的 `-` 告诉 `smbclient` 把文件打印到标准输出，而不是保存到磁盘。第 2 章会深入讲解 `smbclient`；现在，按原样运行这条命令即可。
 
-The output contains the flag in `OCR{...}` format. Paste it into the **Submit Flag** form on the platform and click **Submit**.
-
----
-
-## Analysis Questions
-
-Take a moment to think through these questions. They do not have single right answers; the goal is to build your analytical thinking.
-
-**1. Why does Nmap only scan 1,000 ports by default instead of all 65,535?**
-
-??? note "Reveal Answer"
-
-    Scanning all ports takes significantly longer. The default 1,000 covers the most commonly used services and finds the vast majority of listening programs. The tradeoff between speed and completeness is a recurring theme in penetration testing; the next exercise explores what happens when you scan the full range.
-
-**2. A port shows as "filtered" instead of "open" or "closed." What does that tell you about the network between you and the target?**
-
-??? note "Reveal Answer"
-
-    Something between you and the target (a firewall, a router with access control lists, or the target's own host firewall) is silently dropping your packets. The service behind the filtered port might be running; you just cannot tell because the firewall is hiding it.
-
-**3. You found port 445 open. If you were a system administrator trying to secure the machine, what would you do?**
-
-??? note "Reveal Answer"
-
-    Consider whether SMB needs to be exposed to the network at all. If file sharing is only needed internally, restrict access with firewall rules so that only authorized IP ranges can reach port 445. If SMB is not needed, disable the service entirely. Unnecessary open ports are unnecessary risk.
+输出中会包含 `OCR{...}` 格式的 Flag。把它粘贴到平台的**提交 Flag**表单中并点击**提交**。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-- A **port scan** is the foundation of every penetration test; you cannot attack what you have not found
-- Nmap's default scan checks the **1,000 most common ports**, which is a good starting point but not complete
-- **Open** means a service is listening; **closed** means nothing is there; **filtered** means a firewall is blocking your view
-- The SERVICE column in a basic scan is a **guess based on port number**, not a confirmed identification
-- Port 445 (SMB) on a Windows machine is one of the most common and important services to investigate further
+花一点时间把这些问题的思路走一遍。它们没有唯一正确答案——目的是训练你的分析思维。
+
+**1. 为什么 Nmap 默认只扫描 1,000 个端口，而不是全部 65,535 个？**
+
+??? note "显示答案"
+
+    扫描所有端口要花明显更长的时间。默认的 1,000 个覆盖了最常用的服务，能发现绝大多数正在监听的程序。速度与完整性之间的权衡是渗透测试中反复出现的主题；下一个实验会探讨扫描全端口范围时会发生什么。
+
+**2. 某个端口显示为“被过滤”，而不是“开放”或“关闭”。这说明你与目标之间的网络有什么情况？**
+
+??? note "显示答案"
+
+    你与目标之间的某个东西（防火墙、带访问控制列表的路由器，或目标自带的主机防火墙）正在静默丢弃你的数据包。被过滤端口背后的服务可能正在运行；你只是无法判断，因为防火墙把它藏起来了。
+
+**3. 你发现 445 端口开放。如果你是要保护这台机器的系统管理员，你会怎么做？**
+
+??? note "显示答案"
+
+    先考虑 SMB 是否真的需要暴露到网络上。如果文件共享只在内部需要，就用防火墙规则限制访问，只允许授权的 IP 网段到达 445 端口。如果不需要 SMB，就完全停用该服务。不必要的开放端口就是不必要风险。
+
+---
+
+## 关键要点
+
+- **端口扫描**是每一次渗透测试的基础——你无法攻击你还没有发现的东西
+- Nmap 的默认扫描检查**最常见的 1,000 个端口**，这是不错的起点，但并不完整
+- **开放**意味着有服务在监听；**关闭**意味着那里什么也没有；**被过滤**意味着防火墙挡住了你的视线
+- 基础扫描中的 SERVICE 列是**基于端口号的猜测**，而不是已确认的识别结果
+- Windows 机器上的 445 端口（SMB）是最常见、也最值得进一步调查的服务之一

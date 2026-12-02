@@ -1,82 +1,82 @@
-# Chapter 1: Enumeration
+# 第 1 章：枚举
 
-## Why Enumeration Comes First
+## 为什么先做枚举
 
-Before you can attack anything, you need to know what is there. Enumeration is the process of systematically discovering what machines are on a network, what ports are open on those machines, what software is listening on those ports, and what operating system is running underneath. Every penetration test; whether it is a classroom exercise or a real-world engagement; starts here.
+在攻击任何东西之前，你都需要先知道那里有什么。枚举就是系统地发现：网络上有哪些机器、这些机器上开了哪些端口、这些端口上有什么软件在监听，以及底层运行的是什么操作系统。每一次渗透测试，无论是课堂练习还是真实项目，都从这里开始。
 
-Skipping enumeration is like walking into a building blindfolded. You might eventually stumble into something interesting, but you will waste enormous amounts of time and miss critical details. A thorough scan in the first five minutes often reveals the exact path to the flag.
+跳过枚举就像蒙着眼睛走进一栋大楼。你也许最终会撞上些有趣的东西，但会浪费大量时间，并错过关键细节。在最开始的五分钟里做一次彻底扫描，往往就能揭示通往 Flag 的确切路径。
 
-## What You Will Learn
+## 你将学到什么
 
-The five labs in this chapter teach you to use **Nmap**: the single most important tool in a penetration tester's toolkit. You will start with the simplest possible scan (one port, one target) and build up to a thorough enumeration that combines port discovery, service version detection, operating system fingerprinting, and automated vulnerability scripts; all in a single command.
+本章的五个实验教你使用 **Nmap**——渗透测试人员工具包中最重要的单一工具。你会从最简单的扫描（一个端口、一个目标）起步，逐步构建出把端口发现、服务版本识别、操作系统指纹识别和自动化漏洞脚本结合起来的彻底枚举——全部在一条命令内完成。
 
-By the end of this chapter, you will be able to:
+到本章结束时，你将能够：
 
-- Discover which ports are open on a target machine
-- Identify what software is running on each open port and which version it is
-- Determine the operating system and its approximate version
-- Combine multiple enumeration techniques into a single efficient scan
-- Read and interpret Nmap output with confidence
+- 发现目标机器上哪些端口是开放的
+- 识别每个开放端口上运行的是什么软件，以及它的版本
+- 确定操作系统及其大致版本
+- 把多种枚举技术组合成一次高效的扫描
+- 自信地阅读并解读 Nmap 输出
 
-## What Is a Port?
+## 什么是端口？
 
-Every networked computer runs multiple services; a web server, a file-sharing service, a remote desktop listener, a database, and so on. Each service needs its own "door" so that incoming connections reach the right program. These doors are called **ports**, and they are numbered from 0 to 65,535.
+每一台联网的计算机都在运行多个服务：Web 服务器、文件共享服务、远程桌面监听器、数据库等等。每个服务都需要自己的一扇“门”，好让传入的连接到达正确的程序。这些门就叫**端口**，编号从 0 到 65,535。
 
-Some port numbers are well-known and associated with specific services by convention:
+有些端口号是众所周知的，按惯例与特定服务关联：
 
-| Port | Service | What It Does |
+| 端口 | 服务 | 作用 |
 |------|---------|-------------|
-| 22 | SSH | Secure remote terminal access |
-| 80 | HTTP | Unencrypted web traffic |
-| 135 | MSRPC | Microsoft Remote Procedure Call |
-| 139 | NetBIOS | Legacy Windows networking |
-| 443 | HTTPS | Encrypted web traffic |
-| 445 | SMB | Windows file and printer sharing |
-| 1433 | MSSQL | Microsoft SQL Server database |
-| 3389 | RDP | Remote Desktop Protocol |
-| 5985 | WinRM | Windows Remote Management (HTTP) |
-| 5986 | WinRM | Windows Remote Management (HTTPS) |
+| 22 | SSH | 安全的远程终端访问 |
+| 80 | HTTP | 未加密的 Web 流量 |
+| 135 | MSRPC | Microsoft 远程过程调用 |
+| 139 | NetBIOS | 传统的 Windows 网络 |
+| 443 | HTTPS | 加密的 Web 流量 |
+| 445 | SMB | Windows 文件与打印机共享 |
+| 1433 | MSSQL | Microsoft SQL Server 数据库 |
+| 3389 | RDP | 远程桌面协议 |
+| 5985 | WinRM | Windows 远程管理（HTTP） |
+| 5986 | WinRM | Windows 远程管理（HTTPS） |
 
-When you scan a target, Nmap sends carefully crafted network packets to each port and watches for responses. An open port means a service is listening and ready to accept connections. A closed port means nothing is listening. A filtered port means a firewall is silently dropping the packets.
+当你扫描一个目标时，Nmap 会向每个端口发送精心构造的网络数据包，并观察响应。端口开放意味着有服务在监听并准备接受连接；端口关闭意味着没有东西在监听；被过滤意味着防火墙正在静默丢弃这些数据包。
 
-## What Is Nmap?
+## 什么是 Nmap？
 
-**Nmap** (Network Mapper) is a free, open-source tool for network discovery and security auditing. It has been the industry standard since 1997 and is pre-installed on every copy of Kali Linux.
+**Nmap**（Network Mapper）是一款免费、开源的网络发现与安全审计工具。自 1997 年以来它一直是行业标准，并预装在每一份 Kali Linux 中。
 
-At its simplest, Nmap takes a target IP address and tells you which ports are open. At its most powerful, it can detect operating systems, identify software versions down to the patch level, run automated vulnerability detection scripts, and map entire networks of thousands of machines.
+最简单地说，Nmap 接收一个目标 IP 地址，告诉你哪些端口是开放的。在最强的时候，它能检测操作系统、把软件版本识别到补丁级别、运行自动化漏洞检测脚本，并绘制包含数千台机器的整个网络。
 
-You will use Nmap in every chapter of this workbook, but this chapter focuses on learning the tool itself. Later chapters use Nmap as the first step before moving to service-specific tools like `smbclient`, `hydra`, or `xfreerdp`.
+你会在本工作簿的每一章里用到 Nmap，但本章聚焦于学习这个工具本身。后续章节把 Nmap 当作第一步，然后再转向 `smbclient`、`hydra` 或 `xfreerdp` 这类针对具体服务的工具。
 
-## The Nmap Commands You Will Use
+## 你将用到的 Nmap 命令
 
-The five labs in this chapter introduce Nmap incrementally. Each lab adds one new capability:
+本章的五个实验循序渐进地介绍 Nmap。每个实验增加一项新能力：
 
 ```mermaid
 graph TD
-    A["1.1 Basic Scan"] --> B["1.2 Full Range"]
-    B --> C["1.3 Version Detection"]
-    C --> D["1.4 OS Detection"]
-    D --> E["1.5 Aggressive Scan"]
+    A["1.1 基础扫描"] --> B["1.2 全端口范围"]
+    B --> C["1.3 版本识别"]
+    C --> D["1.4 操作系统检测"]
+    D --> E["1.5 综合扫描"]
 
     style A fill:#4a90d9,color:#fff
     style E fill:#6aaa64,color:#fff
 ```
 
-| Exercise | Command | What It Adds |
+| 练习 | 命令 | 新增能力 |
 |-----|---------|-------------|
-| 1.1 | `nmap <target>` | Scans the 1,000 most common ports |
-| 1.2 | `nmap -p 1-65535 <target>` | Scans all 65,535 ports (finds services on unusual ports) |
-| 1.3 | `nmap -sV <target>` | Identifies the software and version on each open port |
-| 1.4 | `sudo nmap -O <target>` | Guesses the operating system based on how it responds to probes |
-| 1.5 | `nmap -A <target>` | Combines version detection, OS detection, traceroute, and NSE scripts |
+| 1.1 | `nmap <target>` | 扫描最常见的 1,000 个端口 |
+| 1.2 | `nmap -p 1-65535 <target>` | 扫描全部 65,535 个端口（能发现非常用端口上的服务） |
+| 1.3 | `nmap -sV <target>` | 识别每个开放端口上的软件及版本 |
+| 1.4 | `sudo nmap -O <target>` | 依据目标对探测的响应推测操作系统 |
+| 1.5 | `nmap -A <target>` | 综合版本识别、操作系统检测、路由追踪与 NSE 脚本 |
 
-Do not memorize all of the flags right now. Each lab walkthrough explains the specific command you will use before you run it.
+现在不要急着背下所有这些标志。每个实验的操作流程都会在你运行之前解释你要用的那条具体命令。
 
-## Before You Start
+## 开始之前
 
-Make sure the following are in place before beginning Exercise 1.1:
+开始练习 1.1 之前，请确认以下事项都已就位：
 
-- [ ] You are logged into the Open Cyber Range platform
-- [ ] Your VPN is connected and working (download your WireGuard config from the platform and connect before starting)
-- [ ] You have a terminal open (Kali Linux VM recommended)
-- [ ] You have verified VPN connectivity by pinging a known address (`ping 10.0.0.1`)
+- [ ] 你已登录 Open Cyber Range 平台
+- [ ] 你的 VPN 已连接并工作正常（从平台下载 WireGuard 配置，并在开始前连接）
+- [ ] 你已打开终端（推荐使用 Kali Linux 虚拟机）
+- [ ] 你已通过 ping 一个已知地址验证 VPN 连通性（`ping 10.0.0.1`）

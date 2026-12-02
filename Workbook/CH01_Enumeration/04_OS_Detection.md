@@ -1,59 +1,59 @@
-# Exercise 1.4: OS Detection
+# 练习 1.4：操作系统检测
 
-## Before You Begin
+## 开始之前
 
-In Exercise 1.3, you identified the exact software running on each port. Version detection told you WHAT software is there. OS detection tells you WHAT platform it runs on; which narrows down which exploits, privilege escalation techniques, and post-exploitation tools apply. this exercise also introduces a new requirement: you need root privileges to run the scan. Your VPN must be connected and your terminal open.
+在练习 1.3 中，你识别出了每个端口上运行的确切软件。版本识别告诉你那里是什么软件。操作系统检测则告诉你它运行在什么平台上；这能进一步缩小哪些漏洞利用、提权技术和后渗透工具适用。本练习还引入了一个新要求：运行该扫描需要 root 权限。你的 VPN 必须已连接，终端必须已打开。
 
-## Scenario
+## 场景
 
-Your reconnaissance of FinanceCorp is progressing. You have discovered open ports and identified service versions. Now you need to determine what operating system the target is running. Knowing the OS helps identify vulnerabilities specific to that platform and version; without it, you are guessing which tools and techniques to use next.
+你对 FinanceCorp 的侦察正在推进。你已经发现了开放端口并识别了服务版本。现在你需要确定目标运行的是什么操作系统。知道操作系统有助于找出该平台与版本特有的漏洞；没有它，你只能猜测下一步该用什么工具和技术。
 
-## Your Objectives
+## 你的目标
 
-- Use Nmap OS detection (`-O`) to identify the target operating system
-- Interpret the OS detection results including confidence percentage and CPE string
-- Understand how OS fingerprinting works at a conceptual level
-- Find and submit the flag
+- 使用 Nmap 操作系统检测（`-O`）识别目标操作系统
+- 解读操作系统检测结果，包括置信度百分比和 CPE 字符串
+- 从概念层面理解操作系统指纹识别是如何工作的
+- 取得并提交 Flag
 
 ---
 
-## Background: How Does OS Fingerprinting Work?
+## 背景：操作系统指纹识别是如何工作的？
 
-When Nmap performs OS detection, it does not ask the target "what OS are you?"; that would be too easy to fake. Instead, it sends specially crafted packets and analyzes how the target responds. Different operating systems implement TCP/IP slightly differently: they use different default **TTL** (Time To Live) values, **TCP window sizes**, **DF** (Don't Fragment) bit behavior, and **TCP options** ordering. These subtle differences create a "fingerprint" unique to each OS family and version.
+当 Nmap 执行操作系统检测时，它不会问目标“你是什么操作系统？”；那样太容易伪造了。它改为发送精心构造的数据包，并分析目标如何响应。不同的操作系统对 TCP/IP 的实现略有差异：它们使用不同的默认 **TTL**（Time To Live）值、**TCP 窗口大小**、**DF**（Don't Fragment）位行为以及 **TCP 选项**顺序。这些细微差异构成了每个操作系统家族与版本独有的“指纹”。
 
 ```mermaid
 graph LR
-    A["Probes sent"] --> B["Responses analyzed"]
-    B --> C["Fingerprint matched"]
-    C --> D["OS identified"]
+    A["发送的探测包"] --> B["分析的响应"]
+    B --> C["匹配的指纹"]
+    C --> D["识别的操作系统"]
     style A fill:#4a90d9,color:#fff
     style B fill:#888,color:#fff
     style C fill:#d9a34a,color:#fff
     style D fill:#6aaa64,color:#fff
 ```
 
-Nmap maintains a database of thousands of known OS fingerprints. After collecting responses, it compares the target's behavior against this database and returns the closest match along with a confidence percentage. The higher the confidence, the more closely the target matched a known signature. Firewalls, virtualization, or custom kernel configurations can alter responses and reduce confidence.
+Nmap 维护着一个包含数千个已知操作系统指纹的数据库。收集响应之后，它把目标的行为与该数据库比对，并返回最接近的匹配以及一个置信度百分比。置信度越高，说明目标与某个已知特征匹配得越紧密。防火墙、虚拟化或定制的内核配置可能改变响应，从而降低置信度。
 
-There is a practical reason this scan requires `sudo`: OS fingerprinting sends **raw network packets**: hand-crafted SYN, FIN, and other TCP packets that bypass the normal networking stack. Creating raw packets requires low-level access to the network interface. Version detection (`-sV`) only needs normal TCP connections that any user can create, but OS detection needs to go deeper.
+这个扫描需要 `sudo` 有一个实际原因：操作系统指纹识别会发送**原始网络数据包**：手工构造的 SYN、FIN 和其他 TCP 数据包，它们绕过常规的网络栈。创建原始数据包需要对网络接口的低层访问权限。版本识别（`-sV`）只需要任何用户都能创建的普通 TCP 连接，而操作系统检测需要更深入。
 
-## Tool Primer: `sudo nmap -O`
+## 工具入门：`sudo nmap -O`
 
-!!! kali "Run OS detection with root privileges"
-    The OS detection scan adds the `-O` flag and requires root privileges:
+!!! kali "以 root 权限运行操作系统检测"
+    操作系统检测扫描要加上 `-O` 标志，并且需要 root 权限：
 
     ```bash
     sudo nmap -O <target_ip>
     ```
 
-    - **`-O`**: enables OS detection. Nmap sends fingerprinting probes and compares responses against its signature database
-    - **`sudo`**: required because OS fingerprinting sends raw packets (crafted SYN, FIN, etc.) that need privileged access
+    - **`-O`**：启用操作系统检测。Nmap 发送指纹识别探测包，并把响应与它的特征数据库比对
+    - **`sudo`**：必需，因为操作系统指纹识别会发送原始数据包（构造的 SYN、FIN 等），这需要特权访问
 
-**Additional useful flags:**
+**其他有用的标志：**
 
-- **`--osscan-guess`**: guess more aggressively when the fingerprint does not exactly match any known signature
-- **`--osscan-limit`**: skip OS detection on hosts without at least one open and one closed TCP port (Nmap needs both to fingerprint reliably)
+- **`--osscan-guess`**：当指纹不能与任何已知特征完全匹配时，进行更激进的猜测
+- **`--osscan-limit`**：跳过对没有至少一个开放和一个关闭 TCP 端口的主机的操作系统检测（Nmap 需要两者才能可靠地做指纹识别）
 
-**Reading the output:**
+**阅读输出：**
 
 ```
 Nmap scan report for 10.100.5.10
@@ -68,81 +68,81 @@ OS CPE: cpe:/o:microsoft:windows_server_2019
 Network Distance: 1 hop
 ```
 
-Key lines to focus on:
+重点关注以下关键行：
 
-- **OS details**: Nmap's best guess at the exact operating system and version
-- **OS CPE**: a Common Platform Enumeration identifier, a standardized naming scheme useful for cross-referencing vulnerabilities in databases like NVD
-- **Network Distance**: how many hops away the target is (1 means same local network segment)
-- **Confidence percentage**: how closely the target matched a known signature (e.g., 95% means a strong but not perfect match)
+- **OS details**：Nmap 对确切操作系统与版本的最佳猜测
+- **OS CPE**：通用平台枚举（Common Platform Enumeration）标识符，一种标准化命名方案，便于在 NVD 这类数据库中交叉检索漏洞
+- **Network Distance**：目标有多少跳的距离（1 表示同一本地网段）
+- **置信度百分比**：目标与某个已知特征匹配得有多紧密（例如 95% 表示匹配很强但不完美）
 
 ---
 
-## Walkthrough
+## 操作流程
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform, navigate to the OS Detection lab, click **Launch**, and wait for the status to change to **Running**. Note the **target IP** displayed in the Active Lab View.
+打开平台，导航到操作系统检测实验，点击**启动**，等待状态变为**运行中**。记下活动实验视图中显示的**目标 IP**。
 
-### Step 2: Verify Sudo Access
+### 第 2 步：确认 sudo 权限
 
-!!! kali "Verify sudo access"
-    OS detection requires root privileges. Confirm you have them:
+!!! kali "确认 sudo 权限"
+    操作系统检测需要 root 权限。先确认你已经拥有它：
 
     ```bash
     sudo whoami
     ```
 
-    The output should print `root`. If you receive a permissions error, resolve your access before continuing.
+    输出应当打印 `root`。如果你收到权限错误，请在继续之前解决访问问题。
 
-### Step 3: Run the OS Detection Scan
+### 第 3 步：运行操作系统检测扫描
 
-!!! kali "Run the OS detection scan"
-    Run the scan with the `-O` flag:
+!!! kali "运行操作系统检测扫描"
+    用 `-O` 标志运行扫描：
 
     ```bash
     sudo nmap -O <target_ip>
     ```
 
-    Replace `<target_ip>` with the IP shown in the Active Lab View. The OS detection scan takes slightly longer than a basic port scan because Nmap sends additional fingerprinting probes.
+    把 `<target_ip>` 替换为活动实验视图中显示的 IP。操作系统检测扫描比基础端口扫描略久，因为 Nmap 会发送额外的指纹识别探测包。
 
-### Step 4: Interpret the Results
+### 第 4 步：解读结果
 
-Examine the output and locate these key fields: the **OS details** line (the exact version string), the **confidence percentage** (anything above 90% is a strong match), the **CPE string** (a standardized identifier for vulnerability database lookups), and the **Network Distance** (number of hops to the target).
+检查输出并定位这些关键字段：**OS details** 行（确切的版本字符串）、**置信度百分比**（高于 90% 即为强匹配）、**CPE 字符串**（用于漏洞数据库查询的标准化标识符），以及**网络距离**（到目标经过的跳数）。
 
-Note that this exercise runs Linux with Samba configured to simulate a Windows environment. Nmap may report Linux or Windows depending on the configuration. The ambiguity is realistic; in real engagements, virtualization and service emulation can make OS detection uncertain.
+注意，本练习运行的是 Linux，并用 Samba 配置来模拟 Windows 环境。根据配置不同，Nmap 可能报告 Linux 或 Windows。这种模糊性是真实的；在真实项目中，虚拟化和服务模拟会让操作系统检测变得不确定。
 
-### Step 5: Find the Flag
+### 第 5 步：取得 Flag
 
-!!! kali "Read the flag from the SMB server string"
-    The target advertises the flag inside its SMB server string. List the shares with `smbclient` and no password (`-N`); the server string appears in the IPC$ comment at the bottom of the listing:
+!!! kali "从 SMB 服务器字符串中读取 Flag"
+    目标把 Flag 放在它的 SMB 服务器字符串里。用 `smbclient` 以无密码方式（`-N`）列出共享；服务器字符串出现在列表底部的 IPC$ 注释里：
 
     ```bash
     smbclient -L //<target_ip> -N
     ```
 
-    Look for the `OCR{<flag_here>}` value in the server string shown alongside the share listing. The same string also appears in the version-scan banner:
+    查找共享列表旁边显示的服务器字符串中的 `OCR{<flag_here>}` 值。同一个字符串也会出现在版本扫描的 banner 中：
 
     ```bash
     nmap -sV -p 445 <target_ip>
     ```
 
-    Paste the flag value into the **Submit Flag** form on the platform and click **Submit**.
+    把 Flag 值粘贴到平台上的**提交 Flag**表单中并点击**提交**。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> Record the key details from your OS detection scan below.
+> 在下面记录你操作系统检测扫描中的关键细节。
 >
-> | Field | Your Finding |
+> | 字段 | 你的发现 |
 > |-------|-------------|
-> | OS detected | |
-> | Confidence % | |
-> | CPE string | |
-> | Network distance | |
-> | Additional notes | |
+> | 检测到的操作系统 | |
+> | 置信度 % | |
+> | CPE 字符串 | |
+> | 网络距离 | |
+> | 其他备注 | |
 >
-> **Flag found:**
+> **找到的 Flag：**
 >
 > ```
 > (paste your flag here)
@@ -150,32 +150,32 @@ Note that this exercise runs Linux with Samba configured to simulate a Windows e
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Why does OS detection require root privileges when version detection (`-sV`) does not?**
+**1. 为什么操作系统检测需要 root 权限，而版本识别（`-sV`）不需要？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    OS fingerprinting sends raw network packets; hand-crafted SYN, FIN, and other TCP segments that bypass the normal networking stack. Creating raw packets requires privileged access to the network interface. Version detection uses normal TCP connections that any unprivileged user can create. The difference is between talking through the OS networking layer (normal) and directly manipulating packets on the wire (privileged).
+    操作系统指纹识别会发送原始网络数据包：手工构造的 SYN、FIN 和其他 TCP 段，它们绕过常规的网络栈。创建原始数据包需要对网络接口的特权访问。版本识别使用任何非特权用户都能创建的普通 TCP 连接。两者的差别在于：是通过操作系统网络层正常通信（常规方式），还是直接在链路上操纵数据包（特权方式）。
 
-**2. The scan reports the OS with 95% confidence. What does the remaining 5% uncertainty mean?**
+**2. 扫描以 95% 的置信度报告了操作系统。剩下 5% 的不确定性意味着什么？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    OS fingerprinting is probabilistic. The target's TCP/IP behavior matched a known signature closely but not perfectly. Firewalls, custom kernel configurations, or virtualization can alter probe responses, shifting the fingerprint away from the canonical signature. The remaining uncertainty means another OS could theoretically produce similar responses, or the target's environment has modified its network behavior.
+    操作系统指纹识别是概率性的。目标的 TCP/IP 行为与某个已知特征匹配得很接近，但并不完美。防火墙、定制的内核配置或虚拟化都可能改变探测响应，使指纹偏离标准特征。剩余的不确定性意味着理论上另一个操作系统也可能产生相似的响应，或者目标环境修改了它的网络行为。
 
-**3. How would knowing the exact OS version change your approach to the rest of a penetration test?**
+**3. 知道确切的操作系统版本会如何改变你在渗透测试余下部分的思路？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    The OS version determines which exploits are viable (a Windows exploit will not work on Linux, and a Windows 10 exploit may not work on Server 2019), which privilege escalation techniques apply, which post-exploitation tools to deploy, and what default configurations to expect. Without OS information you are working blind; with it, you can focus on the attack surface that actually exists.
+    操作系统版本决定了哪些漏洞利用可行（Windows 的利用在 Linux 上不会生效，Windows 10 的利用也可能不适用于 Server 2019）、哪些提权技术适用、该部署哪些后渗透工具，以及应当预期什么样的默认配置。没有操作系统信息，你就是在盲打；有了它，你就能专注于实际存在的攻击面。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- OS fingerprinting (`-O`) analyzes TCP/IP stack behavior to identify the target operating system
-- It requires **root privileges** (`sudo`) because it sends raw network packets that bypass the normal networking stack
-- The output includes an OS guess, a confidence percentage, and a CPE identifier that can be used for vulnerability lookups
-- OS information narrows down which exploits, privilege escalation paths, and post-exploitation tools are relevant to the target
-- You now have individual techniques for port scanning, version detection, and OS fingerprinting. The next exercise combines all of them into a single unified scan.
+- 操作系统指纹识别（`-O`）分析 TCP/IP 栈的行为来识别目标操作系统
+- 它需要 **root 权限**（`sudo`），因为它发送绕过常规网络栈的原始网络数据包
+- 输出包含操作系统猜测、置信度百分比和一个可用于漏洞查询的 CPE 标识符
+- 操作系统信息能缩小哪些漏洞利用、提权路径和后渗透工具与目标相关
+- 现在你已经分别掌握了端口扫描、版本识别和操作系统指纹识别的单项技术。下一个练习会把它们全部合并为一次统一扫描。
