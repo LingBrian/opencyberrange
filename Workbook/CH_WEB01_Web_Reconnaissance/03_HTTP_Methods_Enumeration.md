@@ -1,177 +1,177 @@
-# Lab W1.3: HTTP Methods Enumeration
+# 练习 W1.3：HTTP 方法枚举
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- You should have completed Labs W1.1 and W1.2 and be comfortable using curl.
-- No credentials are needed: you will test HTTP methods from the outside.
+- 确认你的 VPN 连接已建立，并且能访问实验网络。
+- 你应当已完成练习 W1.1 与 W1.2，并熟悉使用 curl。
+- 不需要任何凭据：你要从外部测试 HTTP 方法。
 
-## Scenario
+## 场景
 
-Your reconnaissance of TechStart Inc has revealed an API endpoint at `api.lab`. **Sarah Chen** is particularly concerned about API security, since the application relies heavily on RESTful services for mobile and third-party integrations. During your initial assessment, you noticed the API responds to various HTTP methods. You need to enumerate which methods are allowed and test for potentially dangerous configurations.
+你对 TechStart Inc 的侦察在 `api.lab` 发现了一个 API 端点。**Sarah Chen** 特别关注 API 安全，因为该应用在移动端与第三方集成中大量依赖 RESTful 服务。在初步评估中，你注意到该 API 会响应多种 HTTP 方法。你需要枚举出哪些方法被允许，并测试是否存在危险的配置。
 
-If methods like PUT or DELETE are enabled without proper authorisation, an attacker could modify or destroy data without ever authenticating. Worse, a PUT method that accepts file uploads could allow an attacker to write files directly to the server.
+如果 PUT 或 DELETE 之类的方法在缺乏适当授权的情况下被启用，攻击者无需任何身份验证就能修改或破坏数据。更糟的是，一个接受文件上传的 PUT 方法可能让攻击者直接把文件写到服务器上。
 
-## Your Objectives
+## 你的目标
 
-- Understand the purpose of each HTTP method and its security implications
-- Use the OPTIONS method to enumerate allowed methods on the API endpoint
-- Test each allowed method to assess whether proper access controls exist
-- Discover what happens when you send a PUT request with data
-- Record your findings and submit the flag
+- 理解每种 HTTP 方法的用途及其安全影响
+- 使用 OPTIONS 方法枚举 API 端点允许的方法
+- 测试每个被允许的方法，评估是否存在恰当的访问控制
+- 弄清发送带数据的 PUT 请求时会发生什么
+- 记录你的发现并提交 Flag
 
 ---
 
-## Background: HTTP Methods and API Security
+## 背景：HTTP 方法与 API 安全
 
-HTTP methods (also called verbs) define the action a client wants to perform on a server resource. While most users only encounter GET (loading pages) and POST (submitting forms), the HTTP specification defines several additional methods.
+HTTP 方法（也称动词）定义客户端希望对服务器资源执行的动作。虽然大多数用户只会接触到 GET（加载页面）与 POST（提交表单），HTTP 规范还定义了几种额外的方法。
 
 ```mermaid
 graph LR
-    A["HTTP Methods"]
-    A --> B["Safe Methods\n(Read-Only)"]
-    A --> C["Dangerous Methods\n(Modify Data)"]
+    A["HTTP 方法"]
+    A --> B["安全方法\n（只读）"]
+    A --> C["危险方法\n（修改数据）"]
     B --> D["GET"]
     B --> E["HEAD"]
     B --> F["OPTIONS"]
-    C --> G["PUT\n(Write files)"]
-    C --> H["DELETE\n(Remove data)"]
+    C --> G["PUT\n（写入文件）"]
+    C --> H["DELETE\n（删除数据）"]
     C --> I["PATCH"]
-    A --> J["Diagnostic"]
+    A --> J["诊断类"]
     J --> K["TRACE"]
 ```
 
-| Method   | Purpose                              | Security Risk                        |
+| 方法     | 用途                                 | 安全风险                             |
 |----------|--------------------------------------|--------------------------------------|
-| GET      | Retrieve a resource                  | Low: read-only                       |
-| POST     | Submit data to create/update         | Medium: creates resources            |
-| PUT      | Replace an entire resource           | High: overwrites or creates files    |
-| DELETE   | Remove a resource                    | High: destroys data                  |
-| OPTIONS  | Describe allowed methods             | Low: informational                   |
-| HEAD     | Like GET but returns headers only    | Low: read-only                       |
-| TRACE    | Echo the request back to the client  | Medium: enables cross-site tracing   |
-| PATCH    | Partial modification of a resource   | High: modifies data                  |
+| GET      | 获取资源                             | 低：只读                             |
+| POST     | 提交数据以创建/更新                  | 中：会创建资源                       |
+| PUT      | 替换整个资源                         | 高：覆盖或创建文件                   |
+| DELETE   | 删除资源                             | 高：销毁数据                         |
+| OPTIONS  | 描述允许的方法                       | 低：仅供参考                         |
+| HEAD     | 类似 GET，但只返回响应头             | 低：只读                             |
+| TRACE    | 把请求回显给客户端                   | 中：可被用于跨站追踪                 |
+| PATCH    | 对资源做部分修改                     | 高：修改数据                         |
 
-The security concern is not that these methods exist: APIs need them to function. The concern is when dangerous methods are enabled without proper authentication or authorisation. A PUT method that accepts data from any unauthenticated client is an open door for file upload attacks. In this lab, the server uses Apache's `.htaccess` rewrite rules to route different HTTP methods to a PHP handler, and the PUT method actually creates files on the server.
+安全顾虑不在于这些方法存在：API 需要它们才能工作。顾虑在于危险方法在缺乏恰当身份验证或授权的情况下被启用。一个接受任何未认证客户端数据的 PUT 方法，就是文件上传攻击的敞开大门。本练习中，服务器用 Apache 的 `.htaccess` 重写规则把不同的 HTTP 方法路由到 PHP 处理器，而 PUT 方法确实会在服务器上创建文件。
 
-## Tool Primer: curl with HTTP Methods
+## 工具入门：用 curl 测试 HTTP 方法
 
-curl's `-X` flag sends a request using any HTTP method. Combined with `-v` for verbose output, you can see exactly what the server accepts.
+curl 的 `-X` 选项可以用任意 HTTP 方法发送请求。配合用于详细输出的 `-v`，你能确切看到服务器接受了什么。
 
-**Syntax:**
+**语法：**
 
 ```bash
 curl -X <METHOD> <url> -v
 ```
 
-**Key flags for method testing:**
+**方法测试的关键选项：**
 
-| Flag             | Purpose                                      |
+| 选项             | 用途                                         |
 |------------------|----------------------------------------------|
-| `-X <method>`    | Specify the HTTP method to use               |
-| `-v`             | Show full request and response headers       |
-| `-I`             | Send HEAD request (shortcut for `-X HEAD`)   |
-| `-d <data>`      | Send data in the request body                |
-| `-H <header>`    | Add a custom header to the request           |
+| `-X <method>`    | 指定要使用的 HTTP 方法                       |
+| `-v`             | 显示完整的请求与响应头                       |
+| `-I`             | 发送 HEAD 请求（相当于 `-X HEAD`）           |
+| `-d <data>`      | 在请求体中发送数据                           |
+| `-H <header>`    | 为请求添加自定义请求头                       |
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Lab
+### 步骤 1：启动练习
 
-Navigate to **Learning Paths** then **Web** then **Level 1**, click **Launch**, wait for **Running**, note the **target hostname** (`api.lab`).
+进入 **Learning Paths**，再进入 **Web**，再进入 **Level 1**，点击 **Launch**，等待状态变为 **Running**，记下**目标主机名**（`api.lab`）。
 
-Open `http://api.lab` in a browser or with curl to see the main page. You should see a welcome page indicating this is an API endpoint for HTTP methods testing.
+在浏览器中或用 curl 打开 `http://api.lab` 查看主页面。你应当看到一个欢迎页面，表明这是一个用于 HTTP 方法测试的 API 端点。
 
-### Step 2: Send an OPTIONS Request
+### 步骤 2：发送 OPTIONS 请求
 
-The OPTIONS method is designed to reveal which methods a server endpoint supports. The response includes an `Allow` header listing them.
+OPTIONS 方法用于揭示服务器端点支持哪些方法。响应中会包含一个列出这些方法的 `Allow` 响应头。
 
-!!! kali "Enumerate allowed methods with an OPTIONS request"
+!!! kali "用 OPTIONS 请求枚举允许的方法"
     ```bash
     curl -X OPTIONS http://api.lab -v
     ```
 
-In the verbose output, look for a line in the response that lists allowed methods:
+在详细输出中，找到响应里列出允许方法的那一行：
 
 ```
 Allowed methods: GET, POST, PUT, DELETE, OPTIONS, TRACE
 ```
 
-The OPTIONS response tells you exactly which methods the server accepts. Record every method listed: you will test each one.
+OPTIONS 响应确切告诉你服务器接受哪些方法。记录列出的每个方法：你接下来要逐个测试。
 
-### Step 3: Test GET
+### 步骤 3：测试 GET
 
-Confirm the standard GET method works.
+确认标准的 GET 方法可用。
 
-!!! kali "Confirm the endpoint serves content with GET"
+!!! kali "确认该端点能用 GET 返回内容"
     ```bash
     curl -X GET http://api.lab -v
     ```
 
-A 200 OK response confirms the endpoint serves content. Read the response body for any useful information about the API.
+200 OK 响应说明该端点能返回内容。阅读响应体，看是否有关于该 API 的有用信息。
 
-### Step 4: Test PUT (File Creation)
+### 步骤 4：测试 PUT（文件创建）
 
-The PUT method is the most dangerous finding in this lab. Test whether the server accepts PUT requests with data.
+PUT 方法是本练习中最危险的发现。测试服务器是否接受带数据的 PUT 请求。
 
-!!! kali "Send a PUT request with a data body"
+!!! kali "发送带数据体的 PUT 请求"
     ```bash
     curl -X PUT http://api.lab -v -d "test=data"
     ```
 
-Read the response carefully. If the server accepted the PUT request, it may have created a file on the server. The response body will tell you what happened and where the file was written.
+仔细阅读响应。如果服务器接受了该 PUT 请求，它可能已在服务器上创建了一个文件。响应体会告诉你发生了什么，以及文件写到了哪里。
 
-The server's `.htaccess` configuration routes PUT requests to a PHP handler that creates files in an `/uploads/` directory. Check whether a flag file was created.
+服务器的 `.htaccess` 配置把 PUT 请求路由到一个 PHP 处理器，该处理器会在 `/uploads/` 目录中创建文件。检查是否已创建 Flag 文件。
 
-!!! kali "Retrieve the file written by the PUT handler"
+!!! kali "取回由 PUT 处理器写入的文件"
     ```bash
     curl http://api.lab/uploads/flag.txt
     ```
 
-A PUT method that creates files on the server without authentication is the critical finding here: it allows an attacker to upload malicious content such as web shells, phishing pages, or any other files.
+一个无需身份验证就能在服务器上创建文件的 PUT 方法，是本练习的关键发现：它允许攻击者上传恶意内容，例如 Web Shell、钓鱼页面或任何其他文件。
 
-### Step 5: Test DELETE
+### 步骤 5：测试 DELETE
 
-Test whether the server accepts DELETE requests.
+测试服务器是否接受 DELETE 请求。
 
-!!! kali "Probe the DELETE method"
+!!! kali "探测 DELETE 方法"
     ```bash
     curl -X DELETE http://api.lab -v
     ```
 
-Read the response. The server may confirm that DELETE is accepted, even if it does not actually delete a resource. A DELETE method that returns 200 without authentication could allow an attacker to destroy resources.
+阅读响应。即使服务器并未真正删除资源，也可能确认接受了 DELETE。一个无需身份验证就返回 200 的 DELETE 方法，可能让攻击者销毁资源。
 
-### Step 6: Test TRACE
+### 步骤 6：测试 TRACE
 
-The TRACE method echoes the request back to the client. It is a diagnostic tool that can be exploited for cross-site tracing (XST) attacks.
+TRACE 方法会把请求回显给客户端。它是一个诊断工具，可被用于跨站追踪（XST）攻击。
 
-!!! kali "Check whether TRACE echoes the request"
+!!! kali "检查 TRACE 是否回显请求"
     ```bash
     curl -X TRACE http://api.lab -v
     ```
 
-If TRACE is enabled, the response body contains a copy of your request including all headers. Check whether the server echoes your request headers back: an attacker can use this to steal authentication cookies via XSS in some scenarios.
+如果 TRACE 被启用，响应体就会包含你请求的副本，包括所有请求头。检查服务器是否把你的请求头回显回来：在某些场景下，攻击者可以利用这一点通过 XSS 窃取身份验证 Cookie。
 
-### Step 7: Test Remaining Methods
+### 步骤 7：测试其余方法
 
-Systematically test any other methods from the OPTIONS response.
+系统地测试 OPTIONS 响应中的其他方法。
 
-!!! kali "Test the remaining POST, HEAD, and PATCH methods"
+!!! kali "测试剩余的 POST、HEAD 和 PATCH 方法"
     ```bash
     curl -X POST http://api.lab -v -d "test=data"
     curl -X HEAD http://api.lab -v
     curl -X PATCH http://api.lab -v
     ```
 
-Document the response code and behaviour for each method.
+记录每个方法的响应码与行为。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target Hostname:** _______________
+> **目标主机名：** _______________
 >
-> | Method   | Response Code | Behaviour / Notes                    |
+> | 方法     | 响应码        | 行为 / 备注                          |
 > |----------|---------------|--------------------------------------|
 > | OPTIONS  |               |                                      |
 > | GET      |               |                                      |
@@ -181,42 +181,42 @@ Document the response code and behaviour for each method.
 > | TRACE    |               |                                      |
 > | HEAD     |               |                                      |
 >
-> **Allowed Methods (from OPTIONS):** _______________
+> **允许的方法（来自 OPTIONS）：** _______________
 >
-> **PUT result, file created at:** _______________
+> **PUT 结果，文件创建于：** _______________
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面按你恢复出的原样输入 Flag，保留 `OCR{...}` 外壳。
 >
-> **Flag:** `OCR{_______________}`
+> **Flag：** `OCR{_______________}`
 
-### Step 8: Record the Flag
+### 步骤 8：记录 Flag
 
-Enter the flag discovered during HTTP method enumeration in the format `OCR{________}` on the lab submission page.
+在练习页面上以 `OCR{________}` 的格式输入 HTTP 方法枚举过程中发现的 Flag。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Why is an unauthenticated PUT method that creates files particularly dangerous?**
+**1. 为什么一个能创建文件的未认证 PUT 方法尤其危险？**
 
-> PUT with file creation allows an attacker to write arbitrary content to the web server. The most critical risk is uploading a web shell, a small script (often PHP) that gives the attacker command execution on the server. Even without a web shell, an attacker could upload phishing pages, deface the site, or store malicious content. The `/uploads/` directory in this lab was writable by the web server (chmod 777), compounding the risk.
+> 带文件创建的 PUT 允许攻击者向 Web 服务器写入任意内容。最严重的风险是上传 Web Shell，一小段脚本（通常是 PHP），让攻击者能在服务器上执行命令。即使不使用 Web Shell，攻击者也可以上传钓鱼页面、篡改站点或存放恶意内容。本练习中 `/uploads/` 目录对 Web 服务器可写（chmod 777），进一步放大了风险。
 
-**2. Why should TRACE be disabled on production servers?**
+**2. 为什么应当关闭生产服务器上的 TRACE？**
 
-> TRACE echoes the complete HTTP request back to the client, including all headers. If an attacker can trigger a TRACE request via XSS, the response will contain authentication cookies and authorisation headers that the browser normally protects from JavaScript access. The technique is called a cross-site tracing (XST) attack.
+> TRACE 会把完整的 HTTP 请求回显给客户端，包括所有请求头。如果攻击者能通过 XSS 触发 TRACE 请求，响应就会包含浏览器通常禁止 JavaScript 访问的身份验证 Cookie 与授权头。这种技术称为跨站追踪（XST）攻击。
 
-**3. A server returns 401 Unauthorized for a DELETE request. Is that safer than returning 405 Method Not Allowed?**
+**3. 服务器对 DELETE 请求返回 401 Unauthorized，这比返回 405 Method Not Allowed 更安全吗？**
 
-> A 401 response means the method is enabled but requires authentication. A 405 response means the method is not supported at all. From a security standpoint, 405 is safer: the capability does not exist. With 401, the attacker knows the method works and only needs to find valid credentials. Disabling unnecessary methods is always more secure than relying on authentication to gate them.
+> 401 响应表示该方法已启用，但需要身份验证。405 响应表示该方法根本不受支持。从安全角度看，405 更安全：该能力并不存在。而在 401 的情况下，攻击者知道方法可用，只需找到有效凭据。关闭不必要的方法，永远比依赖身份验证来把守它们更安全。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- **HTTP methods** define the action a client performs on a resource: not all methods are safe
-- **OPTIONS** reveals which methods a server accepts via the response body or `Allow` header
-- **PUT can create files** on the server: an unauthenticated PUT is a critical vulnerability
-- **The `/uploads/` directory** received the flag file created by the PUT handler
-- **TRACE** enables cross-site tracing attacks and should be disabled in production
-- **Response codes** distinguish between disabled (405), gated (401/403), and open (200) methods
-- **`.htaccess` routing** can silently forward HTTP methods to PHP handlers that perform dangerous operations
+- **HTTP 方法**定义客户端对资源执行的动作：并非所有方法都是安全的
+- **OPTIONS**通过响应体或 `Allow` 响应头揭示服务器接受哪些方法
+- **PUT 能在服务器上创建文件**：未认证的 PUT 属于严重漏洞
+- **`/uploads/` 目录**接收了由 PUT 处理器创建的 Flag 文件
+- **TRACE**会促成跨站追踪攻击，生产环境中应关闭
+- **响应码**区分方法是被关闭（405）、被把守（401/403）还是敞开（200）
+- **`.htaccess` 路由**可以把 HTTP 方法悄悄转发给执行危险操作的 PHP 处理器

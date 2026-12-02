@@ -1,30 +1,30 @@
-# Lab W1.1: Basic Directory Enumeration
+# 练习 W1.1：基础目录枚举
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- No credentials are needed: you will discover publicly accessible directories.
-- You should be comfortable running commands in a Linux terminal.
+- 确认你的 VPN 连接已建立，并且能访问实验网络。
+- 不需要任何凭据：你要发现的是可公开访问的目录。
+- 你应当熟悉在 Linux 终端中执行命令。
 
-## Scenario
+## 场景
 
-TechStart Inc, a rapidly growing tech startup, has hired your security team to assess their web application before its public launch. Your contact, **Sarah Chen** (CTO), has heard rumours from the development team about exposed directories and wants to understand what information is publicly accessible beyond the main page.
+TechStart Inc 是一家快速成长的科技初创公司，它聘请你的安全团队在其 Web 应用公开发布前进行评估。你的联系人 **Sarah Chen**（CTO）从开发团队那里听到了一些关于目录暴露的传言，想弄清主页面之外还有哪些信息可以被公开访问。
 
-Your initial briefing indicates the application is hosted at `recon.lab`. TechStart wants a comprehensive security assessment, starting with reconnaissance. Your first task is to discover hidden directories, exposed files, and any information that could aid an attacker.
+你的初始简报表明应用托管在 `recon.lab`。TechStart 希望获得一次全面的安全评估，先从侦察开始。你的第一个任务是发现隐藏目录、暴露的文件，以及任何可能帮助攻击者的信息。
 
-## Your Objectives
+## 你的目标
 
-- Launch the lab environment and note the target hostname
-- Use gobuster to discover hidden directories on the web server
-- Identify common web directories (admin panels, backups, configuration files)
-- Investigate discovered directories for sensitive information and files
-- Record your findings and submit the flag
+- 启动实验环境并记下目标主机名
+- 使用 gobuster 发现 Web 服务器上的隐藏目录
+- 识别常见的 Web 目录（管理面板、备份、配置文件）
+- 检查发现的目录，寻找敏感信息与文件
+- 记录你的发现并提交 Flag
 
 ---
 
-## Background: What Is Directory Enumeration?
+## 背景：什么是目录枚举？
 
-Web applications serve content from directories on the server's file system. The main page is just the front door; behind it, the server may host administrative panels, backup files, configuration directories, and development resources that are not linked from any visible page. Directory enumeration systematically tests for these hidden paths.
+Web 应用从服务器文件系统中的目录提供内容。主页面只是前门；在它之后，服务器可能还托管着管理面板、备份文件、配置目录和开发资源，而这些都不会从任何可见页面链接过去。目录枚举会系统地测试这些隐藏路径。
 
 ```mermaid
 graph TD
@@ -32,54 +32,54 @@ graph TD
     A --> B["/admin"]
     A --> C["/backup"]
     A --> D["/config"]
-    B --> E["Admin panel\nMay contain sensitive files"]
-    C --> F["Backup data\nDatabase dumps, old files"]
-    D --> G["Configuration files\nCredentials, settings"]
+    B --> E["管理面板\n可能包含敏感文件"]
+    C --> F["备份数据\n数据库转储、旧文件"]
+    D --> G["配置文件\n凭据、设置"]
 ```
 
-The technique works by sending HTTP requests for directory names drawn from a wordlist. If the server returns a successful response (200 OK) or a redirect (301/302), the directory exists. A 404 Not Found means it does not. A 403 Forbidden means the directory exists but access is denied, which is still valuable information.
+这项技术的做法是：对来自字典的目录名发送 HTTP 请求。如果服务器返回成功响应（200 OK）或重定向（301/302），说明该目录存在。404 Not Found 表示不存在。403 Forbidden 表示目录存在但访问被拒绝，这同样是有价值的信息。
 
-Common findings during directory enumeration include:
+目录枚举中的常见发现包括：
 
-| Discovery Type      | Examples                          | Risk                              |
+| 发现类型        | 示例                              | 风险                              |
 |---------------------|-----------------------------------|-----------------------------------|
-| Admin panels        | `/admin`, `/administrator`        | Unauthorized management access    |
-| Backup files        | `/backup`, `/old`, `.bak` files   | Source code or database exposure  |
-| Configuration files | `/config`, `.env`, `web.config`   | Credentials, API keys             |
-| Development paths   | `/dev`, `/test`, `/staging`       | Debug information, test accounts  |
+| 管理面板        | `/admin`、`/administrator`        | 未授权的管理访问                  |
+| 备份文件        | `/backup`、`/old`、`.bak` 文件    | 源代码或数据库暴露                |
+| 配置文件        | `/config`、`.env`、`web.config`   | 凭据、API 密钥                    |
+| 开发路径        | `/dev`、`/test`、`/staging`       | 调试信息、测试账户                |
 
-## Tool Primer: Gobuster Directory Mode
+## 工具入门：Gobuster 目录模式
 
-Gobuster's `dir` mode tests directory and file names from a wordlist against a target URL. It is fast, multi-threaded, and reports HTTP status codes for each match.
+Gobuster 的 `dir` 模式会用字典中的目录名与文件名对目标 URL 进行测试。它速度快、支持多线程，并会报告每个命中项的 HTTP 状态码。
 
-**Syntax:**
+**语法：**
 
 ```bash
 gobuster dir -u <url> -w <wordlist>
 ```
 
-**Key flags:**
+**关键选项：**
 
-| Flag             | Purpose                                          |
+| 选项             | 用途                                             |
 |------------------|--------------------------------------------------|
-| `-u <url>`       | Target URL (required)                            |
-| `-w <wordlist>`  | Path to wordlist file (required)                 |
-| `-t <threads>`   | Number of concurrent threads (default: 10)       |
-| `-x <ext>`       | File extensions to search (e.g., `-x php,txt`)   |
-| `-o <file>`      | Save output to a file                            |
-| `-s <codes>`     | Show only specific status codes                  |
+| `-u <url>`       | 目标 URL（必需）                                 |
+| `-w <wordlist>`  | 字典文件路径（必需）                             |
+| `-t <threads>`   | 并发线程数（默认：10）                           |
+| `-x <ext>`       | 要搜索的文件扩展名（如 `-x php,txt`）            |
+| `-o <file>`      | 将输出保存到文件                                 |
+| `-s <codes>`     | 只显示指定的状态码                               |
 
-**Common wordlists on Kali Linux:**
+**Kali Linux 上常用的字典：**
 
-| Wordlist                                                          | Size       | Use Case         |
+| 字典                                                              | 大小       | 适用场景         |
 |-------------------------------------------------------------------|------------|------------------|
-| `/usr/share/wordlists/dirb/common.txt`                            | ~4,600     | Quick general scan |
-| `/usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt`    | ~220,000   | Thorough scan    |
-| `/usr/share/seclists/Discovery/Web-Content/common.txt`            | ~4,700     | General purpose  |
+| `/usr/share/wordlists/dirb/common.txt`                            | 约 4,600   | 快速通用扫描     |
+| `/usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt`    | 约 220,000 | 彻底扫描         |
+| `/usr/share/seclists/Discovery/Web-Content/common.txt`            | 约 4,700   | 通用             |
 
-For beginner labs, the smaller `common.txt` wordlist is sufficient and much faster than the medium list.
+对于初学者练习，较小的 `common.txt` 字典就足够了，而且比 medium 字典快得多。
 
-**Sample output:**
+**示例输出：**
 
 ```
 ===============================================================
@@ -95,144 +95,144 @@ Gobuster v3.6
 ===============================================================
 ```
 
-Each line shows a discovered path, its HTTP status code, and the response size. Status 200 means the content is directly accessible. Status 301 means the server redirected to the directory with a trailing slash.
+每行显示一个发现的路径、它的 HTTP 状态码以及响应大小。状态 200 表示内容可直接访问。状态 301 表示服务器重定向到了带末尾斜杠的目录。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Lab
+### 步骤 1：启动练习
 
-Navigate to **Learning Paths** then **Web** then **Level 1**, click **Launch**, wait for **Running**, note the **target hostname** (`recon.lab`).
+进入 **Learning Paths**，再进入 **Web**，再进入 **Level 1**，点击 **Launch**，等待状态变为 **Running**，记下**目标主机名**（`recon.lab`）。
 
-Write down the hostname. You will use it in every command that follows.
+写下这个主机名。后面的每条命令都会用到它。
 
-### Step 2: Verify Connectivity
+### 步骤 2：确认连通性
 
-Before scanning, confirm you can reach the target.
+在扫描之前，先确认你能访问目标。
 
-!!! kali "Check that the target web server responds"
+!!! kali "确认目标 Web 服务器有响应"
     ```bash
     curl -s -o /dev/null -w "%{http_code}" http://recon.lab
     ```
 
-You should see `200`, indicating the web server is responding. If you get no response, check your VPN connection.
+你应该看到 `200`，表示 Web 服务器正在响应。如果没有响应，请检查你的 VPN 连接。
 
-Open `http://recon.lab` in a web browser. You should see a welcome page for recon.lab, a basic web server set up for directory enumeration practice. The main page does not link to any other directories. Everything beyond this page must be discovered through enumeration.
+在浏览器中打开 `http://recon.lab`。你应该看到 recon.lab 的欢迎页面——一个为目录枚举练习搭建的基础 Web 服务器。主页面不会链接到任何其他目录。这一页之后的一切，都必须通过枚举来发现。
 
-### Step 3: Run a Directory Scan
+### 步骤 3：执行目录扫描
 
-Open your terminal and run gobuster in directory mode.
+打开终端，以目录模式运行 gobuster。
 
-!!! kali "Run a gobuster directory scan against the target"
+!!! kali "对目标执行 gobuster 目录扫描"
     ```bash
     gobuster dir -u http://recon.lab -w /usr/share/wordlists/dirb/common.txt
     ```
 
-Gobuster will test each entry from the wordlist against the target. The scan may take one to two minutes depending on thread count and network speed.
+Gobuster 会把字典中的每个条目测试到目标上。扫描可能需要一到两分钟，取决于线程数与网络速度。
 
-### Step 4: Read the Output
+### 步骤 4：解读输出
 
-Your output should show several discovered directories with status codes 200, 301, 302, or 403. You are looking for directories like `/admin`, `/backup`, and `/config`, exactly the kind of paths that should not be publicly accessible on a production server.
+你的输出中应当出现若干被发现的目录，状态码为 200、301、302 或 403。你要找的是 `/admin`、`/backup`、`/config` 这样的目录，正是那种在生产服务器上不应被公开访问的路径。
 
-Record every result, noting the status code for each:
+记录每个结果，并注明其状态码：
 
-**Understanding status codes:**
+**理解状态码：**
 
-- **200**: the page exists and is directly accessible
-- **301/302**: the directory exists and the server redirected (usually adding a trailing slash)
-- **403**: the directory exists but the server denied access (still confirms existence)
-- **404**: not found (gobuster does not show these by default)
+- **200**：页面存在且可直接访问
+- **301/302**：目录存在，服务器做了重定向（通常是补上末尾斜杠）
+- **403**：目录存在，但服务器拒绝了访问（仍然能确认其存在）
+- **404**：未找到（gobuster 默认不显示这类结果）
 
-### Step 5: Investigate Discovered Directories
+### 步骤 5：检查发现的目录
 
-Visit each discovered directory in your browser or with curl. Start with the most interesting: an admin directory on a web server is always a high-priority finding.
+在浏览器中或用 curl 访问每个发现的目录。从最有意思的那个开始：Web 服务器上的管理目录永远是高优先级发现。
 
-!!! kali "Fetch each discovered directory with curl"
+!!! kali "用 curl 抓取每个发现的目录"
     ```bash
     curl http://recon.lab/admin
     curl http://recon.lab/backup
     curl http://recon.lab/config
     ```
 
-Browse the contents carefully. Some directories may display a file listing. Look at every file available. If you see a directory index, check each file it contains.
+仔细浏览其中的内容。有些目录可能会显示文件列表。把每个可用的文件都看一遍。如果你看到目录索引，就检查它包含的每个文件。
 
-### Step 6: Look Inside Directories for Files
+### 步骤 6：在目录中寻找文件
 
-When you find an interesting directory, look deeper. Directories often contain files that are not listed on the page itself. Try common file names inside discovered directories.
+当你找到一个有意思的目录时，继续往里看。目录中往往包含页面上没有列出的文件。可以尝试发现的目录中常见的文件名。
 
-!!! kali "Request a common file name inside the admin directory"
+!!! kali "请求 admin 目录中常见的文件名"
     ```bash
     curl http://recon.lab/admin/flag.txt
     ```
 
-The `/admin` directory is the most sensitive path you discovered. An admin panel that is publicly accessible without authentication is a critical finding. Examine its contents thoroughly: check for any text files, configuration files, or data that has been left exposed.
+`/admin` 目录是你发现的最敏感的路径。一个无需身份验证即可公开访问的管理面板属于严重问题。仔细检查其内容：看看有没有任何文本文件、配置文件或遗留的暴露数据。
 
-### Step 7: Scan with File Extensions
+### 步骤 7：带文件扩展名扫描
 
-Some sensitive files have specific extensions. Run a second scan targeting common file types.
+有些敏感文件带有特定的扩展名。再跑一次扫描，针对常见的文件类型。
 
-!!! kali "Rescan with common file extensions appended"
+!!! kali "附加常见文件扩展名重新扫描"
     ```bash
     gobuster dir -u http://recon.lab -w /usr/share/wordlists/dirb/common.txt -x txt,php,html,bak
     ```
 
-The `-x` flag appends each extension to every wordlist entry, testing paths like `/admin/flag.txt`, `/config.bak`, and `/backup.sql` in addition to the base directory names. The extension scan confirms files within the directories you already found.
+`-x` 选项会把每个扩展名追加到字典的每个条目后，除基础目录名之外，还会测试 `/admin/flag.txt`、`/config.bak` 和 `/backup.sql` 之类的路径。扩展名扫描能进一步确认你已发现目录中的文件。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target Hostname:** _______________
+> **目标主机名：** _______________
 >
-> | Directory       | Status Code | Contents / Notes            |
+> | 目录            | 状态码      | 内容 / 备注                 |
 > |-----------------|-------------|-----------------------------|
 > | `/admin`        |             |                             |
 > | `/backup`       |             |                             |
 > | `/config`       |             |                             |
 > |                 |             |                             |
 >
-> **Files found inside directories:**
+> **在目录中找到的文件：**
 >
-> | File Path               | Contents                        |
+> | 文件路径                | 内容                            |
 > |-------------------------|---------------------------------|
 > |                         |                                 |
 > |                         |                                 |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面按你恢复出的原样输入 Flag，保留 `OCR{...}` 外壳。
 >
-> **Flag:** `OCR{_______________}`
+> **Flag：** `OCR{_______________}`
 
-### Step 8: Record the Flag
+### 步骤 8：记录 Flag
 
-The flag is located in a text file within one of the discovered directories. Enter the flag in the format `OCR{________}` on the lab submission page.
+Flag 位于某个已发现目录中的文本文件里。在练习页面上以 `OCR{________}` 的格式输入该 Flag。
 
-### Step 9: Clean Up
+### 步骤 9：清理
 
-Close any browser tabs open to the target. You have completed the directory enumeration phase.
-
----
-
-## Analysis Questions
-
-**1. Why do web applications have directories that are not linked from the main page?**
-
-> Web applications accumulate directories over time: admin panels for management, backup directories from maintenance, development paths from testing, and configuration directories from deployment. Developers and administrators create these for operational reasons. Without a deliberate cleanup process, they persist on production servers even when they are no longer needed.
-
-**2. What is the difference between a 403 and a 404 response during directory enumeration?**
-
-> A 403 Forbidden response confirms the directory exists but access is denied. A 404 Not Found response means the path does not exist on the server. From an attacker's perspective, 403 is more valuable: it confirms a target that may be accessible through other means (credential discovery, parameter manipulation, or misconfiguration exploitation).
-
-**3. Why should you scan with file extensions in addition to directory names?**
-
-> Directory scans alone miss files within discovered directories. A file like `flag.txt` inside `/admin/` will not appear in a directory-only scan. Adding extensions with `-x` tests for files at every path level, catching sensitive documents that directory enumeration alone overlooks.
+关闭所有指向目标的浏览器标签页。你已完成目录枚举阶段。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-- **Directory enumeration** reveals paths that are invisible from the main page
-- **Gobuster** tests wordlist entries against a target and reports valid responses
-- **Status codes** tell you whether a path exists (200, 301) or is blocked (403)
-- **Wordlist selection** balances speed against coverage: start small, escalate if needed
-- **File extension scanning** catches individual files (like `.txt` or `.bak`) within discovered directories
-- **Admin directories** are high-priority findings: always investigate their contents thoroughly
-- **Every discovered path** is a potential entry point that requires further investigation
+**1. 为什么 Web 应用会有不从主页面链接的目录？**
+
+> Web 应用会随时间不断累积目录：用于管理的管理面板、维护留下的备份目录、测试产生的开发路径、部署带来的配置目录。开发人员与管理员出于运维需要创建它们。如果没有刻意的清理流程，它们即使已不再需要，也会留在生产服务器上。
+
+**2. 目录枚举中 403 与 404 响应有什么区别？**
+
+> 403 Forbidden 响应确认目录存在，但访问被拒绝。404 Not Found 响应表示服务器上不存在该路径。从攻击者的角度看，403 更有价值：它确认了一个可能通过其他方式（凭据发现、参数篡改或利用配置错误）访问到的目标。
+
+**3. 为什么除目录名之外还要带文件扩展名扫描？**
+
+> 仅做目录扫描会漏掉已发现目录中的文件。像 `/admin/` 下的 `flag.txt` 这样的文件不会出现在纯目录扫描中。用 `-x` 添加扩展名会在每一层路径上测试文件，从而捕获纯目录枚举所忽略的敏感文档。
+
+---
+
+## 关键要点
+
+- **目录枚举**揭示从主页面看不见的路径
+- **Gobuster**把字典条目测试到目标上，并报告有效响应
+- **状态码**告诉你路径存在（200、301）还是被阻断（403）
+- **字典选择**是在速度与覆盖范围之间取平衡：先从小字典开始，需要时再升级
+- **文件扩展名扫描**能捕获已发现目录中的单个文件（如 `.txt` 或 `.bak`）
+- **管理目录**是高优先级发现：务必彻底检查其内容
+- **每一个发现的路径**都是潜在的入口点，需要进一步调查

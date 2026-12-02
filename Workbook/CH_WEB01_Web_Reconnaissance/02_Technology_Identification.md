@@ -1,61 +1,61 @@
-# Lab W1.2: Technology Identification
+# 练习 W1.2：指纹识别
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- You should have completed Lab W1.1 and be comfortable using curl from the command line.
-- No credentials are needed: all information is gathered from public responses.
+- 确认你的 VPN 连接已建立，并且能访问实验网络。
+- 你应当已完成练习 W1.1，并熟悉在命令行中使用 curl。
+- 不需要任何凭据：所有信息都从公开响应中收集。
 
-## Scenario
+## 场景
 
-Continuing your assessment of TechStart Inc, **Sarah Chen** wants to understand what technologies power the company's web application. Your directory enumeration in the previous lab revealed several paths, but Sarah needs to know the full technology stack (web server software, programming languages, frameworks, and content management systems) so her team can evaluate whether any components have known vulnerabilities.
+在对 TechStart Inc 的评估继续推进，**Sarah Chen** 想弄清公司的 Web 应用由哪些技术驱动。你在上一个练习中的目录枚举揭示了若干路径，但 Sarah 需要知道完整的技术栈（Web 服务器软件、编程语言、框架和内容管理系统），以便她的团队评估是否有组件存在已知漏洞。
 
-The application is accessible at `target.lab`. Your job is to fingerprint every technology in use and document version numbers wherever possible.
+应用可通过 `target.lab` 访问。你的任务是识别所有在用的技术，并尽可能记录版本号。
 
-## Your Objectives
+## 你的目标
 
-- Use curl to inspect HTTP response headers for server and framework information
-- Run whatweb to perform comprehensive technology fingerprinting
-- Identify the web server, programming language, framework, and CMS in use
-- Explore CMS-specific directories and files that confirm the platform
-- Document all version numbers discovered
-- Record your findings and submit the flag
+- 使用 curl 检查 HTTP 响应头中的服务器与框架信息
+- 运行 whatweb 进行全面的技术指纹识别
+- 识别在用的 Web 服务器、编程语言、框架与 CMS
+- 探查可确认平台的 CMS 专属目录与文件
+- 记录发现的所有版本号
+- 记录你的发现并提交 Flag
 
 ---
 
-## Background: Why Technology Identification Matters
+## 背景：为什么指纹识别很重要
 
-Every piece of software in a web application's stack introduces its own set of potential vulnerabilities. An Apache web server has different weaknesses than Nginx. A PHP application faces different threats than one built on Node.js. A WordPress site has an entirely different attack surface from a custom-built application. Knowing the exact technology stack transforms a generic web application into a set of specific software targets, each with its own CVE history.
+Web 应用技术栈中的每一款软件都会引入各自的一组潜在漏洞。Apache Web 服务器有不同于 Nginx 的弱点。PHP 应用面临的威胁与基于 Node.js 构建的应用不同。WordPress 站点的攻击面与定制开发的应用完全不同。知道确切的技术栈，就能把「一个泛泛的 Web 应用」转化为一组具体的软件目标，每个目标都有自己的 CVE 历史。
 
 ```mermaid
 graph TD
-    A["Web Application"]
-    A --> B["Web Server\nApache, Nginx, IIS"]
-    A --> C["Language\nPHP, Python, Node.js"]
-    A --> D["CMS Platform\nWordPress, Drupal, Joomla"]
-    A --> E["CMS Directories\n/wp-admin, /wp-content,\n/wp-includes"]
-    B --> F["Version-specific CVEs"]
+    A["Web 应用"]
+    A --> B["Web 服务器\nApache、Nginx、IIS"]
+    A --> C["语言\nPHP、Python、Node.js"]
+    A --> D["CMS 平台\nWordPress、Drupal、Joomla"]
+    A --> E["CMS 目录\n/wp-admin、/wp-content、\n/wp-includes"]
+    B --> F["与版本相关的 CVE"]
     C --> F
     D --> F
-    E --> G["Admin panels,\ntheme files,\nplugin vulnerabilities"]
+    E --> G["管理面板、\n主题文件、\n插件漏洞"]
 ```
 
-Technology identification (also called fingerprinting) collects this information through several channels:
+指纹识别（也称 fingerprinting）会从多个渠道收集这些信息：
 
-| Source               | What It Reveals                            | Example                        |
+| 来源                 | 揭示了什么                                | 示例                           |
 |----------------------|--------------------------------------------|---------------------------------|
-| `Server` header      | Web server software and version            | `Apache/2.4.54`               |
-| `X-Powered-By`       | Backend language or framework              | `PHP/8.1.0`                   |
-| Custom headers        | CMS or framework identity                  | `X-Framework: WordPress/6.2.0`|
-| HTML source           | Meta tags, script references               | `<meta name="generator" content="WordPress 6.2">`|
-| Known file paths      | CMS structure confirmation                 | `/wp-admin/`, `/readme.html`  |
-| `robots.txt`          | Directory structure, CMS directories       | `Disallow: /wp-admin/`        |
+| `Server` 响应头      | Web 服务器软件及版本                       | `Apache/2.4.54`               |
+| `X-Powered-By`       | 后端语言或框架                             | `PHP/8.1.0`                   |
+| 自定义响应头         | CMS 或框架标识                             | `X-Framework: WordPress/6.2.0`|
+| HTML 源码            | Meta 标签、脚本引用                        | `<meta name="generator" content="WordPress 6.2">`|
+| 已知文件路径         | 确认 CMS 结构                              | `/wp-admin/`、`/readme.html`  |
+| `robots.txt`         | 目录结构、CMS 目录                         | `Disallow: /wp-admin/`        |
 
-When you identify a CMS like WordPress, the attack surface expands dramatically. WordPress has its own admin panel (`/wp-admin`), a plugin ecosystem with known vulnerabilities, theme files that may leak information, and configuration files like `readme.html` that disclose the exact version.
+当你识别出 WordPress 这样的 CMS 时，攻击面会急剧扩大。WordPress 有自己的管理面板（`/wp-admin`）、存在已知漏洞的插件生态、可能泄露信息的主题文件，以及像 `readme.html` 这样会披露确切版本的配置文件。
 
-## Tool Primer: curl and whatweb
+## 工具入门：curl 与 whatweb
 
-**curl** is a command-line tool for transferring data with URLs. For reconnaissance, its most useful feature is fetching HTTP headers.
+**curl** 是一款通过 URL 传输数据的命令行工具。在侦察中，它最有用的功能是抓取 HTTP 响应头。
 
 ```bash
 curl -I <url>          # Fetch headers only (HEAD request)
@@ -63,17 +63,17 @@ curl -v <url>          # Verbose output showing full request and response
 curl -s <url>          # Silent mode (suppress progress bar)
 ```
 
-**Key curl flags for reconnaissance:**
+**用于侦察的关键 curl 选项：**
 
-| Flag         | Purpose                                      |
+| 选项         | 用途                                         |
 |--------------|----------------------------------------------|
-| `-I`         | Send HEAD request, show response headers only |
-| `-v`         | Show complete HTTP exchange (verbose)         |
-| `-s`         | Suppress progress meter                       |
-| `-L`         | Follow redirects                              |
-| `-A <agent>` | Set custom User-Agent string                  |
+| `-I`         | 发送 HEAD 请求，仅显示响应头                 |
+| `-v`         | 显示完整的 HTTP 交互（详细模式）             |
+| `-s`         | 抑制进度条                                   |
+| `-L`         | 跟随重定向                                   |
+| `-A <agent>` | 设置自定义 User-Agent 字符串                 |
 
-**whatweb** is a web application fingerprinting tool that identifies technologies by matching response patterns against a database of known signatures.
+**whatweb** 是一款 Web 应用指纹识别工具，它通过把响应特征与已知指纹库进行匹配来识别技术。
 
 ```bash
 whatweb <url>           # Basic fingerprinting
@@ -81,74 +81,74 @@ whatweb -v <url>        # Verbose output with details
 whatweb -a 3 <url>      # Aggressive mode (more requests, more detail)
 ```
 
-whatweb checks HTTP headers, HTML content, JavaScript files, cookies, and URL patterns to build a comprehensive technology profile.
+whatweb 会检查 HTTP 响应头、HTML 内容、JavaScript 文件、Cookie 和 URL 模式，从而构建一份全面的技术画像。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Lab
+### 步骤 1：启动练习
 
-Navigate to **Learning Paths** then **Web** then **Level 1**, click **Launch**, wait for **Running**, note the **target hostname** (`target.lab`).
+进入 **Learning Paths**，再进入 **Web**，再进入 **Level 1**，点击 **Launch**，等待状态变为 **Running**，记下**目标主机名**（`target.lab`）。
 
-### Step 2: Fetch Response Headers with curl
+### 步骤 2：用 curl 抓取响应头
 
-Start by examining the HTTP response headers.
+先从检查 HTTP 响应头开始。
 
-!!! kali "Fetch the response headers with curl"
+!!! kali "用 curl 抓取响应头"
     ```bash
     curl -I http://target.lab
     ```
 
-The output will show headers returned by the server. Pay close attention to three headers:
+输出会显示服务器返回的响应头。请特别注意三个响应头：
 
-- **`Server`**: identifies the web server software and version (e.g., `Apache/2.4.54`)
-- **`X-Powered-By`**: reveals the backend programming language (e.g., `PHP/8.1.0`)
-- **`X-Framework`**: a custom header that may identify the CMS or framework
+- **`Server`**：标识 Web 服务器软件与版本（如 `Apache/2.4.54`）
+- **`X-Powered-By`**：透露后端编程语言（如 `PHP/8.1.0`）
+- **`X-Framework`**：自定义响应头，可能标识 CMS 或框架
 
-Record every header value. In this lab, the server is intentionally configured with `ServerTokens Full`, meaning it discloses maximum version information. In production, administrators should suppress these details.
+记录每个响应头的值。在本练习中，服务器有意配置为 `ServerTokens Full`，也就是披露最大限度的版本信息。在生产环境中，管理员应当抑制这些细节。
 
-### Step 3: Run whatweb
+### 步骤 3：运行 whatweb
 
-Use whatweb for comprehensive fingerprinting.
+使用 whatweb 做全面的指纹识别。
 
-!!! kali "Fingerprint the web stack with whatweb"
+!!! kali "用 whatweb 对技术栈做指纹识别"
     ```bash
     whatweb http://target.lab
     ```
 
-whatweb produces a compact summary identifying technologies. For more detail.
+whatweb 会生成一份简洁的技术识别摘要。若需要更多细节，可改用详细模式。
 
-!!! kali "Run whatweb in verbose mode"
+!!! kali "以详细模式运行 whatweb"
     ```bash
     whatweb -v http://target.lab
     ```
 
-The verbose output breaks down each identified technology with the evidence that matched. Look for CMS identification: whatweb may detect a content management system by recognising its characteristic file structure, meta tags, or response patterns.
+详细输出会逐项拆解识别到的每种技术，并给出匹配到的证据。留意 CMS 的识别结果：whatweb 可能通过识别其特有的文件结构、Meta 标签或响应模式来判断出内容管理系统。
 
-### Step 4: Inspect the HTML Source
+### 步骤 4：检查 HTML 源码
 
-Fetch the full page and look for technology clues in the HTML.
+抓取完整页面，在 HTML 中寻找技术线索。
 
-!!! kali "Retrieve the HTML source with curl"
+!!! kali "用 curl 获取 HTML 源码"
     ```bash
     curl -s http://target.lab
     ```
 
-Look for:
+留意以下内容：
 
-- **Meta generator tags**: a `<meta name="generator">` tag often identifies the CMS and version
-- **Script tags**: `<script src="/wp-includes/js/...">` paths reveal WordPress
-- **CSS references**: `/wp-content/themes/` paths confirm WordPress theming
-- **HTML comments**: developers sometimes leave framework-specific comments
+- **Meta generator 标签**：`<meta name="generator">` 标签常常标识出 CMS 及其版本
+- **脚本标签**：`<script src="/wp-includes/js/...">` 路径会暴露 WordPress
+- **CSS 引用**：`/wp-content/themes/` 路径可确认 WordPress 主题体系
+- **HTML 注释**：开发者有时会留下与框架相关的注释
 
-If the page references paths like `/wp-content/`, `/wp-includes/`, or `/wp-admin/`, the application is running WordPress or simulating its structure.
+如果页面引用了 `/wp-content/`、`/wp-includes/` 或 `/wp-admin/` 之类的路径，说明应用运行在 WordPress 上，或是在模拟其结构。
 
-### Step 5: Explore CMS-Specific Paths
+### 步骤 5：探查 CMS 专属路径
 
-Once you identify the CMS, check its known file paths. WordPress has several predictable locations.
+一旦识别出 CMS，就检查它已知的文件路径。WordPress 有几个可预测的位置。
 
-!!! kali "Probe the WordPress file paths"
+!!! kali "探测 WordPress 的文件路径"
     ```bash
     curl http://target.lab/readme.html
     curl http://target.lab/robots.txt
@@ -157,77 +157,77 @@ Once you identify the CMS, check its known file paths. WordPress has several pre
     curl http://target.lab/wp-includes/
     ```
 
-- **`readme.html`**: WordPress ships with a readme file that often includes the version number
-- **`robots.txt`**: may list WordPress-specific directories that the site owner wants hidden from search engines
-- **`/wp-admin/`**: the WordPress administration panel; check if it is accessible and what it contains
+- **`readme.html`**：WordPress 自带一个 readme 文件，其中常常包含版本号
+- **`robots.txt`**：可能列出站点所有者希望从搜索引擎中隐藏的 WordPress 专属目录
+- **`/wp-admin/`**：WordPress 的管理面板；检查它是否可访问、其中有什么
 
-Investigate each path. The flag for this lab is located within one of these CMS-specific directories.
+逐一检查这些路径。本练习的 Flag 就在其中一个 CMS 专属目录里。
 
-### Step 6: Check the Admin Directory
+### 步骤 6：检查管理目录
 
-Navigate into the WordPress admin directory and look for exposed files.
+进入 WordPress 管理目录，寻找暴露的文件。
 
-!!! kali "Check the admin directory for the flag file"
+!!! kali "在管理目录中查找 Flag 文件"
     ```bash
     curl http://target.lab/wp-admin/
     curl http://target.lab/wp-admin/flag.txt
     ```
 
-WordPress admin directories sometimes contain configuration files, backup scripts, or in this case, a flag file that should not be publicly accessible. The fact that you can reach it without authentication is the vulnerability.
+WordPress 的管理目录中有时会含有配置文件、备份脚本，或者是本例中一个本不应公开访问的 Flag 文件。你无需身份验证就能访问到它，这正是漏洞所在。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target Hostname:** _______________
+> **目标主机名：** _______________
 >
-> **Technology Stack:**
+> **技术栈：**
 >
-> | Component        | Identified Value          | Source (header/page/path) |
+> | 组件             | 识别到的值                | 来源（响应头/页面/路径）  |
 > |------------------|---------------------------|---------------------------|
-> | Web Server       |                           |                           |
-> | Language         |                           |                           |
-> | CMS / Framework  |                           |                           |
-> | CMS Version      |                           |                           |
+> | Web 服务器       |                           |                           |
+> | 语言             |                           |                           |
+> | CMS / 框架       |                           |                           |
+> | CMS 版本         |                           |                           |
 >
-> **CMS Directories Found:**
+> **发现的 CMS 目录：**
 >
-> | Path              | Accessible? | Contents                   |
+> | 路径              | 是否可访问？ | 内容                       |
 > |-------------------|-------------|----------------------------|
 > | `/wp-admin/`      |             |                            |
 > | `/wp-content/`    |             |                            |
 > | `/wp-includes/`   |             |                            |
 > | `/readme.html`    |             |                            |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面按你恢复出的原样输入 Flag，保留 `OCR{...}` 外壳。
 >
-> **Flag:** `OCR{_______________}`
+> **Flag：** `OCR{_______________}`
 
-### Step 7: Record the Flag
+### 步骤 7：记录 Flag
 
-Enter the flag discovered during technology identification in the format `OCR{________}` on the lab submission page.
-
----
-
-## Analysis Questions
-
-**1. Why do web servers include version information in the `Server` header by default?**
-
-> The HTTP specification defines the `Server` header as a way for servers to identify themselves. Most web server software includes the version by default for interoperability and debugging purposes. From a security perspective, this is information disclosure: administrators should configure their servers to suppress or minimise version details in production (e.g., `ServerTokens Prod` in Apache).
-
-**2. Why is identifying a CMS like WordPress more valuable than identifying just the web server?**
-
-> A CMS identification opens a much larger attack surface. WordPress has known admin panel paths (`/wp-admin`), a plugin ecosystem with frequent vulnerabilities, theme files that may leak information, and predictable file structures. Knowing the CMS version maps to specific CVEs and known exploits. The web server alone tells you far less about the application's vulnerabilities.
-
-**3. Why should `readme.html` and similar default files be removed from production WordPress installations?**
-
-> Default files like `readme.html` disclose the exact WordPress version, which maps directly to known vulnerabilities. An attacker who reads the readme file can immediately search for exploits targeting that specific version. Removing default files is part of WordPress hardening: it does not fix vulnerabilities, but it removes the information that helps attackers identify them.
+在练习页面上以 `OCR{________}` 的格式输入指纹识别过程中发现的 Flag。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-- **HTTP headers** are the fastest source of technology information: check `Server`, `X-Powered-By`, and custom headers first
-- **whatweb** automates fingerprinting by matching response patterns against known technology signatures
-- **CMS identification** (e.g., WordPress) reveals an entire ecosystem of known paths, admin panels, and vulnerabilities
-- **Default files** like `readme.html` and `robots.txt` often disclose version numbers and directory structures
-- **CMS-specific directories** (`/wp-admin/`, `/wp-content/`) should be access-controlled but are frequently left exposed
-- **Version numbers** are the critical detail: they map directly to vulnerability databases and known exploits
+**1. 为什么 Web 服务器默认会在 `Server` 响应头中包含版本信息？**
+
+> HTTP 规范把 `Server` 响应头定义为服务器表明自身身份的方式。大多数 Web 服务器软件默认包含版本，用于互操作与调试。从安全角度看，这属于信息泄露：管理员应当配置服务器，在生产环境中抑制或最小化版本细节（例如 Apache 中的 `ServerTokens Prod`）。
+
+**2. 为什么识别出 WordPress 这样的 CMS 比只识别 Web 服务器更有价值？**
+
+> 识别出 CMS 会打开一个大得多的攻击面。WordPress 有已知的管理面板路径（`/wp-admin`）、漏洞频出的插件生态、可能泄露信息的主题文件，以及可预测的文件结构。知道 CMS 版本就能对应到具体的 CVE 与已知利用方式。仅凭 Web 服务器，你对应用漏洞的了解要少得多。
+
+**3. 为什么应当从生产环境的 WordPress 安装中删除 `readme.html` 之类的默认文件？**
+
+> 像 `readme.html` 这样的默认文件会披露确切的 WordPress 版本，而版本直接对应已知漏洞。读到该 readme 文件的攻击者可以立即搜索针对该特定版本的利用方式。删除默认文件是 WordPress 加固的一部分：它并不能修复漏洞，但能移除帮助攻击者定位漏洞的信息。
+
+---
+
+## 关键要点
+
+- **HTTP 响应头**是最快的技术信息来源：先检查 `Server`、`X-Powered-By` 和自定义响应头
+- **whatweb**通过把响应特征与已知技术指纹匹配，实现自动化指纹识别
+- **CMS 识别**（例如 WordPress）会揭示一整套已知路径、管理面板与漏洞
+- **默认文件**如 `readme.html` 与 `robots.txt` 常常泄露版本号与目录结构
+- **CMS 专属目录**（`/wp-admin/`、`/wp-content/`）本应有访问控制，却经常被暴露在外
+- **版本号**是关键细节：它直接对应漏洞库与已知利用方式

@@ -1,94 +1,94 @@
-# Lab W1.6: Comprehensive Web Reconnaissance
+# 练习 W1.6：综合 Web 侦察
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- You should have completed Labs W1.1 through W1.5 and be comfortable with all reconnaissance tools.
-- The lab combines every technique from the chapter, so review your notes if needed.
+- 确认你的 VPN 连接已建立，并且能访问实验网络。
+- 你应当已完成练习 W1.1 至 W1.5，并熟悉全部侦察工具。
+- 本练习综合了本章的每一种技术，如有需要请先复习你的笔记。
 
-## Scenario
+## 场景
 
-You are completing the reconnaissance phase of your penetration test for TechStart Inc. **Sarah Chen** has requested a comprehensive security assessment report that combines all the techniques you have used: directory enumeration, technology identification, HTTP method testing, header analysis, and subdomain discovery.
+你正在为 TechStart Inc 完成渗透测试的侦察阶段。**Sarah Chen** 要求你提交一份综合安全评估报告，把用过的全部技术整合起来：目录枚举、技术识别、HTTP 方法测试、响应头分析与子域名发现。
 
-The target application is accessible at `target.lab`. TechStart needs this information to prioritise their security improvements before launch. Your report will form the foundation for the next phase of the engagement.
+目标应用可通过 `target.lab` 访问。TechStart 需要在正式上线前依据这些信息确定安全改进的优先级。你的报告将构成本次项目下一阶段的基础。
 
-The capstone lab for the chapter pulls everything together. You will not learn a new tool. Instead, you will apply everything you have learned in a systematic workflow where each technique's findings lead to the next step.
+本章的压轴练习把一切串在一起。你不会学到新工具，而是要把已经学到的全部内容应用到一个系统化的工作流程中，让每一步的发现都引出下一步。
 
-## Your Objectives
+## 你的目标
 
-- Perform directory enumeration to discover hidden paths and files
-- Identify the full technology stack through headers and fingerprinting
-- Test HTTP methods on discovered endpoints for misconfigurations
-- Analyse security headers for missing protections and information leaks
-- Follow the chain of clues across techniques to locate the flag
-- Record your findings and submit the flag
+- 执行目录枚举，发现隐藏的路径与文件
+- 通过响应头与指纹识别，摸清完整的技术栈
+- 对发现的端点测试 HTTP 方法，查找配置错误
+- 分析安全响应头，找出缺失的防护与信息泄露
+- 沿着跨越多种技术的线索链定位 Flag
+- 记录你的发现并提交 Flag
 
 ---
 
-## Background: The Reconnaissance Workflow
+## 背景：侦察工作流程
 
-Professional penetration testers do not run tools randomly. They follow a structured workflow that ensures nothing is missed. Each technique builds on the last, and findings from one step inform the next.
+专业渗透测试人员不会随意乱跑工具。他们会遵循一套结构化的流程，确保不漏掉任何东西。每项技术都建立在前一项之上，某一步的发现会为下一步提供方向。
 
 ```mermaid
 graph TD
-    A["Step 1: Directory Enumeration\nDiscover paths including /robots.txt"]
-    B["Step 2: Technology Identification\nFingerprint the stack"]
-    C["Step 3: HTTP Method Testing\nTest /api/ endpoint"]
-    D["Step 4: Header Analysis\nCheck /headers.php for clues"]
-    E["Step 5: Follow the Clues\nHeaders reveal the flag path"]
-    F["Flag: /private/flag.txt"]
+    A["步骤 1：目录枚举\n发现包括 /robots.txt 在内的路径"]
+    B["步骤 2：技术识别\n对技术栈做指纹识别"]
+    C["步骤 3：HTTP 方法测试\n测试 /api/ 端点"]
+    D["步骤 4：响应头分析\n检查 /headers.php 的线索"]
+    E["步骤 5：跟随线索\n响应头揭示 Flag 路径"]
+    F["Flag：/private/flag.txt"]
 
     A --> B --> C --> D --> E --> F
-    A -- "robots.txt lists\nhidden directories" --> E
-    D -- "X-Internal-Path header\npoints to /private/" --> F
+    A -- "robots.txt 列出\n隐藏目录" --> E
+    D -- "X-Internal-Path 响应头\n指向 /private/" --> F
 ```
 
-In this lab, the flag is not found through a single technique. You must chain findings across multiple steps:
+在本练习中，Flag 无法靠单一技术找到。你必须把多个步骤的发现串联起来：
 
-1. **Directory enumeration** reveals a `robots.txt` that lists hidden directories including `/private/`
-2. **Header analysis** on `/headers.php` reveals an `X-Internal-Path` header pointing to the flag file
-3. **Both clues converge** on the flag location at `/private/flag.txt`
+1. **目录枚举**发现一个 `robots.txt`，其中列出了包括 `/private/` 在内的隐藏目录
+2. 对 `/headers.php` 做**响应头分析**，发现一个指向 Flag 文件的 `X-Internal-Path` 响应头
+3. **两条线索都汇聚**到 Flag 所在位置 `/private/flag.txt`
 
-The workflow mirrors real penetration testing, where high-value findings emerge from connecting observations across different techniques.
+这套流程映射了真实的渗透测试：高价值发现来自把不同技术中的观察联系起来。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Lab
+### 步骤 1：启动练习
 
-Navigate to **Learning Paths** then **Web** then **Level 1**, click **Launch**, wait for **Running**, note the **target hostname** (`target.lab`).
+进入 **Learning Paths**，再进入 **Web**，再进入 **Level 1**，点击 **Launch**，等待状态变为 **Running**，记下**目标主机名**（`target.lab`）。
 
-### Step 2: Directory Enumeration
+### 步骤 2：目录枚举
 
-Start by discovering all accessible directories and files.
+先从发现所有可访问的目录与文件开始。
 
-!!! kali "Enumerate directories on the target"
+!!! kali "枚举目标上的目录"
     ```bash
     gobuster dir -u http://target.lab -w /usr/share/wordlists/dirb/common.txt
     ```
 
-You should find several directories including `/admin`, `/api`, `/backup`, `/config`, `/uploads`, and `/private`. Record every path and its status code.
+你应当找到若干目录，包括 `/admin`、`/api`、`/backup`、`/config`、`/uploads` 与 `/private`。记录每个路径及其状态码。
 
-For a more thorough scan, add file extensions.
+要更彻底地扫描，可以加上文件扩展名。
 
-!!! kali "Scan for files with common extensions"
+!!! kali "扫描常见扩展名的文件"
     ```bash
     gobuster dir -u http://target.lab -w /usr/share/wordlists/dirb/common.txt -x txt,php,html,bak
     ```
 
-The scan reveals additional files, notably `robots.txt`, `version.txt`, and `headers.php`.
+这次扫描会揭示更多文件，尤其是 `robots.txt`、`version.txt` 与 `headers.php`。
 
-### Step 3: Check robots.txt
+### 步骤 3：检查 robots.txt
 
-The `robots.txt` file is one of the first things to check on any web server. It tells search engine crawlers which paths to avoid, but for a penetration tester, it is a map of directories the site owner wants hidden.
+`robots.txt` 是检查任何 Web 服务器时首先要看的文件之一。它告诉搜索引擎爬虫应避开哪些路径；而对渗透测试人员来说，它是一张标出站点所有者希望隐藏的目录的地图。
 
-!!! kali "Retrieve the robots.txt file"
+!!! kali "取回 robots.txt 文件"
     ```bash
     curl http://target.lab/robots.txt
     ```
 
-You should see `Disallow` rules for several directories:
+你应当看到针对若干目录的 `Disallow` 规则：
 
 ```
 Disallow: /admin/
@@ -99,81 +99,81 @@ Disallow: /private/
 Disallow: /uploads/
 ```
 
-The `/private/` directory stands out: it was not visible during a casual browse of the site but is explicitly listed as off-limits to crawlers. The explicit listing makes it a high-priority investigation target.
+`/private/` 目录格外突出：随意浏览站点时它并不可见，却被明确列为爬虫禁止访问。这种明确列出使它成为高优先级的调查目标。
 
-### Step 4: Technology Identification
+### 步骤 4：技术识别
 
-Fingerprint the technology stack.
+对技术栈做指纹识别。
 
-!!! kali "Fingerprint the server and application stack"
+!!! kali "对服务器与应用栈做指纹识别"
     ```bash
     curl -I http://target.lab
     whatweb http://target.lab
     ```
 
-The headers will reveal:
+响应头会揭示：
 
-- **Server**: Apache version
-- **X-Powered-By**: PHP version
-- **X-Framework**: the application framework (e.g., Laravel)
-- **X-Application-Version**: the specific application version
+- **Server**：Apache 版本
+- **X-Powered-By**：PHP 版本
+- **X-Framework**：应用框架（例如 Laravel）
+- **X-Application-Version**：应用的具体版本
 
-Check `version.txt` for additional version details.
+检查 `version.txt` 获取更多版本细节。
 
-!!! kali "Read the version file"
+!!! kali "读取版本文件"
     ```bash
     curl http://target.lab/version.txt
     ```
 
-The file explicitly lists the application version, framework version, and PHP version: information that maps directly to CVE databases.
+该文件明确列出了应用版本、框架版本与 PHP 版本：这些信息可以直接对应到 CVE 数据库。
 
-### Step 5: HTTP Method Testing
+### 步骤 5：HTTP 方法测试
 
-Test the API endpoint discovered during directory enumeration.
+测试目录枚举过程中发现的 API 端点。
 
-!!! kali "Probe HTTP methods on the API endpoint"
+!!! kali "探测 API 端点上的 HTTP 方法"
     ```bash
     curl -X OPTIONS http://target.lab/api/ -v
     curl -X PUT http://target.lab/api/ -v
     curl -X DELETE http://target.lab/api/ -v
     ```
 
-The `/api/` endpoint returns JSON responses and supports multiple HTTP methods. Document which methods are allowed and which return errors.
+`/api/` 端点返回 JSON 响应，并支持多种 HTTP 方法。记录哪些方法被允许、哪些返回错误。
 
-### Step 6: Header Analysis
+### 步骤 6：响应头分析
 
-Check the `/headers.php` endpoint for additional headers.
+检查 `/headers.php` 端点是否返回额外响应头。
 
-!!! kali "Inspect response headers from headers.php"
+!!! kali "查看 headers.php 返回的响应头"
     ```bash
     curl -v http://target.lab/headers.php
     ```
 
-Read the response headers carefully. You should find:
+仔细阅读响应头。你应当发现：
 
-- **`X-Security-Headers: Missing`**: confirms security headers are not configured
-- **`X-Debug-Mode: enabled`**: debug mode active in production
-- **`X-Internal-Path`**: reveals an internal file path, pointing to the flag location
-- **`X-Flag-Hint`**: a hint directing you to check a specific directory
+- **`X-Security-Headers: Missing`**：确认安全响应头未配置
+- **`X-Debug-Mode: enabled`**：生产环境中调试模式处于开启状态
+- **`X-Internal-Path`**：泄露一个内部文件路径，指向 Flag 的位置
+- **`X-Flag-Hint`**：一条提示，指引你检查某个特定目录
 
-The `X-Internal-Path` header value reveals the full server path to the flag file. The `X-Flag-Hint` header confirms which directory to check.
+`X-Internal-Path` 响应头的值泄露了 Flag 文件在服务器上的完整路径。`X-Flag-Hint` 响应头则确认了应当检查哪个目录。
 
-### Step 7: Retrieve the Flag
+### 步骤 7：取回 Flag
 
-Both `robots.txt` (from step 3) and the `X-Internal-Path` header (from step 6) point to the same location. Fetch the flag.
+`robots.txt`（步骤 3）与 `X-Internal-Path` 响应头（步骤 6）指向同一个位置。把 Flag 取下来。
 
-!!! kali "Retrieve the flag file"
+!!! kali "取回 Flag 文件"
     ```bash
     curl http://target.lab/private/flag.txt
     ```
 
-The flag file is accessible without authentication. In a real assessment, you would note that the `/private/` directory (despite being hidden from search engines via `robots.txt`) is not access-controlled. Hiding a path from crawlers is not a security measure.
+该 Flag 文件无需认证即可访问。在真实评估中，你应当记录：`/private/` 目录虽然通过 `robots.txt` 对搜索引擎隐藏，却没有任何访问控制。把路径藏起来不让爬虫看到，并不是安全措施。
 
-### Step 8: Compile the Full Report
+### 步骤 8：整理完整报告
 
-A complete reconnaissance report ties all findings together.
+一份完整的侦察报告会把所有发现串联在一起。
 
-!!! kali "Confirm status codes for every discovered directory"
+!!! kali "确认每个已发现目录的状态码"
     ```bash
     # Verify all directories are accessible
     curl -s -o /dev/null -w "%{http_code}" http://target.lab/admin
@@ -184,72 +184,72 @@ A complete reconnaissance report ties all findings together.
     curl -s -o /dev/null -w "%{http_code}" http://target.lab/uploads
     ```
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target Hostname:** _______________
+> **目标主机名：** _______________
 >
-> **Directory Enumeration:**
+> **目录枚举：**
 >
-> | Path            | Status Code | Notes                    |
+> | 路径 | 状态码 | 备注 |
 > |-----------------|-------------|--------------------------|
-> | `/admin`        |             |                          |
-> | `/api`          |             |                          |
-> | `/backup`       |             |                          |
-> | `/config`       |             |                          |
-> | `/private`      |             |                          |
-> | `/uploads`      |             |                          |
+> | `/admin`       |            |                         |
+> | `/api`         |            |                         |
+> | `/backup`      |            |                         |
+> | `/config`      |            |                         |
+> | `/private`     |            |                         |
+> | `/uploads`     |            |                         |
 >
-> **robots.txt Disallowed Paths:** _______________
+> **robots.txt 中禁止的路径：** _______________
 >
-> **Technology Stack:**
+> **技术栈：**
 >
-> | Component       | Value                                |
+> | 组件 | 取值 |
 > |-----------------|--------------------------------------|
-> | Web Server      |                                      |
-> | Language        |                                      |
-> | Framework       |                                      |
-> | App Version     |                                      |
+> | Web 服务器     |                                     |
+> | 语言           |                                     |
+> | 框架           |                                     |
+> | 应用版本       |                                     |
 >
-> **Header Analysis (`/headers.php`):**
+> **响应头分析（`/headers.php`）：**
 >
-> | Header              | Value                                  |
+> | 响应头 | 取值 |
 > |---------------------|----------------------------------------|
-> | `X-Debug-Mode`      |                                        |
-> | `X-Internal-Path`   |                                        |
-> | `X-Flag-Hint`       |                                        |
+> | `X-Debug-Mode`     |                                       |
+> | `X-Internal-Path`  |                                       |
+> | `X-Flag-Hint`      |                                       |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面按你恢复出的原样输入 Flag，保留 `OCR{...}` 外壳。
 >
-> **Flag:** `OCR{_______________}`
+> **Flag：** `OCR{_______________}`
 
-### Step 9: Record the Flag
+### 步骤 9：记录 Flag
 
-Enter the flag from `/private/flag.txt` in the format `OCR{________}` on the lab submission page.
+在练习提交页面上以 `OCR{________}` 的格式输入来自 `/private/flag.txt` 的 Flag。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Why is a structured workflow better than running tools randomly during reconnaissance?**
+**1. 为什么在侦察中遵循结构化流程比随意跑工具更好？**
 
-> A structured workflow ensures completeness and creates a chain of findings. In this lab, `robots.txt` listed `/private/` as a hidden directory, and `headers.php` confirmed the flag path. Neither finding alone was sufficient: the workflow connected them. Random tool usage risks missing one link in the chain, leaving the high-value finding undiscovered.
+> 结构化流程能保证完整性，并形成一条发现链。在本练习中，`robots.txt` 把 `/private/` 列为隐藏目录，而 `headers.php` 确认了 Flag 的路径。任何单独一项发现都不足以定位 Flag：是流程把它们连接起来。随意使用工具可能漏掉链条上的某一环，从而使高价值发现始终未被发现。
 
-**2. Why is `robots.txt` not a security mechanism?**
+**2. 为什么 `robots.txt` 不是一种安全机制？**
 
-> `robots.txt` is a voluntary protocol. It asks well-behaved crawlers not to index certain paths, but any HTTP client can request those paths directly. Listing a directory in `robots.txt` actually advertises its existence to attackers. In this lab, `robots.txt` was the first clue that `/private/` existed. True access control requires authentication, not crawler directives.
+> `robots.txt` 是一份自愿遵守的约定。它请求行为良好的爬虫不要索引某些路径，但任何 HTTP 客户端都可以直接请求这些路径。把某个目录列进 `robots.txt`，实际上是在向攻击者预告它的存在。在本练习中，`robots.txt` 正是 `/private/` 存在的第一条线索。真正的访问控制需要身份验证，而不是爬虫指令。
 
-**3. Why should each discovered endpoint receive header analysis, not just the main page?**
+**3. 为什么每个发现的端点都应当做响应头分析，而不只是主页面？**
 
-> Different endpoints return different headers. In this lab, the main page had standard information disclosure, but `/headers.php` contained critical custom headers (`X-Internal-Path`, `X-Flag-Hint`) that pointed directly to the flag. A tester who only analyses headers on the index page misses endpoint-specific findings that may be the most severe.
+> 不同端点返回不同的响应头。在本练习中，主页面只有常规的信息泄露，而 `/headers.php` 含有指向 Flag 的关键自定义响应头（`X-Internal-Path`、`X-Flag-Hint`）。只分析索引页响应头的测试人员，会错过可能最为严重的端点专属发现。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- **Comprehensive reconnaissance** follows a structured workflow where each step builds on the previous
-- **`robots.txt`** is a goldmine for directory discovery: it lists paths the site owner considers sensitive
-- **Multiple techniques converge** on the same finding: `robots.txt` and header analysis both pointed to `/private/`
-- **Version files** (`version.txt`) explicitly disclose technology versions that map to CVE databases
-- **Header analysis on secondary endpoints** (`/headers.php`) reveals findings invisible on the main page
-- **Hiding a path from crawlers is not security**: the `/private/` directory was accessible to any HTTP client
-- **The reconnaissance workflow is iterative**: findings from one technique inform the targets for the next
+- **综合侦察**遵循结构化流程，每一步都建立在前一步之上
+- **`robots.txt`**是目录发现的富矿：它列出了站点所有者认为敏感的路径
+- **多种技术会汇聚到同一个发现**：`robots.txt` 与响应头分析都指向 `/private/`
+- **版本文件**（`version.txt`）会明确泄露可对应到 CVE 数据库的技术版本
+- **对次级端点（`/headers.php`）做响应头分析**能发现主页面上看不到的问题
+- **把路径藏起来不让爬虫看到并不等于安全**：`/private/` 目录对任何 HTTP 客户端都可访问
+- **侦察流程是迭代的**：一项技术的发现会为下一步指明目标

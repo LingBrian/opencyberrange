@@ -1,93 +1,93 @@
-# Lab W1.5: Subdomain Discovery
+# 练习 W1.5：子域名发现
 
-## Before You Begin
+## 开始之前
 
-- Confirm your VPN connection is active and you can reach the lab network.
-- You should have completed Labs W1.1 through W1.4 and be comfortable with nmap and curl.
-- No credentials are needed: subdomain discovery in this lab uses a subnet sweep and HTTP requests.
+- 确认你的 VPN 连接已建立，并且能访问实验网络。
+- 你应当已完成练习 W1.1 至 W1.4，并熟悉 nmap 与 curl。
+- 不需要任何凭据：本练习的子域名发现依赖网段扫描与 HTTP 请求。
 
-## Scenario
+## 场景
 
-Your assessment of TechStart Inc has focused on a single hostname so far. **Sarah Chen** now wants a complete picture of all publicly accessible subdomains. The development team has been rapidly deploying new services, and Sarah is concerned that some may have been overlooked in security reviews.
+到目前为止，你对 TechStart Inc 的评估只聚焦在一台主机上。**Sarah Chen** 现在想要一幅完整图景，摸清所有可公开访问的子域名。开发团队一直在快速部署新服务，Sarah 担心其中有些服务在安全评审中被忽略了。
 
-Subdomain discovery is crucial for mapping the full attack surface. Less-secured subdomains (admin panels, staging environments, internal APIs) often provide entry points that the main application does not. Your job is to discover every subdomain associated with TechStart's domain and investigate each one.
+子域名发现是绘制完整攻击面的关键环节。防护较弱的子域名（管理面板、预发布环境、内部 API）往往提供了主应用所没有的入口点。你的任务是发现与 TechStart 域名相关联的每一个子域名，并逐一调查。
 
-## Your Objectives
+## 你的目标
 
-- Understand subdomain enumeration concepts and techniques
-- Sweep the lab subnet to find every live web server
-- Fingerprint each host with curl to tell the main, admin, and API services apart
-- Map the discovered hosts to hostnames in `/etc/hosts`
-- Retrieve the flag from the admin host
+- 理解子域名枚举的概念与技术
+- 扫描实验网段，找出每一台在运行的 Web 服务器
+- 用 curl 对每台主机做指纹识别，区分主站、管理站与 API 服务
+- 把发现的主机映射到 `/etc/hosts` 中的主机名
+- 从管理主机上取回 Flag
 
 ---
 
-## Important: Why DNS-Mode Tools Will Not Work Here
+## 重要说明：为什么 DNS 类工具在这里无效
 
-In a real engagement, subdomain enumeration leans on DNS. Tools query a resolver, brute-force names against it, or scrape certificate transparency logs. The lab environment is different, and the difference changes the whole approach.
+在真实项目中，子域名枚举主要依赖 DNS。工具会查询解析器、用它暴力猜解名称，或抓取证书透明度日志。实验环境不同，而这种差异会改变整个思路。
 
-The TechStart "subdomains" in this lab are not name-based virtual hosts behind a single IP. Each one is a **separate host at its own IP address** on the lab subnet, and there is **no DNS server** in front of them. Nothing resolves `admin.lab` to an address until you map it yourself.
+本实验中的 TechStart「子域名」并不是同一个 IP 后面的、基于名称的虚拟主机。每一台都是实验网段上**位于自己 IP 地址上的独立主机**，并且它们前面**没有 DNS 服务器**。除非你自己做映射，否则没有任何东西会把 `admin.lab` 解析成某个地址。
 
-As a result, DNS-mode tools have nothing to talk to and will return no results:
+因此，DNS 类工具根本没有可以对话的对象，只会返回空结果：
 
-| Tool                | Why it fails here                                              |
+| 工具 | 在此处失效的原因 |
 |---------------------|---------------------------------------------------------------|
-| `gobuster dns`      | Brute-forces names against a DNS resolver: there is no resolver |
-| `dnsrecon`          | Queries DNS records: there are no records to query            |
-| `sublist3r`         | Scrapes public sources for a real domain: the lab domain is internal |
+| `gobuster dns`     | 用 DNS 解析器暴力猜解名称：这里没有解析器                    |
+| `dnsrecon`         | 查询 DNS 记录：这里没有可查询的记录                          |
+| `sublist3r`        | 从公开来源抓取真实域名的信息：实验域名是内部域名             |
 
-Host-header fuzzing against a single IP fails for the same reason. The hosts are not vhosts sharing one address, so changing the `Host:` header on one IP never reveals the others.
+对单个 IP 做 Host 头模糊测试同样失效，原因相同。这些主机不是共享同一地址的虚拟主机，所以改动某个 IP 上的 `Host:` 请求头，永远不会暴露出其他主机。
 
-The reliable method is a **subnet sweep**: find every live web server on the subnet, fingerprint each one, then map the addresses to friendly names. The walkthrough below does exactly that.
+可靠的方法是**网段扫描**：找出网段上每一台在运行的 Web 服务器，逐台做指纹识别，再把地址映射成易读的名称。下面的操作步骤正是这么做的。
 
 ---
 
-## Background: Why Subdomains Expand the Attack Surface
+## 背景：子域名如何扩大攻击面
 
-Organisations frequently deploy services on subdomains rather than separate directories. An admin panel might live at `admin.example.com`, an API at `api.example.com`, and a staging environment at `staging.example.com`. Each subdomain is effectively a separate web application, often running on its own server with its own configuration, security controls, and potential vulnerabilities.
+组织常常把服务部署在子域名上，而不是放在不同目录里。管理面板可能位于 `admin.example.com`，API 位于 `api.example.com`，预发布环境位于 `staging.example.com`。每个子域名实际上都是一个独立的 Web 应用，往往运行在自己的服务器上，拥有自己的配置、安全控制与潜在漏洞。
 
 ```mermaid
 graph TD
-    A["TechStart hosts on the lab subnet"]
-    A --> B["main.lab\nMain website"]
-    A --> C["admin.lab\nAdmin panel"]
-    A --> D["api.lab\nAPI services"]
-    C --> E["Often weaker auth\nMay expose files"]
-    D --> F["API documentation\nEndpoint listing"]
+    A["实验网段上的 TechStart 主机"]
+    A --> B["main.lab\n主站页面"]
+    A --> C["admin.lab\n管理面板"]
+    A --> D["api.lab\nAPI 服务"]
+    C --> E["认证往往更弱\n可能暴露文件"]
+    D --> F["API 文档\n端点清单"]
 ```
 
-The main application may have strong security controls, but a forgotten admin host might have files exposed without authentication. The risk shows up directly in this lab: one of the hosts serves the flag in an accessible file.
+主应用可能具备很强的安全控制，但一台被遗忘的管理主机可能让文件在无需认证的情况下被直接读取。这种风险在本实验中直接出现：其中一台主机在可访问的文件里提供了 Flag。
 
-**Common subdomain categories:**
+**常见的子域名类别：**
 
-| Category       | Examples                            | Typical Risk                       |
+| 类别 | 示例 | 典型风险 |
 |----------------|-------------------------------------|------------------------------------|
-| Admin          | `admin`, `panel`, `manage`          | Management access, exposed files   |
-| API            | `api`, `rest`, `graphql`            | Data access, injection points      |
-| Development    | `dev`, `test`, `staging`, `uat`     | Debug info, test credentials       |
-| Infrastructure | `mail`, `vpn`, `monitor`, `db`      | Internal service exposure          |
-| Legacy         | `old`, `backup`, `v1`, `archive`    | Outdated and unpatched software    |
+| 管理          | `admin`、`panel`、`manage`         | 管理入口、暴露文件                |
+| API           | `api`、`rest`、`graphql`           | 数据访问、注入点                  |
+| 开发          | `dev`、`test`、`staging`、`uat`    | 调试信息、测试凭据                |
+| 基础设施      | `mail`、`vpn`、`monitor`、`db`     | 内部服务暴露                      |
+| 遗留系统      | `old`、`backup`、`v1`、`archive`   | 过时且未修补的软件                |
 
-## Tool Primer: nmap Host Sweep
+## 工具入门：nmap 主机扫描
 
-Because the hosts live at separate IP addresses, an nmap port sweep is the right discovery tool. Scanning the web port across the whole subnet lists every host that answers on port 80.
+由于这些主机位于各自独立的 IP 地址上，nmap 端口扫描才是合适的发现工具。对整个网段扫描 Web 端口，就能列出所有在 80 端口上应答的主机。
 
-**Syntax:**
+**语法：**
 
 ```bash
 nmap -p 80 --open <subnet>/24
 ```
 
-**Key flags:**
+**关键选项：**
 
-| Flag         | Purpose                                                  |
+| 选项 | 作用 |
 |--------------|----------------------------------------------------------|
-| `-p 80`      | Scan only the HTTP port (fast)                           |
-| `--open`     | Show only hosts with the port open, hiding the rest      |
-| `-sn`        | Ping sweep with no port scan (host discovery only)       |
-| `-oG <file>` | Save greppable output for scripting follow-up scans      |
+| `-p 80`     | 只扫描 HTTP 端口（速度快）                              |
+| `--open`    | 只显示端口开放的主机，隐藏其余主机                      |
+| `-sn`       | 只做 Ping 扫描，不扫端口（仅主机发现）                  |
+| `-oG <file>` | 保存可 grep 的输出，便于脚本化后续扫描                  |
 
-**Sample output:**
+**示例输出：**
 
 ```
 Starting Nmap 7.94 ( https://nmap.org )
@@ -107,46 +107,46 @@ PORT   STATE SERVICE
 80/tcp open  http
 ```
 
-Each report block is one live web server. The set of addresses is the list of hosts to investigate.
+每个报告块就是一台在运行的 Web 服务器。这些地址的集合就是待调查的主机清单。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Lab
+### 步骤 1：启动练习
 
-Navigate to **Learning Paths** then **Web** then **Level 1**, click **Launch**, wait for **Running**. Read the **target subnet** from the lab panel (for example `10.X.Y.0/24`). The lab deploys three separate hosts on that subnet: a main site, an admin panel, and an API service.
+进入 **Learning Paths**，再进入 **Web**，再进入 **Level 1**，点击 **Launch**，等待状态变为 **Running**。从练习面板读取**目标网段**（例如 `10.X.Y.0/24`）。该练习会在网段上部署三台独立主机：一个主站、一个管理面板与一个 API 服务。
 
-Write down the subnet. You will use it in the sweep that follows.
+把网段记下来。接下来的扫描会用到它。
 
-!!! note "Placeholder addresses"
-    Throughout this lab, `<subnet>` stands for the first three octets shown in your lab panel (for example `10.X.Y`), and addresses like `<subnet>.131` are the live hosts your own sweep returns. Substitute the real values before running each command.
+!!! note "占位地址"
+    本练习中，`<subnet>` 始终代表练习面板中显示的前三段（例如 `10.X.Y`），而 `<subnet>.131` 这样的地址是你自己扫描返回的在运行主机。运行每条命令前，请替换成真实取值。
 
-### Step 2: Verify the Main Host
+### 步骤 2：验证主站主机
 
-Confirm the main host is reachable. Use the address at the lowest offset from your panel:
+先确认主站主机可达。使用面板中偏移量最小的地址：
 
-!!! kali "Run on Kali"
+!!! kali "在 Kali 上运行"
     ```bash
     curl -s http://<subnet>.127/
     ```
 
-You should see a welcome page for the main TechStart site. The page may hint that other services exist on the network.
+你应当看到 TechStart 主站的欢迎页面。该页面可能会暗示网络上还存在其他服务。
 
-### Step 3: Sweep the Subnet for Web Servers
+### 步骤 3：扫描网段中的 Web 服务器
 
-DNS enumeration finds nothing here, so sweep the subnet for hosts listening on port 80:
+DNS 枚举在这里找不到东西，所以改用网段扫描，找出监听 80 端口的主机：
 
-!!! kali "Run on Kali"
+!!! kali "在 Kali 上运行"
     ```bash
     nmap -p 80 --open <subnet>.0/24
     ```
 
-`--open` keeps only the hosts with port 80 listening, so the output is exactly the set of web servers to investigate. You should see three live addresses.
+`--open` 只保留 80 端口在监听的主机，因此输出恰好就是待调查的 Web 服务器集合。你应当看到三个在运行的地址。
 
-If nmap is unavailable, a curl loop does the same job:
+如果 nmap 不可用，用一段 curl 循环也能完成同样的工作：
 
-!!! kali "Run on Kali"
+!!! kali "在 Kali 上运行"
     ```bash
     for ip in $(seq 1 254); do
         host="<subnet>.$ip"
@@ -155,32 +155,32 @@ If nmap is unavailable, a curl loop does the same job:
     done
     ```
 
-Record every live address. Each one is a separate TechStart service.
+记录每一个在运行的地址。每一个都对应一项独立的 TechStart 服务。
 
-### Step 4: Fingerprint Each Host
+### 步骤 4：对每台主机做指纹识别
 
-The sweep gives you addresses but not roles. Fetch the front page of each live host to tell them apart:
+扫描只给出地址，不给出角色。抓取每台在运行主机的首页，把它们区分开：
 
-!!! kali "Run on Kali"
+!!! kali "在 Kali 上运行"
     ```bash
     curl -s http://<subnet>.127/   # main site
     curl -s http://<subnet>.131/   # admin panel
     curl -s http://<subnet>.137/   # api service
     ```
 
-Read each response carefully:
+仔细阅读每一份响应：
 
-- The **main** host serves the primary TechStart website.
-- The **admin** host presents itself as an administration panel. Its page text tells you where the flag is located.
-- The **api** host returns API content rather than a normal web page.
+- **main** 主机提供 TechStart 的主站页面。
+- **admin** 主机把自己呈现为一个管理面板。它的页面文字会告诉你 Flag 位于何处。
+- **api** 主机返回的是 API 内容，而不是普通网页。
 
-The admin host is the high-value finding. Admin panels deployed on their own hosts frequently have weaker security controls than the main application.
+管理主机是高价值发现。部署在独立主机上的管理面板，其安全控制往往比主应用更弱。
 
-### Step 5: Map the Hosts in /etc/hosts
+### 步骤 5：在 /etc/hosts 中映射主机
 
-Mapping the addresses to friendly names makes the rest of the work readable. Add the live addresses from your sweep:
+把地址映射成易读的名称，后续工作会好读得多。把扫描得到的在运行地址加进去：
 
-!!! kali "Run on Kali"
+!!! kali "在 Kali 上运行"
     ```bash
     sudo bash -c 'cat >> /etc/hosts <<EOF
     <subnet>.127  main.lab
@@ -191,94 +191,94 @@ Mapping the addresses to friendly names makes the rest of the work readable. Add
     grep lab /etc/hosts
     ```
 
-After the mapping is in place, the hosts respond to their names:
+映射就位后，这些主机就会以自己的名称响应：
 
-!!! kali "Run on Kali"
+!!! kali "在 Kali 上运行"
     ```bash
     curl -I http://admin.lab
     curl -I http://api.lab
     ```
 
-### Step 6: Retrieve the Flag from the Admin Host
+### 步骤 6：从管理主机取回 Flag
 
-The admin host page tells you the flag location. Pull it directly:
+管理主机的页面会告诉你 Flag 的位置。直接把它取下来：
 
-!!! kali "Run on Kali"
+!!! kali "在 Kali 上运行"
     ```bash
     curl http://admin.lab/
     curl http://admin.lab/flag.txt
     ```
 
-The flag file is served without authentication, which is a critical finding. In a real engagement, any attacker who reaches the admin host could read administrative files the same way.
+Flag 文件在无需认证的情况下就能读取，这是一项严重发现。在真实项目中，任何能访问到该管理主机的攻击者，都能用同样的方式读到管理类文件。
 
-### Step 7: Compare Security Across Hosts
+### 步骤 7：对比各台主机的安全性
 
-Apply the header analysis skills from Lab W1.4 to each host:
+把 W1.4 练习中的响应头分析技巧应用到每台主机上：
 
-!!! kali "Run on Kali"
+!!! kali "在 Kali 上运行"
     ```bash
     curl -I http://main.lab
     curl -I http://admin.lab
     curl -I http://api.lab
     ```
 
-Compare the headers across the three hosts. Note any differences in:
+对比三台主机的响应头。留意以下方面的差异：
 
-- Server software and versions
-- Security headers (X-Frame-Options, CSP, HSTS)
-- Information disclosure headers
+- 服务器软件与版本
+- 安全响应头（X-Frame-Options、CSP、HSTS）
+- 信息泄露响应头
 
-Header configurations often vary between hosts. The main application may carry proper headers while the admin host lacks them entirely.
+不同主机的响应头配置往往不同。主应用可能带有恰当的响应头，而管理主机则完全没有。
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target Subnet:** _______________
+> **目标网段：** _______________
 >
-> **Discovered Hosts:**
+> **发现的主机：**
 >
-> | Address          | Hostname        | Content / Purpose                     |
+> | 地址 | 主机名 | 内容 / 用途 |
 > |------------------|-----------------|---------------------------------------|
-> | `<subnet>.127`   | `main.lab`      |                                       |
-> | `<subnet>.131`   | `admin.lab`     |                                       |
-> | `<subnet>.137`   | `api.lab`       |                                       |
+> | `<subnet>.127`  | `main.lab`     |                                      |
+> | `<subnet>.131`  | `admin.lab`    |                                      |
+> | `<subnet>.137`  | `api.lab`      |                                      |
 >
-> **Admin Host Files:**
+> **管理主机上的文件：**
 >
-> | File Path       | Accessible? | Contents                   |
+> | 文件路径 | 是否可访问？ | 内容 |
 > |-----------------|-------------|----------------------------|
-> | `/flag.txt`     |             |                            |
+> | `/flag.txt`    |            |                           |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面按你恢复出的原样输入 Flag，保留 `OCR{...}` 外壳。
 >
-> **Flag:** `OCR{_______________}`
+> **Flag：** `OCR{_______________}`
 
-### Step 8: Record the Flag
+### 步骤 8：记录 Flag
 
-Enter the flag from `admin.lab/flag.txt` in the format `OCR{________}` on the lab submission page.
+在练习提交页面上以 `OCR{________}` 的格式输入来自 `admin.lab/flag.txt` 的 Flag。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. Why does DNS-mode enumeration (gobuster dns, dnsrecon, sublist3r) find nothing in this lab?**
+**1. 为什么 DNS 类枚举（gobuster dns、dnsrecon、sublist3r）在本实验中一无所获？**
 
-> Each tool depends on DNS. Gobuster dns and dnsrecon brute-force or query names against a resolver, and sublist3r scrapes public sources for a registered domain. The lab has no DNS server and no public registration, so there is nothing for them to query. The hosts exist only as separate IP addresses on the subnet, which is why a subnet sweep finds them and DNS tools do not.
+> 每个工具都依赖 DNS。gobuster dns 与 dnsrecon 依靠解析器暴力猜解或查询名称，而 sublist3r 会从公开来源抓取已注册域名的信息。本实验既没有 DNS 服务器，也没有公开注册记录，所以它们没有任何可查询的对象。这些主机只以独立 IP 地址的形式存在于网段上，这就是网段扫描能找到它们、而 DNS 工具找不到的原因。
 
-**2. Why are admin hosts often less secure than the main application?**
+**2. 为什么管理主机往往比主应用更不安全？**
 
-> Admin interfaces are typically built for internal use and receive less scrutiny during security reviews. They may lack authentication on certain paths, skip security header configuration, or rely on the assumption that the host is "hidden." Obscurity is not security: a subnet sweep discovers these hosts in minutes.
+> 管理界面通常是为内部使用而构建的，在安全评审中受到的审视更少。它们可能在某些路径上缺少身份验证、跳过安全响应头配置，或者依赖「主机是隐藏的」这一假设。隐匿不是安全：一次网段扫描几分钟内就能发现这些主机。
 
-**3. How does a subnet sweep differ from directory brute forcing?**
+**3. 网段扫描与目录暴力猜解有什么区别？**
 
-> Directory brute forcing sends HTTP requests to one web server and checks response codes for paths within that single host. A subnet sweep sends connection probes to many addresses and checks which hosts answer on the web port. They operate at different layers: directory enumeration works inside one host, while a subnet sweep discovers entirely separate hosts, each with its own application, server, and configuration.
+> 目录暴力猜解把 HTTP 请求发给某一台 Web 服务器，并根据响应码检查该主机内部的路径。网段扫描则向许多地址发送连接探测，检查哪些主机在 Web 端口上应答。二者工作在不同的层次：目录枚举在一台主机内部进行，而网段扫描发现的是彼此独立的主机，每台都有自己的应用、服务器与配置。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- **The lab subdomains are separate hosts** at distinct IP addresses, not name-based vhosts behind one IP.
-- **No DNS server is present**, so `gobuster dns`, `dnsrecon`, and `sublist3r` return nothing.
-- **A subnet sweep** (`nmap -p 80 --open <subnet>/24`) is the reliable discovery method here.
-- **Per-host fingerprinting with curl** tells the main, admin, and API services apart.
-- **Mapping hosts in `/etc/hosts`** lets you reach each one by name for the rest of the assessment.
-- **The flag lives at `admin.lab/flag.txt`**, an unauthenticated file on the admin host, which is a critical finding.
+- **实验中的子域名是彼此独立的主机**，位于不同 IP 地址上，而不是藏在同一个 IP 后面、基于名称的虚拟主机。
+- **环境中没有 DNS 服务器**，所以 `gobuster dns`、`dnsrecon` 与 `sublist3r` 都返回空结果。
+- **网段扫描**（`nmap -p 80 --open <subnet>/24`）在这里是可靠的发现方法。
+- **用 curl 对每台主机做指纹识别**，可以区分主站、管理站与 API 服务。
+- **在 `/etc/hosts` 中映射主机**后，你在后续评估中都能用名称访问每一台主机。
+- **Flag 位于 `admin.lab/flag.txt`**，即管理主机上一个无需认证即可读取的文件，这是一项严重发现。

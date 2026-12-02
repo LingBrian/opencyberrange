@@ -1,97 +1,97 @@
-# Chapter W1: Web Reconnaissance
+# 第 W1 章：Web 侦察
 
-## Why Web Reconnaissance Comes First
+## 为什么先做 Web 侦察
 
-Every web application penetration test begins with the same question: what is the target exposing? Before you can test for SQL injection, cross-site scripting, or authentication flaws, you need a map of the application's attack surface. Web reconnaissance builds that map, directory by directory, header by header, subdomain by subdomain.
+每一次 Web 应用渗透测试都始于同一个问题：目标暴露了什么？在你能测试 SQL 注入、跨站脚本或身份验证缺陷之前，你需要一张应用攻击面的地图。Web 侦察就是逐目录、逐响应头、逐子域名地绘制这张地图。
 
-Reconnaissance is not a single scan. A directory enumeration reveals hidden paths. Technology identification tells you what software powers the application. HTTP method testing uncovers API misconfigurations. Header analysis exposes information leaks and missing security controls. Subdomain discovery reveals forgotten services that no one remembered to lock down. Across six labs, you will build from a single gobuster scan to a complete reconnaissance methodology, learning why each layer of investigation matters.
+侦察不是一次扫描。目录枚举能揭示隐藏路径。指纹识别能告诉你应用由什么软件驱动。HTTP 方法测试能暴露 API 配置错误。响应头分析能揭露信息泄露与缺失的安全控制。子域名发现能揭示那些没人记得要加固的遗忘服务。在六个练习里，你会从一条单独的 gobuster 扫描，逐步建立起一套完整的侦察方法论，并理解每一层调查为何重要。
 
-In a real engagement, incomplete reconnaissance leads to missed vulnerabilities. An admin panel hidden behind an unlinked directory will not appear in a casual browse. A staging subdomain with debug mode enabled will not show up unless you enumerate it. The progression in this chapter ensures you never stop at the surface.
+在真实项目中，不完整的侦察会漏掉漏洞。藏在没有链接的目录后面的管理面板，不会在你随手浏览时出现。开启了调试模式的预发布子域名，除非你去枚举，否则也不会自己现身。本章的递进设计，确保你绝不会止步于表面。
 
-## What You Will Learn
+## 你将学到什么
 
-The six labs in this chapter progress from targeted to comprehensive:
+本章的六个练习从有针对性的操作递进到全面评估：
 
-- **Enumerate** hidden directories and files using wordlist-based brute forcing
-- **Identify** the technology stack powering a web application through headers and fingerprinting
-- **Test** HTTP methods to find dangerous API misconfigurations
-- **Analyze** HTTP headers for security weaknesses and information disclosure
-- **Discover** subdomains to map the full attack surface beyond the main application
-- **Combine** all techniques into a complete reconnaissance workflow
+- **枚举**：使用基于字典的暴力破解发现隐藏目录与文件
+- **识别**：通过响应头与指纹识别判定驱动 Web 应用的技术栈
+- **测试**：测试 HTTP 方法，找出危险的 API 配置错误
+- **分析**：分析 HTTP 响应头，寻找安全弱点与信息泄露
+- **发现**：发现子域名，把攻击面扩展到主应用之外
+- **组合**：把所有技术组合成完整的侦察工作流
 
-By the end of this chapter, you will have a repeatable methodology for assessing any web application, from the first directory scan to a comprehensive attack surface report.
+到本章结束时，你将拥有一套可复用的方法论，可用于评估任何 Web 应用：从第一次目录扫描，一直到一份完整的攻击面报告。
 
-## What Is Web Reconnaissance?
+## 什么是 Web 侦察？
 
-Web reconnaissance (also called web enumeration or web footprinting) is the process of gathering information about a web application and its infrastructure. Unlike network scanning, which focuses on open ports and services, web reconnaissance targets the application layer: the directories, technologies, headers, and domains that define what an attacker can reach.
+Web 侦察（也称 Web 枚举或 Web footprinting）是收集 Web 应用及其基础设施信息的过程。与关注开放端口和服务的网络扫描不同，Web 侦察针对的是应用层：那些决定攻击者能触达哪些内容的目录、技术、响应头与域名。
 
-The table below lists the reconnaissance techniques you will use in this chapter.
+下表列出你在本章中会用到的侦察技术。
 
-| Technique              | What It Reveals                                  | Primary Tool   |
-|------------------------|--------------------------------------------------|----------------|
-| Directory enumeration  | Hidden paths, admin panels, backup files         | gobuster       |
-| Technology ID          | Web server, framework, CMS, language versions    | curl, whatweb   |
-| HTTP method testing    | Allowed methods, dangerous API configurations    | curl            |
-| Header analysis        | Security headers, information disclosure         | curl            |
-| Subdomain discovery    | Additional hosts, staging environments, APIs     | gobuster (DNS)  |
-| Combined assessment    | Complete attack surface map                      | All tools       |
+| 技术                | 揭示了什么                                        | 主要工具        |
+|---------------------|--------------------------------------------------|----------------|
+| 目录枚举            | 隐藏路径、管理面板、备份文件                      | gobuster       |
+| 指纹识别            | Web 服务器、框架、CMS、语言版本                   | curl、whatweb   |
+| HTTP 方法测试       | 允许的方法、危险的 API 配置                       | curl            |
+| 响应头分析          | 安全响应头、信息泄露                              | curl            |
+| 子域名发现          | 额外主机、预发布环境、API                         | gobuster（DNS）  |
+| 综合评估            | 完整的攻击面地图                                  | 所有工具        |
 
-Each technique answers a different question about the target. Together, they produce the complete picture that later testing phases (authentication attacks, injection testing, and exploitation) depend on.
+每种技术回答的是关于目标的不同问题。它们合在一起，构成后续测试阶段（身份验证攻击、注入测试与漏洞利用）所依赖的完整图景。
 
-## What Is Gobuster?
+## 什么是 Gobuster？
 
-Gobuster is an open-source tool for brute-forcing URIs (directories and files), DNS subdomains, and virtual host names. It works by testing entries from a wordlist against a target, reporting which entries return valid responses.
+Gobuster 是一款开源工具，用于对 URI（目录与文件）、DNS 子域名和虚拟主机名进行暴力破解。它的工作方式是把字典中的条目逐一测试到目标上，并报告哪些条目返回了有效响应。
 
-Gobuster operates in two modes relevant to this chapter:
+与本章相关的有两种 Gobuster 模式：
 
-- **Directory mode (`dir`)**: tests directory and file names against a web server
-- **DNS mode (`dns`)**: tests subdomain names against a domain's DNS records
+- **目录模式（`dir`）**：针对 Web 服务器测试目录名与文件名
+- **DNS 模式（`dns`）**：针对域名的 DNS 记录测试子域名
 
-Gobuster is fast, multi-threaded, and widely used in penetration testing. Combined with curl for header inspection and whatweb for technology fingerprinting, it forms the core toolkit for web reconnaissance.
+Gobuster 速度快、支持多线程，在渗透测试中被广泛使用。配合用于查看响应头的 curl 与用于技术指纹识别的 whatweb，它构成了 Web 侦察的核心工具集。
 
-Gobuster is pre-installed on Kali Linux. You can verify your installation at any time:
+Gobuster 在 Kali Linux 上已预装。你可以随时验证安装情况：
 
 ```bash
 gobuster --help
 ```
 
-## The Reconnaissance Workflow
+## 侦察工作流
 
-Each lab builds on the previous one, adding a new reconnaissance capability:
+每个练习都建立在前一个之上，增加一项新的侦察能力：
 
 ```mermaid
 graph LR
-    A[W1.1 Directories]
-    B[W1.2 Technologies]
-    C[W1.3 HTTP Methods]
-    D[W1.4 Headers]
-    E[W1.5 Subdomains]
-    F[W1.6 Combined]
+    A[W1.1 目录]
+    B[W1.2 技术]
+    C[W1.3 HTTP 方法]
+    D[W1.4 响应头]
+    E[W1.5 子域名]
+    F[W1.6 综合]
     A --> B --> C --> D --> E --> F
 ```
 
-| Lab  | Core Technique               | What It Adds                         |
+| 练习  | 核心技术                     | 新增内容                             |
 |------|------------------------------|--------------------------------------|
-| W1.1 | `gobuster dir`               | Directory and file discovery         |
-| W1.2 | `curl -I`, `whatweb`         | Technology stack identification      |
-| W1.3 | `curl -X OPTIONS`            | HTTP method enumeration              |
-| W1.4 | `curl -v`                    | Security header analysis             |
-| W1.5 | `gobuster dns`               | Subdomain enumeration                |
-| W1.6 | All tools combined           | Complete reconnaissance workflow     |
+| W1.1 | `gobuster dir`               | 目录与文件发现                        |
+| W1.2 | `curl -I`、`whatweb`         | 技术栈识别                            |
+| W1.3 | `curl -X OPTIONS`            | HTTP 方法枚举                         |
+| W1.4 | `curl -v`                    | 安全响应头分析                        |
+| W1.5 | `gobuster dns`               | 子域名枚举                            |
+| W1.6 | 所有工具组合                  | 完整侦察工作流                        |
 
-Notice the progression: each lab asks a different question about the same type of target. By the final lab, you will chain every technique into a systematic assessment that covers the full attack surface.
+注意这种递进：每个练习针对同一类型的目标提出不同问题。到最后一个练习，你会把每项技术串成一次覆盖完整攻击面的系统性评估。
 
-## Before You Start
+## 开始之前
 
-Confirm the following before launching your first lab:
+在启动第一个练习之前，请确认以下各项：
 
-- [ ] VPN connection to the lab environment is active
-- [ ] Terminal open and ready for commands
-- [ ] Gobuster installed and accessible (type `gobuster --help` to confirm)
-- [ ] curl installed and accessible (type `curl --version` to confirm)
-- [ ] whatweb installed and accessible (type `whatweb --version` to confirm)
-- [ ] Web browser available for inspecting pages and source code
-- [ ] Notebook or text editor ready for recording findings
-- [ ] Access to the OCR platform at the provided URL
+- [ ] 到实验环境的 VPN 连接已建立
+- [ ] 终端已打开，可用于执行命令
+- [ ] Gobuster 已安装且可调用（输入 `gobuster --help` 确认）
+- [ ] curl 已安装且可调用（输入 `curl --version` 确认）
+- [ ] whatweb 已安装且可调用（输入 `whatweb --version` 确认）
+- [ ] 有可用的 Web 浏览器，用于查看页面与源代码
+- [ ] 准备好笔记本或文本编辑器，用于记录发现
+- [ ] 可通过提供的 URL 访问 OCR 平台
 
-Each lab takes approximately 20 to 40 minutes. Work through them in order: later labs assume familiarity with the tools and techniques from earlier ones.
+每个练习大约需要 20 到 40 分钟。请按顺序完成：后面的练习假定你已熟悉前面练习中的工具与技术。

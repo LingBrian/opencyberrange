@@ -1,126 +1,126 @@
-# Chapter W1: Review
+# 第 W1 章：回顾
 
-## What You Learned
+## 你学到了什么
 
-Across six labs, you built a complete web reconnaissance methodology, from a single directory scan to a comprehensive attack surface assessment. Each lab added a new technique to your toolkit, demonstrating that effective reconnaissance is not a single command but a structured process.
+在六个练习中，你建立了一套完整的 Web 侦察方法论，从单次目录扫描一直到综合的攻击面评估。每个练习都为你的工具箱添加了一项新技术，说明有效的侦察不是一条命令，而是一个结构化过程。
 
-You started by discovering hidden directories with gobuster, learning that web applications expose far more than their main page. Technology identification revealed the software stack behind the application, turning a generic target into a set of specific, version-identified components. HTTP method testing showed that APIs can accept dangerous operations if not properly restricted. Header analysis exposed both the security controls in place and the information leaking through response headers. Subdomain discovery expanded the attack surface beyond the main application to forgotten admin panels, staging environments, and API endpoints. The final lab combined everything into a repeatable workflow.
+你首先用 gobuster 发现隐藏目录，了解到 Web 应用暴露的东西远多于它的主页面。指纹识别揭示了应用背后的软件栈，把一个笼统的目标变成一组可确认版本的具体组件。HTTP 方法测试表明，如果限制不当，API 可能接受危险操作。响应头分析既暴露了已就位的安全控制，也暴露了通过响应头泄露的信息。子域名发现把攻击面从主应用扩展到被遗忘的管理面板、预发布环境与 API 端点。最后一个练习把一切组合成一套可重复的流程。
 
-The TechStart Inc engagement demonstrated a realistic reconnaissance progression. Real penetration tests follow the same sequence: discover, fingerprint, test, analyse, expand. The targets change, but the methodology stays consistent.
+TechStart Inc 这个项目展示了真实的侦察推进过程。真实的渗透测试遵循同样的顺序：发现、指纹识别、测试、分析、扩展。目标会变，但方法论始终一致。
 
-Along the way, you learned that hidden directories contain sensitive files (`/admin/flag.txt`), that CMS platforms like WordPress expose predictable paths (`/wp-admin/`), that a PUT method can create files on the server (`/uploads/flag.txt`), that custom HTTP headers leak secrets (`X-Secret-Key`), that admin subdomains expose files without authentication (`admin.lab/flag.txt`), and that `robots.txt` advertises hidden directories rather than protecting them (`/private/flag.txt`). These are not academic observations: they are the findings that populate real penetration test reports.
+一路走来，你了解到：隐藏目录中可能含有敏感文件（`/admin/flag.txt`）；像 WordPress 这样的 CMS 平台会暴露可预测的路径（`/wp-admin/`）；PUT 方法能在服务器上创建文件（`/uploads/flag.txt`）；自定义 HTTP 响应头会泄露密钥（`X-Secret-Key`）；管理类子域名会在无需认证的情况下暴露文件（`admin.lab/flag.txt`）；而 `robots.txt` 实际上是向外公布隐藏目录，而不是保护它们（`/private/flag.txt`）。这些不是纸上谈兵的观察：它们正是真实渗透测试报告里的发现。
 
-## The Progression You Followed
+## 你走过的进阶路径
 
 ```mermaid
 graph LR
-    A[W1.1 Directories]
-    B[W1.2 Technologies]
-    C[W1.3 Methods]
-    D[W1.4 Headers]
-    E[W1.5 Subdomains]
-    F[W1.6 Combined]
+    A[W1.1 目录枚举]
+    B[W1.2 指纹识别]
+    C[W1.3 方法]
+    D[W1.4 响应头]
+    E[W1.5 子域名]
+    F[W1.6 综合]
     A --> B --> C --> D --> E --> F
 ```
 
-| Lab  | Skill Learned                    | Key Command / Tool          | Flag Location                                 | Flag                                 |
+| 练习 | 学到的技能 | 关键命令 / 工具 | Flag 位置 | Flag |
 |------|----------------------------------|-----------------------------|-----------------------------------------------|--------------------------------------|
-| W1.1 | Directory enumeration            | `gobuster dir`              | `/admin/flag.txt`                             | `OCR{________}`  |
-| W1.2 | Technology identification        | `curl -I`, `whatweb`        | `/wp-admin/flag.txt`                          | `OCR{________}`    |
-| W1.3 | HTTP method testing              | `curl -X PUT`               | `/uploads/flag.txt` (created via PUT)         | `OCR{________}`     |
-| W1.4 | Security header analysis         | `curl -v`                   | `X-Secret-Key` header on `/headers.php`       | `OCR{________}`        |
-| W1.5 | Subdomain discovery              | `gobuster dns`              | `admin.lab/flag.txt`                          | `OCR{________}`    |
-| W1.6 | Comprehensive reconnaissance     | All tools combined          | `/private/flag.txt` (via robots.txt + headers)| `OCR{________}`   |
+| W1.1 | 目录枚举                        | `gobuster dir`             | `/admin/flag.txt`                            | `OCR{________}`                     |
+| W1.2 | 指纹识别                        | `curl -I`、`whatweb`       | `/wp-admin/flag.txt`                         | `OCR{________}`                     |
+| W1.3 | HTTP 方法测试                   | `curl -X PUT`              | `/uploads/flag.txt`（通过 PUT 创建）         | `OCR{________}`                     |
+| W1.4 | 安全响应头分析                  | `curl -v`                  | `/headers.php` 上的 `X-Secret-Key` 响应头    | `OCR{________}`                     |
+| W1.5 | 子域名发现                      | `gobuster dns`             | `admin.lab/flag.txt`                         | `OCR{________}`                     |
+| W1.6 | 综合侦察                        | 全部工具组合使用           | `/private/flag.txt`（经 robots.txt 与响应头） | `OCR{________}`                     |
 
-## Key Concepts Revisited
+## 关键概念回顾
 
-- **Directory enumeration**: testing wordlist entries against a web server to discover hidden paths, admin panels, backup files, and configuration directories that are not linked from the main page.
-- **Technology identification**: fingerprinting the software stack (web server, language, framework, CMS) through HTTP headers, HTML source, and automated tools like whatweb.
-- **HTTP method testing**: using OPTIONS to enumerate allowed methods and testing dangerous methods (PUT, DELETE, TRACE) for proper access controls.
-- **Security header analysis**: auditing response headers for critical protections (CSP, HSTS, X-Frame-Options) and information disclosure (Server, X-Powered-By versions).
-- **Subdomain discovery**: brute-forcing DNS to find additional hostnames (admin panels, staging sites, APIs) that expand the attack surface beyond the main application.
-- **Structured workflow**: following a repeatable sequence where each technique's findings inform the next step, ensuring no aspect of the attack surface is missed.
+- **目录枚举**：把字典条目逐个对 Web 服务器做测试，发现主页面上没有链接的隐藏路径、管理面板、备份文件与配置目录。
+- **技术识别**：通过 HTTP 响应头、HTML 源码与 whatweb 这类自动化工具，对软件栈（Web 服务器、语言、框架、CMS）做指纹识别。
+- **HTTP 方法测试**：用 OPTIONS 枚举允许的方法，并测试危险方法（PUT、DELETE、TRACE）是否具备恰当的访问控制。
+- **安全响应头分析**：审计响应头中的关键防护（CSP、HSTS、X-Frame-Options）与信息泄露（Server、X-Powered-By 版本）。
+- **子域名发现**：通过 DNS 暴力猜解找出更多主机名（管理面板、预发布站点、API），把攻击面扩展到主应用之外。
+- **结构化流程**：遵循一套可重复的顺序，让每项技术的发现为下一步提供信息，确保攻击面没有任何角落被漏掉。
 
-## Self-Assessment
+## 自我评估
 
-Answer each question from memory before checking the answer key at the bottom of the page.
+先凭记忆回答每一道题，再查看页面底部的答案。
 
-**1. What gobuster mode discovers hidden directories on a web server?**
-
-> &nbsp;
-
-**2. Which curl flag sends a HEAD request to fetch only response headers?**
+**1. gobuster 的哪个模式可以发现 Web 服务器上的隐藏目录？**
 
 > &nbsp;
 
-**3. What HTTP method reveals which methods a server endpoint supports?**
+**2. 哪个 curl 选项用于发送 HEAD 请求，只取回响应头？**
 
 > &nbsp;
 
-**4. Name three HTTP security headers that protect against common web attacks.**
+**3. 哪个 HTTP 方法可以揭示服务器端点支持哪些方法？**
 
 > &nbsp;
 
-**5. What gobuster mode discovers subdomains via DNS brute forcing?**
+**4. 说出三个能防御常见 Web 攻击的 HTTP 安全响应头。**
 
 > &nbsp;
 
-**6. Why is a 403 response during directory enumeration still a useful finding?**
+**5. gobuster 的哪个模式通过 DNS 暴力猜解发现子域名？**
 
 > &nbsp;
 
-**7. What does the X-Powered-By header typically reveal?**
+**6. 为什么在目录枚举中遇到 403 响应仍然是一项有用的发现？**
 
 > &nbsp;
 
-**8. Why should the TRACE HTTP method be disabled on production servers?**
+**7. `X-Powered-By` 响应头通常会泄露什么？**
 
 > &nbsp;
 
-## Command Cheat Sheet
+**8. 为什么应当关闭生产服务器上的 TRACE 方法？**
 
-| Command                                                         | Purpose                                  |
+> &nbsp;
+
+## 命令速查表
+
+| 命令 | 作用 |
 |-----------------------------------------------------------------|------------------------------------------|
-| `gobuster dir -u <url> -w <wordlist>`                           | Directory enumeration                    |
-| `gobuster dir -u <url> -w <wordlist> -x php,txt,bak`           | Directory scan with file extensions      |
-| `gobuster dns -d <domain> -w <wordlist>`                        | Subdomain brute forcing                  |
-| `curl -I <url>`                                                 | Fetch response headers only              |
-| `curl -v <url>`                                                 | Verbose output with full HTTP exchange   |
-| `curl -X OPTIONS <url> -v`                                      | Enumerate allowed HTTP methods           |
-| `curl -X PUT <url> -v`                                          | Test PUT method                          |
-| `curl -X DELETE <url> -v`                                       | Test DELETE method                       |
-| `curl -X TRACE <url> -v`                                        | Test TRACE method                        |
-| `whatweb <url>`                                                  | Technology fingerprinting                |
-| `whatweb -v <url>`                                               | Verbose technology fingerprinting        |
-| `curl -v <url> 2>&1 \| grep "^<"`                               | Filter response headers from verbose     |
-| `curl -I <url> \| grep -i "content-security-policy"`            | Check for specific security header       |
+| `gobuster dir -u <url> -w <wordlist>`                          | 目录枚举                                |
+| `gobuster dir -u <url> -w <wordlist> -x php,txt,bak`           | 带文件扩展名的目录扫描                  |
+| `gobuster dns -d <domain> -w <wordlist>`                       | 子域名暴力猜解                          |
+| `curl -I <url>`                                                | 只取回响应头                            |
+| `curl -v <url>`                                                | 含完整 HTTP 交换的详细输出              |
+| `curl -X OPTIONS <url> -v`                                     | 枚举允许的 HTTP 方法                    |
+| `curl -X PUT <url> -v`                                         | 测试 PUT 方法                           |
+| `curl -X DELETE <url> -v`                                      | 测试 DELETE 方法                        |
+| `curl -X TRACE <url> -v`                                       | 测试 TRACE 方法                         |
+| `whatweb <url>`                                                | 技术指纹识别                            |
+| `whatweb -v <url>`                                             | 详细的技术指纹识别                      |
+| `curl -v <url> 2>&1 \| grep "^<"`                              | 从详细输出中过滤响应头                  |
+| `curl -I <url> \| grep -i "content-security-policy"`           | 检查特定安全响应头                      |
 
-## Connect the Dots: What Comes Next
+## 串联线索：下一步学什么
 
-You now know how to map a web application's attack surface: its directories, technologies, methods, headers, and subdomains. The next chapter, **CH_WEB02: SQL Injection**, shifts from reconnaissance to exploitation. You will take the login forms and application endpoints you have been discovering and test them for SQL injection vulnerabilities.
+你现在知道如何摸清一个 Web 应用的攻击面：它的目录、技术、方法、响应头与子域名。下一章 **CH_WEB02：SQL 注入**将从侦察转向利用。你会拿一直在发现的登录表单与应用端点，去测试 SQL 注入漏洞。
 
-Reconnaissance tells you the door exists and what it is made of. SQL injection testing tries to break through it.
+侦察告诉你门在哪里、门是用什么做的。SQL 注入测试则试图把门撬开。
 
-The skills from this chapter carry forward directly. You will still inspect HTTP responses, analyse page source code, and examine server behaviour, but now you will pair that observation with active injection payloads. Every directory, technology, and endpoint discovered in Chapter W1 becomes a target for Chapter W2.
+本章的技能会直接延续下去。你仍然要检查 HTTP 响应、分析页面源码、观察服务器行为，但从此会把这种观察与主动注入载荷配合起来。第 W1 章发现的每一个目录、每一项技术与每一个端点，都会成为第 W2 章的目标。
 
-Consider reviewing the commands in the cheat sheet above until you can recall each one without looking. Fluency with reconnaissance tools frees your attention for the harder decisions that come during exploitation.
+不妨反复复习上面速查表中的命令，直到你能不看屏幕就回忆出每一条。对侦察工具的熟练，能把你更多的注意力释放给利用阶段更难的判断。
 
 ---
 
-## Self-Assessment Answer Key
+## 自我评估答案
 
-**1.** The `dir` mode (`gobuster dir`) discovers hidden directories on a web server.
+**1.** `dir` 模式（`gobuster dir`）可以发现 Web 服务器上的隐藏目录。
 
-**2.** The `-I` flag (or `--head`) sends a HEAD request and returns only response headers.
+**2.** `-I` 选项（或 `--head`）会发送 HEAD 请求，只返回响应头。
 
-**3.** The `OPTIONS` method reveals supported methods via the `Allow` response header.
+**3.** `OPTIONS` 方法通过 `Allow` 响应头揭示支持的方法。
 
-**4.** Content-Security-Policy (CSP), Strict-Transport-Security (HSTS), and X-Frame-Options. Other valid answers include X-Content-Type-Options, X-XSS-Protection, and Referrer-Policy.
+**4.** Content-Security-Policy（CSP）、Strict-Transport-Security（HSTS）与 X-Frame-Options。其他可行答案包括 X-Content-Type-Options、X-XSS-Protection 与 Referrer-Policy。
 
-**5.** The `dns` mode (`gobuster dns`) discovers subdomains via DNS brute forcing.
+**5.** `dns` 模式（`gobuster dns`）通过 DNS 暴力猜解发现子域名。
 
-**6.** A 403 Forbidden response confirms the directory exists on the server, even though access is denied. It is valuable because the path may be accessible through other means: credential discovery, parameter manipulation, or directory traversal.
+**6.** 403 Forbidden 响应确认该目录在服务器上确实存在，尽管访问被拒绝。它之所以有价值，是因为该路径可能通过其他途径访问：找到凭据、篡改参数，或目录穿越。
 
-**7.** The `X-Powered-By` header typically reveals the backend programming language or framework (e.g., `PHP/8.1.2`, `Express`, `ASP.NET`).
+**7.** `X-Powered-By` 响应头通常泄露后端编程语言或框架（例如 `PHP/8.1.2`、`Express`、`ASP.NET`）。
 
-**8.** TRACE echoes the full HTTP request back to the client, including all headers. An attacker can use cross-site tracing (XST) to steal authentication cookies via XSS when TRACE is enabled.
+**8.** TRACE 会把完整的 HTTP 请求回显给客户端，包括全部请求头。当 TRACE 启用时，攻击者可以借 XSS 使用跨站追踪（XST）窃取身份验证 Cookie。
