@@ -100,7 +100,7 @@ sudo iptables -A FORWARD -p tcp --dport 80 -j ACCEPT
 
 ---
 
-## 操作流程
+## 操作步骤
 
 ### 第 1 步：启动练习
 

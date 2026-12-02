@@ -52,7 +52,7 @@ smbclient //<target_ip>/public -N -c 'get flag.txt'
 
 ---
 
-## 操作流程
+## 操作步骤
 
 ### 第 1 步：启动练习
 

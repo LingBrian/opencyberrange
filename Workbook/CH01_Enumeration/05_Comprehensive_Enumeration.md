@@ -121,7 +121,7 @@ Nmap done: 1 IP address (1 host up) scanned in 48.21 seconds
 
 ---
 
-## 操作流程
+## 操作步骤
 
 ### 第 1 步：启动练习
 
