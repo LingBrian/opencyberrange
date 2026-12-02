@@ -106,12 +106,13 @@ Docker Desktop Linux Engine 恢复为 `29.9.3`（linux/x86_64）后，补跑此�
 | 4 | CH_NET02 PCAP 取证 | 7 |
 | 5 | CH_NETSY12 防火墙（netfor 站收尾） | 2 |
 | 6 | CH_WEB01 Web 侦察 | 8 |
+| 7 | CH_WEB02 Web 利用（webpt 站收尾） | 3 |
 
 每批的处理链路相同：翻译 → 逐文件校验（围栏代码块与 `HEAD` 逐块比对、Flag/IP/命令保留、BOM/CRLF 检查）→ 目标机 `mkdocs build` → 替换 `wiki/range/linpt` → 重建前端镜像 → 带 `wiki_auth` Cookie 实测页面 200 且为中文。
 
 CH_LIN03 五个页面实测：导论 882、命令执行 2,637、历史分析 2,819、权限提升 2,676、章节回顾 1,894 个汉字，`<html lang="zh">`。
 
-**剩余 73 篇**（Windows 61、Web 3、参考手册与根页面 9）仍为英文正文。
+**剩余 70 篇**（Windows 61、参考手册与根页面 9）仍为英文正文。
 
 ### 目标机验收（Ubuntu 24.04 虚拟机，2026-12-02）
 
