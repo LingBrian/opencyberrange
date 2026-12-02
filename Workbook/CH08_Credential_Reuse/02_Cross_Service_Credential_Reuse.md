@@ -1,51 +1,51 @@
-# Exercise 8.2: Cross-Service Credential Reuse
+# 练习 8.2：跨服务凭据复用
 
-## Before You Begin
+## 开始之前
 
-Cross-service credential reuse testing requires access to multiple protocols on the same target. Before starting, confirm that your Kali Linux virtual machine (VM) is connected to the OpenCyberRange network through the WireGuard VPN tunnel. Verify connectivity by pinging the target IP address shown on the lab dashboard.
+跨服务凭据复用测试需要能够访问同一目标上的多种协议。在开始之前，请确认你的 Kali Linux 虚拟机（VM）已通过 WireGuard VPN 隧道连接到 OpenCyberRange 网络。通过 ping 实验仪表盘上显示的目标 IP 地址来验证连通性。
 
-Ensure the following tools are installed on your Kali VM:
+请确保你的 Kali 虚拟机上已安装以下工具：
 
-- `nmap` for port scanning and service detection
-- `crackmapexec` for multi-protocol credential validation
-- `smbclient` for Server Message Block (SMB) share enumeration
-- `xfreerdp` for Remote Desktop Protocol (RDP) connections
-- `sshpass` and `ssh` for automated Secure Shell (SSH) login
+- `nmap`，用于端口扫描和服务检测
+- `crackmapexec`，用于多协议凭据验证
+- `smbclient`，用于枚举 SMB（Server Message Block，服务器消息块）共享
+- `xfreerdp`，用于建立 RDP（Remote Desktop Protocol，远程桌面协议）连接
+- `sshpass` 与 `ssh`，用于自动化 SSH（Secure Shell，安全外壳）登录
 
-## Scenario
+## 场景
 
-You are continuing the FinanceCorp penetration test from Exercise 8.1. James Mitchell wants to know whether the SMB credentials discovered earlier; `admin:password123`: grant access to other services on the same host. The target server runs three services: SMB on port 445, RDP on port 3389, and SSH on port 22. If the same credentials work across multiple services, the organization faces a significantly higher risk of lateral movement.
+你正在继续练习 8.1 中的 FinanceCorp 渗透测试。James Mitchell 想知道此前发现的 SMB 凭据；`admin:password123`；是否也能访问同一主机上的其他服务。目标服务器运行三个服务：445 端口上的 SMB、3389 端口上的 RDP，以及 22 端口上的 SSH。如果同一套凭据能在多个服务上生效，该组织面临的横向移动风险会显著升高。
 
-Your task is to verify the credentials against each service, document which services accept them, and retrieve a flag stored on the target filesystem.
+你的任务是逐个服务验证这套凭据，记录哪些服务接受它们，并获取存放在目标文件系统上的 Flag。
 
-## Your Objectives
+## 你的目标
 
-Each objective addresses a stage in the cross-service credential reuse assessment.
+每个目标对应跨服务凭据复用评估中的一个阶段。
 
-1. Scan the target to confirm SMB, RDP, and SSH are running
-2. Test the credentials against SMB using CrackMapExec (CME)
-3. Test the credentials against RDP using CME
-4. Enumerate SMB shares to confirm file-level access
-5. Connect via SSH and retrieve the flag from `/home/admin/flag.txt`
-6. Document all services where the credentials are valid
+1. 扫描目标，确认 SMB、RDP 和 SSH 正在运行
+2. 使用 CrackMapExec（CME）对 SMB 测试这套凭据
+3. 使用 CME 对 RDP 测试这套凭据
+4. 枚举 SMB 共享，确认文件级访问权限
+5. 通过 SSH 连接并从 `/home/admin/flag.txt` 获取 Flag
+6. 记录凭据有效的所有服务
 
 ---
 
-## Background: Cross-Service Credential Reuse
+## 背景：跨服务凭据复用
 
-Cross-service credential reuse occurs when the same username and password combination grants access to more than one service or protocol on a target. Users and administrators often reuse passwords across systems for convenience, creating a chain of access that attackers exploit during lateral movement.
+当同一个用户名与口令组合能够访问目标上的多个服务或协议时，就存在跨服务凭据复用。用户和管理员常常为了省事在不同系统间重复使用口令，从而形成一条访问链，攻击者在横向移动时正是利用这条链。
 
-Lateral movement is the process of expanding access within a network after an initial foothold. When a single credential pair unlocks SMB, RDP, and SSH on the same host, an attacker can choose the most advantageous protocol for their objective; file exfiltration through SMB, interactive desktop access through RDP, or command-line control through SSH.
+横向移动是指在获得初始立足点之后，在网络内部扩大访问范围的过程。当一组凭据就能解锁同一主机上的 SMB、RDP 和 SSH 时，攻击者可以选择对其目标最有利的协议；通过 SMB 外带文件、通过 RDP 获得交互式桌面，或者通过 SSH 获得命令行控制。
 
 ```mermaid
 flowchart TD
-    A["Discovered<br/>Credentials"] --> B["Test SMB<br/>Port 445"]
-    A --> C["Test RDP<br/>Port 3389"]
-    A --> D["Test SSH<br/>Port 22"]
-    B --> E["Access<br/>File Shares"]
-    C --> F["Remote<br/>Desktop"]
-    D --> G["Command-Line<br/>Access"]
-    E --> H["Lateral<br/>Movement"]
+    A["已发现的<br/>凭据"] --> B["测试 SMB<br/>445 端口"]
+    A --> C["测试 RDP<br/>3389 端口"]
+    A --> D["测试 SSH<br/>22 端口"]
+    B --> E["访问<br/>文件共享"]
+    C --> F["远程<br/>桌面"]
+    D --> G["命令行<br/>访问"]
+    E --> H["横向<br/>移动"]
     F --> H
     G --> H
 
@@ -59,132 +59,132 @@ flowchart TD
     style H fill:#d9534f,stroke:#333,color:#fff
 ```
 
-Organizations mitigate credential reuse through unique passwords per service, centralized identity management, and multi-factor authentication (MFA). Penetration testers document every service where reused credentials succeed to demonstrate the scope of the exposure.
+组织通过为每个服务设置不同的口令、集中式身份管理以及多因素认证（MFA）来缓解凭据复用。渗透测试人员会记录复用凭据成功的每一个服务，以说明暴露的范围。
 
-## Tool Primer: CrackMapExec
+## 工具入门：CrackMapExec
 
-CrackMapExec (CME) is a post-exploitation tool designed for rapid credential validation across multiple protocols. Rather than testing each service manually with protocol-specific tools, CME provides a unified interface for SMB, RDP, SSH, WinRM, and other services.
+CrackMapExec（CME）是一款后渗透工具，专为跨多种协议快速验证凭据而设计。CME 为 SMB、RDP、SSH、WinRM 及其他服务提供统一接口，不必再用各协议专用工具逐个手工测试服务。
 
-The following table describes the core CME operations used in this exercise.
+下表介绍了本练习中用到的核心 CME 操作。
 
-| Operation | Command | Description |
+| 操作 | 命令 | 说明 |
 |-----------|---------|-------------|
-| Test SMB credentials | `crackmapexec smb <target_ip> -u admin -p password123` | Authenticate against SMB |
-| Test RDP credentials | `crackmapexec rdp <target_ip> -u admin -p password123` | Authenticate against RDP |
-| Test SSH credentials | `crackmapexec ssh <target_ip> -u admin -p password123` | Authenticate against SSH |
+| 测试 SMB 凭据 | `crackmapexec smb <target_ip> -u admin -p password123` | 对 SMB 进行认证 |
+| 测试 RDP 凭据 | `crackmapexec rdp <target_ip> -u admin -p password123` | 对 RDP 进行认证 |
+| 测试 SSH 凭据 | `crackmapexec ssh <target_ip> -u admin -p password123` | 对 SSH 进行认证 |
 
-CME output uses color-coded indicators to report results. A green `[+]` marker indicates successful authentication. A red `[-]` marker indicates failed authentication. Some protocols display additional context; for example, SMB results may include `(Pwn3d!)` when the account has administrative privileges on the target.
+CME 的输出使用带颜色的指示符来报告结果。绿色的 `[+]` 标记表示认证成功。红色的 `[-]` 标记表示认证失败。某些协议会显示额外上下文；例如，当账户在目标上具有管理员权限时，SMB 结果中可能包含 `(Pwn3d!)`。
 
 ```
 SMB   <target_ip>  445  TARGET  [+]  admin:password123 (Pwn3d!)
 RDP   <target_ip>  3389 TARGET  [+]  admin:password123
 ```
 
-The unified syntax makes CME efficient for testing one credential pair against many services or many credential pairs against one service. Penetration testers use CME to quickly map out which accounts have access to which services across an entire network segment.
+统一的语法让 CME 在“用一套凭据测多个服务”或“用多套凭据测一个服务”时都很高效。渗透测试人员使用 CME 快速梳理整个网段中哪些账户能访问哪些服务。
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the OpenCyberRange dashboard and start Exercise 8.2 from the Credential Reuse track. Wait for the environment to report a ready status and note the target IP address. All commands in the walkthrough use this target IP.
+打开 OpenCyberRange 仪表盘，从凭据复用赛道启动练习 8.2。等待环境报告就绪状态，并记下目标 IP 地址。操作步骤中的所有命令都使用这个目标 IP。
 
-!!! kali "Confirm connectivity to the target"
-    Send a ping to the target IP shown on the lab dashboard to verify the VPN path is up.
+!!! kali "确认与目标的连通性"
+    向实验仪表盘上显示的目标 IP 发送 ping，以确认 VPN 链路是通的。
 
     ```bash
     ping -c 3 <target_ip>
     ```
 
-### Step 2: Scan Ports 22, 445, and 3389
+### 第 2 步：扫描 22、445 和 3389 端口
 
-!!! kali "Scan ports 22, 445, and 3389"
-    Run an Nmap service version scan against the three target ports to confirm which services are running.
+!!! kali "扫描 22、445 和 3389 端口"
+    对三个目标端口运行一次 Nmap 服务版本扫描，确认哪些服务正在运行。
 
     ```bash
     nmap -sV -p 22,445,3389 <target_ip>
     ```
 
-    The output should show all three ports as open. Note the service banners for SSH, SMB, and RDP; each banner provides version information that may be relevant for vulnerability research. Confirm that all three services are reachable before proceeding to credential testing.
+    输出应当显示三个端口全部开放。请记下 SSH、SMB 和 RDP 的服务横幅；每个横幅都提供版本信息，可能与漏洞研究相关。在进入凭据测试之前，先确认三个服务都可访问。
 
-### Step 3: Verify Credentials on SMB with CrackMapExec
+### 第 3 步：使用 CrackMapExec 在 SMB 上验证凭据
 
-!!! kali "Verify credentials on SMB with CrackMapExec"
-    Test the credentials `admin:password123` against the SMB service using CME.
+!!! kali "使用 CrackMapExec 在 SMB 上验证凭据"
+    使用 CME 对 SMB 服务测试凭据 `admin:password123`。
 
     ```bash
     crackmapexec smb <target_ip> -u admin -p password123
     ```
 
-    Look for the `[+]` indicator in the output. A successful result confirms that the credentials are valid for SMB authentication. Note whether the output includes `(Pwn3d!)`, which indicates administrative-level access on the target.
+    在输出中寻找 `[+]` 指示符。成功的结果确认这些凭据对 SMB 认证有效。注意输出中是否包含 `(Pwn3d!)`，它表示在目标上具有管理员级访问权限。
 
-### Step 4: Verify Credentials on RDP with CrackMapExec
+### 第 4 步：使用 CrackMapExec 在 RDP 上验证凭据
 
-!!! kali "Verify credentials on RDP with CrackMapExec"
-    Test the same credentials against the RDP service.
+!!! kali "使用 CrackMapExec 在 RDP 上验证凭据"
+    对 RDP 服务测试同一套凭据。
 
     ```bash
     crackmapexec rdp <target_ip> -u admin -p password123
     ```
 
-    A `[+]` result confirms that the RDP service also accepts the same credential pair. Credential reuse across SMB and RDP means an attacker could access both file shares and a full graphical desktop session on the target.
+    `[+]` 结果确认 RDP 服务也接受同一组凭据。SMB 与 RDP 之间的凭据复用意味着攻击者既能访问目标上的文件共享，也能获得完整的图形桌面会话。
 
-!!! kali "Launch an interactive RDP session"
-    You can optionally verify the RDP connection by launching an interactive session with `xfreerdp`.
+!!! kali "启动交互式 RDP 会话"
+    你也可以选择用 `xfreerdp` 启动一个交互式会话，以验证 RDP 连接。
 
     ```bash
     xfreerdp /v:<target_ip> /u:admin /p:password123 /cert:ignore
     ```
 
-    Close the RDP session after confirming access; the flag is retrieved through SSH in a later step.
+    确认访问成功后关闭该 RDP 会话；Flag 将在后续步骤中通过 SSH 获取。
 
-### Step 5: Enumerate SMB Shares
+### 第 5 步：枚举 SMB 共享
 
-!!! kali "Enumerate SMB shares"
-    Use `smbclient` to list the available shares and confirm that the credentials provide file-level access.
+!!! kali "枚举 SMB 共享"
+    使用 `smbclient` 列出可用的共享，并确认这些凭据能提供文件级访问权限。
 
     ```bash
     smbclient -L //<target_ip> -U admin%password123
     ```
 
-    Review the share listing for any non-default shares. Connect to each share and examine the contents as you did in Exercise 8.1. The SMB enumeration confirms that the credential reuse extends to file share access.
+    检查共享列表中是否有非默认共享。像在练习 8.1 中那样，连接到每个共享并检查其内容。SMB 枚举确认了凭据复用同样延伸到文件共享访问。
 
-### Step 6: Connect via SSH to Retrieve the Flag
+### 第 6 步：通过 SSH 连接获取 Flag
 
-!!! kali "Connect via SSH to retrieve the flag"
-    Use `sshpass` to authenticate to the SSH service and read the flag file located at `/home/admin/flag.txt`.
+!!! kali "通过 SSH 连接获取 Flag"
+    使用 `sshpass` 认证到 SSH 服务，并读取位于 `/home/admin/flag.txt` 的 Flag 文件。
 
     ```bash
     sshpass -p 'password123' ssh -o StrictHostKeyChecking=no admin@<target_ip> 'cat /home/admin/flag.txt'
     ```
 
-    The command authenticates as `admin`, reads the flag file, and prints the `OCR{...}` flag value to your terminal. Copy the flag exactly as displayed. The `-o StrictHostKeyChecking=no` flag bypasses the host key verification prompt for lab environments; do not use that option in production assessments.
+    该命令以 `admin` 身份完成认证，读取 Flag 文件，并把 `OCR{...}` Flag 值打印到你的终端。请按显示的原始内容完整复制 Flag。`-o StrictHostKeyChecking=no` 标志为实验环境跳过了主机密钥验证提示；不要在生产评估中使用该选项。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-Document all credential testing results and the services that accepted the credentials.
+记录所有凭据测试结果，以及接受这些凭据的服务。
 
-> **My Nmap output:**
+> **我的 Nmap 输出：**
 >
 > ```
 > (paste your nmap output here)
 > ```
 >
-> **Open ports I found:**
+> **我发现开放的端口：**
 >
-> | Port | Service |
+> | 端口 | 服务 |
 > |------|---------|
 > |      |         |
 >
-> **CrackMapExec results:**
+> **CrackMapExec 结果：**
 >
-> | Protocol | Port | Result | Indicator |
+> | 协议 | 端口 | 结果 | 指示符 |
 > |----------|------|--------|-----------|
 > | SMB      | 445  |        |           |
 > | RDP      | 3389 |        |           |
 >
-> **Flag value:**
+> **Flag 值：**
 >
 > ```
 > (paste the flag here)
@@ -192,48 +192,48 @@ Document all credential testing results and the services that accepted the crede
 
 ---
 
-### Step 7: Interpret the Results
+### 第 7 步：解读结果
 
-The credential pair `admin:password123` granted access to three separate services on the same host: SMB, RDP, and SSH. Each service provides a different type of access; file shares, graphical desktop, and command-line shell; and each represents a distinct attack path an adversary could exploit.
+凭据对 `admin:password123` 获得了同一主机上三个独立服务的访问权限：SMB、RDP 和 SSH。每个服务提供不同类型的访问；文件共享、图形桌面和命令行 Shell；每一个都代表攻击者可以利用的独立攻击路径。
 
-Cross-service credential reuse amplifies the impact of a single compromised credential. An attacker who discovers one valid login can pivot across protocols, choosing the most effective channel for data exfiltration, persistence, or privilege escalation. The finding demonstrates that FinanceCorp lacks per-service credential segmentation and that password reuse is a systemic issue.
+跨服务凭据复用放大了单组已泄露凭据的影响。发现一个有效登录的攻击者可以跨协议横向切换，为数据外带、持久化或提权选择最有效的通道。这一发现表明 FinanceCorp 缺少按服务划分的凭据隔离，且口令复用是一个系统性问题。
 
-### Step 8: Find and Submit the Flag
+### 第 8 步：找到并提交 Flag
 
-Return to the OpenCyberRange dashboard and paste the `OCR{...}` flag into the submission field for Exercise 8.2. Successful validation confirms that you authenticated via SSH and retrieved the flag from the target filesystem.
-
----
-
-## Analysis Questions
-
-Work through each question to deepen your understanding of cross-service credential reuse.
-
-**1. Why is cross-service credential reuse more dangerous than single-service credential exposure?**
-
-??? note "Reveal Answer"
-
-    A single compromised service limits the attacker to one type of access. Cross-service reuse multiplies the attack surface; the same credentials unlock file shares, remote desktops, and command-line shells. An attacker can choose the protocol best suited to their objective, and defenders must revoke access across every affected service simultaneously to contain the breach.
-
-**2. What advantages does CrackMapExec offer over testing each service manually?**
-
-??? note "Reveal Answer"
-
-    CME provides a unified command-line interface for testing credentials against multiple protocols without switching between protocol-specific tools. A penetration tester can validate one credential pair across SMB, RDP, SSH, and other services using consistent syntax. CME also supports batch testing with username and password lists, making it efficient for large-scale credential audits across entire network ranges.
-
-**3. What remediation steps would you recommend to FinanceCorp?**
-
-??? note "Reveal Answer"
-
-    The primary recommendation is to enforce unique passwords for each service and user account. FinanceCorp should deploy a centralized identity provider with MFA to prevent password reuse from granting cross-service access. Service accounts should follow the principle of least privilege, with each account scoped to the minimum services required. Regular credential audits and password rotation policies reduce the window of exposure when a credential is compromised.
+回到 OpenCyberRange 仪表盘，把 `OCR{...}` Flag 粘贴到练习 8.2 的提交字段中。验证成功即确认你已通过 SSH 完成认证，并从目标文件系统获取了 Flag。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-Reusing the same credentials across multiple services creates a lateral movement path that attackers exploit to expand their access. A single compromised password that works on SMB, RDP, and SSH gives an attacker three distinct channels to interact with the target system.
+逐题作答，加深你对跨服务凭据复用的理解。
 
-CrackMapExec streamlines credential validation by providing a single tool for testing multiple protocols. The `[+]` and `[-]` output indicators give immediate feedback on which services accept the tested credentials, replacing the need to connect manually with protocol-specific clients.
+**1. 为什么跨服务凭据复用比单服务凭据暴露更危险？**
 
-Effective remediation requires both technical controls and organizational policy. Unique per-service credentials, centralized identity management, MFA, and regular password audits all reduce the risk of cross-service credential reuse.
+??? note "显示答案"
 
-Exercise 8.3 extends credential reuse testing to multiple hosts, exploring how compromised credentials can enable movement across an entire network segment.
+    单个服务被攻陷，只会把攻击者限制在一种访问类型上。跨服务复用成倍扩大了攻击面；同一套凭据解锁文件共享、远程桌面和命令行 Shell。攻击者可以选择最贴合其目标的协议，而防御方必须同时在每一个受影响的服务上收回访问权限，才能控制住这次失陷。
+
+**2. 与逐个手工测试各服务相比，CrackMapExec 提供了哪些优势？**
+
+??? note "显示答案"
+
+    CME 提供统一的命令行界面，用于对多种协议测试凭据，无需在协议专用工具之间来回切换。渗透测试人员可以用一致的语法在 SMB、RDP、SSH 及其他服务上验证同一组凭据。CME 还支持使用用户名和口令列表进行批量测试，因此在整段网络范围内做大规模凭据审计时十分高效。
+
+**3. 你会向 FinanceCorp 建议哪些修复措施？**
+
+??? note "显示答案"
+
+    首要建议是为每个服务和每个用户账户强制使用不同的口令。FinanceCorp 应当部署带 MFA 的集中式身份提供方，防止口令复用带来跨服务访问。服务账户应当遵循最小权限原则，每个账户只授予所必需的最少服务范围。定期的凭据审计与口令轮换策略可以缩短凭据泄露后的暴露窗口。
+
+---
+
+## 关键要点
+
+在多个服务间复用同一套凭据，会创造出一条攻击者用来扩大访问范围的横向移动路径。一个泄露的口令若在 SMB、RDP 和 SSH 上都有效，就等于给攻击者三条与目标系统交互的不同通道。
+
+CrackMapExec 通过提供单一工具来测试多种协议，精简了凭据验证流程。输出中的 `[+]` 与 `[-]` 指示符会即时反馈哪些服务接受所测试的凭据，从而免去了用各协议专用客户端手工连接的需要。
+
+有效的修复既需要技术控制，也需要组织层面的策略。按服务区分的唯一凭据、集中式身份管理、MFA 以及定期口令审计，都能降低跨服务凭据复用的风险。
+
+练习 8.3 把凭据复用测试扩展到多台主机，探讨已泄露的凭据如何支撑在整个网段内的移动。

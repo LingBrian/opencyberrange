@@ -1,36 +1,36 @@
-# Exercise 8.4: Credential Discovery and Reuse Chain
+# 练习 8.4：凭据发现与复用链
 
-## Before You Begin
+## 开始之前
 
-Exercise 8.3 demonstrated that a single credential pair can unlock multiple services on the same target. That lab started with known credentials; you already had `admin:password123` and tested it against each protocol. In a real engagement, the attacker does not begin with valid credentials. Exercise 8.4 closes that gap by starting from zero knowledge and building the complete attack chain: enumeration, credential discovery, multi-service validation, and finally access.
+练习 8.3 展示了单组凭据对可以解锁同一目标上的多个服务。那个实验从已知凭据出发；你手里已经有 `admin:password123`，并把它逐个协议测试了一遍。在真实评估中，攻击者并不会一开始就握有有效凭据。练习 8.4 补上了这个缺口：从零知识开始，构建完整的攻击链——枚举、凭据发现、多服务验证，最终获得访问权限。
 
-Confirm your VPN connection is active before proceeding. Run `ip a show wg0` and verify you have a valid WireGuard address in the `10.100.x.x` range.
+在继续之前，请确认你的 VPN 连接处于活动状态。运行 `ip a show wg0`，确认你拥有 `10.100.x.x` 网段内的有效 WireGuard 地址。
 
-## Scenario
+## 场景
 
-James Mitchell wants to see the complete attack chain demonstrated from start to finish. Starting from a target IP address, you will enumerate the exposed services, confirm anonymous LDAP access, validate the `admin:password123` credential pair you recovered earlier in the chain across multiple protocols, and ultimately gain shell access to retrieve sensitive data. The target exposes four services: Lightweight Directory Access Protocol (LDAP) on port 389, SMB on port 445, RDP on port 3389, and SSH on port 22. Your goal is to prove that enumeration plus a recovered credential pair feeds directly into credential reuse and that the chain from discovery to access can be executed methodically.
+James Mitchell 希望看到完整攻击链从开始到结束的演示。你将从目标 IP 地址出发，枚举暴露的服务，确认匿名 LDAP 访问，把此前在链中获取的 `admin:password123` 凭据对在多个协议上验证，最终获得 Shell 访问权限以取出敏感数据。目标暴露四个服务：389 端口上的 LDAP（Lightweight Directory Access Protocol，轻量目录访问协议）、445 端口上的 SMB、3389 端口上的 RDP，以及 22 端口上的 SSH。你的目标是要证明：枚举加上一组已获取的凭据对会直接衔接到凭据复用，并且从发现到访问的这条链能够有条不紊地执行完毕。
 
-## Your Objectives
+## 你的目标
 
-- Scan the target and confirm all four services are running
-- Query the LDAP directory anonymously and confirm the naming context and anonymous bind
-- Use enum4linux to surface the `admin` account and SMB intelligence
-- Test the recovered `admin:password123` pair against SMB, LDAP, and RDP using CrackMapExec
-- Connect via SSH and retrieve the flag from the file system
+- 扫描目标，确认四个服务都在运行
+- 匿名查询 LDAP 目录，确认命名上下文与匿名绑定
+- 使用 enum4linux 找出 `admin` 账户以及 SMB 情报
+- 使用 CrackMapExec 把获取到的 `admin:password123` 凭据对分别在 SMB、LDAP 和 RDP 上测试
+- 通过 SSH 连接并从文件系统中获取 Flag
 
 ---
 
-## Background: The Credential Chain
+## 背景：凭据攻击链
 
-Credential attacks in penetration testing follow a predictable chain of phases. Each phase produces output that feeds into the next, transforming raw network data into authenticated access. Understanding the chain as a methodology; rather than a collection of isolated techniques; is what separates systematic testing from guesswork.
+渗透测试中的凭据攻击遵循一条可预测的阶段链。每个阶段产生的输出都会成为下一阶段的输入，把原始网络数据转化为已认证的访问。把这条链理解为一种方法论——而不是一堆孤立技术的集合——正是系统性测试与凭猜测行事之间的分界。
 
 ```mermaid
 graph TD
-    A["Phase 1<br/>Port Scanning"] --> B["Phase 2<br/>LDAP Enumeration"]
-    B --> C["Phase 3<br/>Username Extraction"]
-    C --> D["Phase 4<br/>Credential Testing"]
-    D --> E["Phase 5<br/>Multi-Service Reuse"]
-    E --> F["Phase 6<br/>Authenticated Access"]
+    A["阶段 1<br/>端口扫描"] --> B["阶段 2<br/>LDAP 枚举"]
+    B --> C["阶段 3<br/>用户名提取"]
+    C --> D["阶段 4<br/>凭据测试"]
+    D --> E["阶段 5<br/>多服务复用"]
+    E --> F["阶段 6<br/>已认证访问"]
 
     style A fill:#888,color:#fff
     style B fill:#4a90d9,color:#fff
@@ -40,30 +40,30 @@ graph TD
     style F fill:#6aaa64,color:#fff
 ```
 
-| Phase | Action | Output |
+| 阶段 | 操作 | 输出 |
 |-------|--------|--------|
-| 1. Port Scanning | Identify open services | List of accessible protocols |
-| 2. LDAP Enumeration | Query directory service anonymously | Organizational structure, user entries |
-| 3. Username Extraction | Parse enumeration output | Clean list of valid usernames |
-| 4. Credential Testing | Test usernames against common passwords | Valid credential pairs |
-| 5. Multi-Service Reuse | Validate credentials across all protocols | Confirmed access channels |
-| 6. Authenticated Access | Connect and retrieve data | Shell access, file retrieval |
+| 1. 端口扫描 | 识别开放的服务 | 可访问的协议清单 |
+| 2. LDAP 枚举 | 匿名查询目录服务 | 组织结构、用户条目 |
+| 3. 用户名提取 | 解析枚举输出 | 有效用户名的干净清单 |
+| 4. 凭据测试 | 用常见口令测试用户名 | 有效凭据对 |
+| 5. 多服务复用 | 在所有协议上验证凭据 | 已确认的访问通道 |
+| 6. 已认证访问 | 连接并取出数据 | Shell 访问、文件获取 |
 
-LDAP is the key addition in Exercise 8.4. Directory services store organizational data; user accounts, group memberships, email addresses, and system configurations; in a structured, queryable format. Many LDAP servers permit anonymous access to portions of the directory, which means an attacker can extract usernames without any credentials at all. Those usernames then feed directly into the credential testing phase, eliminating the need to guess account names.
+LDAP 是练习 8.4 新增的关键环节。目录服务以结构化、可查询的格式存储组织数据——用户账户、组成员关系、电子邮件地址以及系统配置。许多 LDAP 服务器允许匿名访问目录的部分内容，这意味着攻击者完全不需要任何凭据就能提取用户名。这些用户名随后直接进入凭据测试阶段，免去了猜测账户名的工作。
 
-The credential chain differs fundamentally from brute force. Brute force attacks try every possible combination blindly. The credential chain is targeted; each phase narrows the search space until only valid combinations remain. Enumeration provides real usernames; common password lists provide likely passwords; and multi-service testing confirms where each pair works.
+凭据攻击链与暴力破解有本质区别。暴力破解会盲目尝试所有可能的组合。凭据攻击链则是有针对性的；每个阶段都缩小搜索空间，直到只剩下有效的组合。枚举提供真实用户名；常见口令字典提供可能的口令；多服务测试确认每一组凭据在哪些地方有效。
 
-## Tool Primer: ldapsearch
+## 工具入门：ldapsearch
 
-The `ldapsearch` command queries LDAP directories from the command line. LDAP directories organize data in a hierarchical tree structure, where each entry has a Distinguished Name (DN) that describes its position in the tree. The Base DN specifies where in the tree to start searching.
+`ldapsearch` 命令可以从命令行查询 LDAP 目录。LDAP 目录以层级树结构组织数据，其中每个条目都有一个 DN（Distinguished Name，可分辨名称），描述它在树中的位置。基准 DN 指定从树的哪个位置开始搜索。
 
-**Basic anonymous query syntax:**
+**匿名查询的基本语法：**
 
 ```bash
 ldapsearch -x -H ldap://<target_ip> -b <base_dn> -s base
 ```
 
-**Searching for user accounts:**
+**搜索用户账户：**
 
 ```bash
 ldapsearch -x -H ldap://<target_ip> \
@@ -71,7 +71,7 @@ ldapsearch -x -H ldap://<target_ip> \
   "(objectClass=inetOrgPerson)" uid cn mail
 ```
 
-**Authenticated query syntax:**
+**认证查询语法：**
 
 ```bash
 ldapsearch -x -H ldap://<target_ip> \
@@ -81,66 +81,66 @@ ldapsearch -x -H ldap://<target_ip> \
   "(objectClass=*)"
 ```
 
-Each flag serves a specific purpose:
+每个标志各有特定用途：
 
-| Flag | Purpose |
+| 标志 | 用途 |
 |------|---------|
-| `-x` | Use simple authentication (not SASL) |
-| `-H ldap://<target_ip>` | Specify the LDAP server URI |
-| `-b <base_dn>` | Set the Base DN; the starting point for the search |
-| `-s base` | Search scope: `base` returns only the root entry; `sub` searches the entire subtree |
-| `-D <bind_dn>` | Bind DN; the account to authenticate as |
-| `-w <password>` | Password for the bind DN |
+| `-x` | 使用简单认证（而非 SASL） |
+| `-H ldap://<target_ip>` | 指定 LDAP 服务器的 URI |
+| `-b <base_dn>` | 设置基准 DN，即搜索的起点 |
+| `-s base` | 搜索范围：`base` 只返回根条目，`sub` 搜索整棵子树 |
+| `-D <bind_dn>` | 绑定 DN，即用于认证的账户 |
+| `-w <password>` | 绑定 DN 的口令 |
 
-**Key LDAP terminology:**
+**LDAP 关键术语：**
 
-| Term | Meaning |
+| 术语 | 含义 |
 |------|---------|
-| Base DN | Root of the directory tree (e.g., `dc=financecorp,dc=local`) |
-| DN (Distinguished Name) | Full path to a specific entry in the tree |
-| objectClass | Defines what type of entry an object is (e.g., `inetOrgPerson`, `posixAccount`) |
-| Search filter | Expression that controls which entries are returned (e.g., `(uid=admin)`) |
-| Attribute | A named property of an entry (e.g., `uid`, `cn`, `mail`) |
+| 基准 DN | 目录树的根（例如 `dc=financecorp,dc=local`） |
+| DN（Distinguished Name） | 树中某个条目的完整路径 |
+| objectClass | 定义一个对象属于哪种条目类型（例如 `inetOrgPerson`、`posixAccount`） |
+| 搜索过滤器 | 控制返回哪些条目的表达式（例如 `(uid=admin)`） |
+| 属性 | 条目的具名属性（例如 `uid`、`cn`、`mail`） |
 
-An anonymous bind (no `-D` or `-w` flags) connects without credentials. Many LDAP servers allow anonymous access to at least the Base DN and organizational unit structure, which is sufficient to discover the directory layout and often to enumerate user accounts.
+匿名绑定（不带 `-D` 或 `-w` 标志）无需凭据即可连接。许多 LDAP 服务器至少允许匿名访问基准 DN 和组织单位结构，这足以发现目录布局，通常也足以枚举用户账户。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the OpenCyberRange platform in your browser and start the exercise environment.
+在浏览器中打开 OpenCyberRange 平台并启动练习环境。
 
-- Navigate to **Exercises** then **Windows** then **Level 2**
-- Click **Launch** on "Credential Discovery and Reuse Chain"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **凭据复用** → **Level 2**
+- 在“凭据发现与复用链”上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Scan for Open Services
+### 第 2 步：扫描开放的服务
 
-!!! kali "Scan for open services"
-    Run an Nmap scan targeting all four service ports to confirm the attack surface:
+!!! kali "扫描开放的服务"
+    对全部四个服务端口运行 Nmap 扫描，确认攻击面：
 
     ```bash
     nmap -sV -p 22,389,445,3389 <target_ip>
     ```
 
-    You should see all four ports reported as open: SSH on 22, LDAP on 389, SMB on 445, and RDP on 3389. Note the service versions reported; LDAP entries typically identify OpenLDAP and its version number.
+    你应当看到四个端口都被报告为开放：22 端口上的 SSH、389 端口上的 LDAP、445 端口上的 SMB，以及 3389 端口上的 RDP。记下报告的服务版本；LDAP 条目通常标出 OpenLDAP 及其版本号。
 
-### Step 3: Enumerate LDAP Anonymously with ldapsearch
+### 第 3 步：使用 ldapsearch 匿名枚举 LDAP
 
-!!! kali "Discover the LDAP Base DN"
-    Begin the enumeration phase by querying the LDAP directory without credentials. First, discover the naming context the server exposes:
+!!! kali "发现 LDAP 基准 DN"
+    先在不带凭据的情况下查询 LDAP 目录，进入枚举阶段。首先发现服务器暴露的命名上下文：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> -b "" -s base namingContexts
     ```
 
-    The `namingContexts` attribute reveals the Base DN of the directory. Record the value; you will use it in subsequent queries.
+    `namingContexts` 属性揭示目录的基准 DN。记录该值，后续查询会用到它。
 
-!!! note "What anonymous LDAP shows on this target"
-    The LDAP service on this host runs with a default, unseeded directory, so an anonymous query returns the bare directory skeleton rather than a populated list of staff accounts. That is a realistic outcome: many directories expose the naming context and high-level structure to anonymous binds but withhold the user entries. Confirm the response with a subtree query:
+!!! note "匿名 LDAP 在此目标上会显示什么"
+    该主机上的 LDAP 服务运行的是默认的、未灌入数据的目录，因此匿名查询返回的是空目录骨架，而不是已填充的员工账户列表。这是很现实的结果：许多目录会向匿名绑定暴露命名上下文和顶层结构，却隐藏用户条目。用一次子树查询来确认响应：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -148,96 +148,96 @@ Open the OpenCyberRange platform in your browser and start the exercise environm
       "(objectClass=*)"
     ```
 
-    Treat the LDAP step as proof that the service is reachable and that anonymous binds are accepted. The working username for this chain is `admin`, which you carried forward from Exercise 8.3, where you recovered the `admin:password123` pair on this same host class. In a fully populated directory, this is where `(objectClass=inetOrgPerson)` would hand you a list of usernames to test; Chapter 7 walks through that enumeration in depth against a seeded FinanceCorp directory.
+    把 LDAP 这一步当作服务可达、且接受匿名绑定的证据。这条链实际使用的用户名是 `admin`，它来自练习 8.3——你在同类主机上获取了 `admin:password123` 凭据对。如果目录已完整填充，这里就是 `(objectClass=inetOrgPerson)` 会交给你一份可测试用户名清单的地方；第 7 章曾针对已灌入数据的 FinanceCorp 目录详细演练过那种枚举。
 
-### Step 4: Use enum4linux for Full Enumeration
+### 第 4 步：使用 enum4linux 做完整枚举
 
-!!! kali "Run full enumeration with enum4linux"
-    The enum4linux tool combines multiple enumeration techniques into a single automated scan. Run a full enumeration against the target:
+!!! kali "使用 enum4linux 运行完整枚举"
+    enum4linux 把多种枚举技术合并为一次自动化扫描。对目标运行完整枚举：
 
     ```bash
     enum4linux -a <target_ip>
     ```
 
-    The `-a` flag enables all enumeration modules: OS information, share listing, user listing via RID cycling, group enumeration, and password policy extraction. The output is lengthy but contains valuable intelligence.
+    `-a` 标志启用所有枚举模块：操作系统信息、共享列表、通过 RID 循环列出用户、组枚举，以及口令策略提取。输出很长，但包含有价值的情报。
 
-Look through the results for the following sections:
+在结果中查找以下部分：
 
-- **OS Information**: Operating system type and Samba version
-- **Share Enumeration**: Available SMB shares and permissions
-- **User Enumeration via RID Cycling**: Usernames discovered through Security Identifier (SID) lookups
-- **Password Policy**: Minimum length, complexity requirements, lockout threshold
+- **操作系统信息**：操作系统类型与 Samba 版本
+- **共享枚举**：可用的 SMB 共享与权限
+- **通过 RID 循环枚举用户**：通过 SID（Security Identifier，安全标识符）查询发现的用户名
+- **口令策略**：最小长度、复杂度要求、锁定阈值
 
-On this target, enum4linux is the enumeration source that surfaces the `admin` account through SMB RID cycling, since the LDAP directory in Step 3 was not seeded with user entries. In a production environment with a populated directory, LDAP and enum4linux would cross-confirm the same set of accounts.
+在这个目标上，enum4linux 才是通过 SMB RID 循环暴露出 `admin` 账户的枚举来源，因为第 3 步的 LDAP 目录并未灌入用户条目。在目录已填充的生产环境中，LDAP 与 enum4linux 会相互印证同一批账户。
 
-### Step 5: Test Discovered Credentials on SMB
+### 第 5 步：在 SMB 上测试发现的凭据
 
-!!! kali "Test discovered credentials on SMB"
-    Armed with valid usernames from the enumeration phase, test them against the SMB service using CrackMapExec:
+!!! kali "在 SMB 上测试发现的凭据"
+    带着枚举阶段得到的有效用户名，使用 CrackMapExec 对 SMB 服务测试它们：
 
     ```bash
     crackmapexec smb <target_ip> -u admin -p password123
     ```
 
-    Look for the `[+]` marker indicating successful authentication. The `admin:password123` pair should validate successfully against SMB.
+    寻找表示认证成功的 `[+]` 标记。`admin:password123` 这组凭据对应当能在 SMB 上验证成功。
 
-### Step 6: Test Credentials on LDAP
+### 第 6 步：在 LDAP 上测试凭据
 
-!!! kali "Test credentials on LDAP"
-    Try the same credentials against the LDAP service to see whether the directory accepts an authenticated bind:
+!!! kali "在 LDAP 上测试凭据"
+    对 LDAP 服务尝试同一组凭据，看看目录是否接受已认证的绑定：
 
     ```bash
     crackmapexec ldap <target_ip> -u admin -p password123
     ```
 
-    On this target the LDAP directory is unseeded and has no `admin` bind entry, so the bind does not succeed even though the `admin` account is valid for SMB, RDP, and SSH. That mismatch is a useful lesson: a local operating system account is not automatically a directory account. In a real engagement with an Active Directory backed directory, the same domain credential would bind successfully here, and authenticated LDAP access would reveal entries hidden from anonymous queries.
+    在这个目标上，LDAP 目录未灌入数据，也没有 `admin` 的绑定条目，因此即使 `admin` 账户对 SMB、RDP 和 SSH 都有效，绑定也不会成功。这种不匹配是有价值的教训：本地操作系统账户并不自动等于目录账户。在由 Active Directory 支撑目录的真实评估中，同一套域凭据在这里会绑定成功，而经过认证的 LDAP 访问会揭示匿名查询所看不到的条目。
 
-### Step 7: Test Credentials on RDP
+### 第 7 步：在 RDP 上测试凭据
 
-!!! kali "Test credentials on RDP"
-    Complete the multi-service validation by checking RDP:
+!!! kali "在 RDP 上测试凭据"
+    通过检查 RDP 完成多服务验证：
 
     ```bash
     crackmapexec rdp <target_ip> -u admin -p password123
     ```
 
-    A `[+]` result here means the credentials work across SMB, LDAP, and RDP; three confirmed attack paths from a single pair. The credential chain has progressed from zero knowledge to multi-service validated access.
+    这里得到 `[+]` 结果，意味着凭据在 SMB、LDAP 和 RDP 上都可用——一组凭据对确认了三条攻击路径。凭据攻击链已经从零知识推进到多服务已验证的访问。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **Nmap scan output:**
+> **Nmap 扫描输出：**
 >
 > ```
 > (paste your Nmap output here)
 > ```
 >
-> **LDAP Base DN discovered:** ___________________________
+> **发现的 LDAP 基准 DN：** ___________________________
 >
-> **Usernames found via LDAP:**
+> **通过 LDAP 找到的用户名：**
 >
-> | uid | cn (Full Name) | mail |
+> | uid | cn（全名） | mail |
 > |-----|----------------|------|
 > |     |                |      |
 > |     |                |      |
 > |     |                |      |
 >
-> **enum4linux key findings:**
+> **enum4linux 关键发现：**
 >
 > ```
 > (paste relevant sections of enum4linux output here)
 > ```
 >
-> **CrackMapExec results summary:**
+> **CrackMapExec 结果汇总：**
 >
-> | Service | Port | Result ([+] or [-]) |
+> | 服务 | 端口 | 结果（[+] 或 [-]） |
 > |---------|------|---------------------|
 > | SMB     | 445  |                     |
 > | LDAP    | 389  |                     |
 > | RDP     | 3389 |                     |
 >
-> **Flag:**
+> **Flag：**
 >
 > ```
 > (paste your flag here)
@@ -245,80 +245,80 @@ On this target, enum4linux is the enumeration source that surfaces the `admin` a
 
 ---
 
-### Step 8: Interpret the Results
+### 第 8 步：解读结果
 
-Review the complete chain you have executed. You began with a target IP address and the `admin:password123` credential pair recovered earlier in the chain. The anonymous LDAP query proved the directory service was reachable and accepted anonymous binds. The enum4linux scan surfaced the `admin` account through SMB RID cycling and added SMB-specific intelligence. Credential testing then validated `admin:password123` across SMB, RDP, and SSH, while the LDAP bind did not succeed because the directory has no matching bind entry.
+回顾你已经执行完毕的整条链。你从一个目标 IP 地址出发，手里还有此前在链中获取的 `admin:password123` 凭据对。匿名 LDAP 查询证明目录服务可达，并且接受匿名绑定。enum4linux 扫描通过 SMB RID 循环暴露出 `admin` 账户，并补充了 SMB 相关情报。随后凭据测试在 SMB、RDP 和 SSH 上验证了 `admin:password123`，而 LDAP 绑定没有成功，因为目录中没有匹配的绑定条目。
 
-Each enumeration source provided different but complementary information:
+每个枚举来源提供的信息不同但互补：
 
-| Source | Information Gained |
+| 来源 | 获得的信息 |
 |--------|--------------------|
-| LDAP (ldapsearch) | Naming context, anonymous bind confirmation, directory skeleton |
-| enum4linux | OS version, SMB shares, `admin` account via RID cycling, password policy |
-| CrackMapExec | Credential validation across SMB, RDP, and SSH |
+| LDAP（ldapsearch） | 命名上下文、匿名绑定确认、目录骨架 |
+| enum4linux | 操作系统版本、SMB 共享、通过 RID 循环得到的 `admin` 账户、口令策略 |
+| CrackMapExec | 在 SMB、RDP 和 SSH 上的凭据验证 |
 
-On a seeded directory, anonymous LDAP would also hand you the username list, which is exactly the path Chapter 7 demonstrates. Here, SMB enumeration filled that role and the recovered credential pair carried the chain to authenticated access.
+如果目录已灌入数据，匿名 LDAP 还会交给你用户名清单，这正是第 7 章演示的路径。在这里，SMB 枚举承担了这个角色，而获取到的凭据对把整条链带到了已认证的访问。
 
-### Step 9: Find and Submit the Flag
+### 第 9 步：找到并提交 Flag
 
-!!! kali "Connect to the target over SSH"
-    SSH provides direct command-line access for the final step. Connect to the target:
+!!! kali "通过 SSH 连接到目标"
+    SSH 为最后一步提供直接的命令行访问。连接到目标：
 
     ```bash
     ssh admin@<target_ip>
     ```
 
-    Enter the password `password123` when prompted. A shell prompt on the target confirms the login succeeded.
+    在提示时输入口令 `password123`。出现目标上的 Shell 提示符即确认登录成功。
 
-!!! target "Read the flag on the target"
-    Once logged in to the target shell, retrieve the flag:
+!!! target "在目标上读取 Flag"
+    登录到目标 Shell 之后，读取 Flag：
 
     ```bash
     cat /tmp/private/flag.txt
     ```
 
-    The flag is in `OCR{...}` format. Copy the value, then exit the SSH session:
+    Flag 是 `OCR{...}` 格式。复制该值，然后退出 SSH 会话：
 
     ```bash
     exit
     ```
 
-    Paste the flag into the **Submit Flag** form on the platform and click **Submit**.
+    把 Flag 粘贴到平台上的**提交 Flag**表单中并点击**提交**。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. LDAP anonymous enumeration provided usernames before any credential attack was attempted. Why is LDAP particularly valuable to attackers during the reconnaissance phase?**
+**1. 在任何凭据攻击开始之前，LDAP 匿名枚举就已经给出了用户名。为什么 LDAP 在侦察阶段对攻击者特别有价值？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    LDAP directories are designed to store and share organizational information. When anonymous access is permitted, an attacker can query the entire directory structure without authentication; extracting usernames, email addresses, group memberships, and organizational hierarchies. Usernames are the most critical output because they eliminate the guessing phase of credential attacks. Email addresses enable targeted phishing campaigns. Group memberships reveal which accounts have elevated privileges. All of the information is structured and machine-readable, making automated extraction trivial.
+    LDAP 目录的设计目的就是存储和共享组织信息。当允许匿名访问时，攻击者无需认证就能查询整个目录结构，提取用户名、电子邮件地址、组成员关系和组织层级。用户名是最关键的输出，因为它免除了凭据攻击中的猜测阶段。电子邮件地址可用于定向钓鱼活动。组成员关系揭示哪些账户拥有高权限。所有这些信息都是结构化、机器可读的，自动化提取轻而易举。
 
-**2. How does the credential chain methodology differ from a brute force attack?**
+**2. 凭据攻击链方法论与暴力破解攻击有什么不同？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    A brute force attack tries every possible combination of usernames and passwords without prior knowledge. The credential chain is a targeted, phased approach where each step produces intelligence that narrows the next step. Enumeration provides validated usernames, which eliminates half of the guessing. Common password lists replace random character generation. Multi-service testing uses confirmed credentials across protocols instead of attacking each service independently. The credential chain is faster, quieter (fewer failed attempts to trigger alerts), and more likely to succeed because every input is informed by prior discovery.
+    暴力破解在没有先验知识的情况下尝试用户名与口令的所有可能组合。凭据攻击链则是有针对性、分阶段的方法：每一步都产出情报，用以收窄下一步的范围。枚举提供已验证的用户名，从而省掉了一半的猜测。常见口令字典替代随机字符生成。多服务测试用已确认的凭据跨协议验证，而不是分别攻击每个服务。凭据攻击链更快、更安静（失败尝试更少，不易触发告警），也更可能成功，因为每一步输入都由先前的发现所支撑。
 
-**3. enum4linux combines multiple enumeration techniques into one tool. What specific advantages does enum4linux provide over running ldapsearch alone?**
+**3. enum4linux 把多种枚举技术整合到一个工具中。与只运行 ldapsearch 相比，enum4linux 具体提供了哪些优势？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    enum4linux performs RID cycling to discover usernames even when LDAP anonymous access is disabled, making it effective against targets that block anonymous LDAP queries. The tool also extracts SMB-specific information that ldapsearch cannot access: share listings, OS version details, Samba configuration, and password policy settings. Password policy information is particularly valuable because it tells the attacker the minimum password length, complexity requirements, and lockout threshold; allowing them to calibrate credential attacks to avoid triggering account lockouts. Running both tools provides overlapping coverage and reduces the chance of missing critical information.
+    enum4linux 执行 RID 循环，即使 LDAP 匿名访问被禁用也能发现用户名，因此对阻止匿名 LDAP 查询的目标依然有效。该工具还能提取 ldapsearch 无法访问的 SMB 专属信息：共享列表、操作系统版本详情、Samba 配置以及口令策略设置。口令策略信息尤其有价值，因为它告诉攻击者最小口令长度、复杂度要求和锁定阈值，使攻击者能够校准凭据攻击以避开触发账户锁定。同时运行两种工具可以形成重叠覆盖，降低遗漏关键信息的可能。
 
-**4. The credentials validated on SMB and RDP but not on LDAP, even though the LDAP service was reachable. Why does a valid operating system account fail to bind to the directory?**
+**4. 凭据在 SMB 和 RDP 上验证成功，却在 LDAP 上失败，尽管 LDAP 服务是可达的。为什么一个有效的操作系统账户无法绑定到目录？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    A local operating system account and a directory bind entry are two different things. The `admin:password123` pair is a Linux account on the host, valid for SMB, RDP, and SSH because those services authenticate against the system user database. The LDAP service runs its own directory, and on this target that directory was never seeded with an `admin` bind entry, so there is nothing for the credential to bind against. In an Active Directory environment the directory and the host authentication are unified, so the same domain credential would bind to LDAP and log into every service. Recognizing when an account is local versus directory backed tells you which attack paths a single credential actually opens.
+    本地操作系统账户与目录绑定条目是两回事。`admin:password123` 是主机上的 Linux 账户，对 SMB、RDP 和 SSH 有效，因为这些服务是依据系统用户数据库进行认证的。LDAP 服务运行自己的目录，而在这个目标上该目录从未灌入 `admin` 绑定条目，所以没有可供凭据绑定的对象。在 Active Directory 环境中，目录与主机认证是统一的，因此同一套域凭据既能绑定 LDAP，也能登录每一个服务。认清一个账户是本地账户还是目录账户，才能判断一组凭据实际打开了哪些攻击路径。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- **LDAP anonymous binds** reveal the naming context and directory structure without credentials; against a seeded directory the same query also yields usernames, which Chapter 7 demonstrates in depth
-- **The credential chain methodology** (enumerate, discover, test, reuse, access) is a structured alternative to blind brute force that produces faster and quieter results
-- **enum4linux provides full enumeration** by combining RID cycling, share listing, OS detection, and password policy extraction into a single automated scan; here it is what surfaces the `admin` account
-- **A local account is not automatically a directory account**: the recovered pair worked on SMB, RDP, and SSH but not on the unseeded LDAP directory, so always confirm which services a credential actually unlocks
-- The next exercise, Exercise 8.5, builds on the credential chain by introducing credential spraying across multiple user accounts and password combinations
+- **LDAP 匿名绑定**无需凭据即可揭示命名上下文和目录结构；面对已灌入数据的目录，同一次查询还能给出用户名，第 7 章对此做了深入演示
+- **凭据攻击链方法论**（枚举、发现、测试、复用、访问）是替代盲目暴力破解的结构化方案，结果更快也更安静
+- **enum4linux 提供完整枚举**：把 RID 循环、共享列表、操作系统检测和口令策略提取合并为一次自动化扫描；在这里正是它暴露出 `admin` 账户
+- **本地账户并不自动等于目录账户**：获取到的凭据对在 SMB、RDP 和 SSH 上可用，却在未灌入数据的 LDAP 目录上失败，所以要始终确认一组凭据究竟解锁了哪些服务
+- 下一个练习 8.5 将在凭据攻击链的基础上继续扩展，引入跨多个用户账户与口令组合的凭据喷洒

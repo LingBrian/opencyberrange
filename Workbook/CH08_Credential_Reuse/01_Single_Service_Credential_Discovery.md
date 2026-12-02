@@ -1,45 +1,45 @@
-# Exercise 8.1: Single Service Credential Discovery
+# 练习 8.1：单服务凭据发现
 
-## Before You Begin
+## 开始之前
 
-Credential discovery exercises test whether known or guessed credentials grant access to network services. Before starting the lab, confirm that your Kali Linux virtual machine (VM) is connected to the OpenCyberRange environment through the WireGuard VPN tunnel. You should be able to reach the lab target at its assigned IP address before proceeding.
+凭据发现实验考察的是已知或猜测的凭据能否获得网络服务的访问权限。在开始实验之前，请确认你的 Kali Linux 虚拟机（VM）已通过 WireGuard VPN 隧道连接到 OpenCyberRange 环境。你应当能够在继续之前以分配到的 IP 地址访问实验目标。
 
-Make sure you have the following tools available on your Kali VM:
+请确认你的 Kali 虚拟机上具备以下工具：
 
-- `nmap` for port scanning and service enumeration
-- `smbclient` for interacting with Server Message Block (SMB) shares
-- `smbmap` for enumerating share permissions
+- `nmap`，用于端口扫描和服务枚举
+- `smbclient`，用于与 SMB（Server Message Block，服务器消息块）共享交互
+- `smbmap`，用于枚举共享权限
 
-## Scenario
+## 场景
 
-FinanceCorp has engaged your team for a penetration test of internal network services. James Mitchell, the company's IT security lead, suspects that weak or default credentials may be in use across the environment. Your first task is to test a discovered set of credentials; `admin:password123`: against an SMB file-sharing service running on a target host.
+FinanceCorp 已聘请你的团队对内部网络服务进行渗透测试。公司 IT 安全负责人 James Mitchell 怀疑整个环境中可能在使用弱口令或默认凭据。你的第一项任务，是把一套已发现的凭据；`admin:password123`；拿去测试目标主机上运行的 SMB 文件共享服务。
 
-The target server exposes SMB on port 445 and hosts two file shares: `share1` and `share2`. Your goal is to authenticate with the provided credentials, enumerate all available shares, and determine what sensitive data can be accessed.
+目标服务器在 445 端口上开放 SMB，并托管两个文件共享：`share1` 和 `share2`。你的目标是使用提供的凭据完成认证，枚举所有可用的共享，并确定哪些敏感数据可以被访问。
 
-## Your Objectives
+## 你的目标
 
-Each objective maps to a phase of the credential testing process.
+每个目标都对应凭据测试流程中的一个阶段。
 
-1. Scan the target to confirm SMB is running on port 445
-2. Authenticate to the SMB service using the provided credentials
-3. List and explore all available shares
-4. Retrieve any sensitive files, including the flag
-5. Document your findings for the engagement report
+1. 扫描目标，确认 SMB 正在 445 端口上运行
+2. 使用提供的凭据认证到 SMB 服务
+3. 列出并查看所有可用的共享
+4. 获取任何敏感文件，包括 Flag
+5. 为项目报告记录你的发现
 
 ---
 
-## Background: Credential Discovery
+## 背景：凭据发现
 
-Credential discovery is the process of identifying valid username and password combinations that grant access to a target system or service. Attackers obtain credentials through many methods; phishing, password spraying, database breaches, or default credential lookups. Once a valid credential pair is found, the next step is determining what level of access the credentials provide.
+凭据发现是找出能够获得目标系统或服务访问权限的有效用户名与口令组合的过程。攻击者获取凭据的方法有很多；钓鱼、口令喷洒、数据库泄露，或者查找默认凭据。一旦找到一组有效凭据，下一步就是确定这组凭据能提供多大范围的访问权限。
 
-Single-service credential testing focuses on one protocol at a time. A penetration tester authenticates against a specific service, such as SMB, and then enumerates what resources are available under that account. The value of single-service testing lies in understanding the blast radius of a compromised credential before moving on to cross-service reuse checks.
+单服务凭据测试一次只专注于一个协议。渗透测试人员认证到某个特定服务（例如 SMB），然后枚举该账户下有哪些资源可用。单服务测试的价值在于：在转向跨服务复用检查之前，先弄清楚一组已泄露凭据的影响范围。
 
 ```mermaid
 flowchart LR
-    A["Obtain<br/>Credentials"] --> B["Identify<br/>Target Service"]
-    B --> C["Authenticate<br/>to Service"]
-    C --> D["Enumerate<br/>Resources"]
-    D --> E["Extract<br/>Sensitive Data"]
+    A["获取<br/>凭据"] --> B["识别<br/>目标服务"]
+    B --> C["认证到<br/>服务"]
+    C --> D["枚举<br/>资源"]
+    D --> E["提取<br/>敏感数据"]
 
     style A fill:#4a90d9,stroke:#333,color:#fff
     style B fill:#4a90d9,stroke:#333,color:#fff
@@ -48,120 +48,120 @@ flowchart LR
     style E fill:#d9534f,stroke:#333,color:#fff
 ```
 
-SMB is a network file-sharing protocol commonly found in corporate environments. Samba is the open-source implementation of SMB used on Linux systems. When SMB shares are protected only by weak credentials, an attacker who obtains those credentials can read, download, or modify files across the network.
+SMB 是一种常见于企业环境的网络文件共享协议。Samba 是 Linux 系统上使用的 SMB 开源实现。当 SMB 共享仅由弱口令保护时，获得这些凭据的攻击者可以在网络上读取、下载或修改文件。
 
-## Tool Primer: smbclient
+## 工具入门：smbclient
 
-The `smbclient` utility provides a command-line interface for interacting with SMB shares, similar to how an FTP (File Transfer Protocol) client interacts with FTP servers. Penetration testers use `smbclient` to list available shares, browse directories, and retrieve files from remote hosts.
+`smbclient` 工具提供了一套命令行界面，用于与 SMB 共享交互，其方式类似于 FTP（File Transfer Protocol，文件传输协议）客户端与 FTP 服务器交互。渗透测试人员使用 `smbclient` 列出可用共享、浏览目录并从远程主机获取文件。
 
-The following table summarizes the key `smbclient` operations used in this exercise.
+下表汇总了本练习中用到的主要 `smbclient` 操作。
 
-| Operation | Command | Description |
+| 操作 | 命令 | 说明 |
 |-----------|---------|-------------|
-| List shares | `smbclient -L //<target_ip> -U admin%password123` | Display all shares on the target |
-| Connect to share | `smbclient //<target_ip>/share1 -U admin%password123` | Open an interactive session on a share |
-| List files | `ls` | List files in the current directory |
-| Read a file | `more filename` | Display file contents in the terminal |
-| Download a file | `get filename` | Download a file to the local machine |
-| Exit session | `exit` | Close the smbclient session |
+| 列出共享 | `smbclient -L //<target_ip> -U admin%password123` | 显示目标上的所有共享 |
+| 连接到共享 | `smbclient //<target_ip>/share1 -U admin%password123` | 在某个共享上打开交互式会话 |
+| 列出文件 | `ls` | 列出当前目录中的文件 |
+| 读取文件 | `more filename` | 在终端中显示文件内容 |
+| 下载文件 | `get filename` | 把文件下载到本机 |
+| 退出会话 | `exit` | 关闭 smbclient 会话 |
 
-The `-U` flag accepts credentials in the format `username%password`. When the connection succeeds, `smbclient` drops into an interactive prompt where you can browse the share like a local filesystem.
+`-U` 标志以 `username%password` 的格式接收凭据。连接成功后，`smbclient` 会进入一个交互式提示符，你可以在其中像浏览本地文件系统一样浏览该共享。
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the OpenCyberRange dashboard and navigate to the Credential Reuse track. Start Exercise 8.1 and wait for the environment to report a ready status. Note the target IP address displayed on the lab panel; all subsequent commands will use the target IP shown in your environment.
+打开 OpenCyberRange 仪表盘，导航到凭据复用赛道。启动练习 8.1，等待环境报告就绪状态。记下实验面板上显示的目标 IP 地址；后续所有命令都将使用你的环境中显示的这个目标 IP。
 
-!!! kali "Confirm connectivity to the target"
-    Send a ping to the target IP shown on the lab panel to verify the path is up before running any tools.
+!!! kali "确认与目标的连通性"
+    在运行任何工具之前，先向实验面板上显示的目标 IP 发送 ping，以验证链路是通的。
 
     ```bash
     ping -c 3 <target_ip>
     ```
 
-    A successful reply confirms that your VPN tunnel is active and the lab containers are running.
+    收到成功回复即确认你的 VPN 隧道处于活动状态，实验容器正在运行。
 
-### Step 2: Scan Port 445
+### 第 2 步：扫描 445 端口
 
-!!! kali "Scan port 445 for SMB"
-    Run an Nmap service version scan against port 445 to confirm that SMB is active and to identify the Samba version running on the target.
+!!! kali "扫描 445 端口上的 SMB"
+    对 445 端口运行一次 Nmap 服务版本扫描，确认 SMB 处于活动状态，并识别目标上运行的 Samba 版本。
 
     ```bash
     nmap -sV -p 445 <target_ip>
     ```
 
-    The output should show port 445 as open with a Samba service banner. Note the version string; version information is useful for identifying known vulnerabilities in later assessments.
+    输出应当显示 445 端口开放，并带有 Samba 服务横幅。请记下版本字符串；版本信息在后续评估中可用于识别已知漏洞。
 
-### Step 3: List SMB Shares with Credentials
+### 第 3 步：使用凭据列出 SMB 共享
 
-!!! kali "List SMB shares with credentials"
-    Use `smbclient` with the `-L` flag to list all available shares on the target. Authenticate with the credentials `admin:password123`.
+!!! kali "使用凭据列出 SMB 共享"
+    使用带 `-L` 标志的 `smbclient` 列出目标上所有可用的共享，并用凭据 `admin:password123` 完成认证。
 
     ```bash
     smbclient -L //<target_ip> -U admin%password123
     ```
 
-    The output displays each share name, its type, and an optional comment. Look for non-default shares beyond the standard `IPC$` and `print$` entries. You should see two custom shares: `share1` and `share2`.
+    输出会显示每个共享的名称、类型以及可选的注释。请在标准的 `IPC$` 和 `print$` 条目之外，寻找非默认共享。你应当看到两个自定义共享：`share1` 和 `share2`。
 
-!!! kali "Verify share permissions with smbmap"
-    Confirm what the authenticated user can read or write by running `smbmap` against the same target.
+!!! kali "使用 smbmap 验证共享权限"
+    对同一目标运行 `smbmap`，确认已认证用户可以读或写哪些内容。
 
     ```bash
     smbmap -H <target_ip> -u admin -p password123
     ```
 
-    The `smbmap` output shows read and write permissions for each share, giving you a quick overview of what the authenticated user can access.
+    `smbmap` 的输出会显示每个共享的读、写权限，让你快速总览已认证用户可以访问什么。
 
-### Step 4: Explore share1
+### 第 4 步：查看 share1
 
-!!! kali "Connect to and browse share1"
-    Connect to `share1` using `smbclient` and browse the contents.
+!!! kali "连接到 share1 并浏览其内容"
+    使用 `smbclient` 连接到 `share1` 并浏览其内容。
 
     ```bash
     smbclient //<target_ip>/share1 -U admin%password123
     ```
 
-    Once connected, list the files in the share at the interactive prompt.
+    连接之后，在交互式提示符下列出该共享中的文件。
 
     ```
     smb: \> ls
     ```
 
-    Read any files you find using the `more` command.
+    用 `more` 命令读取你找到的任何文件。
 
     ```
     smb: \> more <filename>
     ```
 
-    Review the contents carefully. Files in `share1` may contain notes, configuration details, or other information relevant to the engagement. Exit the session when you have finished reviewing.
+    请仔细审阅内容。`share1` 中的文件可能包含笔记、配置细节，或其他与本次项目相关的信息。审阅完毕后退出会话。
 
     ```
     smb: \> exit
     ```
 
-### Step 5: Explore share2 and Find the Flag
+### 第 5 步：查看 share2 并找到 Flag
 
-!!! kali "Connect to share2 and find the flag"
-    Connect to `share2` and examine its contents.
+!!! kali "连接到 share2 并找到 Flag"
+    连接到 `share2` 并检查其内容。
 
     ```bash
     smbclient //<target_ip>/share2 -U admin%password123
     ```
 
-    List the files in the share at the interactive prompt.
+    在交互式提示符下列出该共享中的文件。
 
     ```
     smb: \> ls
     ```
 
-    You should see a file named `flag.txt`. Read the flag file using the `more` command.
+    你应当看到一个名为 `flag.txt` 的文件。用 `more` 命令读取该 Flag 文件。
 
     ```
     smb: \> more flag.txt
     ```
 
-    The file contains the flag in `OCR{...}` format. Copy the flag value exactly as displayed; you will submit the flag in a later step. Exit the session.
+    该文件中包含 `OCR{...}` 格式的 Flag。请按显示的原始内容完整复制 Flag 值；你将在后续步骤中提交它。然后退出会话。
 
     ```
     smb: \> exit
@@ -169,35 +169,35 @@ Open the OpenCyberRange dashboard and navigate to the Credential Reuse track. St
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-Document the results of your scan and SMB enumeration below.
+在下面记录你的扫描与 SMB 枚举结果。
 
-> **My Nmap output:**
+> **我的 Nmap 输出：**
 >
 > ```
 > (paste your nmap output here)
 > ```
 >
-> **My smbclient share listing:**
+> **我的 smbclient 共享列表：**
 >
 > ```
 > (paste your smbclient -L output here)
 > ```
 >
-> **Open ports I found:**
+> **我发现开放的端口：**
 >
-> | Port | Service |
+> | 端口 | 服务 |
 > |------|---------|
 > |      |         |
 >
-> **Shares I found:**
+> **我发现的共享：**
 >
-> | Share Name | Permissions | Notable Files |
+> | 共享名 | 权限 | 值得注意的文件 |
 > |------------|-------------|---------------|
 > |            |             |               |
 >
-> **Flag value:**
+> **Flag 值：**
 >
 > ```
 > (paste the flag here)
@@ -205,48 +205,48 @@ Document the results of your scan and SMB enumeration below.
 
 ---
 
-### Step 6: Interpret the Results
+### 第 6 步：解读结果
 
-Review what the credential test revealed about the target environment. The credentials `admin:password123` granted access to the SMB service and provided read access to at least two file shares. One of those shares contained a file with sensitive data; the flag.
+回顾这次凭据测试揭示了目标环境的哪些情况。凭据 `admin:password123` 获得了 SMB 服务的访问权限，并对至少两个文件共享拥有读权限。其中一个共享含有一个保存敏感数据的文件；即 Flag。
 
-Consider what the findings mean from a risk perspective. Weak credentials on a file-sharing service allow an attacker to exfiltrate documents, configuration files, and other sensitive material. The fact that the same account has access to multiple shares increases the impact of the compromise.
+从风险角度思考这些发现意味着什么。文件共享服务上的弱口令使攻击者能够外带文档、配置文件和其他敏感材料。同一个账户可以访问多个共享这一事实，加重了该次失陷的影响。
 
-### Step 7: Find and Submit the Flag
+### 第 7 步：找到并提交 Flag
 
-Return to the OpenCyberRange dashboard and paste the `OCR{...}` flag value into the submission field for Exercise 8.1. The platform validates the flag against the expected value stored in the lab configuration. A successful submission confirms that you completed the full credential discovery workflow.
-
----
-
-## Analysis Questions
-
-Work through each question to reinforce the concepts covered in the lab.
-
-**1. Why is it important to check all available shares, not just the first one you find?**
-
-??? note "Reveal Answer"
-
-    Different shares may have different access controls and contain different categories of data. An attacker who stops after finding one accessible share may miss the most sensitive files on the system. Thorough enumeration ensures that the full scope of exposure is documented in the penetration test report.
-
-**2. What does a successful SMB authentication tell you about the target environment?**
-
-??? note "Reveal Answer"
-
-    Successful authentication confirms that the credentials are valid for the SMB service and that the account has not been disabled or locked out. The result also indicates that the SMB service does not enforce additional access controls such as IP-based restrictions or multi-factor authentication (MFA). From a defensive standpoint, the organization should audit password policies and enforce stronger credential requirements.
-
-**3. How would you report this finding in a penetration test engagement?**
-
-??? note "Reveal Answer"
-
-    The report should document the credential pair used, the service and port tested, the shares accessible, and the specific files retrieved. The finding should be classified by severity based on the sensitivity of the data exposed. A recommendation section should advise the client to rotate the compromised credentials, enforce minimum password complexity requirements, and review share-level access controls.
+回到 OpenCyberRange 仪表盘，把 `OCR{...}` Flag 值粘贴到练习 8.1 的提交字段中。平台会把该 Flag 与存储在实验配置中的预期值进行比对。提交成功即确认你完成了完整的凭据发现流程。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-The credential testing methodology follows a structured sequence: obtain credentials, identify the target service, authenticate, enumerate resources, and extract data. Each phase builds on the previous one and contributes to a complete picture of the compromise.
+逐题作答，以巩固实验中涵盖的概念。
 
-Always enumerate all available resources after authentication. Stopping at the first share or first accessible file leaves gaps in the assessment. A thorough tester examines every share, directory, and file within the authenticated session.
+**1. 为什么检查所有可用的共享很重要，而不只是检查你找到的第一个共享？**
 
-The `smbclient` utility is a versatile tool for SMB interaction. Listing shares with `-L`, connecting to individual shares, and using commands like `ls`, `more`, and `get` covers the majority of SMB enumeration tasks during a penetration test.
+??? note "显示答案"
 
-Exercise 8.2 builds on the credential discovery process by testing whether the same credentials work on additional services; a technique known as cross-service credential reuse.
+    不同的共享可能有不同的访问控制，并包含不同类别的数据。在找到一个可访问的共享后就停止的攻击者，可能错过系统中最敏感的文件。彻底的枚举能确保暴露的完整范围都被记录在渗透测试报告中。
+
+**2. 一次成功的 SMB 认证能告诉你目标环境的什么情况？**
+
+??? note "显示答案"
+
+    认证成功确认了这些凭据对 SMB 服务有效，并且该账户没有被禁用或锁定。这一结果还表明，SMB 服务没有强制实施额外访问控制，例如基于 IP 的限制或多因素认证（MFA）。从防御角度看，组织应当审计口令策略并强制执行更强的凭据要求。
+
+**3. 在渗透测试项目中你会如何报告这一发现？**
+
+??? note "显示答案"
+
+    报告应当记录所使用的凭据对、测试的服务与端口、可访问的共享以及具体获取的文件。该发现应当依据所暴露数据的敏感性划分严重级别。建议部分应当要求客户轮换已泄露的凭据、强制执行口令复杂度的最低要求，并审查共享级访问控制。
+
+---
+
+## 关键要点
+
+凭据测试方法遵循一个结构化的顺序：获取凭据、识别目标服务、完成认证、枚举资源、提取数据。每个阶段都建立在前一阶段之上，并共同构成失陷情况的完整图景。
+
+认证之后一定要枚举所有可用资源。停在第一个共享或第一个可访问文件会在评估中留下空白。彻底的测试人员会检查已认证会话内的每一个共享、目录和文件。
+
+`smbclient` 工具是进行 SMB 交互的多面手。用 `-L` 列出共享、连接到单个共享，以及使用 `ls`、`more` 和 `get` 这类命令，就覆盖了渗透测试中大部分 SMB 枚举任务。
+
+练习 8.2 在凭据发现流程的基础上继续推进：测试同一套凭据在更多服务上是否有效；这种技术被称为跨服务凭据复用。

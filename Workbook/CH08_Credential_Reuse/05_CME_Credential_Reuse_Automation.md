@@ -1,40 +1,40 @@
-# Exercise 8.5: CME Credential Reuse Automation
+# 练习 8.5：CME 凭据复用自动化
 
-## Before You Begin
+## 开始之前
 
-Exercises 8.1 through 8.4 built your credential reuse skills one service at a time; from discovering credentials on SMB, to reusing them across RDP and SSH, to following a full credential chain through LDAP. Manual testing works when you face a single target, but real enterprise networks contain hundreds or thousands of hosts. In this exercise you will use CrackMapExec (CME) to automate credential testing across multiple targets and protocols in a single session.
+练习 8.1 到 8.4 一次一个服务地构建了你的凭据复用技能——从在 SMB 上发现凭据，到在 RDP 和 SSH 上复用它们，再到沿一条完整凭据链穿过 LDAP。面对单个目标时手工测试是可行的，但真实企业网络中往往有数百甚至数千台主机。在本练习中，你将使用 CrackMapExec（CME）在单次会话里跨多个目标和多种协议自动化凭据测试。
 
-Make sure your VPN connection is active before launching the lab. Run `ip a show wg0` and confirm you see your assigned IP address.
+启动实验之前，请确保你的 VPN 连接处于活动状态。运行 `ip a show wg0`，确认你能看到分配给你的 IP 地址。
 
-## Scenario
+## 场景
 
-FinanceCorp has engaged your team for a network-wide penetration test. The security lead, James Mitchell, wants to understand how attackers use automation tools to efficiently test credentials across large infrastructures. During earlier phases of the engagement, you recovered a single set of credentials. Your task is to determine how many systems accept those credentials and what access each system grants. Three separate servers are in scope, each running a different remote access protocol: Server Message Block (SMB), Remote Desktop Protocol (RDP), and Secure Shell (SSH).
+FinanceCorp 委托你的团队进行一次全网渗透测试。安全负责人 James Mitchell 想了解攻击者如何使用自动化工具在大型基础设施中高效测试凭据。在此前阶段的评估中，你已经获取了一组凭据。你的任务是确定有多少系统接受这组凭据，以及每个系统授予什么样的访问权限。本次范围包含三台独立服务器，各自运行不同的远程访问协议：SMB（Server Message Block，服务器消息块）、RDP（Remote Desktop Protocol，远程桌面协议）以及 SSH（Secure Shell，安全外壳）。
 
-## Your Objectives
+## 你的目标
 
-- Identify the three target hosts and the services each one exposes
-- Use CME to test discovered credentials against SMB on target1
-- Use CME to test discovered credentials against RDP on target2
-- Use CME to test discovered credentials against SSH on target3
-- Enumerate accessible shares on target1 using CME
-- Retrieve the flag from the `private` SMB share on target1
+- 识别三台目标主机以及各自暴露的服务
+- 使用 CME 在 target1 上测试发现的 SMB 凭据
+- 使用 CME 在 target2 上测试发现的 RDP 凭据
+- 使用 CME 在 target3 上测试发现的 SSH 凭据
+- 使用 CME 枚举 target1 上可访问的共享
+- 从 target1 上的 `private` SMB 共享中获取 Flag
 
 ---
 
-## Background: Why Credential Automation Matters
+## 背景：为什么凭据自动化很重要
 
-Manual credential testing; typing a username and password into each service on each host; is slow, error-prone, and inconsistent at scale. A penetration tester facing a /24 subnet has 254 potential hosts. Testing one credential pair against three protocols on every host means 762 individual authentication attempts. Doing that by hand takes hours and invites typos that produce false negatives.
+手工凭据测试——在每台主机的每个服务里逐一输入用户名和口令——速度慢、容易出错，而且在大规模场景下很不一致。面对一个 /24 子网的渗透测试人员要处理 254 台潜在主机。在每台主机上把一组凭据分别对三种协议各测一遍，就是 762 次单独的身份认证尝试。手工完成要花好几个小时，还会因输入错误而产生假阴性。
 
-Automation tools like CrackMapExec solve these problems by standardizing the authentication process across protocols and targets. CME sends the same credential pair to every specified host using the correct protocol-specific handshake, captures the result, and reports success or failure with consistent output formatting. A test that takes hours manually completes in seconds with CME.
+像 CrackMapExec 这样的自动化工具通过把跨协议、跨目标的认证过程标准化来解决这些问题。CME 用正确的协议握手把同一组凭据发往每一个指定主机，捕获结果，并以一致的输出格式报告成功或失败。手工需要数小时的测试，用 CME 几秒钟就能完成。
 
-CME supports multiple target specification formats. You can test a single IP address, a space-separated list of IPs, a Classless Inter-Domain Routing (CIDR) range like `10.100.1.0/24`, or a text file containing one target per line. The file-based approach is particularly useful when your target list comes from an earlier Nmap scan or LDAP enumeration.
+CME 支持多种目标指定格式。你可以测试单个 IP 地址、以空格分隔的 IP 列表、类似 `10.100.1.0/24` 的 CIDR（Classless Inter-Domain Routing，无类别域间路由）范围，或者一个每行一个目标的文本文件。当目标清单来自先前的 Nmap 扫描或 LDAP 枚举时，基于文件的方式尤其有用。
 
 ```mermaid
 graph LR
-    A["Single Credential<br/>Pair"] --> B["CME"]
-    B --> C["SMB Targets"]
-    B --> D["RDP Targets"]
-    B --> E["SSH Targets"]
+    A["单组<br/>凭据对"] --> B["CME"]
+    B --> C["SMB 目标"]
+    B --> D["RDP 目标"]
+    B --> E["SSH 目标"]
 
     style A fill:#e8a735,color:#fff
     style B fill:#4a90d9,color:#fff
@@ -43,241 +43,241 @@ graph LR
     style E fill:#6aaa64,color:#fff
 ```
 
-The same capability that makes CME valuable to penetration testers makes it dangerous in the wrong hands. Attackers who compromise a single credential pair can sweep an entire network in seconds, identifying every system that accepts those credentials. Defenders who understand CME can anticipate these attacks and implement controls like account lockout policies and network-level authentication logging.
+让 CME 对渗透测试人员有价值的能力，落到错误的人手里就成了危险。攻陷一组凭据的攻击者可以在几秒钟内扫遍整个网络，找出接受这些凭据的每一个系统。理解 CME 的防御者则能预判这类攻击，并实施账户锁定策略、网络级认证日志等控制措施。
 
-## Tool Primer: CrackMapExec
+## 工具入门：CrackMapExec
 
-CrackMapExec is a post-exploitation tool designed to automate credential testing and enumeration across multiple protocols. The tool uses a consistent command structure regardless of which protocol you are targeting.
+CrackMapExec 是一款后渗透工具，用于跨多种协议自动化凭据测试与枚举。无论你针对哪种协议，该工具都使用一致的命令结构。
 
-**Basic syntax:**
+**基本语法：**
 
 ```bash
 crackmapexec <protocol> <target(s)> -u <username> -p <password> [options]
 ```
 
-**Supported protocols and their default ports:**
+**支持的协议及其默认端口：**
 
-| Protocol | Default Port | What CME Tests |
+| 协议 | 默认端口 | CME 测试的内容 |
 |----------|-------------|----------------|
-| `smb` | 445 | SMB authentication and share access |
-| `rdp` | 3389 | RDP authentication |
-| `ssh` | 22 | SSH authentication |
+| `smb` | 445 | SMB 认证与共享访问 |
+| `rdp` | 3389 | RDP 认证 |
+| `ssh` | 22 | SSH 认证 |
 
-**Target specification formats:**
+**目标指定格式：**
 
-| Format | Example | Description |
+| 格式 | 示例 | 说明 |
 |--------|---------|-------------|
-| Single IP | `10.100.1.10` | Test one host |
-| Multiple IPs | `10.100.1.10 10.100.1.11` | Space-separated list |
-| CIDR range | `10.100.1.0/24` | Test an entire subnet |
-| File | `targets.txt` | One IP per line |
+| 单个 IP | `10.100.1.10` | 测试一台主机 |
+| 多个 IP | `10.100.1.10 10.100.1.11` | 以空格分隔的列表 |
+| CIDR 范围 | `10.100.1.0/24` | 测试整个子网 |
+| 文件 | `targets.txt` | 每行一个 IP |
 
-**Key options:**
+**关键选项：**
 
-| Option | Purpose |
+| 选项 | 用途 |
 |--------|---------|
-| `-u <user>` | Username to authenticate with |
-| `-p <pass>` | Password to authenticate with |
-| `--shares` | Enumerate SMB shares after successful authentication |
-| `--users` | Enumerate domain users (SMB only) |
-| `-x <cmd>` | Execute a command on the target after authentication |
+| `-u <user>` | 用于认证的用户名 |
+| `-p <pass>` | 用于认证的口令 |
+| `--shares` | 认证成功后枚举 SMB 共享 |
+| `--users` | 枚举域用户（仅限 SMB） |
+| `-x <cmd>` | 认证后在目标上执行命令 |
 
-**Output indicators:**
+**输出指示符：**
 
-CME uses color-coded symbols to indicate results. Understanding these indicators is essential for interpreting output quickly.
+CME 用带颜色的符号来表示结果。理解这些指示符是快速解读输出的前提。
 
-| Symbol | Meaning |
+| 符号 | 含义 |
 |--------|---------|
-| `[+]` | Successful authentication or operation |
-| `[-]` | Failed authentication or operation |
-| `[*]` | Informational message (e.g., host identification) |
+| `[+]` | 认证或操作成功 |
+| `[-]` | 认证或操作失败 |
+| `[*]` | 提示信息（例如主机识别） |
 
-A typical successful SMB authentication line looks like the following:
+一次典型的 SMB 认证成功输出如下所示：
 
 ```
 SMB  10.100.1.10  445  TARGET1  [+] FinanceCorp\admin:password123
 ```
 
-The output shows the protocol, target IP, port, hostname, and the result indicator followed by the credential pair that succeeded.
+输出依次显示协议、目标 IP、端口、主机名、结果指示符，以及认证成功的凭据对。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise and Note All Target IPs
+### 第 1 步：启动练习并记下所有目标 IP
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** then **Windows** then **Level 2**
-- Click **Launch** on "CME Credential Reuse Automation"
-- Wait for the status to change to **Running**
+- 导航到 **练习** → **凭据复用** → **Level 2**
+- 在“CME 凭据复用自动化”上点击**启动**
+- 等待状态变为**运行中**
 
-The Active Lab View displays three target IPs. Record each IP address and the service associated with it. Unlike previous labs with a single target, you need to track which IP corresponds to which service:
+活动实验视图中显示三个目标 IP。记录每个 IP 地址以及与之对应的服务。与之前只有单个目标的实验不同，你需要跟踪哪个 IP 对应哪个服务：
 
-- **target1**: SMB (port 445)
-- **target2**: RDP (port 3389)
-- **target3**: SSH (port 22)
+- **target1**：SMB（445 端口）
+- **target2**：RDP（3389 端口）
+- **target3**：SSH（22 端口）
 
-### Step 2: Scan All Targets to Confirm Services
+### 第 2 步：扫描所有目标以确认服务
 
-!!! kali "Scan all targets to confirm services"
-    Before testing credentials, verify that each target is running the expected service. Run an Nmap scan against all three IPs with version detection:
+!!! kali "扫描所有目标以确认服务"
+    在测试凭据之前，先确认每个目标都在运行预期的服务。对三个 IP 运行带版本检测的 Nmap 扫描：
 
     ```bash
     nmap -sV -p 22,445,3389 <target1_ip> <target2_ip> <target3_ip>
     ```
 
-    Confirm the following: target1 has port 445 open, target2 has port 3389 open, and target3 has port 22 open. Record the service versions reported by Nmap.
+    确认以下内容：target1 的 445 端口开放，target2 的 3389 端口开放，target3 的 22 端口开放。记录 Nmap 报告的服务版本。
 
-### Step 3: Test SMB Credentials on target1 with CME
+### 第 3 步：使用 CME 在 target1 上测试 SMB 凭据
 
-!!! kali "Test SMB credentials on target1"
-    Start your credential testing with the SMB protocol on target1. Run CME with the discovered credentials:
+!!! kali "在 target1 上测试 SMB 凭据"
+    从 target1 上的 SMB 协议开始凭据测试。用发现的凭据运行 CME：
 
     ```bash
     crackmapexec smb <target1_ip> -u admin -p password123
     ```
 
-    Look for the `[+]` indicator in the output. A successful result confirms that the `admin:password123` credential pair is valid for SMB authentication on target1.
+    在输出中寻找 `[+]` 指示符。成功的结果确认 `admin:password123` 这组凭据在 target1 上的 SMB 认证中有效。
 
-### Step 4: Test RDP Credentials on target2 with CME
+### 第 4 步：使用 CME 在 target2 上测试 RDP 凭据
 
-!!! kali "Test RDP credentials on target2"
-    Test the same credentials against the RDP service on target2:
+!!! kali "在 target2 上测试 RDP 凭据"
+    对 target2 上的 RDP 服务测试同一组凭据：
 
     ```bash
     crackmapexec rdp <target2_ip> -u admin -p password123
     ```
 
-    A `[+]` result means the credentials grant RDP access to target2. Notice that the command syntax is nearly identical to the SMB test; only the protocol keyword changes.
+    `[+]` 结果意味着这组凭据获得了 target2 的 RDP 访问权限。注意命令语法与 SMB 测试几乎完全相同，只有协议关键字不同。
 
-### Step 5: Test SSH Credentials on target3 with CME
+### 第 5 步：使用 CME 在 target3 上测试 SSH 凭据
 
-!!! kali "Test SSH credentials on target3"
-    Complete the credential sweep by testing against SSH on target3:
+!!! kali "在 target3 上测试 SSH 凭据"
+    通过对 target3 上的 SSH 测试，完成这轮凭据横扫：
 
     ```bash
     crackmapexec ssh <target3_ip> -u admin -p password123
     ```
 
-    A `[+]` result on all three protocols confirms full credential reuse across the infrastructure. The same username and password grants access to every service on every target.
+    三个协议都得到 `[+]` 结果，确认凭据在整个基础设施中被完全复用。同一个用户名和口令可以访问每个目标上的每一个服务。
 
-### Step 6: Enumerate SMB Shares on target1
+### 第 6 步：枚举 target1 上的 SMB 共享
 
-!!! kali "Enumerate SMB shares on target1"
-    Now that you have confirmed SMB access on target1, enumerate the available shares using CME:
+!!! kali "枚举 target1 上的 SMB 共享"
+    既然已确认 target1 上的 SMB 访问，使用 CME 枚举可用的共享：
 
     ```bash
     crackmapexec smb <target1_ip> -u admin -p password123 --shares
     ```
 
-    CME lists each share name, the access level (READ, WRITE), and any description. Look for a share named `private` in the output.
+    CME 列出每个共享名、访问级别（READ、WRITE）以及任何描述。在输出中寻找名为 `private` 的共享。
 
-!!! kali "Verify shares manually with smbclient"
-    You can also verify share access manually using smbclient:
+!!! kali "使用 smbclient 手工验证共享"
+    你也可以用 smbclient 手工验证共享访问：
 
     ```bash
     smbclient -L //<target1_ip>/ -U admin%password123
     ```
 
-    The `smbclient -L` command lists all available shares, confirming what CME reported.
+    `smbclient -L` 命令列出所有可用共享，印证 CME 报告的结果。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **Target inventory:**
+> **目标清单：**
 >
-> | Target | IP Address | Port | Service | Credentials Valid? |
+> | 目标 | IP 地址 | 端口 | 服务 | 凭据是否有效？ |
 > |--------|-----------|------|---------|-------------------|
 > | target1 | | 445 | SMB | |
 > | target2 | | 3389 | RDP | |
 > | target3 | | 22 | SSH | |
 >
-> **CME SMB output:**
+> **CME 的 SMB 输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **CME RDP output:**
+> **CME 的 RDP 输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **CME SSH output:**
+> **CME 的 SSH 输出：**
 >
 > ```
 > (paste your output here)
 > ```
 >
-> **SMB shares on target1:**
+> **target1 上的 SMB 共享：**
 >
-> | Share Name | Access | Description |
+> | 共享名 | 访问权限 | 描述 |
 > |-----------|--------|-------------|
 > |           |        |             |
 > |           |        |             |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：**在练习页面上按你获取到的原始形式输入 Flag，保留 `OCR{...}` 外层包裹。
 >
-> **Flag:** ___________________________
+> **Flag：** ___________________________
 
 ---
 
-### Step 7: Interpret the Results
+### 第 7 步：解读结果
 
-Review your CME output across all three protocol tests. The `[+]` indicators confirm that a single credential pair grants access to three different services on three separate hosts. In a real engagement, confirming credential reuse at this scale reveals a critical vulnerability; the organization uses the same local account credentials across its entire infrastructure.
+把三次协议测试的 CME 输出一起审阅。`[+]` 指示符确认单组凭据就足以访问三台独立主机上的三个不同服务。在真实评估中，在这种规模上确认凭据复用会暴露一个严重漏洞：该组织在其整个基础设施中使用了同一套本地账户凭据。
 
-Compare the effort required for these three CME commands against the manual alternative. Testing SMB manually would require smbclient, RDP would require xfreerdp, and SSH would require an ssh client. Each tool has different syntax, different output formats, and different authentication mechanisms. CME abstracts all of that into a uniform interface.
+把这三条 CME 命令所需的精力与手工方案做个对比。手工测试 SMB 需要 smbclient，RDP 需要 xfreerdp，SSH 需要 ssh 客户端。每个工具的语法不同、输出格式不同、认证机制也不同。CME 把这一切抽象成一个统一的接口。
 
-### Step 8: Find and Submit the Flag
+### 第 8 步：找到并提交 Flag
 
-The flag for this exercise lives in the `private` SMB share on target1, which you already confirmed in Step 6. Pull it down with smbclient using the validated credentials.
+本练习的 Flag 位于 target1 的 `private` SMB 共享中，你在第 6 步已经确认过。用已验证的凭据通过 smbclient 把它取下来。
 
-!!! kali "Retrieve the flag from the private share on target1"
-    Connect to the `private` share on target1 and download the flag file in a single command:
+!!! kali "从 target1 的 private 共享中获取 Flag"
+    用一条命令连接到 target1 的 `private` 共享并下载 Flag 文件：
 
     ```bash
     smbclient //<target1_ip>/private -U admin%password123 -c 'get flag.txt'
     ```
 
-    The `-c 'get flag.txt'` option runs the `get` command non-interactively and saves `flag.txt` to your current directory. Now read it:
+    `-c 'get flag.txt'` 选项以非交互方式运行 `get` 命令，并把 `flag.txt` 保存到你当前的工作目录。现在读取它：
 
     ```bash
     cat flag.txt
     ```
 
-    Copy the flag value in `OCR{...}` format. Return to the platform and paste it into the **Submit Flag** form, then click **Submit**.
+    复制 `OCR{...}` 格式的 Flag 值。回到平台，把它粘贴到**提交 Flag**表单中，然后点击**提交**。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. How does CME compare to manual credential testing in terms of speed, accuracy, and coverage?**
+**1. 在速度、准确性和覆盖范围方面，CME 与手工凭据测试相比如何？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    CME tests credentials in seconds compared to minutes or hours for manual testing. Accuracy improves because CME eliminates typos and uses the correct protocol handshake every time. Coverage increases because CME makes it practical to test every host in a subnet, whereas manual testing typically stops after a few hosts due to time constraints. The consistent output format also makes it easier to identify which hosts accepted the credentials.
+    CME 几秒钟就能完成凭据测试，而手工测试需要几分钟到几小时。准确性也随之提高，因为 CME 排除了输入错误，并且每次都使用正确的协议握手。覆盖范围同样扩大，因为 CME 让测试子网内的每台主机变得可行，而手工测试通常因时间限制在几台主机之后就停止了。一致的输出格式还让识别哪些主机接受了凭据变得更加容易。
 
-**2. When would you use a targets file instead of specifying IPs on the command line?**
+**2. 什么时候你会使用目标文件，而不是在命令行上指定 IP？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    A targets file is useful when the target list is large, comes from another tool's output, or needs to be reused across multiple CME runs. For example, an Nmap scan might identify 50 hosts running SMB. Saving those IPs to a file and passing the file to CME is faster and less error-prone than typing 50 addresses on the command line. Target files also create a record of what was tested, which is valuable for penetration test documentation.
+    当目标清单很大、来自其他工具的输出，或者需要在多次 CME 运行之间重复使用时，目标文件就很有用。例如，一次 Nmap 扫描可能找出 50 台运行 SMB 的主机。把这些 IP 保存到文件并把文件传给 CME，比在命令行上敲 50 个地址更快，也更不容易出错。目标文件还留下了测试过哪些内容的记录，这对渗透测试文档很有价值。
 
-**3. What makes CME dangerous in the hands of an attacker, and what defenses can mitigate the risk?**
+**3. 是什么让 CME 在攻击者手中变得危险，又有哪些防御措施可以缓解这一风险？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    CME allows an attacker who compromises a single credential pair to sweep an entire network in seconds, identifying every system that accepts those credentials. Defenses include unique passwords per host (eliminating credential reuse), account lockout policies that trigger after a small number of failed attempts, network segmentation that limits lateral movement, and centralized authentication logging that detects rapid login attempts across multiple hosts. Multi-factor authentication (MFA) on critical services also prevents CME-style automated attacks because a valid password alone is not sufficient.
+    CME 让攻陷了一组凭据的攻击者可以在几秒钟内扫遍整个网络，找出接受这些凭据的每一个系统。防御措施包括：为每台主机设置唯一口令（消除凭据复用）、在少量失败尝试后即触发的账户锁定策略、限制横向移动的网络分段，以及能够发现跨多台主机快速登录尝试的集中式认证日志。对关键服务启用多因素认证（MFA）也能阻止 CME 式自动化攻击，因为仅有有效口令并不足够。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- **CrackMapExec** automates credential testing across SMB, RDP, and SSH using a consistent command syntax, reducing the time and effort required compared to manual testing
-- **Credential reuse** across multiple services and hosts is a critical vulnerability that CME exposes efficiently; a single compromised password can grant access to an entire infrastructure
-- **Target specification** in CME supports single IPs, multiple IPs, CIDR ranges, and text files, making the tool practical for networks of any size
-- **Share enumeration** with the `--shares` flag combines authentication testing and information gathering into a single command
-- **Chapter 9** builds on these techniques by introducing assessment scenarios where you will apply credential testing and automation skills under timed conditions
+- **CrackMapExec** 使用一致的命令语法在 SMB、RDP 和 SSH 上自动化凭据测试，相比手工测试减少了所需的时间与精力
+- **凭据复用**跨越多个服务和主机，是 CME 能够高效暴露的一种严重漏洞；一个被攻陷的口令就可能打开整个基础设施
+- CME 的**目标指定**支持单个 IP、多个 IP、CIDR 范围和文本文件，使该工具适用于任意规模的网络
+- 使用 `--shares` 标志进行**共享枚举**，可以把认证测试与信息收集合并到一条命令中
+- **第 9 章**将在这些技术的基础上引入评估场景，你需要在限时条件下应用凭据测试与自动化技能

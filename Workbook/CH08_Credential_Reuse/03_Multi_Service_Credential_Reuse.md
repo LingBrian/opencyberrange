@@ -1,35 +1,35 @@
-# Exercise 8.3: Multi-Service Credential Reuse
+# 练习 8.3：多服务凭据复用
 
-## Before You Begin
+## 开始之前
 
-In Exercises 8.1 and 8.2 you tested credentials against individual services one at a time. Real networks rarely expose a single service; most servers run multiple protocols simultaneously. Exercise 8.3 introduces multi-service credential testing, where a single username and password pair is validated against every accessible protocol on the same target.
+在练习 8.1 和 8.2 中，你一次只对一个服务测试凭据。真实网络很少只暴露一个服务；大多数服务器会同时运行多种协议。练习 8.3 引入多服务凭据测试：把同一组用户名与口令拿到同一目标上每一个可访问的协议去验证。
 
-Confirm your VPN connection is active before proceeding. Run `ip a show wg0` and verify you have a valid WireGuard address in the `10.100.x.x` range.
+在继续之前，请确认你的 VPN 连接处于活动状态。运行 `ip a show wg0`，确认你拥有 `10.100.x.x` 网段内的有效 WireGuard 地址。
 
-## Scenario
+## 场景
 
-James Mitchell, the FinanceCorp engagement lead, has asked for a thorough assessment of credential reuse across all services on a single target host. The server exposes three protocols; Server Message Block (SMB) on port 445, Remote Desktop Protocol (RDP) on port 3389, and Secure Shell (SSH) on port 22. Your task is to demonstrate that the same credential pair grants access to every one of these services, then retrieve sensitive data through the most efficient channel.
+FinanceCorp 项目负责人 James Mitchell 要求对单台目标主机上所有服务的凭据复用情况做一次彻底评估。该服务器开放三个协议；445 端口上的 SMB（Server Message Block，服务器消息块）、3389 端口上的 RDP（Remote Desktop Protocol，远程桌面协议），以及 22 端口上的 SSH（Secure Shell，安全外壳）。你的任务是要证明同一组凭据能够访问这三个服务中的每一个，然后通过最高效的通道获取敏感数据。
 
-## Your Objectives
+## 你的目标
 
-- Scan the target and confirm all three services are running
-- Test a known credential pair against SMB, RDP, and SSH using CrackMapExec
-- Enumerate accessible SMB shares with the validated credentials
-- Connect via SSH and retrieve the flag from the file system
+- 扫描目标，确认三个服务都在运行
+- 使用 CrackMapExec 对 SMB、RDP 和 SSH 测试一组已知凭据
+- 用已验证的凭据枚举可访问的 SMB 共享
+- 通过 SSH 连接并从文件系统中获取 Flag
 
 ---
 
-## Background: Why Multi-Service Credential Reuse Amplifies Risk
+## 背景：为什么多服务凭据复用会放大风险
 
-Credential reuse becomes significantly more dangerous when a target exposes multiple services. A single valid username and password pair is not one attack path; it is three, four, or more, depending on how many protocols accept the same credentials. Each service grants a different type of access, and an attacker who can authenticate to all of them gains a far wider range of capabilities than one who controls only a single channel.
+当目标暴露多个服务时，凭据复用的危险性会显著上升。一组有效的用户名与口令并不是一条攻击路径；而是三条、四条甚至更多，取决于有多少协议接受同一套凭据。每个服务授予的访问类型不同，能够认证到所有这些服务的攻击者，其能力范围远大于只控制单一通道的攻击者。
 
-Consider what each service type provides when compromised:
+思考一下每一类服务在被攻陷后能提供什么：
 
 ```mermaid
 graph LR
-    A["Single Credential<br/>admin:password123"] --> B["SMB (445)<br/>File Access"]
-    A --> C["RDP (3389)<br/>Desktop Session"]
-    A --> D["SSH (22)<br/>Command Line"]
+    A["单一凭据<br/>admin:password123"] --> B["SMB（445）<br/>文件访问"]
+    A --> C["RDP（3389）<br/>桌面会话"]
+    A --> D["SSH（22）<br/>命令行"]
 
     style A fill:#d9534f,color:#fff
     style B fill:#4a90d9,color:#fff
@@ -37,27 +37,27 @@ graph LR
     style D fill:#6aaa64,color:#fff
 ```
 
-| Service | Port | Access Type | Attacker Capability |
+| 服务 | 端口 | 访问类型 | 攻击者能力 |
 |---------|------|------------|---------------------|
-| SMB | 445 | File shares | Browse and download files, upload payloads, access sensitive documents |
-| RDP | 3389 | Graphical desktop | Full interactive desktop session, run GUI applications, screenshot capture |
-| SSH | 22 | Command-line shell | Execute commands directly, transfer files, pivot to other hosts |
+| SMB | 445 | 文件共享 | 浏览并下载文件、上传载荷、访问敏感文档 |
+| RDP | 3389 | 图形桌面 | 完整的交互式桌面会话、运行图形界面应用、截取屏幕 |
+| SSH | 22 | 命令行 Shell | 直接执行命令、传输文件、横向切换到其他主机 |
 
-SMB access lets an attacker browse shared folders, download sensitive documents, and upload malicious files. RDP provides a full graphical desktop session; the attacker sees exactly what a legitimate user would see, including open applications and saved credentials in browser sessions. SSH delivers a direct command-line shell, enabling rapid command execution, file transfers, and lateral movement to other systems.
+SMB 访问让攻击者能够浏览共享文件夹、下载敏感文档并上传恶意文件。RDP 提供完整的图形桌面会话；攻击者看到的与合法用户完全一样，包括已打开的应用程序以及浏览器会话中保存的凭据。SSH 提供直接的命令行 Shell，便于快速执行命令、传输文件以及向其他系统横向移动。
 
-The compounding effect is the critical concept here. An attacker who discovers one working credential pair does not stop at the first service; they test it everywhere. Blocking the credential on SMB alone does nothing if the same pair works on SSH and RDP.
+这里的核心概念是叠加效应。发现一组可用凭据的攻击者不会停在第一个服务上；他们会拿它到处试。如果同一组凭据在 SSH 和 RDP 上都能用，那么只在 SMB 上封禁它毫无作用。
 
-## Tool Primer: CrackMapExec Multi-Protocol Syntax
+## 工具入门：CrackMapExec 的多协议语法
 
-CrackMapExec (CME) provides a consistent interface for credential testing across multiple protocols. The command structure stays the same regardless of the target service; only the protocol keyword changes. A penetration tester can switch from SMB to RDP to SSH without learning a new tool or remembering different flag conventions.
+CrackMapExec（CME）为跨多种协议的凭据测试提供一致的接口。无论目标服务是什么，命令结构都保持不变；只有协议关键字需要更换。渗透测试人员可以在 SMB、RDP、SSH 之间切换，而无需学习新工具或记住不同的标志约定。
 
-**Base syntax:**
+**基本语法：**
 
 ```bash
 crackmapexec <protocol> <target_ip> -u <username> -p <password>
 ```
 
-**Protocol-specific examples:**
+**各协议的示例：**
 
 ```bash
 # Test credentials against SMB
@@ -70,7 +70,7 @@ crackmapexec rdp <target_ip> -u admin -p password123
 crackmapexec ssh <target_ip> -u admin -p password123
 ```
 
-The output format is consistent across all three protocols. A successful authentication appears with a green `[+]` marker, while failures show a red `[-]` marker:
+三种协议的输出格式保持一致。认证成功会以绿色 `[+]` 标记出现，失败则显示红色 `[-]` 标记：
 
 ```
 SMB   <target_ip>  445   TARGET  [+] admin:password123
@@ -78,85 +78,85 @@ RDP   <target_ip>  3389  TARGET  [+] admin:password123
 SSH   <target_ip>  22    TARGET  [+] admin:password123
 ```
 
-| Flag | Purpose |
+| 标志 | 用途 |
 |------|---------|
-| `-u` | Username (single value or file path) |
-| `-p` | Password (single value or file path) |
-| `--continue-on-success` | Keep testing after the first valid pair is found |
-| `--shares` | SMB only; enumerate accessible shares after authentication |
+| `-u` | 用户名（单个值或文件路径） |
+| `-p` | 口令（单个值或文件路径） |
+| `--continue-on-success` | 在找到第一组有效凭据后继续测试 |
+| `--shares` | 仅限 SMB；认证后枚举可访问的共享 |
 
-The consistency of CrackMapExec is its greatest strength. Once you learn the syntax for one protocol, you can test credentials against any supported service without consulting documentation.
+CrackMapExec 的一致性正是它最大的优势。一旦学会了一个协议下的语法，你就能对任何受支持的服务测试凭据，而无需查阅文档。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the OpenCyberRange platform in your browser and start the exercise environment.
+在浏览器中打开 OpenCyberRange 平台并启动练习环境。
 
-- Navigate to **Exercises** then **Windows** then **Level 2**
-- Click **Launch** on "Multi-Service Credential Reuse"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **凭据复用** → **Level 2**
+- 在“多服务凭据复用”上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Scan for Open Services
+### 第 2 步：扫描开放的服务
 
-!!! kali "Scan for open services"
-    Run an Nmap scan targeting the three service ports to confirm all are accessible:
+!!! kali "扫描开放的服务"
+    对三个服务端口运行一次 Nmap 扫描，确认它们都可访问：
 
     ```bash
     nmap -sV -p 22,445,3389 <target_ip>
     ```
 
-    The `-sV` flag performs version detection, confirming that each port is open and identifying the software behind it. You should see all three ports; 22 (SSH), 445 (SMB), and 3389 (RDP); reported as open.
+    `-sV` 标志执行版本检测，确认每个端口开放并识别其背后的软件。你应当看到三个端口；22（SSH）、445（SMB）和 3389（RDP）；都被报告为开放。
 
-### Step 3: Test Credentials on SMB
+### 第 3 步：在 SMB 上测试凭据
 
-!!! kali "Test credentials on SMB"
-    Begin credential validation with SMB. Run CrackMapExec against port 445:
+!!! kali "在 SMB 上测试凭据"
+    先从 SMB 开始凭据验证。对 445 端口运行 CrackMapExec：
 
     ```bash
     crackmapexec smb <target_ip> -u admin -p password123
     ```
 
-    Look for the `[+]` marker in the output, confirming that the `admin:password123` pair is valid for SMB authentication. Note any additional information CrackMapExec reports, such as the hostname and domain.
+    在输出中寻找 `[+]` 标记，确认 `admin:password123` 这组凭据对 SMB 认证有效。记下 CrackMapExec 报告的附加信息，例如主机名和域。
 
-### Step 4: Test Credentials on RDP
+### 第 4 步：在 RDP 上测试凭据
 
-!!! kali "Test credentials on RDP"
-    Run the same credential pair against the RDP service:
+!!! kali "在 RDP 上测试凭据"
+    对 RDP 服务运行同一组凭据：
 
     ```bash
     crackmapexec rdp <target_ip> -u admin -p password123
     ```
 
-    The output format mirrors the SMB result. A `[+]` marker confirms that the same credentials also grant RDP access. The target now has two confirmed attack paths from a single credential pair.
+    输出格式与 SMB 的结果相同。`[+]` 标记确认同一套凭据也获得了 RDP 访问权限。此时单一凭据对已在目标上确认了两条攻击路径。
 
-### Step 5: Test Credentials on SSH
+### 第 5 步：在 SSH 上测试凭据
 
-!!! kali "Test credentials on SSH"
-    Complete the multi-service test by checking SSH:
+!!! kali "在 SSH 上测试凭据"
+    通过检查 SSH 来完成多服务测试：
 
     ```bash
     crackmapexec ssh <target_ip> -u admin -p password123
     ```
 
-    A successful result here means all three services accept the same username and password. One credential pair has opened three distinct access channels, each with different capabilities.
+    这里得到成功结果，意味着三个服务都接受同一个用户名和口令。一组凭据已经打开了三条不同的访问通道，各自具备不同的能力。
 
-### Step 6: Enumerate SMB Shares
+### 第 6 步：枚举 SMB 共享
 
-!!! kali "Enumerate SMB shares with CrackMapExec"
-    Now that credentials are confirmed on SMB, enumerate the available shares to understand what file-level access the account provides:
+!!! kali "使用 CrackMapExec 枚举 SMB 共享"
+    既然凭据已在 SMB 上得到确认，枚举可用的共享，以了解该账户能提供怎样的文件级访问：
 
     ```bash
     crackmapexec smb <target_ip> -u admin -p password123 --shares
     ```
 
-    The `--shares` flag lists every share accessible to the authenticated user, along with the permission level (READ, WRITE, or READ/WRITE). Review the output and note which shares are available and what permissions the `admin` account holds.
+    `--shares` 标志列出已认证用户可访问的每一个共享，并给出权限级别（READ、WRITE 或 READ/WRITE）。检查输出，记下哪些共享可用以及 `admin` 账户拥有哪些权限。
 
-!!! kali "Browse shares with smbclient"
-    You can also use smbclient for interactive share browsing:
+!!! kali "使用 smbclient 浏览共享"
+    你也可以用 smbclient 进行交互式共享浏览：
 
     ```bash
     smbclient -L //<target_ip> -U admin%password123
@@ -164,31 +164,31 @@ Open the OpenCyberRange platform in your browser and start the exercise environm
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **Nmap scan output:**
+> **Nmap 扫描输出：**
 >
 > ```
 > (paste your Nmap output here)
 > ```
 >
-> **CrackMapExec results summary:**
+> **CrackMapExec 结果汇总：**
 >
-> | Service | Port | Result ([+] or [-]) |
+> | 服务 | 端口 | 结果（[+] 或 [-]） |
 > |---------|------|---------------------|
 > | SMB     | 445  |                     |
 > | RDP     | 3389 |                     |
 > | SSH     | 22   |                     |
 >
-> **SMB shares discovered:**
+> **发现的 SMB 共享：**
 >
-> | Share Name | Permissions |
+> | 共享名 | 权限 |
 > |------------|-------------|
 > |            |             |
 > |            |             |
 > |            |             |
 >
-> **Flag:**
+> **Flag：**
 >
 > ```
 > (paste your flag here)
@@ -196,70 +196,70 @@ Open the OpenCyberRange platform in your browser and start the exercise environm
 
 ---
 
-### Step 7: Interpret the Results
+### 第 7 步：解读结果
 
-Review all three CrackMapExec outputs side by side. The credentials `admin:password123` were accepted by every service on the target. Each successful authentication represents a different capability:
+把三份 CrackMapExec 输出并排对比审阅。凭据 `admin:password123` 被目标上的每一个服务接受。每次成功的认证都代表一种不同的能力：
 
-- **SMB** confirmed file share access; the `--shares` output shows what documents and data the attacker can reach
-- **RDP** confirmed graphical desktop access; the attacker could launch a full remote session
-- **SSH** confirmed command-line access; the attacker can execute arbitrary commands directly
+- **SMB** 确认了文件共享访问；`--shares` 的输出显示攻击者可以接触到哪些文档和数据
+- **RDP** 确认了图形桌面访问；攻击者可以启动完整的远程会话
+- **SSH** 确认了命令行访问；攻击者可以直接执行任意命令
 
-The target has no credential segmentation. A single password compromise unlocks the entire system through three independent channels. Even if the administrator disables one service, the other two remain exploitable with the same credentials.
+目标没有任何凭据隔离。单个口令泄露就通过三条独立通道解锁了整个系统。即使管理员禁用了其中一个服务，其余两个仍可被同一套凭据利用。
 
-### Step 8: Find and Submit the Flag
+### 第 8 步：找到并提交 Flag
 
-!!! kali "Connect to the target over SSH"
-    SSH provides the fastest path to the flag because it delivers a direct command-line shell without any graphical overhead. Connect to the target:
+!!! kali "通过 SSH 连接到目标"
+    SSH 是获取 Flag 最快的路径，因为它提供直接的命令行 Shell，没有任何图形开销。连接到目标：
 
     ```bash
     ssh admin@<target_ip>
     ```
 
-    Enter the password `password123` when prompted. A shell prompt on the target confirms the SSH login succeeded.
+    在提示时输入口令 `password123`。出现目标上的 Shell 提示符即确认 SSH 登录成功。
 
-!!! target "Read the flag on the target"
-    Once logged in to the target shell, read the flag file:
+!!! target "在目标上读取 Flag"
+    登录到目标 Shell 之后，读取 Flag 文件：
 
     ```bash
     cat /tmp/private/flag.txt
     ```
 
-    The flag is in `OCR{...}` format. Copy the value, then exit the SSH session:
+    Flag 是 `OCR{...}` 格式。复制该值，然后退出 SSH 会话：
 
     ```bash
     exit
     ```
 
-    Paste the flag into the **Submit Flag** form on the platform and click **Submit**.
+    把 Flag 粘贴到平台上的**提交 Flag**表单中并点击**提交**。
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-**1. You tested three services and all three accepted the same credentials. Why is SSH often the fastest path to retrieving a flag or executing post-exploitation tasks?**
+**1. 你测试了三个服务，三者都接受了同一套凭据。为什么在获取 Flag 或执行后渗透任务时，SSH 往往是最快的路径？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    SSH delivers a direct command-line shell with immediate access to the file system and operating system commands. There is no graphical overhead to negotiate, no share mounting to configure, and no GUI to navigate. An attacker connected via SSH can run `cat`, `find`, `ls`, and any other command instantly. SMB requires mounting shares and navigating folder structures; RDP requires a graphical session to render before the attacker can interact. For file retrieval and command execution, SSH is the most efficient channel.
+    SSH 提供直接的命令行 Shell，可立即访问文件系统和操作系统命令。不必处理图形开销，不必配置共享挂载，也无需在 GUI 中导航。通过 SSH 连接的攻击者可以立即运行 `cat`、`find`、`ls` 以及任何其他命令。SMB 需要挂载共享并在文件夹结构中导航；RDP 需要先渲染出图形会话，攻击者才能交互。就文件获取和命令执行而言，SSH 是最高效的通道。
 
-**2. Each service type gives an attacker different capabilities. Describe a scenario where RDP access would be more valuable than SSH access.**
+**2. 每一类服务都给攻击者不同的能力。请描述一个 RDP 访问比 SSH 访问更有价值的场景。**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    RDP access is more valuable when the target runs graphical applications that store credentials or sensitive data in their interfaces; for example, a browser with saved passwords, an email client with cached messages, or a database management GUI with stored connection strings. An attacker with RDP access can screenshot the desktop, interact with running applications, and access credential stores that are only visible through the graphical interface. SSH cannot interact with GUI applications or capture visual information from the desktop session.
+    当目标上运行着在其界面中保存凭据或敏感数据的图形应用时，RDP 访问就更有价值；例如保存了口令的浏览器、缓存了邮件的邮件客户端，或者存有连接字符串的数据库管理 GUI。拥有 RDP 访问的攻击者可以截取桌面、与运行中的应用交互，并访问只能通过图形界面才能看到的凭据存储。SSH 无法与 GUI 应用交互，也无法从桌面会话中捕获视觉信息。
 
-**3. The organization uses the same credentials across SMB, RDP, and SSH. What mitigation strategies would prevent multi-service credential reuse from being exploitable?**
+**3. 该组织在 SMB、RDP 和 SSH 上使用同一套凭据。哪些缓解策略可以防止多服务凭据复用被利用？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    Effective mitigations include: using different service accounts with unique passwords for each protocol instead of a single shared credential; implementing multi-factor authentication (MFA) on RDP and SSH so that a password alone is insufficient; applying the principle of least privilege by disabling protocols that users do not need (if a user only requires file access, disable their RDP and SSH access); deploying network segmentation to restrict which clients can reach each service port; and enforcing strong, unique passwords through a centralized password policy with regular rotation. Monitoring failed authentication attempts across all services also provides early warning of credential testing attacks.
+    有效的缓解措施包括：为每个协议使用不同的服务账户和不同的口令，而不是一套共享凭据；在 RDP 和 SSH 上实施多因素认证（MFA），使仅凭口令不足以登录；遵循最小权限原则，禁用用户不需要的协议（如果用户只需要文件访问，就禁用其 RDP 和 SSH 访问）；部署网络分段，限制哪些客户端可以访问各服务端口；通过集中式口令策略强制使用强且唯一的口令并定期轮换。对全部服务上的失败认证尝试进行监控，也能为凭据测试攻击提供早期预警。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- **A single credential pair** tested against multiple services creates multiple independent attack paths; blocking one protocol does not protect the others
-- **SSH provides direct command execution**, making it the most efficient channel for file retrieval and post-exploitation tasks
-- **CrackMapExec maintains consistent syntax** across SMB, RDP, and SSH, allowing rapid multi-protocol credential validation with minimal command changes
-- **Credential segmentation**: using different passwords for different services; is a critical defense that most organizations fail to implement
-- The next exercise, Exercise 8.4, extends the attack chain further by adding LDAP enumeration as the initial discovery phase before credential reuse
+- **单一凭据对**对多个服务测试会创造多条独立的攻击路径；封禁一个协议并不能保护其他协议
+- **SSH 提供直接的命令执行**，使其成为文件获取和后渗透任务最高效的通道
+- **CrackMapExec 在 SMB、RDP 和 SSH 之间保持一致的语法**，只需极少改动命令即可快速完成多协议凭据验证
+- **凭据隔离**：为不同服务使用不同口令；是一项大多数组织都未能落实的关键防御
+- 下一个练习 8.4 会进一步延伸攻击链，把 LDAP 枚举作为凭据复用之前的初始发现阶段

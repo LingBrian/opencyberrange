@@ -1,69 +1,69 @@
-# Chapter 8: Review
+# 第 8 章：复习
 
-## What You Learned
+## 你学到了什么
 
-Over five labs, you progressed from discovering credentials on a single SMB share to automating credential testing across an entire multi-host infrastructure. You started by finding valid credentials through SMB enumeration, then proved those same credentials worked on RDP and SSH services. You traced a four-step credential chain through LDAP, SMB, RDP, and SSH; each service revealing information that unlocked the next. You finished by using CrackMapExec (CME) to automate the entire process, testing one credential pair against three separate targets running three different protocols in seconds.
+在五个实验中，你从在单个 SMB 共享上发现凭据，一路走到跨整套多主机基础设施自动化凭据测试。你先通过 SMB 枚举找到有效凭据，然后证明同一套凭据在 RDP 和 SSH 服务上同样可用。你沿一条四步凭据链穿过 LDAP、SMB、RDP 和 SSH，每个服务都揭示出解锁下一个服务的信息。最后你使用 CrackMapExec（CME）把整个过程自动化，在几秒钟内用一组凭据把三台运行不同协议的目标各测一遍。
 
-## The Progression You Followed
+## 你走过的进阶路线
 
-Each lab added one new dimension to your credential reuse methodology:
+每个实验都为你的凭据复用方法论增加了一个新维度：
 
 ```mermaid
 graph LR
-    A["8.1 SMB<br/>Discovery"] --> B["8.2 SMB to<br/>RDP"]
+    A["8.1 SMB<br/>发现"] --> B["8.2 从 SMB<br/>到 RDP"]
     B --> C["8.3 SMB+RDP<br/>+SSH"]
-    C --> D["8.4 Credential<br/>Chain"]
-    D --> E["8.5 CME<br/>Automation"]
+    C --> D["8.4 凭据<br/>链"]
+    D --> E["8.5 CME<br/>自动化"]
 
     style A fill:#4a90d9,color:#fff
     style E fill:#6aaa64,color:#fff
 ```
 
-| Exercise | What You Added | Why It Matters |
+| 练习 | 新增内容 | 为什么重要 |
 |-----|---------------|----------------|
-| 8.1 | Credential discovery on SMB | Found valid credentials by enumerating accessible shares on an SMB service |
-| 8.2 | Cross-service reuse: SMB to RDP | Proved that credentials from one protocol often work on a completely different service |
-| 8.3 | Multi-service reuse: SMB + RDP + SSH | Demonstrated credential reuse across three protocols on the same host |
-| 8.4 | Credential chain: LDAP to SMB to RDP to SSH | Followed a chain where each service revealed the credentials for the next |
-| 8.5 | CME automation across multiple targets | Automated credential testing at scale using CrackMapExec across three separate hosts |
+| 8.1 | 在 SMB 上发现凭据 | 通过枚举 SMB 服务上可访问的共享找到有效凭据 |
+| 8.2 | 跨服务复用：从 SMB 到 RDP | 证明来自一个协议的凭据常常能用在完全不同的服务上 |
+| 8.3 | 多服务复用：SMB + RDP + SSH | 演示同一主机上三个协议之间的凭据复用 |
+| 8.4 | 凭据链：LDAP 到 SMB 到 RDP 到 SSH | 跟随一条每个服务都为下一个服务揭示凭据的链 |
+| 8.5 | 跨多个目标的 CME 自动化 | 使用 CrackMapExec 跨三台独立主机自动化凭据测试 |
 
 ---
 
-## Self-Assessment
+## 自我评估
 
-Answer the following questions without looking back at the walkthroughs. If you get stuck on a question, that topic is worth revisiting before moving on.
+在不回看操作步骤的情况下回答以下问题。如果某题卡住了，说明那个主题值得在继续之前重新复习。
 
-**1.** What smbclient command lists all available shares on a target?
-
-> &nbsp;
->
-> &nbsp;
-
-**2.** How does CrackMapExec indicate a successful authentication versus a failed one?
+**1.** 哪条 smbclient 命令可以列出一台目标上所有可用的共享？
 
 > &nbsp;
 >
 > &nbsp;
 
-**3.** What three target specification formats does CME support besides a single IP address?
+**2.** CrackMapExec 如何表示认证成功与认证失败？
 
 > &nbsp;
 >
 > &nbsp;
 
-**4.** Why is credential reuse across services considered a critical vulnerability rather than a minor finding?
+**3.** 除了单个 IP 地址，CME 还支持哪三种目标指定格式？
 
 > &nbsp;
 >
 > &nbsp;
 
-**5.** In Exercise 8.4, what was the order of the credential chain, and what did each step reveal?
+**4.** 为什么跨服务凭据复用被视为严重漏洞，而不是次要发现？
 
 > &nbsp;
 >
 > &nbsp;
 
-**6.** What defenses can an organization deploy to prevent or detect credential reuse attacks?
+**5.** 在练习 8.4 中，凭据链的顺序是怎样的，每一步揭示了什么？
+
+> &nbsp;
+>
+> &nbsp;
+
+**6.** 组织可以部署哪些防御措施来阻止或发现凭据复用攻击？
 
 > &nbsp;
 >
@@ -71,44 +71,44 @@ Answer the following questions without looking back at the walkthroughs. If you 
 
 ---
 
-## Command Cheat Sheet
+## 命令速查表
 
-Keep the following reference handy throughout the rest of the workbook.
+在工作簿后续内容中随时备查以下参考。
 
-| Command | What It Does |
+| 命令 | 作用 |
 |---------|-------------|
-| `smbclient -L //<target>/ -U <user>%<pass>` | List all SMB shares on the target |
-| `smbclient //<target>/<share> -U <user>%<pass>` | Connect to a specific SMB share |
-| `crackmapexec smb <target> -u <user> -p <pass>` | Test SMB credentials on the target |
-| `crackmapexec smb <target> -u <user> -p <pass> --shares` | Test SMB credentials and enumerate shares |
-| `crackmapexec rdp <target> -u <user> -p <pass>` | Test RDP credentials on the target |
-| `crackmapexec ssh <target> -u <user> -p <pass>` | Test SSH credentials on the target |
-| `ldapsearch -x -H ldap://<target> -b "<base_dn>"` | Anonymous LDAP query against the target |
-| `enum4linux -a <target>` | Automated SMB and NetBIOS enumeration |
-| `xfreerdp /v:<target> /u:<user> /p:<pass>` | Connect to a target via RDP |
-| `ssh <user>@<target>` | Connect to a target via SSH |
-| `sshpass -p <pass> ssh <user>@<target>` | Non-interactive SSH login with a password |
+| `smbclient -L //<target>/ -U <user>%<pass>` | 列出目标上所有 SMB 共享 |
+| `smbclient //<target>/<share> -U <user>%<pass>` | 连接到指定的 SMB 共享 |
+| `crackmapexec smb <target> -u <user> -p <pass>` | 在目标上测试 SMB 凭据 |
+| `crackmapexec smb <target> -u <user> -p <pass> --shares` | 测试 SMB 凭据并枚举共享 |
+| `crackmapexec rdp <target> -u <user> -p <pass>` | 在目标上测试 RDP 凭据 |
+| `crackmapexec ssh <target> -u <user> -p <pass>` | 在目标上测试 SSH 凭据 |
+| `ldapsearch -x -H ldap://<target> -b "<base_dn>"` | 对目标执行匿名 LDAP 查询 |
+| `enum4linux -a <target>` | 自动化的 SMB 与 NetBIOS 枚举 |
+| `xfreerdp /v:<target> /u:<user> /p:<pass>` | 通过 RDP 连接到目标 |
+| `ssh <user>@<target>` | 通过 SSH 连接到目标 |
+| `sshpass -p <pass> ssh <user>@<target>` | 使用口令进行非交互式 SSH 登录 |
 
 ---
 
-## Connect the Dots: What Comes Next
+## 融会贯通：接下来是什么
 
-You now have a complete credential reuse toolkit; from manual single-service testing to automated multi-host sweeps with CrackMapExec. You can discover credentials, test them across protocols, follow credential chains through interconnected services, and automate the entire process at scale.
+你现在已经拥有一套完整的凭据复用工具包——从手工的单服务测试，到用 CrackMapExec 做自动化多主机横扫。你能够发现凭据、跨协议测试它们、沿凭据链穿过相互关联的服务，并在规模化场景中把整个过程自动化。
 
-Chapter 9 puts these skills to the test in assessment scenarios. You will face networks where the credential path is not spelled out in advance. Finding the entry point, identifying valid credentials, and determining which services accept them will be your responsibility. The tools and techniques from Chapter 8 form the foundation; Chapter 9 measures whether you can apply them independently.
+第 9 章将在评估场景中检验这些技能。你将面对凭据路径并未事先标明的网络。寻找入口点、识别有效凭据，并确定哪些服务接受它们，都是你的责任。第 8 章的工具与技术构成基础；第 9 章则衡量你能否独立运用它们。
 
 ---
 
-## Self-Assessment Answer Key
+## 自我评估答案
 
-**1.** `smbclient -L //<target>/ -U <user>%<pass>`: the `-L` flag lists available shares. The username and password are provided inline with `%` as the separator.
+**1.** `smbclient -L //<target>/ -U <user>%<pass>`：`-L` 标志列出可用共享。用户名和口令以内联方式提供，用 `%` 作为分隔符。
 
-**2.** CME uses `[+]` (green) to indicate successful authentication and `[-]` (red) to indicate failure. The `[*]` symbol denotes informational messages such as host identification.
+**2.** CME 用 `[+]`（绿色）表示认证成功，用 `[-]`（红色）表示失败。`[*]` 符号表示主机识别之类的提示信息。
 
-**3.** CME supports multiple space-separated IPs (`10.100.1.10 10.100.1.11`), CIDR ranges (`10.100.1.0/24`), and text files containing one target per line. All three formats work with any supported protocol.
+**3.** CME 支持以空格分隔的多个 IP（`10.100.1.10 10.100.1.11`）、CIDR 范围（`10.100.1.0/24`），以及每行一个目标的文本文件。三种格式都适用于任何受支持的协议。
 
-**4.** Credential reuse means a single compromised password grants access to multiple services and hosts. An attacker who obtains credentials from one system can move laterally across the entire infrastructure without needing to crack additional passwords. The blast radius of a single credential compromise expands from one service to every system that shares those credentials.
+**4.** 凭据复用意味着一个被攻陷的口令就能打开对多个服务和主机的访问权限。从一个系统取得凭据的攻击者无需再破解其他口令，就能横向移动穿过整个基础设施。单次凭据失陷的影响范围会从一个服务扩展到所有共用这些凭据的系统。
 
-**5.** The chain followed four steps: LDAP enumeration revealed usernames, those usernames led to valid SMB credentials on a share, the SMB share contained RDP connection details, and the RDP session exposed SSH credentials. Each service acted as a stepping stone to the next. Interconnected services create attack paths.
+**5.** 这条链包含四步：LDAP 枚举揭示了用户名，这些用户名导向某个共享上的有效 SMB 凭据，SMB 共享中含有 RDP 连接信息，而 RDP 会话又暴露了 SSH 凭据。每个服务都充当通往下一个服务的踏脚石。相互关联的服务会创造攻击路径。
 
-**6.** Effective defenses include unique passwords per service and per host (eliminating reuse), account lockout policies after a set number of failed attempts, multi-factor authentication (MFA) on remote access protocols, centralized logging and alerting for rapid authentication attempts across multiple hosts, and network segmentation that limits lateral movement between services.
+**6.** 有效的防御包括：为每个服务和每台主机设置唯一口令（消除复用）、在设定次数的失败尝试后触发账户锁定策略、对远程访问协议启用多因素认证（MFA）、针对跨多台主机快速认证尝试的集中式日志与告警，以及限制服务之间横向移动的网络分段。

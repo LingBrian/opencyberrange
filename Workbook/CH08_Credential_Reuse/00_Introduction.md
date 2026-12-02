@@ -1,72 +1,72 @@
-# Chapter 8: Credential Reuse
+# 第 8 章：凭据复用
 
-## What Is Credential Reuse?
+## 什么是凭据复用？
 
-People reuse passwords. A system administrator might set the same password on an SMB (Server Message Block) share, an RDP (Remote Desktop Protocol) login, and an SSH (Secure Shell) account; either out of convenience or because one set of credentials was copied across services during setup. Credential reuse is the practice of taking a username and password discovered on one service and testing them against every other service on the network to see where else they work.
+人们会重复使用口令。系统管理员可能把同一个口令用在 SMB（Server Message Block，服务器消息块）共享、RDP（Remote Desktop Protocol，远程桌面协议）登录和 SSH（Secure Shell，安全外壳）账户上；原因要么是图省事，要么是安装时把同一套凭据复制到了多个服务。凭据复用指的是这样一种做法：把在某个服务上发现的用户名和口令，拿到网络中的其他每一个服务上去试，看它们还能在哪些地方生效。
 
-Unlike brute force attacks, which generate thousands of password guesses, credential reuse starts with credentials you already know are valid somewhere. The approach is quieter, faster, and far more likely to succeed. A single working password discovered on an open file share can unlock remote desktop access, command-line shells, and database connections across the entire environment.
+与暴力破解攻击（它会生成成千上万次口令猜测）不同，凭据复用从你已知在某个地方有效的凭据开始。这种手法更安静、更快速，成功率也高得多。在开放的文件共享上发现的一个可用口令，可能解锁整个环境中的远程桌面访问、命令行 Shell 和数据库连接。
 
-## Why Attackers Care
+## 攻击者为何在意
 
-Credential reuse is one of the most reliable escalation techniques in a penetration test. Organizations frequently deploy multiple services on a single host or across hosts using the same local accounts and passwords. A penetration tester who discovers credentials on one service immediately gains a list of candidates to test everywhere else; and the success rate is remarkably high.
+凭据复用是渗透测试中最可靠的提权技术之一。组织经常在同一台主机上或跨多台主机，用相同的本地账户和口令部署多个服务。在某个服务上发现凭据的渗透测试人员，立刻就有了一份可以拿去到处试的候选清单；而且成功率出奇地高。
 
-The value compounds with each service that accepts the same credentials. Access to SMB gives you file shares and potential data exfiltration. Access to RDP gives you a full graphical desktop session. Access to SSH gives you a command-line shell. Finding one password that works across all three transforms a minor finding into a critical one, because the attacker can choose the access method best suited to their objective.
+每多一个接受同一套凭据的服务，其价值就会叠加。访问 SMB 让你获得文件共享以及潜在的数据外带能力。访问 RDP 让你获得完整的图形桌面会话。访问 SSH 让你获得命令行 Shell。找到一个在三种服务上都有效的口令，就把一个次要发现变成了严重发现，因为攻击者可以选择最适合其目标的方式进入。
 
-Automated tools like **CrackMapExec** (CME) make credential reuse testing fast and systematic. CME can take a single set of credentials and spray them across dozens of targets and multiple protocols in seconds. Understanding how these tools work; and what their output means; is essential for both offensive testers and defenders trying to detect credential reuse attacks.
+像 **CrackMapExec**（CME）这样的自动化工具让凭据复用测试变得快速而系统化。CME 可以拿一套凭据，在几秒钟内把它们喷洒到几十个目标和多种协议上。理解这些工具如何工作；以及它们的输出意味着什么；对于进攻方测试人员和试图检测凭据复用攻击的防御方来说都至关重要。
 
-## What You Will Learn
+## 你将学到什么
 
-The five labs in this chapter take you from discovering credentials on a single service to automating credential reuse testing across multiple targets and protocols. Each lab expands the scope: more services, more targets, and more automation. The progression mirrors how a real penetration tester escalates after finding that first working password.
+本章的五个实验带你从在单个服务上发现凭据，一路走到跨多个目标和协议自动化进行凭据复用测试。每个实验都会扩大范围：更多服务、更多目标、更多自动化。这一进阶过程与真实渗透测试人员在找到第一个可用口令后如何逐步升级是一致的。
 
-By the end of this chapter, you will be able to:
+到本章结束时，你将能够：
 
-- Discover credentials stored on an SMB share and verify them against the same service
-- Test known credentials against a different service to confirm cross-service reuse
-- Spray a single set of credentials across SMB, RDP, and SSH on the same target
-- Chain LDAP (Lightweight Directory Access Protocol) enumeration with credential discovery and multi-protocol reuse
-- Use CrackMapExec to automate credential reuse testing across multiple targets and protocols simultaneously
+- 发现存放在 SMB 共享上的凭据，并用它们对同一个服务进行验证
+- 用已知凭据去测试另一个服务，以确认跨服务复用
+- 把一套凭据喷洒到同一目标上的 SMB、RDP 和 SSH
+- 把 LDAP（Lightweight Directory Access Protocol，轻量级目录访问协议）枚举与凭据发现、多协议复用串成一条链
+- 使用 CrackMapExec 在多个目标和多种协议上同时自动化进行凭据复用测试
 
-## What Makes Credential Reuse Different from Brute Force?
+## 凭据复用与暴力破解有何不同？
 
-Brute force attacks guess passwords; they take a username and try thousands or millions of password candidates until one works. Credential reuse does not guess. Credential reuse takes a password that is already confirmed valid on one service and tests whether the same password works on other services or other machines.
+暴力破解攻击靠猜测口令；它拿一个用户名，尝试成千上万乃至上百万个候选口令，直到某个奏效。凭据复用不猜。凭据复用拿一个已在某个服务上确认有效的口令，去测试同一个口令在其他服务或其他机器上是否也有效。
 
-The distinction matters for two reasons. First, credential reuse generates far fewer authentication attempts, making detection harder. A brute force attack against 10 users with a 10,000-word password list creates 100,000 login events. Credential reuse with one known password against 10 users across 3 services creates only 30 login events. Second, credential reuse has a much higher success rate per attempt because the password is not a guess; someone already chose that password for at least one account.
+这一区别之所以重要，有两个原因。第一，凭据复用产生的认证尝试次数少得多，使检测更困难。用一份 10,000 词的口令字典对 10 个用户发起暴力破解，会产生 100,000 条登录事件。用一个已知口令对 3 个服务上的 10 个用户进行凭据复用，只会产生 30 条登录事件。第二，凭据复用每次尝试的成功率高得多，因为这个口令不是猜的；至少有一个账户的所有者已经选过这个口令。
 
-The table below shows how the two approaches compare:
+下表对比了这两种手法：
 
-| Factor | Brute Force | Credential Reuse |
+| 因素 | 暴力破解 | 凭据复用 |
 |--------|-------------|------------------|
-| Password source | Wordlist or generation rules | Known valid credentials |
-| Attempts per target | Hundreds to millions | One to a handful |
-| Detection risk | High (many failed logins) | Low (few attempts) |
-| Success rate per attempt | Very low | High |
-| Prerequisite | Username list | Username + confirmed password |
+| 口令来源 | 字典或生成规则 | 已知的有效凭据 |
+| 每个目标的尝试次数 | 数百到数百万 | 一次到几次 |
+| 检测风险 | 高（大量失败登录） | 低（尝试很少） |
+| 每次尝试的成功率 | 极低 | 高 |
+| 前提条件 | 用户名清单 | 用户名 + 确认过的口令 |
 
-## The Tools You Will Use
+## 你将使用的工具
 
-Each lab introduces new tools or applies familiar tools to new protocols. The chapter builds on tools you have already used in previous chapters and adds CrackMapExec's multi-protocol capabilities as the primary automation layer.
+每个实验都会引入新工具，或把熟悉的工具用在新协议上。本章建立在你前几章已经用过的工具之上，并把 CrackMapExec 的多协议能力作为主要的自动化层。
 
-| Tool | Purpose | First Used |
+| 工具 | 用途 | 首次使用 |
 |------|---------|------------|
-| `nmap` | Port scanning and service discovery | Exercise 8.1 |
-| `smbclient` | SMB share access and file retrieval | Exercise 8.1 |
-| `smbmap` | SMB share permission enumeration | Exercise 8.1 |
-| `crackmapexec` | Multi-protocol credential testing (SMB, RDP, SSH) | Exercise 8.2 |
-| `xfreerdp` | RDP session connection | Exercise 8.2 |
-| `ssh` | SSH remote shell access | Exercise 8.2 |
-| `ldapsearch` | LDAP directory enumeration | Exercise 8.4 |
-| `enum4linux` | SMB and LDAP enumeration wrapper | Exercise 8.4 |
+| `nmap` | 端口扫描与服务发现 | 练习 8.1 |
+| `smbclient` | SMB 共享访问与文件获取 | 练习 8.1 |
+| `smbmap` | SMB 共享权限枚举 | 练习 8.1 |
+| `crackmapexec` | 多协议凭据测试（SMB、RDP、SSH） | 练习 8.2 |
+| `xfreerdp` | RDP 会话连接 | 练习 8.2 |
+| `ssh` | SSH 远程 Shell 访问 | 练习 8.2 |
+| `ldapsearch` | LDAP 目录枚举 | 练习 8.4 |
+| `enum4linux` | SMB 与 LDAP 枚举封装工具 | 练习 8.4 |
 
-## Lab Progression
+## 实验进阶
 
-The five labs follow a deliberate progression from single-service credential discovery to multi-target automated reuse. Each lab builds on the previous one by expanding the number of services, the number of targets, or the level of automation:
+这五个实验遵循一条刻意设计的进阶路线：从单服务凭据发现，到多目标自动化复用。每个实验都通过增加服务数量、目标数量或自动化程度，在前一个实验之上继续扩展：
 
 ```mermaid
 graph LR
-    A["8.1 Single Service<br/>Discovery"] --> B["8.2 Cross-Service<br/>Reuse"]
-    B --> C["8.3 Multi-Service<br/>Reuse"]
-    C --> D["8.4 LDAP + Reuse<br/>Chain"]
-    D --> E["8.5 Automated<br/>Multi-Target"]
+    A["8.1 单服务<br/>发现"] --> B["8.2 跨服务<br/>复用"]
+    B --> C["8.3 多服务<br/>复用"]
+    C --> D["8.4 LDAP + 复用<br/>链"]
+    D --> E["8.5 自动化<br/>多目标"]
 
     style A fill:#4a90d9,color:#fff
     style B fill:#4a90d9,color:#fff
@@ -75,26 +75,26 @@ graph LR
     style E fill:#6aaa64,color:#fff
 ```
 
-| Exercise | Focus | What It Adds |
+| 练习 | 重点 | 新增内容 |
 |-----|-------|-------------|
-| 8.1 | Single Service Credential Discovery | Find credentials on SMB, verify on the same service |
-| 8.2 | Cross-Service Credential Reuse | Test SMB credentials against RDP; first cross-protocol test |
-| 8.3 | Multi-Service Credential Reuse | Spray one set of credentials across SMB, RDP, and SSH |
-| 8.4 | Credential Discovery and Reuse Chain | LDAP enumeration feeds credential discovery, then reuse across three services |
-| 8.5 | CME Credential Reuse Automation | CrackMapExec sprays credentials across three separate targets |
+| 8.1 | 单服务凭据发现 | 在 SMB 上发现凭据，并在同一个服务上验证 |
+| 8.2 | 跨服务凭据复用 | 用 SMB 凭据测试 RDP；第一次跨协议测试 |
+| 8.3 | 多服务凭据复用 | 把一套凭据喷洒到 SMB、RDP 和 SSH |
+| 8.4 | 凭据发现与复用链 | LDAP 枚举为凭据发现提供输入，随后在三个服务上复用 |
+| 8.5 | CME 凭据复用自动化 | CrackMapExec 把凭据喷洒到三个独立目标 |
 
-Notice how the scope expands at each step: one service becomes two, then three, then a full enumeration-to-exploitation chain, and finally multiple targets. Do not worry about memorizing every command and flag right now. Each lab walkthrough explains the specific tools and syntax before you run them.
+注意范围在每一步是如何扩大的：一个服务变成两个，然后三个，然后是一条从枚举到利用的完整链条，最后是多个目标。现在不必担心记住每一条命令和每一个标志。每个实验的操作步骤都会在你动手运行之前解释具体的工具和语法。
 
-## Before You Start
+## 开始之前
 
-Make sure the following are in place before beginning Exercise 8.1:
+在开始练习 8.1 之前，请确认以下条件均已具备：
 
-- [ ] You have completed Chapter 2 (SMB Reconnaissance) and Chapter 3 (SMB Credential Attacks)
-- [ ] You are comfortable using `smbclient` to connect to shares and retrieve files
-- [ ] You understand how CrackMapExec tests credentials against a target
-- [ ] You know the basics of RDP and SSH connectivity from earlier chapters
-- [ ] Your VPN is connected and your terminal is open
-- [ ] You have a Kali Linux terminal with CrackMapExec, smbclient, xfreerdp, and ldapsearch available
-- [ ] You have verified connectivity to the target by pinging it or running a quick Nmap scan
+- [ ] 你已完成第 2 章（SMB 侦察）和第 3 章（SMB 凭据攻击）
+- [ ] 你能熟练使用 `smbclient` 连接共享并获取文件
+- [ ] 你理解 CrackMapExec 如何对目标测试凭据
+- [ ] 你从前几章已经了解 RDP 与 SSH 连接的基础知识
+- [ ] 你的 VPN 已连接，终端已打开
+- [ ] 你的 Kali Linux 终端中已安装 CrackMapExec、smbclient、xfreerdp 和 ldapsearch
+- [ ] 你已通过 ping 目标或运行一次快速 Nmap 扫描确认了与目标的连通性
 
-If SMB authentication concepts from Chapter 3 feel unclear, review those labs before proceeding. The techniques in this chapter assume you can already authenticate to SMB and interpret the results.
+如果第 3 章的 SMB 认证概念对你来说还不够清晰，请在继续之前复习那些实验。本章的技术假定你已经能够认证到 SMB 并解读结果。
