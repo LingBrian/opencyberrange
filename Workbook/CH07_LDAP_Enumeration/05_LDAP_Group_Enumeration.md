@@ -1,32 +1,32 @@
-# Exercise 7.5: LDAP Group Enumeration
+# 练习 7.5：LDAP 组枚举
 
-## Before You Begin
+## 开始之前
 
-In Exercise 7.4 you extracted a complete list of user accounts from the FinanceCorp directory. Knowing who has an account is valuable, but knowing which groups they belong to is even more powerful. Group memberships determine what each user can access; and identifying members of privileged groups like "Domain Admins" tells you exactly which accounts to target in credential attacks.
+在练习 7.4 中，你从 FinanceCorp 目录中提取了完整的用户账户列表。知道谁拥有账户很有价值，但知道他们属于哪些组则更有威力。组成员关系决定了每个用户能访问什么；而识别“Domain Admins”这类特权组的成员，会直接告诉你凭据攻击应当瞄准哪些账户。
 
-## Scenario
+## 场景
 
-You are continuing the FinanceCorp assessment. Your team now has a full list of usernames from the LDAP directory. The engagement lead wants you to map the organizational group structure; especially any groups that grant elevated privileges. Understanding group memberships helps prioritize which accounts to attack first. A single compromised Domain Admin account gives an attacker control over the entire domain.
+你正在继续 FinanceCorp 的评估。你的团队现在掌握了来自 LDAP 目录的完整用户名列表。团队负责人希望你把组织的组结构梳理出来，尤其是任何授予提升权限的组。理解组成员关系有助于确定先攻击哪些账户的优先级。只要攻陷一个 Domain Admin 账户，攻击者就能控制整个域。
 
-## Your Objectives
+## 你的目标
 
-- Query the LDAP directory for all group entries
-- Identify the key security groups in the directory: admins, developers, and finance
-- Extract group membership attributes to determine which users belong to each group
-- Understand the relationship between users and groups in LDAP
-- Capture the flag embedded in the directory data
+- 查询 LDAP 目录中的所有组条目
+- 识别目录中的关键安全组：admins、developers 和 finance
+- 提取组成员关系属性，以确定每个组包含哪些用户
+- 理解 LDAP 中用户与组之间的关系
+- 取得嵌入在目录数据中的 Flag
 
 ---
 
-## Background: LDAP Groups and Membership
+## 背景：LDAP 组与成员关系
 
-LDAP directories organize access control through groups. A group entry contains a list of its members, and those memberships determine what resources each user can reach. In a corporate environment, groups typically map to departments (Finance, HR, Engineering) and privilege levels (Domain Admins, IT Staff, Help Desk).
+LDAP 目录通过组来组织访问控制。组条目包含其成员列表，而这些成员关系决定了每个用户能访问哪些资源。在企业环境中，组通常对应部门（Finance、HR、Engineering）和权限级别（Domain Admins、IT Staff、Help Desk）。
 
-Two common group object classes exist in OpenLDAP directories. The `posixGroup` class stores membership using the `memberUid` attribute, which contains simple username strings. The `groupOfNames` class stores membership using the `member` attribute, which contains full Distinguished Names of the member entries. Some directories use both classes depending on how they were configured.
+OpenLDAP 目录中存在两种常见的组对象类。`posixGroup` 类使用 `memberUid` 属性存储成员关系，该属性包含简单的用户名字符串。`groupOfNames` 类使用 `member` 属性存储成员关系，该属性包含成员条目的完整可分辨名称。有些目录会同时使用这两个类，具体取决于它们的配置方式。
 
-Here is how each membership model looks in practice:
+以下是每种成员关系模型在实际中的样子：
 
-**posixGroup example (memberUid; simple usernames):**
+**posixGroup 示例（memberUid；简单用户名）：**
 
 ```
 dn: cn=developers,ou=Groups,dc=financecorp,dc=local
@@ -37,7 +37,7 @@ memberUid: schen
 memberUid: developer1
 ```
 
-**groupOfNames example (member; full DNs):**
+**groupOfNames 示例（member；完整 DN）：**
 
 ```
 dn: cn=Domain Admins,ou=Groups,dc=financecorp,dc=local
@@ -47,15 +47,15 @@ member: uid=jmitchell,ou=Users,dc=financecorp,dc=local
 member: uid=schen,ou=Users,dc=financecorp,dc=local
 ```
 
-The distinction matters because the attribute you query depends on the object class. Querying for `memberUid` returns nothing if the group uses `member`, and vice versa.
+两者的区别很重要，因为你查询的属性取决于对象类。如果组使用 `member` 存储成员，那么查询 `memberUid` 将一无所获，反之亦然。
 
-From a penetration testing perspective, certain groups demand immediate attention. The FinanceCorp directory defines three groups, and each maps to a privilege tier you should weigh during an attack:
+从渗透测试的角度看，某些组需要立即关注。FinanceCorp 目录定义了三个组，每个都对应一个在攻击中应当权衡的权限层级：
 
-| Group Name | Why It Matters |
+| 组名称 | 为何重要 |
 |-----------|---------------|
-| admins | Administrative control over the environment; the highest-value target |
-| developers | Likely has elevated access to application servers and source code |
-| finance | Access to financial data; high-value for data exfiltration scenarios |
+| admins | 对环境的行政管理控制权；价值最高的目标 |
+| developers | 很可能对应用服务器和源代码拥有提升的访问权限 |
+| finance | 可访问财务数据；在数据外泄场景中价值很高 |
 
 ```mermaid
 graph TD
@@ -71,12 +71,12 @@ graph TD
     style B fill:#d94a4a,color:#fff
 ```
 
-## Tool Primer: Querying Groups with ldapsearch
+## 工具入门：用 ldapsearch 查询组
 
-Group enumeration uses the same ldapsearch syntax you have been building throughout this chapter. The key differences are the search filter and the Base DN.
+组枚举使用你在本章中一直在构建的同一套 ldapsearch 语法。关键区别在于搜索过滤器和基准 DN。
 
-!!! kali "Group enumeration syntax"
-    Replace `<target_ip>` with the target IP from the Active Lab View. The first command lists every POSIX group in the Groups OU.
+!!! kali "组枚举语法"
+    把 `<target_ip>` 替换为活动实验视图中显示的目标 IP。第一条命令列出 Groups OU 中的每个 POSIX 组。
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -84,7 +84,7 @@ Group enumeration uses the same ldapsearch syntax you have been building through
       "(objectClass=posixGroup)"
     ```
 
-    Some directories store groups as `groupOfNames` instead. The next command targets that object class.
+    有些目录把组存储为 `groupOfNames`。下一条命令针对该对象类。
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -92,7 +92,7 @@ Group enumeration uses the same ldapsearch syntax you have been building through
       "(objectClass=groupOfNames)"
     ```
 
-    To inspect one group in detail, filter on its common name. The command below pulls the admins group, which holds the most privileged accounts in this directory.
+    要详细检查某个组，可以按其通用名过滤。下面的命令会取出 admins 组，该组包含本目录中权限最高的账户。
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -100,33 +100,33 @@ Group enumeration uses the same ldapsearch syntax you have been building through
       "(cn=admins)"
     ```
 
-    The relevant flags and filters are summarized below:
+    相关标志和过滤器汇总如下：
 
-    | Element | Purpose |
+    | 元素 | 用途 |
     |---------|---------|
-    | `-b "ou=Groups,dc=financecorp,dc=local"` | Search only within the Groups OU |
-    | `"(objectClass=posixGroup)"` | Match entries that are POSIX groups |
-    | `"(objectClass=groupOfNames)"` | Match entries that are groupOfNames groups |
-    | `"(cn=admins)"` | Match only the group named "admins" |
-    | `cn memberUid member gidNumber` | Optional attribute list to limit returned fields |
+    | `-b "ou=Groups,dc=financecorp,dc=local"` | 仅在 Groups OU 内搜索 |
+    | `"(objectClass=posixGroup)"` | 匹配属于 POSIX 组的条目 |
+    | `"(objectClass=groupOfNames)"` | 匹配属于 groupOfNames 组的条目 |
+    | `"(cn=admins)"` | 只匹配名为“admins”的组 |
+    | `cn memberUid member gidNumber` | 可选属性列表，用于限制返回的字段 |
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** then **Windows** then **Level 1**
-- Click **Launch** on "LDAP Group Enumeration"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **LDAP 枚举** → **Level 1**
+- 在“LDAP 组枚举”上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Enumerate All Groups
+### 第 2 步：枚举所有组
 
-!!! kali "Enumerate all groups"
-    Start by querying for all group entries in the Groups OU:
+!!! kali "枚举所有组"
+    先查询 Groups OU 中的所有组条目：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -134,12 +134,12 @@ Open the platform in your browser and start the exercise environment.
       "(objectClass=posixGroup)"
     ```
 
-    Review the output and count how many groups exist. Note the group names, their gidNumber values, and the membership attributes.
+    查看输出，统计存在多少个组。记下组名、它们的 gidNumber 值以及成员关系属性。
 
-### Step 3: Try the groupOfNames Filter
+### 第 3 步：尝试 groupOfNames 过滤器
 
-!!! kali "Try the groupOfNames filter"
-    Some groups may use the `groupOfNames` object class instead of `posixGroup`. Run a second query to check:
+!!! kali "尝试 groupOfNames 过滤器"
+    有些组可能使用 `groupOfNames` 对象类而不是 `posixGroup`。运行第二条查询来确认：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -147,12 +147,12 @@ Open the platform in your browser and start the exercise environment.
       "(objectClass=groupOfNames)"
     ```
 
-    Compare the results from both queries. Note whether any groups appear in one query but not the other, and observe the difference between `memberUid` (simple username) and `member` (full DN) attributes.
+    对比两次查询的结果。注意是否有组只出现在其中一次查询中，并观察 `memberUid`（简单用户名）与 `member`（完整 DN）属性之间的差异。
 
-### Step 4: Identify the Administrative Group
+### 第 4 步：找出管理组
 
-!!! kali "Identify the admins group"
-    Query the directory for the most privileged group specifically. In the FinanceCorp directory that group is named `admins`:
+!!! kali "找出 admins 组"
+    专门查询目录中权限最高的组。在 FinanceCorp 目录中，该组名为 `admins`：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -160,12 +160,12 @@ Open the platform in your browser and start the exercise environment.
       "(cn=admins)"
     ```
 
-    The members of the admins group are the highest-priority targets in any credential attack. Document every member listed in the output; these accounts have administrative control over the environment.
+    admins 组的成员是任何凭据攻击中优先级最高的目标。记录输出中列出的每个成员；这些账户对环境拥有管理控制权。
 
-### Step 5: Map Users to Groups
+### 第 5 步：把用户映射到组
 
-!!! kali "Map users to groups"
-    Build a summary of which users belong to which groups. You can use a broad search with targeted attributes to get a concise overview:
+!!! kali "把用户映射到组"
+    构建一份“哪些用户属于哪些组”的摘要。你可以用带目标属性的宽范围搜索来获得简洁概览：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -173,16 +173,16 @@ Open the platform in your browser and start the exercise environment.
       "(objectClass=posixGroup)" cn memberUid
     ```
 
-    The attribute list `cn memberUid` limits the output to just the group name and its members, producing a clean mapping.
+    属性列表 `cn memberUid` 把输出限制为仅组名及其成员，从而生成干净的映射。
 
-### Step 6: Cross-Reference with User Data
+### 第 6 步：与用户数据交叉比对
 
-Compare the group memberships against the user list you built in Exercise 7.4. Look for users who appear in multiple privileged groups; a user who is in both "admins" and "developers" is an especially high-value target because their credentials grant access to the broadest set of resources.
+把组成员关系与你在练习 7.4 中构建的用户列表进行比对。寻找出现在多个特权组中的用户；同时属于“admins”和“developers”的用户是价值特别高的目标，因为其凭据能访问最广泛的资源集合。
 
-### Step 7: Find the Flag with a Full-Subtree Search
+### 第 7 步：用全子树搜索查找 Flag
 
-!!! kali "Search the whole directory for the flag"
-    The group entries under `ou=Groups` describe membership, but the flag is not stored on a group. FinanceCorp parks the flag in the `description` attribute of the `svc-backup` service account under `ou=ServiceAccounts`, so a search scoped to the Groups OU will not reach it. Run a full-subtree search from the Base DN:
+!!! kali "在整个目录中搜索 Flag"
+    `ou=Groups` 下的组条目描述的是成员关系，但 Flag 并不存放在组上。FinanceCorp 把 Flag 放在 `ou=ServiceAccounts` 下 `svc-backup` 服务账户的 `description` 属性中，因此限定在 Groups OU 范围内的搜索无法触及它。从基准 DN 执行一次全子树搜索：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -190,7 +190,7 @@ Compare the group memberships against the user list you built in Exercise 7.4. L
       "(objectClass=*)"
     ```
 
-    To jump straight to the flag, pipe the output through grep:
+    要直接跳到 Flag，可以把输出通过管道传给 grep：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -198,66 +198,66 @@ Compare the group memberships against the user list you built in Exercise 7.4. L
       "(objectClass=*)" | grep "OCR{"
     ```
 
-    The flag appears on the `uid=svc-backup,ou=ServiceAccounts,dc=financecorp,dc=local` entry in `OCR{...}` format.
+    Flag 以 `OCR{...}` 格式出现在 `uid=svc-backup,ou=ServiceAccounts,dc=financecorp,dc=local` 条目上。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **Total number of groups found:** ___________________________
+> **找到的组总数：** ___________________________
 >
-> **Group summary:**
+> **组摘要：**
 >
-> | Group Name | gidNumber | Members |
+> | 组名称 | gidNumber | 成员 |
 > |-----------|-----------|---------|
 > |           |           |         |
 > |           |           |         |
 > |           |           |         |
 > |           |           |         |
 >
-> **admins group members:** ___________________________
+> **admins 组成员：** ___________________________
 >
-> **Users appearing in multiple groups:** ___________________________
+> **出现在多个组中的用户：** ___________________________
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面上按你恢复出的原样输入 Flag，保留 `OCR{...}` 外层包装。
 >
-> **Flag:** ___________________________
+> **Flag：** ___________________________
 
 ---
 
-### Step 8: Record the Flag
+### 第 8 步：记录 Flag
 
-The flag appears on the service account entry in `OCR{<flag_here>}` format. Copy it and paste it into the **Submit Flag** form on the platform and click **Submit**.
-
----
-
-## Analysis Questions
-
-**1. Why is the Domain Admins group the most important finding during LDAP enumeration?**
-
-??? note "Reveal Answer"
-
-    Members of the Domain Admins group have unrestricted control over the entire Active Directory domain. Compromising a single Domain Admin account gives an attacker the ability to create accounts, modify group memberships, access any resource, deploy software, and extract credentials for every other user. Identifying Domain Admin usernames lets an attacker focus credential attacks on the accounts with the highest potential payoff.
-
-**2. What is the practical difference between the `memberUid` and `member` attributes?**
-
-??? note "Reveal Answer"
-
-    The `memberUid` attribute stores simple username strings (e.g., `jmitchell`), while the `member` attribute stores full Distinguished Names (e.g., `uid=jmitchell,ou=Users,dc=financecorp,dc=local`). The `memberUid` format is easier to read and use directly in credential attacks. The `member` format provides the full path to the user entry, which is useful for verifying the user exists and for building more complex LDAP queries. Your enumeration scripts need to handle both formats.
-
-**3. How does mapping group memberships help prioritize a credential attack?**
-
-??? note "Reveal Answer"
-
-    Not all user accounts are equally valuable. An attacker with limited time should focus on accounts that grant the highest level of access. Group memberships reveal which accounts have administrative privileges, access to sensitive data, or control over critical infrastructure. Attacking a Domain Admin account first is more efficient than brute-forcing every account in the directory and hoping one of them has useful access.
+Flag 以 `OCR{<flag_here>}` 格式出现在服务账户条目上。复制它，粘贴到平台的**提交 Flag**表单中，然后点击**提交**。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-- LDAP groups are stored under `ou=Groups` and use either `posixGroup` or `groupOfNames` object classes
-- The `memberUid` attribute contains simple usernames; the `member` attribute contains full DNs
-- Domain Admins is the highest-priority group; its members have complete domain control
-- Cross-referencing group memberships with user accounts reveals which accounts to target first
-- Querying by specific group name with `(cn=Group Name)` lets you inspect individual groups
-- Now that you have users and groups mapped, the next exercise combines all techniques into a thorough enumeration methodology
+**1. 为什么 Domain Admins 组是 LDAP 枚举中最重要的发现？**
+
+??? note "显示答案"
+
+    Domain Admins 组的成员对整个 Active Directory 域拥有不受限制的控制权。攻陷单个 Domain Admin 账户，就能让攻击者创建账户、修改组成员关系、访问任何资源、部署软件，并提取其他每个用户的凭据。识别出 Domain Admin 用户名，攻击者就能把凭据攻击集中到潜在回报最高的账户上。
+
+**2. `memberUid` 和 `member` 属性在实际使用中有什么区别？**
+
+??? note "显示答案"
+
+    `memberUid` 属性存储简单的用户名字符串（例如 `jmitchell`），而 `member` 属性存储完整的可分辨名称（例如 `uid=jmitchell,ou=Users,dc=financecorp,dc=local`）。`memberUid` 格式更易读，也能直接用于凭据攻击。`member` 格式提供了指向用户条目的完整路径，可用于验证用户是否存在，以及构建更复杂的 LDAP 查询。你的枚举脚本需要同时处理这两种格式。
+
+**3. 映射组成员关系如何帮助确定凭据攻击的优先级？**
+
+??? note "显示答案"
+
+    并非所有用户账户都同等有价值。时间有限的攻击者应当聚焦于授予最高访问级别的账户。组成员关系揭示了哪些账户拥有管理权限、可访问敏感数据，或控制关键基础设施。先攻击 Domain Admin 账户，比暴力破解目录中的每个账户再寄希望于其中某个拥有有用访问权限要高效得多。
+
+---
+
+## 关键要点
+
+- LDAP 组存储在 `ou=Groups` 下，使用 `posixGroup` 或 `groupOfNames` 对象类
+- `memberUid` 属性包含简单用户名；`member` 属性包含完整 DN
+- Domain Admins 是优先级最高的组；其成员拥有对整个域的完全控制权
+- 把组成员关系与用户账户交叉比对，可以揭示应当先瞄准哪些账户
+- 用 `(cn=Group Name)` 按特定组名查询，可以检查单个组
+- 既然你已经梳理出用户和组，下一个练习将把所有技术组合成一套完整的枚举方法

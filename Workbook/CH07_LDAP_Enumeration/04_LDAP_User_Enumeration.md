@@ -1,60 +1,60 @@
-# Exercise 7.4: LDAP User Enumeration
+# 练习 7.4：LDAP 用户枚举
 
-## Before You Begin
+## 开始之前
 
-In Exercise 7.3 you discovered the Base DN and saw the organizational structure of the FinanceCorp directory. You know that user accounts live under `ou=Users,dc=financecorp,dc=local`. Now you will query that container directly and extract every user account along with their attributes; names, email addresses, user IDs, and home directories.
+在练习 7.3 中，你发现了基准 DN，并看到了 FinanceCorp 目录的组织结构。你知道用户账户位于 `ou=Users,dc=financecorp,dc=local` 之下。现在你将直接查询该容器，并提取每个用户账户及其属性；包括姓名、电子邮件地址、用户 ID 和主目录。
 
-## Scenario
+## 场景
 
-You are moving deeper into the FinanceCorp LDAP assessment. The engagement lead wants a complete list of user accounts from the directory. Usernames are the most valuable output of LDAP enumeration because they feed directly into credential attacks. Every username you extract is one you can later test against password policies, spray with common passwords, or use in targeted phishing. Your task is to enumerate all users and document their attributes.
+你正在深入 FinanceCorp 的 LDAP 评估。团队负责人想要一份完整的目录用户账户清单。用户名是 LDAP 枚举中最有价值的产出，因为它们直接服务于凭据攻击。你提取的每个用户名，之后都可以用来测试口令策略、喷洒常见口令，或发起定向网络钓鱼。你的任务是枚举所有用户并记录他们的属性。
 
-## Your Objectives
+## 你的目标
 
-- Query the LDAP directory for all user account entries
-- Use LDAP search filters to target specific object classes
-- Extract key user attributes: uid, cn, sn, mail, uidNumber, homeDirectory
-- Understand how LDAP search filters work
-- Capture the flag embedded in the directory data
+- 查询 LDAP 目录中的所有用户账户条目
+- 使用 LDAP 搜索过滤器定位特定的对象类
+- 提取关键用户属性：uid、cn、sn、mail、uidNumber、homeDirectory
+- 理解 LDAP 搜索过滤器的工作方式
+- 取得嵌入在目录数据中的 Flag
 
 ---
 
-## Background: LDAP Search Filters and User Objects
+## 背景：LDAP 搜索过滤器与用户对象
 
-LDAP search filters control which entries the server returns. A filter is a string enclosed in parentheses that specifies conditions an entry must meet. Every LDAP query includes a filter, even if it is just the wildcard `(objectclass=*)` that matches everything.
+LDAP 搜索过滤器控制服务器返回哪些条目。过滤器是一个用括号括起来的字符串，它规定了条目必须满足的条件。每个 LDAP 查询都包含一个过滤器，即使它只是匹配所有内容的通配符 `(objectclass=*)`。
 
-Filters follow a prefix notation syntax. The operator comes first, followed by the attribute name and value. Here are the filter types you need to understand:
+过滤器遵循前缀表示法语法。运算符在前，其后是属性名和值。以下是需要你理解的过滤器类型：
 
-| Filter Type | Syntax | Example | Meaning |
+| 过滤器类型 | 语法 | 示例 | 含义 |
 |------------|--------|---------|---------|
-| Equality | `(attribute=value)` | `(uid=jmitchell)` | uid equals "jmitchell" |
-| Presence | `(attribute=*)` | `(mail=*)` | Entry has a mail attribute |
-| Wildcard | `(attribute=val*)` | `(cn=J*)` | cn starts with "J" |
-| AND | `(&(filter1)(filter2))` | `(&(objectClass=inetOrgPerson)(uid=jmitchell))` | Both conditions must be true |
-| OR | `(|(filter1)(filter2))` | `(|(uid=jmitchell)(uid=schen))` | Either condition can be true |
-| NOT | `(!(filter))` | `(!(uid=svc-backup))` | uid is not "svc-backup" |
+| 相等 | `(attribute=value)` | `(uid=jmitchell)` | uid 等于“jmitchell” |
+| 存在 | `(attribute=*)` | `(mail=*)` | 条目具有 mail 属性 |
+| 通配符 | `(attribute=val*)` | `(cn=J*)` | cn 以“J”开头 |
+| 与（AND） | `(&(filter1)(filter2))` | `(&(objectClass=inetOrgPerson)(uid=jmitchell))` | 两个条件都必须为真 |
+| 或（OR） | `(|(filter1)(filter2))` | `(|(uid=jmitchell)(uid=schen))` | 任一条件为真即可 |
+| 非（NOT） | `(!(filter))` | `(!(uid=svc-backup))` | uid 不是“svc-backup” |
 
-User accounts in OpenLDAP directories typically use one of two object classes. The `inetOrgPerson` class represents standard organizational users and includes attributes like `uid`, `cn` (common name), `sn` (surname), `mail`, and `telephoneNumber`. The `posixAccount` class adds Unix-specific attributes like `uidNumber`, `gidNumber`, `homeDirectory`, and `loginShell`. Many entries use both classes simultaneously.
+OpenLDAP 目录中的用户账户通常使用两种对象类之一。`inetOrgPerson` 类表示标准组织用户，包含 `uid`、`cn`（通用名）、`sn`（姓氏）、`mail` 和 `telephoneNumber` 等属性。`posixAccount` 类增加了 Unix 特有的属性，例如 `uidNumber`、`gidNumber`、`homeDirectory` 和 `loginShell`。许多条目会同时使用这两个类。
 
-The attributes stored on each user entry paint a detailed picture of the person and their role. Here is what the key attributes tell you:
+每个用户条目上存储的属性，都能勾勒出此人及其角色的详细画像。以下是关键属性告诉你的信息：
 
-| Attribute | Meaning | Attacker Value |
+| 属性 | 含义 | 对攻击者的价值 |
 |-----------|---------|---------------|
-| `uid` | Username / login ID | Primary target for credential attacks |
-| `cn` | Full name (Common Name) | Useful for social engineering and phishing |
-| `sn` | Last name (Surname) | Helps identify individuals |
-| `mail` | Email address | Phishing target, may also be a login ID |
-| `uidNumber` | Numeric Unix user ID | Identifies privileged accounts (low UIDs) |
-| `gidNumber` | Primary group ID number | Reveals group membership |
-| `homeDirectory` | User's home directory path | Reveals naming conventions and system paths |
+| `uid` | 用户名 / 登录 ID | 凭据攻击的首要目标 |
+| `cn` | 全名（通用名） | 可用于社会工程和网络钓鱼 |
+| `sn` | 姓氏（Surname） | 有助于识别具体个人 |
+| `mail` | 电子邮件地址 | 网络钓鱼目标，也可能用作登录 ID |
+| `uidNumber` | Unix 数字用户 ID | 可识别特权账户（UID 较小） |
+| `gidNumber` | 主组 ID 号 | 揭示组成员关系 |
+| `homeDirectory` | 用户主目录路径 | 揭示命名约定和系统路径 |
 
 ---
 
-## Tool Primer: ldapsearch with Filters and Attribute Selection
+## 工具入门：带过滤器和属性选择的 ldapsearch
 
-You already know the basic ldapsearch syntax from Exercise 7.2. In this exercise you will add two new capabilities: search filters and attribute selection.
+你已经从练习 7.2 中掌握了 ldapsearch 的基本语法。在本练习中，你将新增两项能力：搜索过滤器和属性选择。
 
-!!! kali "User enumeration syntax"
-    Replace `<target_ip>` with the target IP from the Active Lab View. The first command lists every user account in the Users OU.
+!!! kali "用户枚举语法"
+    把 `<target_ip>` 替换为活动实验视图中显示的目标 IP。第一条命令列出 Users OU 中的每个用户账户。
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -62,7 +62,7 @@ You already know the basic ldapsearch syntax from Exercise 7.2. In this exercise
       "(objectClass=inetOrgPerson)"
     ```
 
-    To cut the output down to only the fields you care about, append an attribute list. The next command returns just the uid, cn, and mail attributes.
+    为了把输出裁剪到只剩你关心的字段，可以附加一个属性列表。下一条命令只返回 uid、cn 和 mail 属性。
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -71,15 +71,15 @@ You already know the basic ldapsearch syntax from Exercise 7.2. In this exercise
       uid cn mail
     ```
 
-    The new elements in these commands serve specific purposes:
+    这些命令中的新元素各有特定用途：
 
-    | Element | Purpose |
+    | 元素 | 用途 |
     |---------|---------|
-    | `-b "ou=Users,dc=financecorp,dc=local"` | Narrow the search to only the Users OU instead of the entire directory |
-    | `"(objectClass=inetOrgPerson)"` | Filter; only return entries that are user accounts |
-    | `uid cn mail` | Attribute list; only return these specific attributes instead of all attributes |
+    | `-b "ou=Users,dc=financecorp,dc=local"` | 把搜索范围缩小到仅 Users OU，而不是整个目录 |
+    | `"(objectClass=inetOrgPerson)"` | 过滤器；只返回属于用户账户的条目 |
+    | `uid cn mail` | 属性列表；只返回这些特定属性，而不是全部属性 |
 
-**Sample output:**
+**示例输出：**
 
 ```
 # jmitchell, Users, financecorp.local
@@ -95,25 +95,25 @@ gidNumber: 1000
 homeDirectory: /home/jmitchell
 ```
 
-Each entry block begins with a comment line showing the entry's location, followed by the DN and then all matching attributes.
+每个条目块都以一行注释开头，显示该条目的位置；其后是 DN，然后是所有匹配的属性。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** then **Windows** then **Level 1**
-- Click **Launch** on "LDAP User Enumeration"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **LDAP 枚举** → **Level 1**
+- 在“LDAP 用户枚举”上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Enumerate All Users
+### 第 2 步：枚举所有用户
 
-!!! kali "Enumerate all users"
-    Run an ldapsearch query targeting user accounts in the Users OU:
+!!! kali "枚举所有用户"
+    针对 Users OU 中的用户账户运行 ldapsearch 查询：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -121,12 +121,12 @@ Open the platform in your browser and start the exercise environment.
       "(objectClass=inetOrgPerson)"
     ```
 
-    The filter `(objectClass=inetOrgPerson)` matches standard user account entries. The Base DN is set to `ou=Users` to search only the container where users are stored. Examine the output and note how many user entries are returned.
+    过滤器 `(objectClass=inetOrgPerson)` 匹配标准用户账户条目。基准 DN 设为 `ou=Users`，以便只搜索存放用户的容器。查看输出，记下返回了多少个用户条目。
 
-### Step 3: Extract Specific Attributes
+### 第 3 步：提取特定属性
 
-!!! kali "Extract specific attributes"
-    The full output includes every attribute on each user entry, which can be overwhelming. Narrow the results to just the attributes that matter for penetration testing:
+!!! kali "提取特定属性"
+    完整输出包含每个用户条目上的所有属性，可能会让人不堪重负。把结果缩小到渗透测试真正关心的属性：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -135,12 +135,12 @@ Open the platform in your browser and start the exercise environment.
       uid cn mail
     ```
 
-    Adding `uid cn mail` at the end of the command tells ldapsearch to return only those three attributes. The output becomes much cleaner and easier to parse.
+    在命令末尾加上 `uid cn mail`，告诉 ldapsearch 只返回这三个属性。输出会变得干净得多，也更容易解析。
 
-### Step 4: Try an Alternative Filter
+### 第 4 步：尝试其他过滤器
 
-!!! kali "Try an alternative filter"
-    Some LDAP directories use `posixAccount` instead of `inetOrgPerson` for their user entries. Run the same query with a different filter to see if additional accounts appear:
+!!! kali "尝试其他过滤器"
+    有些 LDAP 目录使用 `posixAccount` 而不是 `inetOrgPerson` 作为用户条目。用不同的过滤器运行同样的查询，看看是否会出现额外的账户：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -148,12 +148,12 @@ Open the platform in your browser and start the exercise environment.
       "(objectClass=posixAccount)" uid cn
     ```
 
-    Compare the results from both queries. In the FinanceCorp lab, the same users should appear because each entry uses both object classes.
+    对比两次查询的结果。在 FinanceCorp 实验中，应当出现相同的用户，因为每个条目都同时使用这两个对象类。
 
-### Step 5: Search for a Specific User
+### 第 5 步：搜索特定用户
 
-!!! kali "Search for a specific user"
-    Demonstrate targeted enumeration by searching for a single user by uid:
+!!! kali "搜索特定用户"
+    通过按 uid 搜索单个用户，演示有针对性的枚举：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -161,12 +161,12 @@ Open the platform in your browser and start the exercise environment.
       "(uid=jmitchell)"
     ```
 
-    The equality filter `(uid=jmitchell)` returns only the entry where the uid attribute matches "jmitchell". Replace `jmitchell` with any username you found in Step 2 to pull their full record.
+    相等过滤器 `(uid=jmitchell)` 只返回 uid 属性匹配“jmitchell”的条目。把 `jmitchell` 替换为你在第 2 步中找到的任意用户名，就能取得该账户的完整记录。
 
-### Step 6: Build a Username List
+### 第 6 步：构建用户名列表
 
-!!! kali "Build a username list"
-    Combine ldapsearch with a targeted attribute request to produce a clean list of usernames:
+!!! kali "构建用户名列表"
+    把 ldapsearch 与有针对性的属性请求结合起来，生成一份干净的用户名列表：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -174,12 +174,12 @@ Open the platform in your browser and start the exercise environment.
       "(objectClass=inetOrgPerson)" uid | grep "^uid:"
     ```
 
-    The `grep "^uid:"` filters the output to show only lines that begin with `uid:`, giving you a clean list of every username in the directory. In a real engagement, you would save this list to a file for use in credential attacks.
+    `grep "^uid:"` 会过滤输出，只显示以 `uid:` 开头的行，从而得到目录中每个用户名的干净列表。在真实的评估中，你会把这份列表保存到文件，用于后续的凭据攻击。
 
-### Step 7: Find the Flag in the Service Accounts OU
+### 第 7 步：在 ServiceAccounts OU 中查找 Flag
 
-!!! kali "Search the whole directory for the flag"
-    The Users OU holds the standard staff accounts, but FinanceCorp stores its service accounts in a separate OU named `ou=ServiceAccounts`. The flag rides in the `description` attribute of the `svc-backup` service account, so a search scoped to `ou=Users` will not reach it. Run a full-subtree search from the Base DN and read every entry:
+!!! kali "在整个目录中搜索 Flag"
+    Users OU 存放标准员工账户，但 FinanceCorp 把服务账户放在另一个名为 `ou=ServiceAccounts` 的 OU 中。Flag 位于 `svc-backup` 服务账户的 `description` 属性中，因此限定在 `ou=Users` 范围内的搜索无法触及它。从基准 DN 执行一次全子树搜索，并读取每个条目：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -187,7 +187,7 @@ Open the platform in your browser and start the exercise environment.
       "(objectClass=*)"
     ```
 
-    To jump straight to the flag, pipe the output through grep:
+    要直接跳到 Flag，可以把输出通过管道传给 grep：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> \
@@ -195,17 +195,17 @@ Open the platform in your browser and start the exercise environment.
       "(objectClass=*)" | grep "OCR{"
     ```
 
-    The flag appears on the `uid=svc-backup,ou=ServiceAccounts,dc=financecorp,dc=local` entry in `OCR{...}` format.
+    Flag 以 `OCR{...}` 格式出现在 `uid=svc-backup,ou=ServiceAccounts,dc=financecorp,dc=local` 条目上。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **Total number of user accounts found:** ___________________________
+> **找到的用户账户总数：** ___________________________
 >
-> **User account summary:**
+> **用户账户摘要：**
 >
-> | uid | cn (Full Name) | mail |
+> | uid | cn（全名） | mail |
 > |-----|---------------|------|
 > |     |               |      |
 > |     |               |      |
@@ -213,53 +213,53 @@ Open the platform in your browser and start the exercise environment.
 > |     |               |      |
 > |     |               |      |
 >
-> **Any accounts with low uidNumbers (potential privileged accounts)?** ___________________________
+> **是否存在 uidNumber 较低（可能是特权账户）的账户？** ___________________________
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面上按你恢复出的原样输入 Flag，保留 `OCR{...}` 外层包装。
 >
-> **Flag:** ___________________________
+> **Flag：** ___________________________
 
 ---
 
-### Step 8: Record the Flag
+### 第 8 步：记录 Flag
 
-The flag appears within the service account entry in `OCR{<flag_here>}` format. Copy it and paste it into the **Submit Flag** form on the platform and click **Submit**.
-
----
-
-## Analysis Questions
-
-**1. Why is user enumeration considered the most valuable LDAP finding?**
-
-??? note "Reveal Answer"
-
-    Usernames are the first half of the credential puzzle. With a complete list of valid usernames, an attacker can perform password spraying (trying one common password against every account), targeted brute force attacks, or credential stuffing using passwords from breached databases. Without valid usernames, an attacker has to guess both the username and password; which is exponentially harder.
-
-**2. What is the difference between querying with `(objectClass=inetOrgPerson)` versus `(objectClass=posixAccount)`?**
-
-??? note "Reveal Answer"
-
-    The `inetOrgPerson` class is a general-purpose user object class defined in RFC 2798 that includes attributes like uid, cn, sn, and mail. The `posixAccount` class adds Unix/Linux-specific attributes such as uidNumber, gidNumber, homeDirectory, and loginShell. Many LDAP entries belong to both classes simultaneously. Querying with either filter may return the same users, but the attributes available will differ based on which classes the entry belongs to.
-
-**3. How could an attacker use the homeDirectory attribute in later attack stages?**
-
-??? note "Reveal Answer"
-
-    The homeDirectory attribute reveals the file system path structure on the server (e.g., `/home/jmitchell`). Knowing the naming convention helps an attacker predict paths for other users, locate potential SSH key files (`/home/jmitchell/.ssh/`), identify network-mounted home directories, and understand the server's operating system and directory layout. Path patterns can also reveal whether user accounts are local or centrally managed.
-
-**4. You used `grep` to extract a clean username list. Why is generating a username list file important?**
-
-??? note "Reveal Answer"
-
-    A clean username list feeds directly into automated tools. Password spraying tools like Hydra, Medusa, and CrackMapExec accept username list files as input. Having a validated list of real usernames eliminates guesswork and makes credential attacks far more efficient. The list is also valuable for email-based attacks, social engineering, and mapping the organizational hierarchy.
+Flag 以 `OCR{<flag_here>}` 格式出现在服务账户条目中。复制它，粘贴到平台的**提交 Flag**表单中，然后点击**提交**。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-- LDAP search filters like `(objectClass=inetOrgPerson)` let you target specific types of directory entries
-- User accounts contain valuable attributes: uid, cn, sn, mail, uidNumber, homeDirectory
-- Narrowing the Base DN to `ou=Users` focuses the search on user accounts only, but a scoped search will miss entries stored in other OUs such as `ou=ServiceAccounts`
-- Appending attribute names to the ldapsearch command limits which fields are returned
-- A clean username list extracted from LDAP is the foundation for credential attacks in later chapters
-- Now that you have user accounts, the next exercise enumerates security groups to understand who has privileged access
+**1. 为什么用户枚举被认为是 LDAP 中最有价值的发现？**
+
+??? note "显示答案"
+
+    用户名是凭据拼图的前一半。拿到完整有效的用户名清单后，攻击者可以执行口令喷洒（用同一个常见口令尝试每个账户）、定向暴力破解，或用泄露数据库中的口令进行撞库。没有有效用户名时，攻击者必须同时猜测用户名和口令，难度呈指数级上升。
+
+**2. 使用 `(objectClass=inetOrgPerson)` 查询与使用 `(objectClass=posixAccount)` 查询有什么区别？**
+
+??? note "显示答案"
+
+    `inetOrgPerson` 类是在 RFC 2798 中定义的通用用户对象类，包含 uid、cn、sn 和 mail 等属性。`posixAccount` 类增加了 Unix/Linux 特有的属性，例如 uidNumber、gidNumber、homeDirectory 和 loginShell。许多 LDAP 条目同时属于这两个类。用任一过滤器查询可能返回相同的用户，但可用属性会因条目所属的类而不同。
+
+**3. 攻击者在后续攻击阶段可以如何利用 homeDirectory 属性？**
+
+??? note "显示答案"
+
+    homeDirectory 属性揭示了服务器上的文件系统路径结构（例如 `/home/jmitchell`）。知道命名约定有助于攻击者推断其他用户的路径、定位潜在的 SSH 密钥文件（`/home/jmitchell/.ssh/`）、识别网络挂载的主目录，并了解服务器的操作系统和目录布局。路径模式还能揭示用户账户是本地账户还是集中管理。
+
+**4. 你用 `grep` 提取了干净的用户名列表。为什么生成用户名列表文件很重要？**
+
+??? note "显示答案"
+
+    干净的用户名列表可以直接输入自动化工具。Hydra、Medusa 和 CrackMapExec 等口令喷洒工具都接受用户名列表文件作为输入。拥有一份经过验证的真实用户名列表，可以消除猜测，使凭据攻击高效得多。这份列表对基于电子邮件的攻击、社会工程和梳理组织层级同样有价值。
+
+---
+
+## 关键要点
+
+- 诸如 `(objectClass=inetOrgPerson)` 之类的 LDAP 搜索过滤器让你能定位特定类型的目录条目
+- 用户账户包含有价值的属性：uid、cn、sn、mail、uidNumber、homeDirectory
+- 把基准 DN 设为 `ou=Users` 可将搜索聚焦于用户账户，但限定范围的搜索会漏掉存放在其他 OU（例如 `ou=ServiceAccounts`）中的条目
+- 在 ldapsearch 命令后附加属性名可以限制返回哪些字段
+- 从 LDAP 提取的干净用户名列表是后续章节中凭据攻击的基础
+- 既然你已经拿到用户账户，下一个练习将枚举安全组，以弄清哪些人拥有特权访问

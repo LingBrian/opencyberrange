@@ -1,66 +1,66 @@
-# Exercise 7.2: LDAP Anonymous Bind Test
+# 练习 7.2：LDAP 匿名绑定测试
 
-## Before You Begin
+## 开始之前
 
-In Exercise 7.1 you confirmed that LDAP is running on the target. Knowing the service exists is only the first step; now you need to determine whether the server allows unauthenticated queries. An LDAP server that permits **anonymous binds** lets anyone on the network read directory data without providing a username or password.
+在练习 7.1 中，你确认了目标上 LDAP 正在运行。知道服务存在只是第一步；现在你需要判断服务器是否允许未经认证的查询。允许**匿名绑定**的 LDAP 服务器，会让网络上的任何人都能在不提供用户名或密码的情况下读取目录数据。
 
-## Scenario
+## 场景
 
-You are continuing the FinanceCorp penetration test. Your Nmap scan confirmed that port 389 is open and running OpenLDAP. Before you can enumerate users and groups, you need to determine whether the server requires credentials for LDAP queries. If anonymous binding is permitted, the entire directory may be readable without any authentication; a critical information disclosure finding.
+你正在继续 FinanceCorp 的渗透测试。你的 Nmap 扫描确认了 389 端口开放并运行 OpenLDAP。在枚举用户和组之前，你需要判断服务器是否要求 LDAP 查询提供凭据。如果允许匿名绑定，整个目录可能无需任何认证即可读取；这将是一个严重的信息泄露发现。
 
-## Your Objectives
+## 你的目标
 
-- Use ldapsearch to attempt an anonymous bind against the target
-- Understand the difference between authenticated and anonymous LDAP connections
-- Determine whether the FinanceCorp LDAP server permits unauthenticated queries
-- Capture the flag embedded in the directory data
+- 使用 ldapsearch 对目标尝试匿名绑定
+- 理解经过认证的连接与匿名 LDAP 连接之间的区别
+- 判断 FinanceCorp 的 LDAP 服务器是否允许未经认证的查询
+- 取得嵌入在目录数据中的 Flag
 
 ---
 
-## Background: Anonymous Binds
+## 背景：匿名绑定
 
-In LDAP terminology, a **bind** is the act of authenticating to the directory server. Every LDAP session begins with a bind operation; the client tells the server who it is and provides credentials. There are three types of binds you will encounter.
+在 LDAP 术语中，**绑定**（bind）是指向目录服务器进行身份验证的行为。每个 LDAP 会话都以一次绑定操作开始；客户端告诉服务器自己是谁，并提供凭据。你会遇到三种类型的绑定。
 
-An **authenticated bind** provides a full DN and password, proving the client's identity. A **simple bind** uses plaintext credentials (username and password sent in the clear). An **anonymous bind** sends no credentials at all; the client connects and immediately begins querying without identifying itself. When a server accepts an anonymous bind, it treats the connection as an unauthenticated guest and returns whatever data its access control rules allow.
+**经过认证的绑定**会提供完整的 DN 和密码，以证明客户端的身份。**简单绑定**使用明文凭据（用户名和密码以明文发送）。**匿名绑定**完全不发送凭据；客户端直接连接并立即开始查询，而不表明自己的身份。当服务器接受匿名绑定时，它会把该连接当作未经认证的访客，并返回其访问控制规则所允许的任何数据。
 
-In many misconfigured environments, anonymous bind access is left enabled with default permissions that expose the entire directory tree. An attacker who discovers anonymous bind access can extract every user account, group membership, email address, and organizational unit in the directory; all without triggering any authentication logs.
+在许多配置不当的环境中，匿名绑定访问被保留为启用状态，且默认权限会暴露整棵目录树。发现匿名绑定访问的攻击者可以提取目录中的每一个用户账户、组成员关系、电子邮件地址和组织单位；而这一切都不会触发任何认证日志。
 
 ```mermaid
 graph TD
-    A["LDAP Client"] --> B["Bind Request"]
-    B --> C{"Credentials Provided?"}
-    C -->|Yes| D["Authenticated Bind"]
-    C -->|No| E["Anonymous Bind"]
-    D --> F["Full Access per ACL"]
-    E --> G{"Server Allows Anonymous?"}
-    G -->|Yes| H["Read Access - Information Disclosure"]
-    G -->|No| I["Bind Rejected"]
+    A["LDAP 客户端"] --> B["绑定请求"]
+    B --> C{"是否提供了凭据？"}
+    C -->|是| D["经过认证的绑定"]
+    C -->|否| E["匿名绑定"]
+    D --> F["按 ACL 的完全访问"]
+    E --> G{"服务器允许匿名吗？"}
+    G -->|是| H["读取访问 - 信息泄露"]
+    G -->|否| I["绑定被拒绝"]
 
     style A fill:#4a90d9,color:#fff
     style H fill:#d94a4a,color:#fff
     style I fill:#6aaa64,color:#fff
 ```
 
-## Tool Primer: ldapsearch
+## 工具入门：ldapsearch
 
-The `ldapsearch` command is the primary tool for querying LDAP directories from the command line. It is part of the `ldap-utils` package, which comes pre-installed on Kali Linux. You will use ldapsearch throughout the rest of this chapter.
+`ldapsearch` 命令是从命令行查询 LDAP 目录的主要工具。它属于 `ldap-utils` 包，在 Kali Linux 上已预装。你在本章余下的部分都会用到 ldapsearch。
 
-!!! kali "Basic anonymous query syntax"
-    Replace `<target_ip>` with the target IP shown in the Active Lab View. The command below is the basic shape of an anonymous LDAP query, with the flags explained in the table that follows.
+!!! kali "匿名查询的基础语法"
+    把 `<target_ip>` 替换为活动实验视图中显示的目标 IP。下面的命令展示了匿名 LDAP 查询的基本形式，其标志在下文的表格中解释。
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> -b "dc=financecorp,dc=local"
     ```
 
-    The flags control how ldapsearch connects and what it asks for:
+    这些标志控制 ldapsearch 如何连接以及请求什么内容：
 
-    | Flag | Purpose |
+    | 标志 | 用途 |
     |------|---------|
-    | `-x` | Use simple authentication instead of SASL (Security Assertion Markup Language). Required for anonymous binds. |
-    | `-H ldap://<target_ip>` | Specify the LDAP server URI. The `ldap://` prefix indicates an unencrypted connection on port 389. |
-    | `-b "dc=financecorp,dc=local"` | Set the Base DN; the starting point in the directory tree for the search. |
+    | `-x` | 使用简单认证而不是 SASL（安全断言标记语言）。匿名绑定必须使用该标志。 |
+    | `-H ldap://<target_ip>` | 指定 LDAP 服务器 URI。`ldap://` 前缀表示 389 端口上的未加密连接。 |
+    | `-b "dc=financecorp,dc=local"` | 设置基准 DN；即搜索在目录树中的起点。 |
 
-**Sample successful anonymous bind output:**
+**匿名绑定成功时的输出示例：**
 
 ```
 # extended LDIF
@@ -89,118 +89,118 @@ search: 2
 result: 0 Success
 ```
 
-**Sample failed anonymous bind output:**
+**匿名绑定失败时的输出示例：**
 
 ```
 ldap_bind: Inappropriate authentication (48)
 	additional info: anonymous bind disallowed
 ```
 
-A result code of `0 Success` means the anonymous bind was accepted and the server returned data. Any error code means the server rejected the unauthenticated connection.
+结果代码 `0 Success` 表示匿名绑定被接受，服务器返回了数据。任何错误代码都表示服务器拒绝了这条未经认证的连接。
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** then **Windows** then **Level 1**
-- Click **Launch** on "LDAP Anonymous Bind Test"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **LDAP 枚举** → **Level 1**
+- 在“LDAP 匿名绑定测试”上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Attempt an Anonymous Bind
+### 第 2 步：尝试匿名绑定
 
-!!! kali "Attempt an anonymous bind"
-    Run ldapsearch with the `-x` flag and no credentials to test whether the server accepts anonymous connections:
+!!! kali "尝试匿名绑定"
+    使用 `-x` 标志且不提供任何凭据运行 ldapsearch，以测试服务器是否接受匿名连接：
 
     ```bash
     ldapsearch -x -H ldap://<target_ip> -b "dc=financecorp,dc=local"
     ```
 
-    The `-x` flag tells ldapsearch to use simple authentication. Because you are not providing a `-D` (bind DN) or `-w` (password) flag, the tool sends an anonymous bind request. If the server accepts anonymous binds, you will see directory entries in the output. If not, you will see an error message.
+    `-x` 标志告诉 ldapsearch 使用简单认证。由于你没有提供 `-D`（绑定 DN）或 `-w`（密码）标志，工具会发送匿名绑定请求。如果服务器接受匿名绑定，你会在输出中看到目录条目；如果不接受，你会看到一条错误消息。
 
-### Step 3: Analyze the Response
+### 第 3 步：分析响应
 
-If the bind succeeds, the output will contain LDIF-formatted directory entries. LDIF stands for LDAP Data Interchange Format; it is the standard text format for representing LDAP directory content.
+如果绑定成功，输出中会包含 LDIF 格式的目录条目。LDIF 代表 LDAP 数据交换格式；它是表示 LDAP 目录内容的标准文本格式。
 
-Each entry begins with a `dn:` line showing the Distinguished Name of the object, followed by its attributes. Look through the returned entries for organizational units, user records, and any fields containing flag data.
+每个条目都以一行 `dn:` 开头，显示该对象的可分辨名称，其后是它的属性。请浏览返回的条目，寻找组织单位、用户记录以及任何包含 Flag 数据的字段。
 
-If the bind fails, the error message will tell you why. Common rejection messages include "anonymous bind disallowed" or "insufficient access rights."
+如果绑定失败，错误消息会说明原因。常见的拒绝消息包括“anonymous bind disallowed”或“insufficient access rights”。
 
-### Step 4: Count the Results
+### 第 4 步：统计结果数量
 
-Scroll to the bottom of the output and look for the result summary. It tells you how many entries were returned:
+滚动到输出的末尾，找到结果摘要。它会告诉你返回了多少个条目：
 
 ```
 # numEntries: 15
 ```
 
-The number of entries indicates how much of the directory is accessible through anonymous binding. In a real penetration test, a high entry count means the server is exposing significant amounts of directory information to unauthenticated users.
+条目数量反映了通过匿名绑定可以访问多少目录内容。在真实的渗透测试中，条目数量很高意味着服务器正在向未经认证的用户暴露大量目录信息。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **ldapsearch command used:**
+> **使用的 ldapsearch 命令：**
 >
 > ```
 > (paste your exact command here)
 > ```
 >
-> **Result code:** ___________________________
+> **结果代码：** ___________________________
 >
-> **Did the anonymous bind succeed?** Yes / No
+> **匿名绑定是否成功？** 是 / 否
 >
-> **Number of entries returned:** ___________________________
+> **返回的条目数量：** ___________________________
 >
-> **Organizational Units discovered:**
+> **发现的组织单位：**
 >
-> | OU Name | Full DN |
+> | OU 名称 | 完整 DN |
 > |---------|---------|
 > |         |         |
 > |         |         |
 >
-> **How to submit:** enter the flag on the exercise page exactly as you recovered it, keeping the `OCR{...}` wrapper.
+> **提交方式：** 在练习页面上按你恢复出的原样输入 Flag，保留 `OCR{...}` 外层包装。
 >
-> **Flag:** ___________________________
+> **Flag：** ___________________________
 
 ---
 
-### Step 5: Record the Flag
+### 第 5 步：记录 Flag
 
-The flag appears within the directory data returned by the anonymous query in `OCR{<flag_here>}` format. Copy it and paste it into the **Submit Flag** form on the platform and click **Submit**.
-
----
-
-## Analysis Questions
-
-**1. What is the security risk of allowing anonymous LDAP binds?**
-
-??? note "Reveal Answer"
-
-    Anonymous binds let anyone on the network query the directory without credentials. An attacker can extract usernames, email addresses, group memberships, organizational structure, and sometimes password-related attributes. None of these queries generate authentication logs, making the activity difficult to detect. The information gathered feeds directly into targeted attacks like password spraying and phishing.
-
-**2. In the ldapsearch command, what happens if you omit the `-x` flag?**
-
-??? note "Reveal Answer"
-
-    Without `-x`, ldapsearch defaults to SASL (Simple Authentication and Security Layer) authentication, which requires additional configuration such as Kerberos tickets or SASL mechanisms. The connection will likely fail with an error about unsupported SASL mechanisms. The `-x` flag explicitly selects simple authentication, which is what you need for both anonymous and plaintext credential-based binds.
-
-**3. The output format is called LDIF. Why is it significant to understand LDIF format?**
-
-??? note "Reveal Answer"
-
-    LDIF is the standard format for LDAP data exchange. Every entry starts with a `dn:` line followed by attribute-value pairs. Understanding LDIF lets you read raw directory dumps, create import files, and parse output with command-line tools like `grep`. Many LDAP tools, scripts, and attack frameworks expect or produce LDIF-formatted data.
+Flag 以 `OCR{<flag_here>}` 格式出现在匿名查询返回的目录数据中。复制它，粘贴到平台的**提交 Flag**表单中，然后点击**提交**。
 
 ---
 
-## Key Takeaways
+## 分析问题
 
-- An anonymous bind is an LDAP connection made without any credentials
-- The `-x` flag in ldapsearch selects simple authentication, which is required for anonymous binding
-- A successful anonymous bind returns directory entries and a result code of `0 Success`
-- Anonymous bind access is a significant security finding because it exposes directory data to unauthenticated users
-- Now that you have confirmed anonymous access works, the next exercise focuses on discovering the Base DN; the root of the directory tree that anchors all future queries
+**1. 允许匿名 LDAP 绑定会带来什么安全风险？**
+
+??? note "显示答案"
+
+    匿名绑定让网络上的任何人都能在没有凭据的情况下查询目录。攻击者可以提取用户名、电子邮件地址、组成员关系、组织结构，有时甚至包括与密码相关的属性。这些查询都不会产生认证日志，因此该活动很难被发现。收集到的信息会直接服务于口令喷洒和网络钓鱼等定向攻击。
+
+**2. 在 ldapsearch 命令中，如果省略 `-x` 标志会发生什么？**
+
+??? note "显示答案"
+
+    没有 `-x` 时，ldapsearch 默认使用 SASL（简单认证与安全层）认证，这需要额外配置，例如 Kerberos 票据或 SASL 机制。连接很可能会失败，并报出关于不支持的 SASL 机制的错误。`-x` 标志显式选择简单认证，这正是匿名绑定和基于明文凭据的绑定所需要的。
+
+**3. 输出的格式称为 LDIF。为什么理解 LDIF 格式很重要？**
+
+??? note "显示答案"
+
+    LDIF 是 LDAP 数据交换的标准格式。每个条目都以一行 `dn:` 开头，其后是属性-值对。理解 LDIF 让你能够阅读原始目录转储、创建导入文件，并用 `grep` 这类命令行工具解析输出。许多 LDAP 工具、脚本和攻击框架都期望接收或会生成 LDIF 格式的数据。
+
+---
+
+## 关键要点
+
+- 匿名绑定是指在不提供任何凭据的情况下建立的 LDAP 连接
+- ldapsearch 中的 `-x` 标志选择简单认证，匿名绑定必须使用它
+- 成功的匿名绑定会返回目录条目以及 `0 Success` 的结果代码
+- 匿名绑定访问是一项重要的安全发现，因为它把目录数据暴露给未经认证的用户
+- 既然你已确认匿名访问可用，下一个练习将专注于发现基准 DN；即锚定后续所有查询的目录树根
