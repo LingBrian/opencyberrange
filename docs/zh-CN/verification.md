@@ -94,6 +94,22 @@ Docker Desktop Linux Engine 恢复为 `29.9.3`（linux/x86_64）后，补跑此�
 
 **本次仍未验证：** 真实 WireGuard 客户端握手与靶场流量隔离、靶场容器实际启动与判题、从另一台局域网设备访问、断电/重启后的完整恢复演练。`SETUP_TOKEN` 在初始化完成后仍保留在 `.env`（仅 root 可读），可在确认无需重建管理员后移除。
 
+### 目标机验收（Ubuntu 24.04 虚拟机，2026-12-02）
+
+主机 `192.168.0.111`（4 vCPU / 8 GB，单桥接网卡），Docker 29.9.3。以下均为该机实测，非本机模拟。
+
+| 项目 | 结果 |
+| --- | --- |
+| 局域网访问 | 从另一台主机 `192.168.0.2` 直接访问 `https://192.168.0.111/` 返回 **200**，`lang="zh-CN"`、标题「网络安全训练平台」；管理员登录与 `/api/courses` 均 200 |
+| WireGuard 真实握手 | 注册测试对等端后用主机内临时接口 `wgtest0` 接入：`latest-handshake` **非 0**，传输 92 B 收 / 180 B 发；握手成功 |
+| 隧道路由与隔离 | 客户端 `allowed-ips` 仅 `10.100.0.0/16`；到 `192.168.0.2` 的路由不指向隧道，绑定隧道接口 ping LAN 主机**失败**；服务端 `FORWARD` 仅放行 `10.100.0.0/16 ↔ wg0`，其余 `-i wg0 -j DROP`；`/firewall/audit` 三项 ok |
+| 重启恢复 | `systemctl reboot` 后 **31 秒**恢复 SSH，**90 秒**内 `/health`=`healthy/database up`；`ocr-platform`、`ocr-vpn-firewall`、`wg-quick@wg0`、`docker` 全部 active；三容器 Up；`wg0` 公钥与重启前一致（密钥未重生成）；HTTPS 200 |
+| 靶场容器启动 | 未通过：按需构建超过 **120 秒**启动超时，会话被自动清理（后端日志 `Timeout starting containers`），`docker images` 未产出靶场镜像 |
+
+**已知限制：** 靶场必须先用 `scripts/prebuild-labs.sh --lab <slug>` 预构建镜像，否则首次 `spawn` 会因构建超时而失败。这是既有设计（脚本注释亦如此说明），本轮未在目标机预构建，故**判题（提交 Flag）未能验证**。此外 `mkdocs` 未安装在目标机，课程 wiki 构建记录 `mkdocs command not found`，不影响平台核心功能。
+
+测试对等端与临时接口已删除，`wg0` 仅保留原有 1 个对等端；为验收创建了课程 `ACC101` 与学生 `acc_student`（未删除，供你复核页面）。
+
 ### 场景描述中文化（源码基线见提交 `feat(i18n): localize lab scenario prose`）
 
 题库 `scenario` 字段原先直接渲染英文正文。现在 `TrackDetail` 的题目详情与列表摘要均经显示层解析，覆盖 100 道英文场景；其余 21 道源文件已是中文，因此 121/121 题目的场景在 zh-CN 下均为中文。英文源文件未改，`en-US` 下仍显示原文，未匹配或教师改写的文本自动回退英文。
