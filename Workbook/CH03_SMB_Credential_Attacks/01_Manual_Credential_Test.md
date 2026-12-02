@@ -1,79 +1,79 @@
-# Exercise 3.1: Manual Credential Test
+# 练习 3.1：手动凭据测试
 
-## Before You Begin
+## 开始之前
 
-In Chapter 2, you accessed anonymous shares and enumerated usernames. Those anonymous shares had no authentication; anyone could browse them. But most real-world SMB shares require a username and password. this exercise teaches you to authenticate to SMB using credentials, starting with the most basic approach: guessing a common password for a known username.
+在第 2 章中，你访问了匿名共享并枚举了用户名。那些匿名共享没有认证；任何人都能浏览。但现实中的大多数 SMB 共享都需要用户名和口令。本次练习教你使用凭据向 SMB 认证，从最基础的方法开始：为一个已知用户名猜测常见口令。
 
-## Scenario
+## 场景
 
-FinanceCorp's anonymous shares have been assessed. James Mitchell wants to test whether any shares require weak credentials. You have a username from your enumeration work; now try common passwords manually. The target is running a Samba server with at least one share that requires authentication.
+FinanceCorp 的匿名共享已经评估完毕。James Mitchell 想测试是否有任何共享要求弱凭据。你从枚举工作中得到了一个用户名；现在手动尝试常见口令。目标上运行着 Samba 服务器，至少有一个共享需要认证。
 
-## Your Objectives
+## 你的目标
 
-- Authenticate to a protected SMB share using discovered credentials
-- Understand SMB authentication error codes and what they reveal
-- Demonstrate the impact of weak credentials on a protected share
-- Capture the flag
+- 使用发现的凭据认证到受保护的 SMB 共享
+- 理解 SMB 认证错误码及其泄露的信息
+- 演示弱凭据对受保护共享的影响
+- 获取 Flag
 
 ---
 
-## Background: Understanding SMB Authentication
+## 背景：理解 SMB 认证
 
-When you connect to a protected share, SMB uses **NTLM challenge-response authentication**. The process works like this:
+当你连接到受保护的共享时，SMB 使用 **NTLM 质询-响应认证**。过程如下：
 
-1. Your client sends a session setup request with the username
-2. The server sends back a random **challenge** (a nonce)
-3. Your client computes a **response** by hashing the password together with the challenge
-4. The server performs the same computation and compares the results
+1. 你的客户端发送一个包含用户名的会话建立请求
+2. 服务器返回一个随机的**质询**（nonce）
+3. 你的客户端通过把口令与质询一起哈希，计算出一个**响应**
+4. 服务器执行相同的计算并比较结果
 
-If the credentials are wrong, the server returns an **NT_STATUS** error code. These codes are intelligence; they tell you something about the account, not just that the login failed:
+如果凭据错误，服务器返回一个 **NT_STATUS** 错误码。这些代码是情报；它们告诉你关于该账户的一些信息，而不仅仅是登录失败：
 
-| Code | Meaning |
+| 代码 | 含义 |
 |------|---------|
-| `NT_STATUS_LOGON_FAILURE` | Wrong username or password |
-| `NT_STATUS_ACCOUNT_LOCKED_OUT` | Too many failed attempts; account locked |
-| `NT_STATUS_ACCOUNT_DISABLED` | Account exists but is disabled |
-| `NT_STATUS_PASSWORD_EXPIRED` | Account exists, password needs reset |
+| `NT_STATUS_LOGON_FAILURE` | 用户名或口令错误 |
+| `NT_STATUS_ACCOUNT_LOCKED_OUT` | 失败尝试过多；账户已锁定 |
+| `NT_STATUS_ACCOUNT_DISABLED` | 账户存在但已禁用 |
+| `NT_STATUS_PASSWORD_EXPIRED` | 账户存在，口令需要重置 |
 
-If the credentials are correct, you get the `smb: \>` prompt; silent success. There is no "login successful" banner. The absence of an error is the confirmation.
+如果凭据正确，你会得到 `smb: \>` 提示符；静默成功。没有 “login successful” 横幅。没有错误就是确认。
 
-A note about inline passwords: the syntax `smbclient -U user%pass` places the password directly in your shell history. In a real engagement, use the interactive prompt or clear your history afterward.
+关于内联口令的说明：语法 `smbclient -U user%pass` 会把口令直接留在你的 shell 历史记录中。在真实项目中，请使用交互式提示，或事后清除历史记录。
 
-## Tool Primer: SMB Authentication with smbclient
+## 工具入门：使用 smbclient 进行 SMB 认证
 
-You already know `smbclient` from Chapter 2. Authentication adds the `-U` flag:
+你在第 2 章已经了解 `smbclient`。认证会增加 `-U` 标志：
 
-!!! kali "Authenticate to a share with smbclient"
-    Three syntaxes cover the cases you need. The inline form puts the password directly in the command, the interactive form prompts for it, and the IPC$ form tests the credential pair without touching a data share.
+!!! kali "使用 smbclient 认证到共享"
+    三种语法涵盖你需要的各种情况。内联形式把口令直接放进命令，交互式形式会提示输入口令，而 IPC$ 形式则在不接触数据共享的情况下测试这对凭据。
 
-    Inline password (password visible in command):
+    内联口令（口令在命令中可见）：
 
     ```bash
     smbclient //<target_ip>/private -U admin%password
     ```
 
-    Interactive password (prompted, password hidden):
+    交互式口令（提示输入，口令隐藏）：
 
     ```bash
     smbclient //<target_ip>/private -U admin
     ```
 
-    Testing credentials against IPC$:
+    针对 IPC$ 测试凭据：
 
     ```bash
     smbclient //<target_ip>/IPC$ -U admin%password -c 'exit'
     ```
 
-    IPC$ is a special inter-process communication share that exists on every Windows and Samba server. If authentication succeeds against IPC$, the credentials are valid system-wide; regardless of which data shares you can access.
+    IPC$ 是一种特殊的进程间通信共享，存在于每一台 Windows 和 Samba 服务器上。如果针对 IPC$ 认证成功，说明这对凭据在整个系统范围内有效；无论你能访问哪些数据共享。
 
-**What success looks like:**
+**成功是什么样：**
 
 ```
 Try "help" to get a list of possible commands.
 smb: \>
 ```
 
-**What failure looks like:**
+**失败是什么样：**
 
 ```
 session setup failed: NT_STATUS_LOGON_FAILURE
@@ -81,124 +81,124 @@ session setup failed: NT_STATUS_LOGON_FAILURE
 
 ---
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Open the platform in your browser and start the exercise environment.
+在浏览器中打开平台并启动练习环境。
 
-- Navigate to **Exercises** → **SMB Credential Attacks** → **Level 1**
-- Click **Launch** on "Manual Credential Test"
-- Wait for the status to change to **Running**
-- Note the **target IP** displayed in the Active Lab View
+- 导航到 **练习** → **SMB 凭据攻击** → **Level 1**
+- 在 “手动凭据测试” 上点击**启动**
+- 等待状态变为**运行中**
+- 记下活动实验视图中显示的**目标 IP**
 
-### Step 2: Verify SMB Is Running
+### 第 2 步：验证 SMB 正在运行
 
-!!! kali "Confirm port 445 is open"
-    Confirm that the target is listening on port 445 before attempting authentication:
+!!! kali "确认 445 端口开放"
+    在尝试认证之前，先确认目标正在监听 445 端口：
 
     ```bash
     nmap -p 445 <target_ip>
     ```
 
-    You should see port 445 in the **open** state. If it shows as closed or filtered, wait a moment for the lab environment to finish starting and try again.
+    你应该会看到 445 端口处于**开放**状态。如果它显示为关闭或被过滤，请稍等片刻让实验环境完成启动，然后重试。
 
-### Step 3: Try Anonymous Access to the Private Share
+### 第 3 步：尝试匿名访问 private 共享
 
-!!! kali "Attempt anonymous access"
-    Before using credentials, confirm that the share actually requires authentication. Attempt an anonymous connection:
+!!! kali "尝试匿名访问"
+    在使用凭据之前，先确认该共享确实需要认证。尝试一次匿名连接：
 
     ```bash
     smbclient //<target_ip>/private -N
     ```
 
-    The `-N` flag suppresses the password prompt, connecting with no credentials. You should see:
+    `-N` 标志会抑制口令提示，在不提供任何凭据的情况下连接。你应该会看到：
 
     ```
     tree connect failed: NT_STATUS_ACCESS_DENIED
     ```
 
-    The `NT_STATUS_ACCESS_DENIED` error confirms that the "private" share requires authentication. Anonymous access is denied.
+    `NT_STATUS_ACCESS_DENIED` 错误确认 “private” 共享需要认证。匿名访问被拒绝。
 
-### Step 4: Test Credentials Against IPC$
+### 第 4 步：针对 IPC$ 测试凭据
 
-!!! kali "Validate credentials against IPC$"
-    You know the username `admin` from your enumeration work. Before trying to access the private share, validate the credentials against IPC$ first. Testing against IPC$ separates the question "are these credentials valid?" from "does this user have access to that share?"
+!!! kali "针对 IPC$ 验证凭据"
+    你从枚举工作中知道了用户名 `admin`。在尝试访问 private 共享之前，先针对 IPC$ 验证凭据。针对 IPC$ 测试能把 “这些凭据是否有效？” 和 “这个用户是否有权访问那个共享？” 两个问题分开。
 
     ```bash
     smbclient //<target_ip>/IPC$ -U admin%password -c 'exit'
     ```
 
-    The `-c 'exit'` flag tells smbclient to connect, run the `exit` command, and disconnect immediately. If you see no error, the credentials are valid. If you see `NT_STATUS_LOGON_FAILURE`, the username or password is wrong.
+    `-c 'exit'` 标志告诉 smbclient 连接、运行 `exit` 命令并立即断开。如果没看到错误，凭据就是有效的。如果看到 `NT_STATUS_LOGON_FAILURE`，则用户名或口令错误。
 
-### Step 5: Connect to the Private Share
+### 第 5 步：连接到 private 共享
 
-!!! kali "Connect to the private share with credentials"
-    Now that you have confirmed the credentials work, connect to the protected share:
+!!! kali "使用凭据连接到 private 共享"
+    既然你已确认凭据可用，现在连接到受保护的共享：
 
     ```bash
     smbclient //<target_ip>/private -U admin%password
     ```
 
-    You should see the `smb: \>` prompt, confirming authenticated access to the share.
+    你应该会看到 `smb: \>` 提示符，确认已认证访问该共享。
 
-### Step 6: List and Download the Flag
+### 第 6 步：列出并下载 Flag
 
-!!! kali "List and download the flag file"
-    List the contents of the share:
+!!! kali "列出并下载 Flag 文件"
+    列出共享的内容：
 
     ```
     smb: \> ls
     ```
 
-    You should see `flag.txt` in the listing. Download it:
+    你应该会在列表中看到 `flag.txt`。下载它：
 
     ```
     smb: \> get flag.txt
     ```
 
-    Exit the session:
+    退出会话：
 
     ```
     smb: \> exit
     ```
 
-### Step 7: Read the Flag
+### 第 7 步：读取 Flag
 
-!!! kali "Read the downloaded flag"
-    Read the downloaded file on your local machine:
+!!! kali "读取下载的 Flag"
+    在你的本地机器上读取下载的文件：
 
     ```bash
     cat flag.txt
     ```
 
-    The flag is in `OCR{<flag_here>}` format.
+    Flag 的格式为 `OCR{<flag_here>}`。
 
-    Copy it and paste it into the **Submit Flag** form on the platform and click **Submit**.
+    复制它，粘贴到平台上的**提交 Flag**表单中并点击**提交**。
 
 ---
 
-### Record Your Findings
+### 记录你的发现
 
-> **Anonymous access attempt result:**
+> **匿名访问尝试结果：**
 >
 > ```
 > (paste the NT_STATUS error you received here)
 > ```
 >
-> **IPC$ credential test result:**
+> **IPC$ 凭据测试结果：**
 >
 > ```
 > (paste the output here; success or failure)
 > ```
 >
-> **Authenticated share listing:**
+> **已认证的共享列表：**
 >
 > ```
 > (paste the output of ls from the private share)
 > ```
 >
-> **Flag:**
+> **Flag：**
 >
 > ```
 > (paste the flag here)
@@ -206,34 +206,34 @@ Open the platform in your browser and start the exercise environment.
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-Take a moment to think through these questions. They reinforce the concepts behind each step you performed.
+花点时间思考这些问题。它们会强化你每一步操作背后的概念。
 
-**1. You tested credentials against IPC$ before trying the private share. Why is IPC$ a good target for credential testing?**
+**1. 你在尝试 private 共享之前先针对 IPC$ 测试了凭据。为什么 IPC$ 是测试凭据的好目标？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    IPC$ exists on every Windows and Samba server. If authentication succeeds against IPC$, you know the credentials are valid system-wide. You can then try those credentials against every other share without worrying about share-specific permissions. A failure against a data share could mean bad credentials or insufficient permissions; IPC$ eliminates that ambiguity.
+    IPC$ 存在于每一台 Windows 和 Samba 服务器上。如果针对 IPC$ 认证成功，你就知道这对凭据在整个系统范围内有效。之后你可以拿这些凭据去尝试每一个其他共享，而无需担心特定于共享的权限。针对数据共享的失败可能意味着凭据不对，也可能意味着权限不足；IPC$ 消除了这种歧义。
 
-**2. The error `NT_STATUS_LOGON_FAILURE` does not distinguish between a wrong username and a wrong password. Why is this a security feature?**
+**2. 错误 `NT_STATUS_LOGON_FAILURE` 不区分用户名错误和口令错误。为什么这是一项安全特性？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    If the server told you "username correct but password wrong," an attacker could enumerate valid usernames by trying random passwords. By returning the same error for both cases, the server prevents username enumeration through the login process. The attacker has to guess both the username and the password, not just one at a time.
+    如果服务器告诉你 “用户名正确但口令错误”，攻击者就可以通过尝试随机口令来枚举有效用户名。通过对两种情况返回相同的错误，服务器阻止了通过登录过程进行用户名枚举。攻击者必须同时猜出用户名和口令，而不能一个个地试。
 
-**3. The password for admin was "password"; literally the most common password in the world. What does this tell you about password policies at FinanceCorp?**
+**3. admin 的口令是 “password”；字面上就是世界上最常见的口令。关于 FinanceCorp 的口令策略，这告诉了你什么？**
 
-??? note "Reveal Answer"
+??? note "显示答案"
 
-    There is no effective password policy in place. No minimum length requirement would catch "password." No complexity requirement (uppercase, numbers, special characters) would catch it either. There is no check against common password lists. A trivially guessable administrator password is a critical finding for the report; the organization needs to enforce password complexity, minimum length, and ideally a blocklist of known common passwords.
+    不存在有效的口令策略。没有最小长度要求能拦住 “password”。也没有复杂性要求（大写字母、数字、特殊字符）能拦住它。没有针对常见口令列表的检查。一个可轻易猜到的管理员口令是报告中的严重发现；该组织需要强制口令复杂性、最小长度，最好还要有已知常见口令的黑名单。
 
 ---
 
-## Key Takeaways
+## 关键要点
 
-- `smbclient -U user%password` authenticates to SMB shares with inline credentials
-- Always test credentials against IPC$ first; it exists on every system and validates the credential pair without ambiguity
-- NT_STATUS error codes reveal information about the authentication attempt, including whether accounts are locked, disabled, or expired
-- Weak credentials (admin/password) are the most common vulnerability in real assessments; they require no exploits and no special tools
-- Testing one password at a time works, but it is slow. The next exercise scales this up by testing multiple passwords in a loop.
+- `smbclient -U user%password` 使用内联凭据认证到 SMB 共享
+- 始终先针对 IPC$ 测试凭据；它存在于每个系统上，能无歧义地验证这对凭据
+- NT_STATUS 错误码会泄露认证尝试的相关信息，包括账户是否被锁定、禁用或过期
+- 弱凭据（admin/password）是真实评估中最常见的漏洞；它们不需要任何漏洞利用，也不需要特殊工具
+- 一次测试一个口令可行，但很慢。下一个练习通过循环测试多个口令来扩大规模。

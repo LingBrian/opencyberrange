@@ -1,92 +1,92 @@
-# Chapter 3: SMB Credential Attacks
+# 第 3 章：SMB 凭据攻击
 
-## From Reconnaissance to Attack
+## 从侦察到攻击
 
-Chapter 2 gave you the map: you know what shares exist, what users are on the system, and what the password policy allows. But you could not access the protected shares because they require credentials. Chapter 3 crosses the line from reconnaissance into exploitation. You will test passwords against the SMB service, starting with a single manual guess and building up to a fully automated attack chain that discovers valid credentials across multiple user accounts.
+第 2 章给了你地图：你知道存在哪些共享、系统上有哪些用户，以及口令策略允许什么。但你无法访问那些受保护的共享，因为它们需要凭据。第 3 章将从侦察跨越到利用。你将针对 SMB 服务测试口令，从一次手动猜测开始，逐步构建出一条完全自动化的攻击链，在多个用户账户中发现有效凭据。
 
-Skipping the manual steps and jumping straight to automated tools is tempting, but it leaves you without the intuition to troubleshoot when tools break or behave unexpectedly. You will start with a single manual login attempt so you understand exactly what happens during SMB authentication; what a success looks like, what a failure looks like, and what the status codes mean. From there, you will build up to scripted testing, then fully automated brute force, and finally a complete pipeline that combines enumeration and credential attacks into one workflow.
+跳过手动步骤、直接使用自动化工具很诱人，但这样你就缺少了在工具失灵或行为异常时进行排查的直觉。你将先做一次手动登录尝试，以便准确理解 SMB 认证过程中发生了什么：成功是什么样、失败是什么样，以及各种状态码意味着什么。在此基础上，你会构建脚本化测试，然后是全自动暴力破解，最后是一条把枚举与凭据攻击结合到单一工作流的完整流水线。
 
-## What You Will Learn
+## 你将学到什么
 
-The five labs in this chapter take you from a single manual login attempt to a fully automated credential attack pipeline. Each lab adds a layer of automation and scope, mirroring the way a real penetration tester escalates their approach when initial manual attempts reveal that more thorough testing is needed.
+本章的五个实验将带你从一次手动登录尝试走到完全自动化的凭据攻击流水线。每个实验都增加一层自动化和范围，映射出真实渗透测试人员在最初的手动尝试表明需要更彻底的测试时，如何逐步升级其方法。
 
-By the end of this chapter, you will be able to:
+到本章结束时，你将能够：
 
-- Authenticate to SMB shares using discovered credentials
-- Interpret SMB authentication success and failure messages (NT_STATUS codes)
-- Write bash scripts to test multiple password combinations
-- Use CrackMapExec to automate brute force attacks against SMB
-- Combine user enumeration (from Chapter 2) with credential attacks into a complete attack chain
-- Execute a full SMB credential attack from enumeration to authenticated access
+- 使用发现的凭据认证到 SMB 共享
+- 解读 SMB 认证的成功与失败消息（NT_STATUS 代码）
+- 编写 bash 脚本测试多种口令组合
+- 使用 CrackMapExec 对 SMB 自动化暴力破解攻击
+- 把（第 2 章的）用户枚举与凭据攻击结合成一条完整的攻击链
+- 执行一次从枚举到已认证访问的完整 SMB 凭据攻击
 
-## What Is a Credential Attack?
+## 什么是凭据攻击？
 
-Authentication requires two pieces of information: a username and a password. Chapter 2 gave you the first piece through user enumeration; you already have a list of valid usernames on the target system. A credential attack systematically tests passwords against those usernames to find the second piece. The methods range from manual guessing (trying "password" and "admin") to automated brute force (testing thousands of combinations per minute). In a penetration test, credential attacks are often the fastest path from "I know this service exists" to "I have access to this service."
+认证需要两项信息：用户名和口令。第 2 章通过用户枚举给了你第一项；你已经有目标系统上的有效用户名列表。凭据攻击会系统地针对这些用户名测试口令，以找出第二项。方法从手动猜测（尝试 “password” 和 “admin”）到自动暴力破解（每分钟测试数千种组合）不等。在渗透测试中，凭据攻击往往是从 “我知道这个服务存在” 到 “我已经能访问这个服务” 的最快路径。
 
-Where do password guesses come from? There are several common sources:
+口令猜测从哪里来？有几种常见来源：
 
-- **Default credentials**: admin/admin, admin/password, guest with no password
-- **Keyboard patterns**: qwerty, 123456, password1
-- **Company-specific patterns**: CompanyName2024, Summer2025, Welcome1
-- **Leaked password databases**: rockyou.txt, which contains millions of real passwords from data breaches
+- **默认凭据**：admin/admin、admin/password、无口令的 guest
+- **键盘模式**：qwerty、123456、password1
+- **公司特定模式**：CompanyName2024、Summer2025、Welcome1
+- **泄露的口令数据库**：rockyou.txt，其中包含来自数据泄露的数百万个真实口令
 
-The strength of your wordlist determines the success of your attack. A well-targeted list of 100 likely passwords will often outperform a generic list of 10,000 random strings, because most users choose predictable passwords that follow common patterns.
+字典的质量决定攻击的成败。一份精心制定、包含 100 个可能口令的列表，往往胜过一份含 10,000 个随机字符串的通用列表，因为大多数用户会选择遵循常见模式的可预测口令。
 
-One important technical note: these exercises use **SMBv2/v3**, the modern protocol. The classic tool Hydra; which you may have seen in other tutorials; only supports SMBv1, and SMBv1 is disabled on these targets. You will use **CrackMapExec** instead, which handles modern SMB authentication natively. The setup mirrors real-world conditions where SMBv1 is increasingly disabled for security reasons, and it ensures the skills you learn here transfer directly to current engagements.
+一个重要的技术说明：这些练习使用 **SMBv2/v3**，即现代协议。经典工具 Hydra——你可能在其他教程中见过——只支持 SMBv1，而这些目标上已禁用 SMBv1。你将改用 **CrackMapExec**，它原生处理现代 SMB 认证。这一设置映射了现实条件——出于安全原因，SMBv1 正日益被禁用——并确保你在这里学到的技能能直接迁移到当下的项目。
 
-## How SMB Authentication Works
+## SMB 认证是如何工作的
 
-When you connect to an SMB share without credentials, the server may allow anonymous access to some shares but block access to others. To reach the protected shares, you need to supply a valid username and password.
+当你无凭据连接到 SMB 共享时，服务器可能允许匿名访问某些共享，但阻止访问另一些。要访问受保护的共享，你需要提供有效的用户名和口令。
 
-When you attempt authentication, the server responds with an **NT_STATUS** code that tells you exactly what happened. Understanding these codes is critical for interpreting your results:
+当你尝试认证时，服务器会返回一个 **NT_STATUS** 代码，准确告诉你发生了什么。理解这些代码对于解读结果至关重要：
 
-| NT_STATUS Code | Meaning |
+| NT_STATUS 代码 | 含义 |
 |----------------|---------|
-| NT_STATUS_OK | Authentication succeeded; valid credentials |
-| NT_STATUS_LOGON_FAILURE | Wrong username or wrong password |
-| NT_STATUS_ACCOUNT_LOCKED_OUT | Too many failed attempts; account is locked |
-| NT_STATUS_ACCOUNT_DISABLED | Valid credentials, but the account is disabled |
-| NT_STATUS_PASSWORD_MUST_CHANGE | Valid credentials, but a password reset is required |
+| NT_STATUS_OK | 认证成功；凭据有效 |
+| NT_STATUS_LOGON_FAILURE | 用户名错误或口令错误 |
+| NT_STATUS_ACCOUNT_LOCKED_OUT | 失败尝试过多；账户已被锁定 |
+| NT_STATUS_ACCOUNT_DISABLED | 凭据有效，但账户已禁用 |
+| NT_STATUS_PASSWORD_MUST_CHANGE | 凭据有效，但需要重置口令 |
 
-A successful login returns `NT_STATUS_OK` and grants you access to the share. Every other code tells you something useful; even failures reveal information. For example, `NT_STATUS_ACCOUNT_LOCKED_OUT` confirms the account exists, and `NT_STATUS_PASSWORD_MUST_CHANGE` tells you the credentials are valid even though you cannot log in yet. Learning to read these codes turns every failed attempt into useful intelligence.
+成功登录会返回 `NT_STATUS_OK`，并授予你访问该共享的权限。其他每个代码都会告诉你一些有用的信息；即便是失败也会泄露信息。例如，`NT_STATUS_ACCOUNT_LOCKED_OUT` 确认该账户存在，而 `NT_STATUS_PASSWORD_MUST_CHANGE` 告诉你凭据有效——尽管你还不能登录。学会解读这些代码，能把每一次失败尝试都变成有用的情报。
 
-You will encounter these status codes throughout every lab in this chapter. By the end, parsing them will be second nature.
+你会在本章每个实验中遇到这些状态码。到最后，解析它们将成为你的第二天性。
 
-## The Credential Attack Spectrum
+## 凭据攻击的谱系
 
-The five labs in this chapter follow a deliberate progression from simple to complex. Each lab introduces one new capability, and each builds on the skills from the previous exercise:
+本章的五个实验遵循一条从简单到复杂的刻意进阶路线。每个实验引入一项新能力，并且都建立在上一个练习的技能之上：
 
 ```mermaid
 graph LR
-    A["3.1 Manual Test"] --> B["3.2 Scripted Testing"]
-    B --> C["3.3 Automated Brute Force"]
-    C --> D["3.4 Enum + Brute Force"]
-    D --> E["3.5 Full Attack Chain"]
+    A["3.1 手动测试"] --> B["3.2 脚本化测试"]
+    B --> C["3.3 自动暴力破解"]
+    C --> D["3.4 枚举 + 暴力破解"]
+    D --> E["3.5 完整攻击链"]
 
     style A fill:#4a90d9,color:#fff
     style E fill:#6aaa64,color:#fff
 ```
 
-| Exercise | Command | What It Adds |
+| 练习 | 命令 | 新增能力 |
 |-----|---------|-------------|
-| 3.1 | `smbclient -U admin%password //<target>/share` | Manual authentication with inline credentials |
-| 3.2 | `for pass in ...; do smbclient ...; done` | Bash loop testing multiple passwords |
-| 3.3 | `crackmapexec smb <target> -u admin -p wordlist.txt` | Automated single-user brute force |
-| 3.4 | `crackmapexec smb <target> -u users.txt -p wordlist.txt` | Enumeration + multi-user brute force |
-| 3.5 | Full pipeline: enum4linux -> extract users -> CrackMapExec -> access shares | Complete attack chain from recon to exploitation |
+| 3.1 | `smbclient -U admin%password //<target>/share` | 使用内联凭据进行手动认证 |
+| 3.2 | `for pass in ...; do smbclient ...; done` | 用 Bash 循环测试多个口令 |
+| 3.3 | `crackmapexec smb <target> -u admin -p wordlist.txt` | 针对单个用户的自动暴力破解 |
+| 3.4 | `crackmapexec smb <target> -u users.txt -p wordlist.txt` | 枚举 + 多用户暴力破解 |
+| 3.5 | 完整流水线：enum4linux -> 提取用户 -> CrackMapExec -> 访问共享 | 从侦察到利用的完整攻击链 |
 
-Notice how the progression moves left to right: from a single command with hardcoded values, to loops, to dedicated tools, and finally to a pipeline that chains everything together. Do not worry about memorizing every flag and option right now. Each lab walkthrough explains the specific command you will use before you run it.
+注意这条进阶路线如何从左到右推进：从一条硬编码取值的单条命令，到循环，到专用工具，最后到把一切串联起来的流水线。现在不必担心记住每个标志和选项。每个实验的操作步骤都会在你运行之前解释你将使用的具体命令。
 
-## Before You Start
+## 开始之前
 
-Chapter 3 builds directly on the skills and output from Chapter 2. Make sure the following are in place before beginning Exercise 3.1:
+第 3 章直接建立在第 2 章的技能和输出之上。开始练习 3.1 之前，请确认以下事项都已就位：
 
-- [ ] You have completed Chapter 2 (SMB Reconnaissance)
-- [ ] You know how to list shares with `smbclient -L`
-- [ ] You know how to enumerate users with `rpcclient` or `enum4linux`
-- [ ] You understand the target's password policy (discovered in Chapter 2)
-- [ ] Your VPN is connected and your terminal is open
-- [ ] You have a Kali Linux terminal with CrackMapExec installed (pre-installed on most Kali builds)
-- [ ] You have verified connectivity to the target by pinging it or running a quick Nmap scan
+- [ ] 你已完成第 2 章（SMB 侦察）
+- [ ] 你会使用 `smbclient -L` 列出共享
+- [ ] 你会使用 `rpcclient` 或 `enum4linux` 枚举用户
+- [ ] 你了解目标的口令策略（已在第 2 章中发现）
+- [ ] 你的 VPN 已连接，终端已打开
+- [ ] 你有一台安装了 CrackMapExec 的 Kali Linux 终端（大多数 Kali 版本已预装）
+- [ ] 你已通过 ping 目标或运行一次快速 Nmap 扫描验证了与目标的连通性
 
-If any of the Chapter 2 concepts feel unclear, review those labs before proceeding. The techniques in this chapter assume you are comfortable with share enumeration and user discovery.
+如果第 2 章的某些概念让你感到不清楚，请先复习那些实验。本章的技术假定你能熟练进行共享枚举和用户发现。
