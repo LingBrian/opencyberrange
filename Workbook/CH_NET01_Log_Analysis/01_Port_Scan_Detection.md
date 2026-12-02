@@ -1,139 +1,139 @@
-# Exercise 1.1: Port Scan Detection
+# 练习 1.1：端口扫描检测
 
-## Before You Begin
+## 开始之前
 
-Exercise 1.1 is the first exercise in the Network Log Analysis track. Before you start, confirm the following:
+练习 1.1 是网络日志分析赛道的第一个练习。开始之前，请确认以下事项：
 
-- Your VPN connection to the lab environment is active.
-- You have a terminal open and ready for command input.
-- You can reach exercise targets by pinging the gateway or running a quick connectivity check.
+- 你到实验环境的 VPN 连接处于活动状态。
+- 你已打开终端，可以输入命令。
+- 你能通过 ping 网关或执行快速连通性检查来访问练习目标。
 
-If your VPN is not connected, return to the Getting Started chapter and complete the connection steps before continuing.
+如果你的 VPN 未连接，请返回「入门」章节并完成连接步骤后再继续。
 
-## Scenario
+## 场景
 
-MediCare Regional Hospital's firewall has been generating alerts about an unusual volume of denied connections over the past 24 hours. The security operations center has flagged the activity for investigation. As a security analyst on the team, you need to pull the firewall logs, analyze the connection data, and determine whether a port scan is in progress. If it is, you must identify the source IP responsible.
+MediCare 区域医院的防火墙在过去 24 小时内持续告警，提示拒绝连接的数量异常。安全运营中心已将该活动标记为待调查。作为团队中的安全分析员，你需要拉取防火墙日志、分析连接数据，并判断是否正在进行端口扫描。如果是，你必须找出应对此负责的源 IP。
 
-## Your Objectives
+## 你的目标
 
-- Download and examine firewall logs from the target machine.
-- Identify which source IP is generating abnormal traffic.
-- Determine whether the traffic pattern matches a port scan.
-- Find and submit the flag.
+- 从目标机器下载并检查防火墙日志。
+- 识别哪个源 IP 正在产生异常流量。
+- 判断该流量模式是否与端口扫描相符。
+- 找到并提交 Flag。
 
-## Background: What Is a Port Scan?
+## 背景：什么是端口扫描？
 
-Before an attacker can exploit a service, they need to know what services are running. A port scan is a reconnaissance technique in which an attacker sends connection attempts to many ports on a target system, observing which ports respond and which are filtered or closed.
+在攻击者利用某个服务之前，他们需要知道有哪些服务正在运行。端口扫描是一种侦察技术：攻击者向目标系统上的大量端口发送连接尝试，观察哪些端口有响应、哪些被过滤或关闭。
 
-Normal users connect to a small number of specific services; a web browser hits port 80 or 443, an SSH session connects to port 22. A scanner, by contrast, hits dozens or hundreds of ports in rapid succession, looking for anything that answers.
+正常用户只连接少数几个特定服务：浏览器访问 80 或 443 端口，SSH 会话连接 22 端口。相比之下，扫描器会在短时间内连续命中数十甚至数百个端口，寻找任何有响应的目标。
 
-Defenders detect port scans by watching for a single source IP making many connection attempts to different destination ports within a short time window. Firewall logs are one of the best places to spot this behavior, because they record every connection attempt regardless of whether it succeeds.
+防御者通过观察单个源 IP 在较短时间窗口内对不同目标端口发起大量连接尝试来检测端口扫描。防火墙日志是发现这种行为的最佳位置之一，因为无论连接尝试是否成功，它们都会记录每一次尝试。
 
-## Tool Primer: The Unix Log Analysis Pipeline
+## 工具入门：Unix 日志分析管道
 
-Exercise 1.1 is your first log analysis lab, so take a moment to understand the core tools you will use throughout this track. Log analysis on the command line follows a pipeline pattern: you download the data, filter it, extract the fields you care about, then count and rank results.
+练习 1.1 是你的第一个日志分析实验，所以请花点时间理解你将在整个赛道中使用的核心工具。命令行日志分析遵循一种管道模式：下载数据、过滤数据、提取你关心的字段，然后计数并排序结果。
 
-**`curl`** downloads files from a remote server. You use it to pull log files from the target machine.
+**`curl`** 从远程服务器下载文件。你用它从目标机器拉取日志文件。
 
 ```bash
 curl http://<target_ip>/firewall.log -o firewall.log
 ```
 
-**`grep`** filters lines that match a pattern. You can also invert the match with `-v` to exclude lines. Log files often contain comment lines starting with `#`, which you strip out before analysis.
+**`grep`** 过滤出与模式匹配的行。你也可以用 `-v` 反转匹配，从而排除某些行。日志文件常包含以 `#` 开头的注释行，分析前要先去掉它们。
 
 ```bash
 grep -v '^#' firewall.log        # exclude comment lines
 grep "DENY" firewall.log         # show only denied connections
 ```
 
-**`awk '{print $N}'`** extracts a specific column from whitespace-delimited output. Column numbering starts at 1.
+**`awk '{print $N}'`** 从以空白分隔的输出中提取指定列。列编号从 1 开始。
 
 ```bash
 awk '{print $3}'                 # extract the third column
 ```
 
-**`cut -d':' -f1`** splits a field on a delimiter and selects a sub-field. Splitting on a colon is useful when a column like `203.0.113.66:45123` contains both an IP and a port joined by a colon.
+**`cut -d':' -f1`** 按分隔符拆分字段并选择子字段。当某一列形如 `203.0.113.66:45123`、由冒号连接 IP 和端口时，按冒号拆分很有用。
 
 ```bash
 cut -d':' -f1                    # extract everything before the colon
 cut -d':' -f2                    # extract everything after the colon
 ```
 
-**`sort | uniq -c | sort -rn`** is the counting pipeline. It sorts input so identical lines are adjacent, counts consecutive duplicates, then sorts the counts in descending numerical order. The pipeline tells you which values appear most often.
+**`sort | uniq -c | sort -rn`** 是计数管道。它先排序，使相同的行相邻，然后统计连续重复项的数量，最后按计数值降序排序。该管道告诉你哪些值出现得最频繁。
 
-**`wc -l`** counts lines, which is useful for getting totals after filtering.
+**`wc -l`** 统计行数，用于在过滤后得到总数。
 
-The full pipeline concept is: **download -> filter -> extract -> count -> rank**.
+完整的管道概念是：**下载 -> 过滤 -> 提取 -> 计数 -> 排序**。
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-In the Open Cyber Range interface, navigate to **Network -> Level 1 -> Port Scan Detection** and start the lab. Wait until the status indicator shows **Running**, then note the target IP displayed on the lab page. You will substitute this value wherever you see `<target_ip>` in the commands below.
+在 Open Cyber Range 界面中，依次进入 **Network -> Level 1 -> Port Scan Detection** 并启动实验。等待状态指示器显示 **Running**，然后记下实验页面上显示的目标 IP。下文命令中凡是出现 `<target_ip>` 的地方，你都要替换成这个值。
 
-### Step 2: Download the Firewall Log
+### 第 2 步：下载防火墙日志
 
-!!! kali "Download the firewall log from the target"
-    Pull the log file from the target machine to your local working directory. The `curl` command runs from your analyst Kali workstation and saves the log locally for offline analysis.
+!!! kali "从目标下载防火墙日志"
+    把日志文件从目标机器拉到你的本地工作目录。`curl` 命令在你的分析员 Kali 工作站上运行，并将日志保存到本地以便离线分析。
 
     ```bash
     curl http://<target_ip>/firewall.log -o firewall.log
     ```
 
-    You should see a progress bar followed by a confirmation that the file has been saved. If the download fails, verify your VPN connection and confirm the target IP is correct.
+    你应该会看到进度条，随后是文件已保存的确认信息。如果下载失败，请检查你的 VPN 连接，并确认目标 IP 正确。
 
-### Step 3: Examine the Log Format
+### 第 3 步：查看日志格式
 
-!!! kali "Preview the log structure"
-    Look at the first few non-comment lines to understand the structure of the data. The `grep -v '^#'` strips comment lines so you see only real log records.
+!!! kali "预览日志结构"
+    查看前几行非注释内容，以理解数据的结构。`grep -v '^#'` 会去掉注释行，这样你就只看到真实的日志记录。
 
     ```bash
     grep -v '^#' firewall.log | head -10
     ```
 
-Each line follows this format:
+每一行都遵循以下格式：
 
 ```
 TIMESTAMP ACTION SOURCE_IP:PORT -> DEST_IP:PORT [SERVICE]
 ```
 
-For example:
+例如：
 
 ```
 2024-01-03 22:15:30 DENY 203.0.113.66:45123 -> 10.10.3.50:22 [SSH]
 ```
 
-The fields break down as follows:
+各字段的含义如下：
 
-| Position | Field | Example |
+| 位置 | 字段 | 示例 |
 |----------|-------|---------|
-| $1 $2 | Date and time | `2024-01-03 22:15:30` |
-| $3 | Action (ALLOW or DENY) | `DENY` |
-| $4 | Source IP and port | `203.0.113.66:45123` |
-| $5 | Arrow | `->` |
-| $6 | Destination IP and port | `10.10.3.50:22` |
-| $7 | Service label | `[SSH]` |
+| $1 $2 | 日期与时间 | `2024-01-03 22:15:30` |
+| $3 | 动作（ALLOW 或 DENY） | `DENY` |
+| $4 | 源 IP 与端口 | `203.0.113.66:45123` |
+| $5 | 箭头 | `->` |
+| $6 | 目标 IP 与端口 | `10.10.3.50:22` |
+| $7 | 服务标签 | `[SSH]` |
 
-Note that because the timestamp occupies two columns (date and time), the action is in column 3, the source address is in column 4, and the destination address is in column 6.
+请注意，由于时间戳占两列（日期和时间），动作位于第 3 列，源地址位于第 4 列，目标地址位于第 6 列。
 
-### Step 4: Count Connection Attempts per Source IP
+### 第 4 步：统计每个源 IP 的连接尝试次数
 
-!!! kali "Count connection attempts per source IP"
-    Now build the analysis pipeline. You want to know how many connection attempts each source IP made. Strip comments, extract the source address column, split off the port number, then count and rank.
+!!! kali "统计每个源 IP 的连接尝试次数"
+    现在构建分析管道。你想知道每个源 IP 发起了多少次连接尝试。去掉注释、提取源地址列、拆掉端口号，然后计数并排序。
 
     ```bash
     grep -v '^#' firewall.log | awk '{print $4}' | cut -d':' -f1 | sort | uniq -c | sort -rn
     ```
 
-    The output shows each source IP alongside its total number of connection attempts, sorted from most to least.
+    输出会列出每个源 IP 及其连接尝试总数，按从多到少排序。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-Write down the top five source IPs and their connection counts from the output above. One IP should have a significantly higher count than all others.
+写下上面输出中排名前五的源 IP 及其连接次数。应当有一个 IP 的次数明显高于其他所有 IP。
 
-| Source IP | Connection Attempts |
+| 源 IP | 连接尝试次数 |
 |-----------|-------------------|
 | | |
 | | |
@@ -143,87 +143,87 @@ Write down the top five source IPs and their connection counts from the output a
 
 ---
 
-### Step 5: Analyze the Suspicious IP
+### 第 5 步：分析可疑 IP
 
-You should see one IP with approximately 80 connection attempts, while normal IPs in the log show only 6 to 12 attempts each. That outlier is your suspected scanner.
+你应该会看到一个 IP 有大约 80 次连接尝试，而日志中的正常 IP 每个只有 6 到 12 次。这个离群值就是你怀疑的扫描器。
 
-!!! kali "Isolate traffic from the suspicious IP"
-    Filter the log to show only entries from the suspicious IP. Replace the IP below with the one you identified in Step 4.
+!!! kali "隔离可疑 IP 的流量"
+    过滤日志，只显示来自可疑 IP 的记录。把下面的 IP 替换成你在第 4 步中识别出的那个。
 
     ```bash
     grep "203.0.113.66" firewall.log
     ```
 
-Examine the output. You are looking for two indicators of a port scan:
+检查输出。你要寻找端口扫描的两个特征：
 
-- **Many different destination ports.** A normal user connects to one or two services. A scanner tries many.
-- **All DENY actions.** The scanner is probing ports that the firewall blocks, so none of the attempts succeed.
+- **大量不同的目标端口。** 正常用户只连接一两个服务，而扫描器会尝试很多个。
+- **动作全部为 DENY。** 扫描器在探测被防火墙阻止的端口，因此没有任何一次尝试成功。
 
-Scroll through the results and confirm both of these patterns are present.
+浏览结果，确认这两种模式都存在。
 
-### Step 6: Count Unique Ports Scanned
+### 第 6 步：统计被扫描的唯一端口数
 
-!!! kali "Count unique destination ports targeted"
-    Quantify the scan by counting how many distinct destination ports the suspicious IP targeted.
+!!! kali "统计被瞄准的唯一目标端口数"
+    通过统计可疑 IP 瞄准了多少个不同的目标端口，对扫描进行量化。
 
     ```bash
     grep "203.0.113.66" firewall.log | awk '{print $6}' | cut -d':' -f2 | sort -u | wc -l
     ```
 
-    The `grep | awk | cut | sort -u | wc -l` pipeline filters for the suspicious IP, extracts the destination address column, splits off the port number, removes duplicates, and counts the remaining unique values.
+    `grep | awk | cut | sort -u | wc -l` 管道会过滤出可疑 IP、提取目标地址列、拆掉端口号、去除重复项，并统计剩余的唯一值数量。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-- Suspicious source IP: _______________
-- Total connection attempts from this IP: _______________
-- Number of unique destination ports targeted: _______________
-- Action on all attempts (ALLOW or DENY): _______________
+- 可疑源 IP：_______________
+- 来自该 IP 的连接尝试总数：_______________
+- 被瞄准的唯一目标端口数：_______________
+- 所有尝试的动作（ALLOW 或 DENY）：_______________
 
-Based on these findings, does the traffic pattern match a port scan? _______________
+根据这些发现，该流量模式是否与端口扫描相符？_______________
 
 ---
 
-### Step 7: Find the Flag
+### 第 7 步：找到 Flag
 
-!!! kali "Search the log for the flag"
-    The flag is embedded in the log file itself, inside a comment line. Search for the flag prefix.
+!!! kali "在日志中搜索 Flag"
+    Flag 就嵌在日志文件本身里，位于某一行注释中。搜索 Flag 前缀。
 
     ```bash
     grep "OCR{" firewall.log
     ```
 
-    You should see a line beginning with `#` that contains the flag. Copy it and submit it in the lab interface.
+    你应该会看到以 `#` 开头、包含 Flag 的一行。复制它并在实验界面中提交。
 
-The flag is in `OCR{<flag_here>}` format.
+Flag 的格式为 `OCR{<flag_here>}`。
 
-## Analysis Questions
+## 分析问题
 
-Work through these questions to deepen your understanding of the techniques used in this exercise.
+请思考以下问题，以加深你对该练习中所用技术的理解。
 
-**1. How does a port scan differ from normal network traffic in a firewall log?**
+**1. 在防火墙日志中，端口扫描与正常网络流量有何区别？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Normal traffic connects to a small number of specific services with a mix of ALLOW and DENY actions. A port scan shows one IP attempting connections to dozens of different destination ports, almost all DENY, in rapid succession. The volume, variety of ports, and uniform denial are the distinguishing characteristics.
+    正常流量只连接少数几个特定服务，动作中 ALLOW 与 DENY 混合出现。端口扫描则表现为一个 IP 在短时间内连续尝试连接数十个不同的目标端口，且几乎全部为 DENY。数量、端口的多样性以及一致的拒绝，是它的区分特征。
 
-**2. The scanner's IP had approximately 80 connection attempts while normal users had 6 to 12. What threshold would you set for an automated alert?**
+**2. 扫描器 IP 约有 80 次连接尝试，而正常用户只有 6 到 12 次。你会为自动告警设置什么阈值？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    A reasonable threshold is 20 to 30 unique destination ports from a single source within a 5-minute window. A threshold in that range sits well above normal user behavior but is sensitive enough to catch even slow scans. Production environments tune this value based on baseline traffic patterns and acceptable false-positive rates.
+    合理的阈值是：5 分钟窗口内，单个源发起的唯一目标端口数达到 20 到 30 个。该范围内的阈值明显高于正常用户行为，同时又足够敏感，能捕获即使较慢的扫描。生产环境会根据基线流量模式和可接受的误报率来调整这个值。
 
-**3. All of the scanner's attempts were DENY. What does this tell you about the firewall configuration?**
+**3. 扫描器的所有尝试均为 DENY。这能说明防火墙配置如何？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    The firewall is properly configured to block unauthorized access to those ports. However, the scan still provides the attacker with useful information; they now know which ports are filtered versus which might be open on other targets. A well-configured firewall stops the exploitation but does not stop the reconnaissance. Detecting the scan early allows defenders to block the source IP entirely before the attacker moves to the next phase.
+    防火墙已正确配置，阻止了对这些端口的未授权访问。然而，这次扫描仍然为攻击者提供了有用的信息：他们现在知道哪些端口被过滤，而其他目标上哪些端口可能是开放的。配置良好的防火墙能阻止利用，但阻止不了侦察。尽早检测到扫描，可以让防御者在攻击者进入下一阶段之前彻底封禁该源 IP。
 
-## Key Takeaways
+## 要点回顾
 
-- Firewall logs record every connection attempt, both allowed and denied.
-- Port scans stand out because one IP probes many ports in a short time.
-- The `grep` / `awk` / `sort` / `uniq` pipeline is the fundamental technique for command-line log analysis.
-- Comment lines in log files can contain analyst notes and embedded data.
-- Detecting a scan early allows defenders to block the attacker before they move from reconnaissance to exploitation.
+- 防火墙日志记录每一次连接尝试，无论允许还是拒绝。
+- 端口扫描之所以显眼，是因为一个 IP 会在短时间内探测大量端口。
+- `grep` / `awk` / `sort` / `uniq` 管道是命令行日志分析的基本技术。
+- 日志文件中的注释行可能包含分析员备注和内嵌数据。
+- 尽早检测到扫描，可以让防御者在攻击者从侦察转向利用之前将其封堵。

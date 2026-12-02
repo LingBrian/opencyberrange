@@ -1,60 +1,60 @@
-# Exercise 1.4: Failed Login Analysis
+# 练习 1.4：失败登录分析
 
-## Before You Begin
+## 开始之前
 
-Exercise 1.4 is the final lab in Chapter N1. In Exercise 1.1 you analyzed firewall logs to detect a port scan, in Exercise 1.2 you examined HTTP traffic in a packet capture using Wireshark, and in Exercise 1.3 you investigated DNS query logs for signs of data exfiltration. Exercise 1.4 focuses on SSH authentication logs; the standard format used by every Linux system to record login attempts. The command-line skills you have practiced throughout this chapter (`grep`, `awk`, `sort`, `uniq`) apply directly here.
+练习 1.4 是第 N1 章的最后一个实验。在练习 1.1 中，你分析了防火墙日志以检测端口扫描；在练习 1.2 中，你用 Wireshark 检查了数据包捕获中的 HTTP 流量；在练习 1.3 中，你调查了 DNS 查询日志中的数据外传迹象。练习 1.4 聚焦 SSH 认证日志，即每个 Linux 系统用来记录登录尝试的标准格式。你在本章中一直练习的命令行技能（`grep`、`awk`、`sort`、`uniq`）在这里可以直接套用。
 
-## Scenario
+## 场景
 
-MediCare's CISO received automated alerts about an excessive number of failed SSH login attempts on a critical server. A small number of failed logins is normal; users occasionally mistype passwords or forget credentials after a vacation. However, the volume flagged by the alerting system suggests something far more deliberate. Your task is to analyze the authentication logs, determine whether this activity constitutes a brute-force attack, and document the evidence.
+MediCare 的 CISO 收到自动告警，称一台关键服务器上出现了过多的 SSH 登录失败尝试。少量登录失败是正常的；用户偶尔会输错密码，或休假回来后忘记凭据。然而，告警系统标记出的数量说明情况要蓄意得多。你的任务是分析认证日志、判断该活动是否构成暴力破解攻击，并记录证据。
 
-## Your Objectives
+## 你的目标
 
-- Download SSH authentication logs from the target machine.
-- Count failed login attempts and identify the source IP addresses responsible.
-- Determine whether the traffic pattern matches a brute-force attack.
-- Check whether any unauthorized login succeeded.
-- Find and submit the flag.
+- 从目标机器下载 SSH 认证日志。
+- 统计登录失败尝试次数，并识别应对此负责的源 IP 地址。
+- 判断该流量模式是否与暴力破解攻击相符。
+- 检查是否有任何未授权登录成功。
+- 找到并提交 Flag。
 
-## Background: SSH Brute-Force Attacks
+## 背景：SSH 暴力破解攻击
 
-SSH (Secure Shell) is the standard protocol for encrypted remote access to Linux and Unix servers. System administrators use SSH to manage servers from the command line, transfer files, and run maintenance scripts. Because SSH provides full shell access to a system, it is a high-value target for attackers.
+SSH（Secure Shell）是对 Linux 和 Unix 服务器进行加密远程访问的标准协议。系统管理员使用 SSH 从命令行管理服务器、传输文件并运行维护脚本。由于 SSH 提供对系统的完整 shell 访问，它是攻击者的高价值目标。
 
-A brute-force attack against SSH works by trying many username and password combinations in rapid succession. Pure brute force attempts every possible combination, but this is slow and impractical. A more common variant is a **dictionary attack**, which uses pre-compiled lists of common usernames (admin, root, test, guest, backup, oracle, postgres) and commonly leaked passwords. Dictionary attacks are far faster because they target the credentials that real users and administrators actually choose.
+针对 SSH 的暴力破解攻击通过快速尝试大量用户名和密码组合来实施。纯暴力破解会尝试所有可能的组合，但这既慢又不现实。更常见的变体是**字典攻击**，它使用预先编制的常见用户名列表（admin、root、test、guest、backup、oracle、postgres）和常见泄露密码列表。字典攻击要快得多，因为它瞄准的是真实用户和管理员实际会选择的凭据。
 
-SSH servers log every authentication attempt; both successes and failures; in the system's auth log. Each log entry records the result, the username tried, the source IP address, and the timestamp. The key fields to look for are:
+SSH 服务器会在系统的认证日志中记录每一次认证尝试，无论成功还是失败。每条日志记录都包含结果、尝试的用户名、源 IP 地址和时间戳。需要关注的关键字段有：
 
-- **`Accepted password`**: the login succeeded with the correct credentials.
-- **`Failed password`**: the login failed due to wrong credentials.
-- **`invalid user`**: the username does not exist on the system at all.
+- **`Accepted password`**：登录成功，凭据正确。
+- **`Failed password`**：登录失败，凭据错误。
+- **`invalid user`**：该用户名在系统上根本不存在。
 
-A normal user's log signature is zero to two failures from an internal IP address, followed by a successful login within a few minutes. An attacker's log signature is dozens or hundreds of failures from an external IP address, across many different usernames, with no successful login at all.
+正常用户的日志特征是：来自内网 IP 地址的零到两次失败，随后在几分钟内成功登录。攻击者的日志特征则是：来自外部 IP 地址的数十或数百次失败，涉及大量不同用户名，且完全没有成功登录。
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Start the lab environment and note the target IP address displayed on the launch page. You will use this IP to download the authentication log file. The target machine is hosting the auth log from MediCare's SSH server on a web server so you can retrieve it for analysis.
+启动实验环境，记下启动页面上显示的目标 IP 地址。你会用这个 IP 下载认证日志文件。目标机器把 MediCare 的 SSH 服务器认证日志托管在一个 Web 服务器上，以便你取回分析。
 
-### Step 2: Download the Auth Log
+### 第 2 步：下载认证日志
 
-!!! kali "Download the auth log from the target"
-    Open a terminal on your analyst Kali workstation and download the SSH authentication log from the target machine.
+!!! kali "从目标下载认证日志"
+    在你的分析员 Kali 工作站上打开终端，从目标机器下载 SSH 认证日志。
 
     ```bash
     curl http://<target_ip>/auth.log -o auth.log
     ```
 
-    The `curl -o` flag saves the log file to your current directory.
+    `curl -o` 标志把日志文件保存到当前目录。
 
-!!! kali "Preview the auth log structure"
-    View the first several lines to understand its structure.
+!!! kali "预览认证日志结构"
+    查看前几行，以理解其结构。
 
     ```bash
     head -20 auth.log
     ```
 
-Each line follows the standard sshd log format:
+每一行都遵循标准的 sshd 日志格式：
 
 ```
 Jan 15 08:15:23 medicare-ssh sshd[12345]: Accepted password for jthompson from 10.50.1.15 port 54321 ssh2
@@ -62,147 +62,147 @@ Jan 15 11:23:45 medicare-ssh sshd[23456]: Failed password for admin from 185.220
 Jan 15 11:23:52 medicare-ssh sshd[23457]: Failed password for invalid user root from 185.220.101.77 port 49153 ssh2
 ```
 
-The important fields in each line are:
+每行中的重要字段如下：
 
-| Field | Example | Description |
+| 字段 | 示例 | 说明 |
 |---|---|---|
-| Timestamp | `Jan 15 11:23:45` | Date and time of the attempt. |
-| Hostname | `medicare-ssh` | The server that recorded the event. |
-| Result | `Failed password` | Whether the login succeeded or failed. |
-| Username | `admin` | The account name the user or attacker tried. |
-| Source IP | `185.220.101.77` | The IP address the attempt came from. |
+| 时间戳 | `Jan 15 11:23:45` | 该次尝试的日期与时间。 |
+| 主机名 | `medicare-ssh` | 记录该事件的服务器。 |
+| 结果 | `Failed password` | 登录成功还是失败。 |
+| 用户名 | `admin` | 用户或攻击者尝试的账户名。 |
+| 源 IP | `185.220.101.77` | 该次尝试的来源 IP 地址。 |
 
-Note that lines containing `invalid user` indicate the username does not exist on the system at all.
+请注意，包含 `invalid user` 的行表示该用户名在系统上根本不存在。
 
-### Step 3: Count Total Failed Attempts
+### 第 3 步：统计失败尝试总数
 
-!!! kali "Count total failed login attempts"
-    Search the log for every failed login attempt and count the total.
+!!! kali "统计登录失败尝试总数"
+    在日志中搜索每一次登录失败尝试，并统计总数。
 
     ```bash
     grep "Failed password" auth.log | wc -l
     ```
 
-    The total count tells you the overall scale of the problem. A handful of failures across an entire day is normal; users forget passwords, mistype them, or try old credentials after a password change. Dozens or more concentrated in a short time window is a strong indicator of automated activity.
+    总数告诉你问题的总体规模。一整天有少量失败是正常的：用户会忘记密码、输错密码，或在改密后尝试旧凭据。短时间内集中出现数十次或更多失败，则是自动化活动的有力指标。
 
-### Step 4: Count Failures per Source IP
+### 第 4 步：统计每个源 IP 的失败次数
 
-!!! kali "Count failures per source IP"
-    Now determine which IP addresses are responsible for the failures. The total count is useful, but you need to know whether the failures come from one source or many. The pipeline below extracts the source IP from each failed attempt, counts the occurrences, and sorts by frequency in descending order.
+!!! kali "统计每个源 IP 的失败次数"
+    现在确定哪些 IP 地址应对这些失败负责。总数有用，但你还需要知道这些失败是来自一个源还是多个源。下面的管道从每次失败尝试中提取源 IP，统计出现次数，并按频率降序排序。
 
     ```bash
     grep "Failed password" auth.log | grep -oE "from [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+" | awk '{print $2}' | sort | uniq -c | sort -rn
     ```
 
-    The output shows a dramatic imbalance. One external IP address has roughly 60 failures, while internal IP addresses have only one or two each; consistent with normal typos by legitimate users.
+    输出显示出极不均衡的分布。一个外部 IP 地址约有 60 次失败，而内网 IP 地址各自只有一两次，这与合法用户正常的输错密码一致。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-Fill in the table with the top results from your output:
+用输出中的主要结果填写下表：
 
-| Source IP | Failed Attempts |
+| 源 IP | 失败尝试次数 |
 |---|---|
 | | |
 | | |
 | | |
 | | |
 
-Which IP address accounts for the overwhelming majority of failures? _______________
+哪个 IP 地址占了失败总数的绝大部分？_______________
 
-Is this IP address internal (10.x.x.x, 172.16-31.x.x, 192.168.x.x) or external? _______________
+该 IP 地址是内网（10.x.x.x、172.16-31.x.x、192.168.x.x）还是外部？_______________
 
 ---
 
-### Step 5: Analyze the Attacker's Attempts
+### 第 5 步：分析攻击者的尝试
 
-!!! kali "Filter failed attempts from the suspicious IP"
-    Filter the log for only the failed attempts from the suspicious IP address.
+!!! kali "过滤可疑 IP 的失败尝试"
+    只过滤来自可疑 IP 地址的失败尝试。
 
     ```bash
     grep "185.220.101.77" auth.log | grep "Failed password"
     ```
 
-Examine the output and look for three characteristics of a brute-force attack:
+检查输出，寻找暴力破解攻击的三个特征：
 
-**Timing.** Compare the timestamps of consecutive attempts. The attacker sends a new attempt every 8 to 15 seconds. A legitimate user would pause, think, and retry after 30 seconds to a minute.
+**时间间隔。** 比较连续尝试的时间戳。攻击者每 8 到 15 秒发起一次新尝试。合法用户会停顿、思考，然后在 30 秒到一分钟之后重试。
 
-**Username variety.** Scan the usernames being tried. You will see admin, root, user, test, guest, backup, oracle, postgres, and dozens of other common account names. The attacker is cycling through a dictionary list rather than targeting a single known account.
+**用户名多样性。** 浏览正在尝试的用户名。你会看到 admin、root、user、test、guest、backup、oracle、postgres 以及数十个其他常见账户名。攻击者在轮换使用字典列表，而不是针对某个已知账户。
 
-**Volume.** Count how many unique usernames the attacker tried.
+**数量。** 统计攻击者尝试了多少个唯一用户名。
 
-!!! kali "Count unique usernames attempted"
-    The pipeline below pulls the username from each failed line, deduplicates, and counts the distinct values.
+!!! kali "统计尝试过的唯一用户名数"
+    下面的管道从每条失败行中取出用户名，去重并统计不同值的数量。
 
     ```bash
     grep "185.220.101.77" auth.log | grep "Failed password" | grep -oP "for (invalid user )?\K\S+" | sort -u | wc -l
     ```
 
-    The attacker tried approximately 57 unique usernames across a window of roughly 10 to 15 minutes.
+    在大约 10 到 15 分钟的窗口内，攻击者尝试了大约 57 个唯一用户名。
 
-### Step 6: Verify No Successful Login
+### 第 6 步：确认没有成功登录
 
-!!! kali "Check for any successful login from the attacker"
-    The most critical question in any brute-force investigation is whether the attacker succeeded. Search for any accepted login from the attacker's IP address.
+!!! kali "检查攻击者是否有任何成功登录"
+    在任何暴力破解调查中，最关键的问题是攻击者是否成功了。搜索来自攻击者 IP 地址的任何被接受的登录。
 
     ```bash
     grep "185.220.101.77" auth.log | grep "Accepted"
     ```
 
-    The `grep Accepted` command should return no output, confirming that none of the attacker's attempts succeeded. In this case the brute-force attack failed entirely.
+    `grep Accepted` 命令应当没有输出，从而确认攻击者的尝试全部失败。在本例中，暴力破解攻击完全失败了。
 
-If this command had returned a result, it would mean the attacker guessed a valid credential and gained shell access to the server. That scenario requires immediate containment: disabling the compromised account, isolating the server from the network, and beginning a full incident response investigation.
-
----
-
-**Record Your Findings**
-
-Approximate duration of the attack (first to last attempt): _______________
-
-Number of unique usernames tried: _______________
-
-Did the attacker successfully log in? _______________
-
-What type of attack does this evidence describe? _______________
+如果该命令返回了结果，就说明攻击者猜中了有效凭据，并获得了对服务器的 shell 访问。那种情形需要立即处置：禁用被攻陷的账户、把服务器从网络中隔离，并启动完整的应急响应调查。
 
 ---
 
-### Step 7: Find the Flag
+**记录你的发现**
 
-!!! kali "Search the log for the flag"
-    Search the log file for the flag.
+攻击的大致持续时间（从第一次到最后一次尝试）：_______________
+
+尝试过的唯一用户名数：_______________
+
+攻击者是否成功登录？_______________
+
+这些证据描述的是哪种类型的攻击？_______________
+
+---
+
+### 第 7 步：找到 Flag
+
+!!! kali "在日志中搜索 Flag"
+    在日志文件中搜索 Flag。
 
     ```bash
     grep "OCR{" auth.log
     ```
 
-    Record the flag you find in `OCR{<flag_here>}` format.
+    以 `OCR{<flag_here>}` 格式记录你找到的 Flag。
 
-## Analysis Questions
+## 分析问题
 
-**1. The attacker tried 57 different usernames. What type of brute-force attack is this?**
+**1. 攻击者尝试了 57 个不同用户名。这属于哪种暴力破解攻击？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    This is a dictionary attack; the attacker uses a pre-compiled list of common usernames rather than trying every possible combination. Dictionary attacks are faster than pure brute force and often include admin, root, test, guest, backup, and service account names found on typical systems.
+    这是字典攻击；攻击者使用预先编制的常见用户名列表，而不是尝试所有可能的组合。字典攻击比纯暴力破解更快，且通常包含典型系统上存在的 admin、root、test、guest、backup 以及服务账户名。
 
-**2. None of the attacker's attempts succeeded. Does that mean the server is secure?**
+**2. 攻击者的尝试全部失败。这是否意味着服务器是安全的？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    The server defended against this specific attack, but it is not necessarily secure. The attack revealed that SSH is exposed directly to the internet, which it should not be. A more sophisticated attacker with a better wordlist or credential stuffing data from breached databases might succeed on a future attempt. The correct response is to block the attacker's IP immediately, deploy fail2ban to automatically block IPs after a threshold of failures, and restrict SSH access so that it is reachable only through a VPN.
+    服务器防住了这次特定攻击，但它未必是安全的。这次攻击暴露出 SSH 直接暴露在互联网上，而这是不应该的。更老练的攻击者若拥有更好的字典列表，或掌握来自泄露数据库的撞库数据，未来可能得手。正确的响应是立即封禁攻击者的 IP、部署 fail2ban 在失败次数达到阈值后自动封禁 IP，并限制 SSH 访问，使其只能通过 VPN 访问。
 
-**3. How would you distinguish a brute-force attack from a legitimate user who forgot their password?**
+**3. 你会如何区分暴力破解攻击与忘记密码的合法用户？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    A legitimate user typically has one to three failures from an internal IP address, followed by a successful login, with attempts spread across several minutes. A brute-force attack produces dozens or hundreds of failures from an external IP address with no successes, occurring every few seconds, and cycling through many different usernames. The volume, speed, source location, and variety of usernames are the distinguishing factors.
+    合法用户通常有来自内网 IP 地址的一到三次失败，随后成功登录，尝试分散在数分钟内。暴力破解攻击则产生来自外部 IP 地址的数十或数百次失败、没有任何成功记录、每隔几秒发生一次，并轮换大量不同用户名。数量、速度、来源位置和用户名多样性是区分因素。
 
-## Key Takeaways
+## 要点回顾
 
-- SSH authentication logs record every login attempt with the result, username, source IP, and timestamp.
-- Brute-force attacks produce a distinctive pattern: dozens of failures, many different usernames, rapid succession, an external source IP, and no successful logins.
-- The same `grep`, `awk`, `sort`, and `uniq` pipeline you have used throughout this chapter applies to any text-based log format.
-- Checking for both `Failed password` and `Accepted password` entries from a suspicious IP is critical; a successful login means the attacker gained access to the system.
-- Real-world defenses against SSH brute force include fail2ban (automatic IP blocking after repeated failures), SSH key-based authentication (which eliminates password guessing entirely), and restricting SSH access to VPN-connected users only.
+- SSH 认证日志记录每次登录尝试，包括结果、用户名、源 IP 和时间戳。
+- 暴力破解攻击产生一种独特模式：数十次失败、大量不同用户名、快速连续、外部源 IP，且没有成功登录。
+- 你在本章中一直使用的 `grep`、`awk`、`sort` 和 `uniq` 管道适用于任何基于文本的日志格式。
+- 检查可疑 IP 的 `Failed password` 与 `Accepted password` 两类记录至关重要；一旦登录成功，就意味着攻击者获得了系统访问权。
+- 现实中针对 SSH 暴力破解的防御包括：fail2ban（反复失败后自动封禁 IP）、基于密钥的 SSH 认证（从根本上消除密码猜测），以及仅允许 VPN 连接的用户访问 SSH。

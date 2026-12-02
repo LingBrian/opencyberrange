@@ -1,104 +1,104 @@
-# Exercise 1.3: DNS Anomaly Detection
+# 练习 1.3：DNS 异常检测
 
-## Before You Begin
+## 开始之前
 
-In Exercise 1.1 you analyzed firewall logs to trace a port-scanning attack, and in Exercise 1.2 you moved to HTTP packet analysis using Wireshark. this exercise returns to text-based log analysis but shifts the focus to DNS; the Domain Name System. DNS is a protocol that attackers frequently abuse because it is almost never blocked by firewalls. The same command-line skills you practiced in Exercise 1.1 (`grep`, `awk`, `sort`, `uniq`) apply directly here.
+在练习 1.1 中，你分析了防火墙日志以追踪一次端口扫描攻击；在练习 1.2 中，你转向使用 Wireshark 分析 HTTP 数据包。本练习回到基于文本的日志分析，但把焦点转向 DNS，即域名系统。DNS 是攻击者经常滥用的协议，因为它几乎从不被防火墙阻止。你在练习 1.1 中练过的命令行技能（`grep`、`awk`、`sort`、`uniq`）在这里可以直接套用。
 
-## Scenario
+## 场景
 
-MediCare's network monitoring system has flagged an unusual volume of DNS queries originating from a workstation in the Radiology department. DNS traffic is normally invisible to most security tools, making it a favorite channel for malware communication and data theft. Your task is to analyze the DNS query logs captured by MediCare's internal DNS server and determine whether the traffic is malicious.
+MediCare 的网络监控系统发现，来自放射科一台工作站的大量 DNS 查询数量异常。DNS 流量通常对大多数安全工具不可见，这使它成为恶意软件通信和数据窃取的首选信道。你的任务是分析 MediCare 内部 DNS 服务器捕获的 DNS 查询日志，并判断该流量是否恶意。
 
-## Your Objectives
+## 你的目标
 
-- Download and examine DNS query logs from the target machine.
-- Identify which domain is generating an abnormal query volume.
-- Analyze the subdomain patterns for signs of data exfiltration.
-- Identify the infected workstation.
-- Find and submit the flag.
+- 从目标机器下载并检查 DNS 查询日志。
+- 识别哪个域名产生了异常高的查询量。
+- 分析子域模式，查找数据外传的迹象。
+- 识别被感染的工作站。
+- 找到并提交 Flag。
 
-## Background: DNS as an Attack Channel
+## 背景：DNS 作为攻击信道
 
-DNS translates human-readable domain names (like `google.com`) into IP addresses (like `142.250.80.46`) that computers use to communicate. Every time you visit a website, your machine sends a DNS query to a DNS server to resolve the domain name. Resolution happens constantly and in large volumes across any network.
+DNS 把人类可读的域名（如 `google.com`）转换成计算机通信所用的 IP 地址（如 `142.250.80.46`）。每次你访问网站时，你的机器都会向 DNS 服务器发送一条 DNS 查询来解析域名。在任何网络中，解析都在持续进行，且数量巨大。
 
-Firewalls almost never block DNS traffic because doing so would break internet connectivity for every user and application on the network. Attackers exploit this blind spot in two primary ways:
+防火墙几乎从不阻止 DNS 流量，因为这样做会让网络上每个用户和应用的互联网连接都中断。攻击者主要通过两种方式利用这一盲区：
 
-**Command-and-Control (C2) via DNS.** Malware installed on a compromised machine queries an attacker-controlled domain at regular intervals. The DNS responses contain encoded commands that tell the malware what to do next; download additional payloads, move laterally, or begin exfiltrating data.
+**基于 DNS 的指挥与控制（C2）。** 安装在受控机器上的恶意软件会按固定间隔查询由攻击者控制的域名。DNS 响应中包含编码指令，告诉恶意软件下一步做什么：下载额外载荷、横向移动，或开始外传数据。
 
-**Data exfiltration via DNS.** Stolen data is encoded and embedded in the subdomain portion of a DNS query. For example, a query for `7f9a2e1c4b8d.evil.com` carries the hex-encoded chunk `7f9a2e1c4b8d` to the attacker's DNS server. Each query carries a small piece, and the attacker's server reassembles the chunks to reconstruct the stolen data.
+**基于 DNS 的数据外传。** 被盗数据被编码并嵌入 DNS 查询的子域部分。例如，对 `7f9a2e1c4b8d.evil.com` 的查询会把十六进制编码的数据块 `7f9a2e1c4b8d` 携带到攻击者的 DNS 服务器。每条查询携带一小块数据，攻击者的服务器再把这些数据块重新拼装，以还原被盗数据。
 
-Red flags that indicate DNS abuse include:
+表明 DNS 滥用的危险信号包括：
 
-- A high volume of queries to a single domain from one host.
-- Long, random-looking subdomain names (often hex or base64 encoded).
-- Unusual top-level domains such as `.tk`, `.xyz`, `.top`, or `.cc`.
-- All queries from a single source IP, suggesting one infected machine.
+- 从单台主机向单个域名发出的高频率查询。
+- 又长又像随机字符串的子域名（通常是十六进制或 base64 编码）。
+- 异常顶级域，例如 `.tk`、`.xyz`、`.top` 或 `.cc`。
+- 所有查询都来自同一个源 IP，暗示只有一台机器被感染。
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-Start the lab environment and note the target IP address displayed on the launch page. You will use this IP to download the DNS log file.
+启动实验环境，记下启动页面上显示的目标 IP 地址。你会用这个 IP 下载 DNS 日志文件。
 
-### Step 2: Download the DNS Log
+### 第 2 步：下载 DNS 日志
 
-!!! kali "Download the DNS log from the target"
-    Open a terminal on your analyst Kali workstation and download the DNS log from the target machine.
+!!! kali "从目标下载 DNS 日志"
+    在你的分析员 Kali 工作站上打开终端，从目标机器下载 DNS 日志。
 
     ```bash
     curl http://<target_ip>/dns.log -o dns.log
     ```
 
-    The `curl -o` flag saves the DNS query log to your current directory.
+    `curl -o` 标志把 DNS 查询日志保存到当前目录。
 
-### Step 3: Examine the Log Format
+### 第 3 步：查看日志格式
 
-!!! kali "Preview the DNS log structure"
-    View the first several lines of the log to understand its structure.
+!!! kali "预览 DNS 日志结构"
+    查看日志的前几行，以理解其结构。
 
     ```bash
     head -20 dns.log
     ```
 
-Lines beginning with `#` are comments. Each data line follows this format:
+以 `#` 开头的行是注释。每条数据行遵循以下格式：
 
 ```
 TIMESTAMP SOURCE_IP QUERY_TYPE DOMAIN -> IP_ADDRESS
 ```
 
-For example:
+例如：
 
 ```
 2024-01-04 14:23:15 10.50.1.45 A google.com -> 142.250.80.46
 ```
 
-The fields are:
+各字段含义如下：
 
-| Field | Description |
+| 字段 | 说明 |
 |---|---|
-| `TIMESTAMP` | Date and time of the query (date and time occupy two space-separated columns). |
-| `SOURCE_IP` | The internal IP address of the machine that made the query. |
-| `QUERY_TYPE` | The DNS record type (typically `A` for address lookups). |
-| `DOMAIN` | The domain name that was queried. |
-| `-> IP_ADDRESS` | The IP address returned by the DNS server. |
+| `TIMESTAMP` | 查询的日期与时间（日期和时间占两个以空格分隔的列）。 |
+| `SOURCE_IP` | 发起查询的机器的内网 IP 地址。 |
+| `QUERY_TYPE` | DNS 记录类型（通常为 `A`，即地址查询）。 |
+| `DOMAIN` | 被查询的域名。 |
+| `-> IP_ADDRESS` | DNS 服务器返回的 IP 地址。 |
 
-### Step 4: Count Queries per Domain
+### 第 4 步：统计每个域名的查询次数
 
-!!! kali "Count queries per domain"
-    Use the same pipeline approach from Exercise 1.1 to count how many queries each domain received. Filter out comment lines first, then extract the domain field, sort, count, and display the top 20.
+!!! kali "统计每个域名的查询次数"
+    使用与练习 1.1 相同的管道方法，统计每个域名收到了多少次查询。先过滤掉注释行，然后提取域名字段，排序、计数并显示前 20 项。
 
     ```bash
     grep -v '^#' dns.log | awk '{print $4}' | sort | uniq -c | sort -rn | head -20
     ```
 
-    Most domains in the output appear only a handful of times; normal user browsing. One domain stands out with roughly 45 queries, far more than any legitimate site would receive in this timeframe.
+    输出中的大多数域名只出现寥寥几次，属于正常用户浏览。有一个域名格外突出，约有 45 次查询，远多于任何合法站点在这段时间内应有的查询量。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-List the top five domains by query count from your output:
+按查询次数列出输出中排名前五的域名：
 
-| Rank | Query Count | Domain |
+| 排名 | 查询次数 | 域名 |
 |---|---|---|
 | 1 | | |
 | 2 | | |
@@ -106,56 +106,56 @@ List the top five domains by query count from your output:
 | 4 | | |
 | 5 | | |
 
-Which domain has an unusually high query count? _______________
+哪个域名的查询次数异常偏高？_______________
 
 ---
 
-### Step 5: Analyze the Suspicious Domain
+### 第 5 步：分析可疑域名
 
-!!! kali "Isolate queries to the suspicious domain"
-    The domain `c2-dns-3xf1ltr4t10n.tk` has far more queries than any other. Filter the log to show only entries for this domain.
+!!! kali "隔离对可疑域名的查询"
+    域名 `c2-dns-3xf1ltr4t10n.tk` 的查询次数远多于其他任何域名。过滤日志，只显示该域名的记录。
 
     ```bash
     grep "c2-dns-3xf1ltr4t10n.tk" dns.log
     ```
 
-Examine the output carefully. Notice two things: each query uses a different subdomain, and each subdomain is a string of random hexadecimal characters. A typical entry looks like this:
+仔细检查输出。注意两点：每条查询使用不同的子域名，而且每个子域名都是一串随机十六进制字符。一条典型记录如下：
 
 ```
 2024-01-04 14:25:42 10.50.4.67 A 7f9a2e1c4b8d.c2-dns-3xf1ltr4t10n.tk -> 185.220.101.47
 ```
 
-The subdomain `7f9a2e1c4b8d` is not a real hostname; it is a chunk of encoded data being smuggled out of the network through DNS queries. Encoded subdomains like this are the data exfiltration pattern described in the Background section.
+子域名 `7f9a2e1c4b8d` 并不是真实主机名；它是一块编码数据，正通过 DNS 查询被偷偷送出网络。像这样的编码子域名，正是「背景」一节所述的数据外传模式。
 
-### Step 6: Identify the Infected Workstation
+### 第 6 步：识别被感染的工作站
 
-!!! kali "Identify the source workstation"
-    Determine which internal IP address is generating these queries.
+!!! kali "识别源工作站"
+    确定是哪个内网 IP 地址产生了这些查询。
 
     ```bash
     grep "c2-dns-3xf1ltr4t10n.tk" dns.log | awk '{print $2}' | sort -u
     ```
 
-    The pipeline returns a single source IP: `10.50.4.67`. Every malicious DNS query originates from this one workstation; the infected machine in the Radiology department.
+    该管道返回单个源 IP：`10.50.4.67`。每一条恶意 DNS 查询都来自这一台工作站，即放射科那台被感染的机器。
 
-!!! kali "Identify the C2 resolution target"
-    Now confirm where these queries are resolving to.
+!!! kali "识别 C2 解析目标"
+    现在确认这些查询被解析到哪里。
 
     ```bash
     grep "c2-dns-3xf1ltr4t10n.tk" dns.log | awk '{print $NF}' | sort -u
     ```
 
-    All queries resolve to the same IP address: `185.220.101.47`. That address is the attacker's C2 server, which receives the exfiltrated data encoded in the subdomain names.
+    所有查询都解析到同一个 IP 地址：`185.220.101.47`。该地址就是攻击者的 C2 服务器，它接收以子域名形式编码外传的数据。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-Source IP of the infected workstation: _______________
+被感染工作站的源 IP：_______________
 
-C2 server IP address: _______________
+C2 服务器 IP 地址：_______________
 
-Write down three example subdomains from the malicious queries:
+写下三条来自恶意查询的示例子域名：
 
 1. _______________
 2. _______________
@@ -163,41 +163,41 @@ Write down three example subdomains from the malicious queries:
 
 ---
 
-### Step 7: Find the Flag
+### 第 7 步：找到 Flag
 
-!!! kali "Search the log for the flag"
-    Search the log for the flag string.
+!!! kali "在日志中搜索 Flag"
+    在日志中搜索 Flag 字符串。
 
     ```bash
     grep "OCR{" dns.log
     ```
 
-    Record the flag you find in `OCR{<flag_here>}` format.
+    以 `OCR{<flag_here>}` 格式记录你找到的 Flag。
 
-## Analysis Questions
+## 分析问题
 
-**1. The malicious domain uses a `.tk` TLD. Why do attackers favor certain top-level domains?**
+**1. 该恶意域名使用 `.tk` 顶级域。攻击者为什么偏爱某些顶级域？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    TLDs like `.tk`, `.xyz`, `.top`, and `.cc` offer free or very cheap domain registration with minimal identity verification. Attackers register disposable domains under these TLDs, use them for a single campaign, and abandon them before they can be traced. Legitimate businesses rarely use these TLDs, which is why their presence in DNS logs is a useful indicator of suspicious activity.
+    `.tk`、`.xyz`、`.top` 和 `.cc` 这类顶级域提供免费或极便宜的域名注册，且身份验证要求很低。攻击者在这类顶级域下注册一次性域名，用于单次行动，然后在被追踪到之前就弃用。合法企业很少使用这些顶级域，因此它们出现在 DNS 日志中就是可疑活动的有用指标。
 
-**2. Each DNS query to the malicious domain has a different random subdomain. What is the purpose of this pattern?**
+**2. 对恶意域名的每条 DNS 查询都使用不同的随机子域名。这种模式的目的何在？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Each subdomain contains a chunk of encoded data being exfiltrated from the network. By splitting the stolen data across many DNS queries, the attacker avoids DNS message size limits and makes the traffic appear similar to normal DNS lookups. The C2 server collects all the queries, strips out the subdomain portions, and reassembles the chunks to reconstruct the stolen data.
+    每个子域名都包含一块从网络中外传的编码数据。通过把被盗数据拆分到大量 DNS 查询中，攻击者既规避了 DNS 报文长度限制，又让流量看起来与正常 DNS 查询相似。C2 服务器收集所有查询，剥掉子域部分，再拼装数据块以还原被盗数据。
 
-**3. If you were a network defender, how would you detect this type of DNS abuse automatically?**
+**3. 如果你是网络防御者，你会如何自动检测这类 DNS 滥用？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Set thresholds for DNS query volume per domain per source IP and alert when a single host queries the same domain more than 30 times within a five-minute window. Monitor for unusually long subdomain names; 20 or more characters of random-looking data is a strong indicator of DNS tunneling or exfiltration. Flag queries to domains registered under TLDs known for abuse. Deploy DNS security services that maintain threat intelligence feeds and can block queries to known-malicious domains in real time.
+    为每个域名、每个源 IP 的 DNS 查询量设置阈值，并在单台主机于 5 分钟窗口内向同一域名查询超过 30 次时告警。监控异常长的子域名；20 个以上字符的随机字符串是 DNS 隧道或数据外传的有力指标。标记对以滥用著称的顶级域下注册域名的查询。部署能维护威胁情报源、并可实时阻断已知恶意域名的 DNS 安全服务。
 
-## Key Takeaways
+## 要点回顾
 
-- DNS is almost never blocked by firewalls, making it an attractive covert channel for attackers.
-- Malware C2 communication manifests as high-frequency queries from a single host to one unusual domain.
-- Data exfiltration via DNS uses changing random subdomains to encode and transmit stolen data in small chunks.
-- The same `grep`, `awk`, `sort`, and `uniq` pipeline you used in Exercise 1.1 works equally well on DNS logs.
-- Identifying the source IP of malicious DNS queries pinpoints the infected machine on the network.
+- DNS 几乎从不被防火墙阻止，这使其成为攻击者眼中极具吸引力的隐蔽信道。
+- 恶意软件 C2 通信表现为单台主机向某个异常域名的高频查询。
+- 基于 DNS 的数据外传使用不断变化的随机子域名，把被盗数据编码成小块传输。
+- 你在练习 1.1 中使用的 `grep`、`awk`、`sort` 和 `uniq` 管道同样适用于 DNS 日志。
+- 定位恶意 DNS 查询的源 IP，就能在网络中锁定被感染的机器。

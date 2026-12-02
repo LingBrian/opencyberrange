@@ -1,92 +1,73 @@
-# Chapter N1: Log Analysis
+# 第 N1 章：日志分析
 
-## Why Log Analysis Matters
+## 为什么日志分析很重要
 
-Network defenders detect attacks by analyzing the evidence attackers leave behind.
-Every connection, every query, and every failed login gets recorded somewhere. Logs
-are the first line of evidence; firewall logs reveal scanning activity, DNS query
-logs expose covert communication channels, authentication logs capture brute-force
-attempts, and packet captures preserve the raw traffic for deeper inspection. If you
-can read these artifacts, you can reconstruct what happened on the network and
-identify the threat before it escalates.
+网络防御者通过分析攻击者留下的痕迹来发现攻击。每一次连接、每一次查询、每一次失败的登录都会被记录在某处。日志是第一手证据：防火墙日志暴露扫描活动，DNS 查询日志揭示隐蔽通信信道，认证日志捕获暴力破解尝试，数据包捕获则保存原始流量以供深入检查。如果你能读懂这些痕迹，你就能重建网络上发生了什么，并在威胁升级之前将其识别出来。
 
 ---
 
-## What You Will Learn
+## 你将学到什么
 
-The four labs in this chapter teach defensive analysis skills using real log data
-from a simulated hospital network (MediCare Regional Hospital). You will:
+本章的四个实验使用来自模拟医院网络（MediCare 区域医院）的真实日志数据，教授防御性分析技能。你将：
 
-- Detect port scanning activity in firewall logs
-- Extract cleartext credentials from HTTP traffic using tshark
-- Identify malware command-and-control communication in DNS logs
-- Recognize brute-force attack patterns in SSH authentication logs
-
----
-
-## The Analyst's Toolkit
-
-You use the following tools throughout this chapter:
-
-- **`curl`**: downloads log files and packet captures from the target server at `<target_ip>`
-- **`grep`**, **`awk`**, **`cut`**, **`sort`**, **`uniq`**: the Unix pipeline for parsing and summarizing text-based logs
-- **`tshark`**: the command-line packet analyzer (part of the Wireshark project), used when logs are in PCAP format rather than plain text
-
-Wireshark is a well-known GUI tool for packet analysis, but these exercises use tshark
-because you access the lab environment remotely via terminal. The display filter
-syntax is identical between tshark and Wireshark, so the skills you build here
-transfer directly to the graphical interface.
+- 在防火墙日志中检测端口扫描活动
+- 使用 tshark 从 HTTP 流量中提取明文凭据
+- 在 DNS 日志中识别恶意软件的指挥与控制通信
+- 在 SSH 认证日志中识别暴力破解攻击模式
 
 ---
 
-## How the Labs Are Structured
+## 分析员工具箱
 
-Three labs (1.1, 1.3, 1.4) download plain-text log files via curl and analyze them
-with grep/awk pipelines. One lab (1.2) downloads a PCAP file via curl and analyzes
-it with tshark. All four labs can be completed entirely from the command line.
+本章中你会用到以下工具：
+
+- **`curl`**：从目标服务器 `<target_ip>` 下载日志文件和数据包捕获文件
+- **`grep`**、**`awk`**、**`cut`**、**`sort`**、**`uniq`**：用于解析和汇总文本日志的 Unix 管道
+- **`tshark`**：命令行数据包分析器（Wireshark 项目的一部分），当日志以 PCAP 格式而非纯文本形式提供时使用
+
+Wireshark 是知名的图形化数据包分析工具，但这些练习使用 tshark，因为你通过终端远程访问实验环境。tshark 与 Wireshark 的显示过滤语法完全相同，因此你在这里练就的技能可以直接迁移到图形界面。
+
+---
+
+## 实验的组织方式
+
+三个实验（1.1、1.3、1.4）通过 curl 下载纯文本日志文件，并用 grep/awk 管道分析。一个实验（1.2）通过 curl 下载 PCAP 文件，并用 tshark 分析。四个实验都可以完全在命令行中完成。
 
 ```mermaid
 graph LR
-    A["1.1 Port Scan Detection"] --> B["1.2 HTTP Traffic Analysis"]
-    B --> C["1.3 DNS Anomaly Detection"]
-    C --> D["1.4 Failed Login Analysis"]
+    A["1.1 端口扫描检测"] --> B["1.2 HTTP 流量分析"]
+    B --> C["1.3 DNS 异常检测"]
+    C --> D["1.4 失败登录分析"]
 ```
 
 ---
 
-## Lab Overview
+## 实验概览
 
-| Exercise | Title | Log Type | Primary Tools |
+| 实验 | 标题 | 日志类型 | 主要工具 |
 |-----|-------|----------|---------------|
-| 1.1 | Port Scan Detection | Firewall log | grep, awk, sort |
-| 1.2 | HTTP Traffic Analysis | PCAP file | tshark |
-| 1.3 | DNS Anomaly Detection | DNS query log | grep, awk, sort |
-| 1.4 | Failed Login Analysis | SSH auth log | grep, awk, sort |
+| 1.1 | 端口扫描检测 | 防火墙日志 | grep、awk、sort |
+| 1.2 | HTTP 流量分析 | PCAP 文件 | tshark |
+| 1.3 | DNS 异常检测 | DNS 查询日志 | grep、awk、sort |
+| 1.4 | 失败登录分析 | SSH 认证日志 | grep、awk、sort |
 
 ---
 
-## The MediCare Scenario
+## MediCare 场景
 
-All labs in this chapter use the same fictional scenario. MediCare Regional
-Hospital's security operations center has detected suspicious network activity
-across several systems. As a junior security analyst, you are assigned to
-investigate specific alerts by analyzing the relevant logs. Each lab presents a
-different type of alert; a firewall anomaly, suspicious HTTP traffic, unusual DNS
-patterns, or repeated authentication failures. Your job is to examine the evidence,
-identify the attacker's actions, and recover the flag that proves you completed the
-investigation.
+本章所有实验都使用同一个虚构场景。MediCare 区域医院的安全运营中心在多个系统上发现了可疑的网络活动。作为初级安全分析员，你被指派通过分析相关日志来调查具体告警。每个实验呈现不同类型的告警：防火墙异常、可疑的 HTTP 流量、异常的 DNS 模式，或反复出现的认证失败。你的工作是检查证据、识别攻击者的操作，并取回能证明你完成调查的 Flag。
 
 ---
 
-## Before You Start
+## 开始之前
 
-Confirm the following before beginning any lab in this chapter:
+在开始本章任何实验之前，请确认以下事项：
 
-- [ ] Logged into the Open Cyber Range platform
-- [ ] VPN connected and verified
-- [ ] Terminal open (Kali Linux recommended)
-- [ ] tshark installed (`tshark --version` to verify)
+- [ ] 已登录 Open Cyber Range 平台
+- [ ] VPN 已连接并通过验证
+- [ ] 终端已打开（推荐 Kali Linux）
+- [ ] 已安装 tshark（用 `tshark --version` 验证）
 
 ---
 
-*Proceed to Exercise 1.1; Port Scan Detection when you are ready.*
+*准备好后，请进入练习 1.1：端口扫描检测。*

@@ -1,241 +1,241 @@
-# Exercise 1.2: HTTP Traffic Analysis
+# 练习 1.2：HTTP 流量分析
 
-## Before You Begin
+## 开始之前
 
-In Exercise 1.1 you analyzed plain-text firewall logs using grep, awk, and the Unix counting pipeline. this exercise shifts to a different evidence format: a packet capture (PCAP) file. Instead of reading human-readable log lines, you work with recorded network traffic and use tshark to decode it.
+在练习 1.1 中，你用 grep、awk 和 Unix 计数管道分析了纯文本防火墙日志。本练习转向另一种证据格式：数据包捕获（PCAP）文件。你不再阅读人类可读的日志行，而是处理记录下来的网络流量，并用 tshark 对其进行解码。
 
-tshark is the command-line version of Wireshark. Confirm it is installed before continuing.
+tshark 是 Wireshark 的命令行版本。继续之前请确认它已安装。
 
-!!! kali "Confirm tshark is installed"
-    Run the version check from your analyst Kali workstation to confirm the tool is present before downloading the capture.
+!!! kali "确认已安装 tshark"
+    在你的分析员 Kali 工作站上运行版本检查，确认在下载捕获文件之前该工具已就绪。
 
     ```bash
     tshark --version
     ```
 
-    If the command returns version information, you are ready to proceed. If it is not found, install the `tshark` package through your distribution's package manager before starting the lab.
+    如果命令返回版本信息，你就可以继续了。如果找不到该命令，请先通过发行版的包管理器安装 `tshark` 软件包，再开始实验。
 
-## Scenario
+## 场景
 
-MediCare Regional Hospital's network monitoring system has flagged cleartext HTTP traffic on a segment that should be using HTTPS exclusively. The alert points to a medical records portal that appears to be transmitting login credentials without encryption. A packet capture of the suspicious session has been saved for analysis.
+MediCare 区域医院的网络监控系统在一个本应只使用 HTTPS 的网段上发现了明文 HTTP 流量。告警指向一个医疗记录门户，它似乎在未加密的情况下传输登录凭据。该可疑会话的数据包捕获已保存下来供分析。
 
-As the investigating analyst, you need to download the capture, identify the unencrypted traffic, extract whatever credentials were exposed, and determine the scope of the risk.
+作为负责调查的分析员，你需要下载捕获文件、识别未加密的流量、提取所有被暴露的凭据，并判断风险范围。
 
-## Your Objectives
+## 你的目标
 
-- Download the packet capture file from the target machine.
-- Use tshark to identify HTTP traffic within the capture.
-- Locate login credentials transmitted in cleartext.
-- Understand why HTTP is dangerous for authentication.
-- Find and submit the flag.
+- 从目标机器下载数据包捕获文件。
+- 使用 tshark 在捕获文件中识别 HTTP 流量。
+- 定位以明文传输的登录凭据。
+- 理解为什么 HTTP 用于认证是危险的。
+- 找到并提交 Flag。
 
-## Background: HTTP vs HTTPS
+## 背景：HTTP 与 HTTPS
 
-HTTP transmits every byte of data in cleartext. When a user submits a login form over HTTP, their username and password travel across the network as readable text. Anyone in a position to capture that traffic; an attacker on the same WiFi network, a compromised router, or a physical network tap; can read the credentials directly.
+HTTP 以明文传输每一个字节。当用户通过 HTTP 提交登录表单时，其用户名和密码会以可读文本的形式在网络中传输。任何有能力捕获该流量的人——同一 WiFi 网络上的攻击者、被攻陷的路由器，或物理网络分路器——都能直接读到凭据。
 
-HTTPS wraps HTTP inside a TLS encryption layer. Even if an attacker captures HTTPS traffic, the payload is encrypted and unreadable without the server's private key. The TLS handshake is visible, but the actual content (login forms, medical records, session tokens) is protected.
+HTTPS 把 HTTP 包裹在 TLS 加密层中。即使攻击者捕获了 HTTPS 流量，载荷也是加密的，在没有服务器私钥的情况下无法读取。TLS 握手是可见的，但实际内容（登录表单、医疗记录、会话令牌）受到保护。
 
-In healthcare environments, this distinction carries regulatory weight. HIPAA requires encryption for protected health information (PHI) in transit. A medical records portal running over HTTP is not only a security vulnerability; it is a compliance violation. The capture you are about to analyze demonstrates exactly what an attacker sees when encryption is absent.
+在医疗环境中，这一区别具有合规层面的分量。HIPAA 要求在传输过程中对受保护健康信息（PHI）进行加密。一个运行在 HTTP 上的医疗记录门户不仅是一个安全漏洞，还是一种合规违规。你即将分析的捕获文件正好展示了在缺少加密时攻击者能看到什么。
 
-## Tool Primer: tshark
+## 工具入门：tshark
 
-Exercise 1.2 is your first exercise using tshark, so take a moment to understand the tool before you begin the walkthrough. tshark is the command-line interface to the Wireshark packet analysis engine. It reads the same PCAP files and supports the same display filter syntax as the Wireshark GUI, but it runs entirely in the terminal.
+练习 1.2 是你第一个使用 tshark 的练习，所以在开始操作步骤之前，请花点时间了解这个工具。tshark 是 Wireshark 数据包分析引擎的命令行接口。它读取相同的 PCAP 文件，并支持与 Wireshark 图形界面相同的显示过滤语法，但它完全在终端中运行。
 
-**Reading a capture file.** The `-r` flag specifies the input file.
+**读取捕获文件。** `-r` 标志指定输入文件。
 
 ```bash
 tshark -r capture.pcap
 ```
 
-**Applying a display filter.** The `-Y` flag filters packets using Wireshark display filter syntax.
+**应用显示过滤器。** `-Y` 标志使用 Wireshark 显示过滤语法过滤数据包。
 
 ```bash
 tshark -r capture.pcap -Y "http"
 ```
 
-**Extracting specific fields.** The `-T fields` option switches to field extraction mode, and each `-e` flag names a field to output. Fields use dot notation.
+**提取特定字段。** `-T fields` 选项切换到字段提取模式，每个 `-e` 标志指定要输出的一个字段。字段使用点号表示法。
 
 ```bash
 tshark -r capture.pcap -T fields -e http.request.method -e http.request.uri
 ```
 
-**Verbose packet decode.** The `-V` flag prints every protocol layer of each matching packet.
+**详细数据包解码。** `-V` 标志打印每个匹配数据包的所有协议层。
 
 ```bash
 tshark -r capture.pcap -Y "http" -V
 ```
 
-**Protocol hierarchy statistics.** The `-q -z io,phs` combination shows a breakdown of all protocols present in the capture without printing individual packets.
+**协议分层统计。** `-q -z io,phs` 组合可以显示捕获文件中所有协议的分布，而不逐包打印。
 
 ```bash
 tshark -r capture.pcap -q -z io,phs
 ```
 
-**Following a TCP stream.** The `-q -z follow,tcp,ascii,<stream>` option reconstructs a full TCP conversation in readable form. The stream number identifies which conversation to follow.
+**跟踪 TCP 流。** `-q -z follow,tcp,ascii,<stream>` 选项以可读形式重建完整的 TCP 会话。流编号标识要跟踪哪个会话。
 
 ```bash
 tshark -r capture.pcap -q -z follow,tcp,ascii,0
 ```
 
-**Common display filter fields used in this exercise:**
+**本练习中常用的显示过滤字段：**
 
-| Filter | Matches |
+| 过滤器 | 匹配内容 |
 |--------|---------|
-| `http` | All HTTP traffic |
-| `http.request.method == "POST"` | HTTP POST requests only |
-| `http.file_data` | HTTP message body content |
-| `tcp.stream` | TCP stream index number |
-| `tls` | All TLS/HTTPS traffic |
-| `frame contains "password"` | Any packet containing the string "password" |
+| `http` | 所有 HTTP 流量 |
+| `http.request.method == "POST"` | 仅 HTTP POST 请求 |
+| `http.file_data` | HTTP 消息体内容 |
+| `tcp.stream` | TCP 流索引号 |
+| `tls` | 所有 TLS/HTTPS 流量 |
+| `frame contains "password"` | 任何包含字符串 "password" 的数据包 |
 
-## Walkthrough
+## 操作步骤
 
-### Step 1: Launch the Exercise
+### 第 1 步：启动练习
 
-In the Open Cyber Range interface, navigate to **Network -> Level 1 -> HTTP Traffic Analysis** and start the lab. Wait until the status indicator shows **Running**, then note the target IP displayed on the lab page. You will substitute this value wherever you see `<target_ip>` in the commands below.
+在 Open Cyber Range 界面中，依次进入 **Network -> Level 1 -> HTTP Traffic Analysis** 并启动实验。等待状态指示器显示 **Running**，然后记下实验页面上显示的目标 IP。下文命令中凡是出现 `<target_ip>` 的地方，你都要替换成这个值。
 
-### Step 2: Download the Packet Capture
+### 第 2 步：下载数据包捕获文件
 
-!!! kali "Download the packet capture from the target"
-    Pull the PCAP file from the target machine to your local working directory. The `curl` download runs from your Kali workstation so you can analyze the capture offline.
+!!! kali "从目标下载数据包捕获文件"
+    把 PCAP 文件从目标机器拉到你的本地工作目录。`curl` 下载在你的 Kali 工作站上运行，以便你离线分析捕获文件。
 
     ```bash
     curl http://<target_ip>/capture.pcap -o capture.pcap
     ```
 
-    You should see a progress bar followed by a confirmation that the file has been saved. If the download fails, verify your VPN connection and confirm the target IP is correct.
+    你应该会看到进度条，随后是文件已保存的确认信息。如果下载失败，请检查你的 VPN 连接，并确认目标 IP 正确。
 
-### Step 3: Get a Protocol Overview
+### 第 3 步：获取协议概览
 
-!!! kali "Print the protocol hierarchy"
-    Before diving into specific packets, get a high-level view of what protocols are present in the capture.
+!!! kali "打印协议分层"
+    在深入具体数据包之前，先对捕获文件中存在哪些协议有一个总体认识。
 
     ```bash
     tshark -r capture.pcap -q -z io,phs
     ```
 
-    The `-z io,phs` option prints a protocol hierarchy showing the percentage and byte count for each protocol layer. Look for both HTTP and TLS entries in the output. The presence of both confirms that the capture contains a mix of encrypted and unencrypted web traffic.
+    `-z io,phs` 选项打印协议分层，显示每个协议层的百分比和字节数。在输出中查找 HTTP 与 TLS 条目。两者同时出现，说明捕获文件中既有加密的 Web 流量，也有未加密的 Web 流量。
 
-### Step 4: Filter for HTTP Traffic
+### 第 4 步：过滤 HTTP 流量
 
-!!! kali "Filter the capture for HTTP packets"
-    Narrow the view to HTTP packets only.
+!!! kali "在捕获文件中过滤 HTTP 数据包"
+    把视图缩小到仅 HTTP 数据包。
 
     ```bash
     tshark -r capture.pcap -Y "http"
     ```
 
-    The output shows each HTTP packet with its timestamp, source and destination addresses, and a summary of the HTTP layer. You should see GET and POST requests along with their corresponding responses. Note the destination host; this is the medical records portal.
+    输出会列出每个 HTTP 数据包及其时间戳、源地址和目标地址，以及 HTTP 层摘要。你应该会看到 GET 和 POST 请求及其对应响应。注意目标主机；这就是医疗记录门户。
 
-### Step 5: Find POST Requests
+### 第 5 步：查找 POST 请求
 
-!!! kali "Filter for HTTP POST requests"
-    Login forms typically submit credentials via HTTP POST. Filter for POST requests specifically.
+!!! kali "过滤 HTTP POST 请求"
+    登录表单通常通过 HTTP POST 提交凭据。专门过滤 POST 请求。
 
     ```bash
     tshark -r capture.pcap -Y 'http.request.method == "POST"'
     ```
 
-    The output should show one or more POST requests. These are the packets most likely to contain credentials, because POST is the standard method for form submissions.
+    输出应显示一个或多个 POST 请求。这些是最可能包含凭据的数据包，因为 POST 是表单提交的标准方法。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-From the output of Steps 3 through 5, record the following:
+根据第 3 步到第 5 步的输出，记录以下内容：
 
-- Protocols present in the capture: _______________
-- Number of HTTP packets: _______________
-- Number of POST requests: _______________
-- Destination host for POST requests: _______________
+- 捕获文件中出现的协议：_______________
+- HTTP 数据包数量：_______________
+- POST 请求数量：_______________
+- POST 请求的目标主机：_______________
 
 ---
 
-### Step 6: Extract the Credentials
+### 第 6 步：提取凭据
 
-!!! kali "Extract POST request fields"
-    Now extract the fields that reveal what was submitted. Use the `-T fields` option with multiple `-e` flags to pull out the request method, URI, host, content type, and body data.
+!!! kali "提取 POST 请求字段"
+    现在提取能揭示提交内容的字段。使用 `-T fields` 选项配合多个 `-e` 标志，取出请求方法、URI、主机、内容类型和正文数据。
 
     ```bash
     tshark -r capture.pcap -Y 'http.request.method == "POST"' -T fields -e http.request.method -e http.request.uri -e http.host -e http.content_type -e http.file_data
     ```
 
-    The output displays the extracted fields in tab-separated columns. In the `http.file_data` field, you should see the form data submitted by the user, including a username and password in cleartext.
+    输出以制表符分隔的列显示提取出的字段。在 `http.file_data` 字段中，你应该会看到用户提交的表单数据，其中包括明文的用户名和密码。
 
-!!! kali "Verbose decode of the POST packet"
-    If you want to see the full packet decode for additional context, use verbose mode.
+!!! kali "对 POST 数据包进行详细解码"
+    如果你想查看完整的数据包解码以获得更多上下文，请使用详细模式。
 
     ```bash
     tshark -r capture.pcap -Y 'http.request.method == "POST"' -V
     ```
 
-    The `-V` verbose mode prints every protocol layer of the POST packet, from Ethernet through HTTP. Scroll through the output to find the HTTP form data section containing the submitted credentials.
+    `-V` 详细模式会打印 POST 数据包的每一个协议层，从以太网一直到 HTTP。浏览输出，找到包含所提交凭据的 HTTP 表单数据部分。
 
-### Step 7: Follow the TCP Stream
+### 第 7 步：跟踪 TCP 流
 
-To see the complete HTTP conversation; the request and the server's response together; follow the TCP stream that contains the POST request.
+要查看完整的 HTTP 会话——请求与服务端响应一起——请跟踪包含该 POST 请求的 TCP 流。
 
-!!! kali "Find the TCP stream number"
-    First, find the stream number for the POST request.
+!!! kali "找到 TCP 流编号"
+    首先，找到该 POST 请求的流编号。
 
     ```bash
     tshark -r capture.pcap -Y 'http.request.method == "POST"' -T fields -e tcp.stream
     ```
 
-!!! kali "Reconstruct the full TCP conversation"
-    Then use that stream number (for example, `0`) to follow the full conversation.
+!!! kali "重建完整的 TCP 会话"
+    然后用该流编号（例如 `0`）跟踪完整会话。
 
     ```bash
     tshark -r capture.pcap -q -z follow,tcp,ascii,0
     ```
 
-    The `follow,tcp,ascii` option reconstructs the entire TCP session in ASCII. You see the client's HTTP request (including headers and the POST body) followed by the server's HTTP response. The credentials are clearly visible in the request body:
+    `follow,tcp,ascii` 选项以 ASCII 形式重建整个 TCP 会话。你会看到客户端的 HTTP 请求（包括头部和 POST 正文），随后是服务端的 HTTP 响应。凭据在请求正文中清晰可见：
 
 ```
 username=dr.johnson&password=OCR{<flag_here>}
 ```
 
-The flag is in `OCR{<flag_here>}` format.
+Flag 的格式为 `OCR{<flag_here>}`。
 
 ---
 
-**Record Your Findings**
+**记录你的发现**
 
-- Username found in the POST data: _______________
-- Password found in the POST data: _______________
-- Flag: _______________
-- What URI was the POST submitted to: _______________
-- Was the server's response visible in the TCP stream: _______________
+- POST 数据中发现的用户名：_______________
+- POST 数据中发现的密码：_______________
+- Flag：_______________
+- POST 被提交到哪个 URI：_______________
+- 服务端响应在 TCP 流中是否可见：_______________
 
 ---
 
-## Analysis Questions
+## 分析问题
 
-Work through these questions to deepen your understanding of the techniques used in this exercise.
+请思考以下问题，以加深你对该练习中所用技术的理解。
 
-**1. The capture also contains TLS traffic. What happens when you try to read that traffic with tshark?**
+**1. 捕获文件中还包含 TLS 流量。当你尝试用 tshark 读取该流量时会发生什么？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    TLS traffic appears as encrypted application data. You can see the TLS handshake messages (Client Hello, Server Hello, Certificate) but the actual content is unreadable. Running `tshark -r capture.pcap -Y "tls"` shows the encrypted records without any way to extract usernames, passwords, or page content. Encryption is exactly the protection that HTTP lacks.
+    TLS 流量表现为加密的应用数据。你能看到 TLS 握手消息（Client Hello、Server Hello、Certificate），但实际内容无法读取。运行 `tshark -r capture.pcap -Y "tls"` 只会显示加密记录，没有任何办法提取用户名、密码或页面内容。加密正是 HTTP 所缺少的那层保护。
 
-**2. A hospital administrator argues that the portal is on an "internal network" so HTTP is safe. Why is this wrong?**
+**2. 一位医院管理员辩称，门户位于「内部网络」，所以 HTTP 是安全的。为什么这是错的？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    Internal networks are not immune to eavesdropping. Insider threats, compromised workstations, and lateral movement by attackers all happen inside the network perimeter. An attacker who gains access to any device on the same network segment can capture traffic with tools like tcpdump or Wireshark. HIPAA requires encryption for protected health information regardless of whether the network is internal or external. The argument that "internal means safe" is a misconception that has contributed to many real-world breaches.
+    内部网络并不能免于被窃听。内部威胁、被攻陷的工作站以及攻击者的横向移动，都发生在网络边界之内。任何获得同一网段上某台设备访问权的攻击者，都能用 tcpdump 或 Wireshark 之类的工具捕获流量。无论网络是内部还是外部，HIPAA 都要求对受保护健康信息加密。「内部即安全」的说法是一种误解，现实中许多数据泄露事件都与它有关。
 
-**3. What tshark display filter would you use to find all packets containing the word "password"?**
+**3. 你会用哪个 tshark 显示过滤器查找所有包含 "password" 一词的数据包？**
 
-??? note "Reveal Answer"
+??? note "查看答案"
 
-    `tshark -r capture.pcap -Y 'frame contains "password"'`: the `frame contains` filter searches the raw bytes of every packet for the specified string. The filter works across all protocol layers, catching passwords in HTTP form data, URL parameters, or any other part of the packet payload.
+    `tshark -r capture.pcap -Y 'frame contains "password"'`：`frame contains` 过滤器会在每个数据包的原始字节中搜索指定字符串。该过滤器作用于所有协议层，能捕获 HTTP 表单数据、URL 参数或数据包载荷其他任何位置的密码。
 
-## Key Takeaways
+## 要点回顾
 
-- HTTP transmits everything in cleartext; credentials, session tokens, and data are all visible to anyone capturing traffic on the network path.
-- tshark uses the same display filter syntax as Wireshark, making skills transferable between the command line and the GUI.
-- The `-T fields -e` option extracts specific protocol fields for clean, scriptable output.
-- Following a TCP stream with `-q -z follow,tcp,ascii,<stream>` shows the complete client-server conversation in readable form.
-- HTTPS/TLS makes captured traffic unreadable, which is why encryption is mandatory for any system handling authentication or sensitive data.
-- In regulated environments like healthcare, transmitting credentials over HTTP is both a security vulnerability and a compliance violation.
+- HTTP 以明文传输一切；凭据、会话令牌和数据对任何在网络路径上捕获流量的人都是可见的。
+- tshark 使用与 Wireshark 相同的显示过滤语法，因此技能可以在命令行与图形界面之间迁移。
+- `-T fields -e` 选项用于提取特定协议字段，输出干净且可脚本化处理。
+- 用 `-q -z follow,tcp,ascii,<stream>` 跟踪 TCP 流，可以可读形式展示完整的客户端与服务端会话。
+- HTTPS/TLS 使捕获到的流量无法读取，这就是任何处理认证或敏感数据的系统都必须加密的原因。
+- 在医疗等受监管环境中，通过 HTTP 传输凭据既是安全漏洞，也是合规违规。
