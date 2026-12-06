@@ -1,45 +1,45 @@
-# Generating PDF Reports
+# 生成 PDF 报告
 
-The platform produces graded PDF reports at three levels inside a course: the full class, a single student, and a single assignment. You use these to archive grades, share progress with a student, or hand a printable record to a program coordinator.
+平台会在课程内三个层级生成带评分的 PDF 报告：整个班级、单个学生、单个作业。你可以用它们来归档成绩、与学生分享进度，或把可打印的记录交给项目协调人。
 
-## Prerequisites
+## 前置条件
 
-- You own the course, or you are an administrator.
-- Students are enrolled and have at least some activity to report.
+- 你拥有该课程，或者你是管理员。
+- 学生已完成注册，并且至少有一些可报告的活动。
 
-## Report types
+## 报告类型
 
-| Report | Where you start it | Contents |
+| 报告 | 从哪里发起 | 内容 |
 |--------|--------------------|----------|
-| Full class report | Course **Reports** sub-tab, **Download Full Class Report (PDF)** | One page per student: scores, attempts, hints, time, achievements |
-| Per-student report | Students sub-tab, **Download PDF** in a student's row | One student's full breakdown |
-| Per-assignment report | Assignments sub-tab, report button on an assignment card | One assignment's results across students |
+| 全班报告 | 课程 **Reports** 子标签页，**Download Full Class Report (PDF)** | 每名学生一页：得分、尝试次数、提示、时间、成就 |
+| 按学生报告 | Students 子标签页，某学生行中的 **Download PDF** | 单个学生的完整明细 |
+| 按作业报告 | Assignments 子标签页，作业卡片上的报告按钮 | 某个作业跨学生的结果 |
 
-The Ops Center also exports a filtered activity report in PDF or CSV from the **Download Report** control. The three course reports above are PDF only.
+Ops Center 还可以通过 **Download Report** 控件导出经过筛选的活动报告（PDF 或 CSV）。上面三种课程报告只有 PDF 格式。
 
-## Download the full class report
+## 下载全班报告
 
-1. In the left sidebar, select **Instructor Panel**.
-2. On the **My Courses** tab, click the course.
-3. Click the **Reports** sub-tab.
-4. Click **Download Full Class Report (PDF)**.
+1. 在左侧边栏中，选择 **Instructor Panel**。
+2. 在 **My Courses** 标签页中，点击该课程。
+3. 点击 **Reports** 子标签页。
+4. 点击 **Download Full Class Report (PDF)**。
 
-**What you should see:** the button shows **Generating...** while the report builds, then your browser downloads a PDF with one page per enrolled student.
+**你应当看到：**报告生成期间按钮显示 **Generating...**，随后浏览器会下载一个 PDF，每名已注册学生一页。
 
 <figure markdown>
 
-![Course manager Reports sub-tab with the full class report download button](img/course-reports.png)
+![带有全班报告下载按钮的课程管理器 Reports 子标签页](img/course-reports.png)
 
-<figcaption>The Reports sub-tab builds a class-wide PDF with one page per student.</figcaption>
+<figcaption>Reports 子标签页生成一个全班 PDF，每名学生一页。</figcaption>
 </figure>
 
-## Download a per-student or per-assignment report
+## 下载按学生或按作业报告
 
-- For one student: open the **Students** sub-tab and click **Download PDF** in that student's row.
-- For one assignment: open the **Assignments** sub-tab and click the report button on the assignment card. See [15_Creating_and_Managing_Assignments.md](15_Creating_and_Managing_Assignments.md).
+- 单个学生：打开 **Students** 子标签页，在该学生行中点击 **Download PDF**。
+- 单个作业：打开 **Assignments** 子标签页，点击作业卡片上的报告按钮。参见[创建与管理作业](15_Creating_and_Managing_Assignments.md)。
 
 !!! warning
-    The PDF generator renders text with a font that handles only the latin-1 character set, and it fails on Unicode dashes. If you set a custom course name, assignment name, or description, use a hyphen, comma, colon, or period instead of an en-dash or em-dash, or the report will not build.
+    PDF 生成器使用的字体只能处理 latin-1 字符集，遇到 Unicode 破折号会失败。如果你设置了自定义的课程名称、作业名称或描述，请用连字符、逗号、冒号或句号代替 en-dash 或 em-dash，否则报告将无法生成。
 
 !!! tip
-    Reports include masked-out internal identifiers but still list student work. Generate and store them where only authorized staff can read them, and do not share PDFs that contain real student emails.
+    报告会包含已遮蔽的内部标识符，但仍会列出学生作业。请在只有授权人员可读取的位置生成和存储报告，不要分享包含真实学生邮箱的 PDF。

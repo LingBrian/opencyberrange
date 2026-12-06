@@ -1,37 +1,37 @@
-# Viewing the Course Scoreboard
+# 查看课程看板
 
-The course scoreboard ranks enrolled students by total score and labs completed, with a per-lab score breakdown. You use it to gauge class standing and to spot exercises that few students have cleared.
+课程看板按总分和已完成靶场数为已注册学生排名，并附逐靶场得分明细。你用它来评估班级排名，并找出少有学生通关的练习。
 
-## Prerequisites
+## 前置条件
 
-- You own the course, or you are an administrator. See [03_Managing_Course_Settings.md](03_Managing_Course_Settings.md).
-- At least one student has completed at least one assigned lab, so the board has data to rank.
+- 你拥有该课程，或你是管理员。参见[管理课程设置](03_Managing_Course_Settings.md)。
+- 至少有一名学生完成了至少一个已分配靶场，这样看板才有数据可排序。
 
-## Open the scoreboard
+## 打开看板
 
-The scoreboard lives in the course detail view, not in the Instructor Panel.
+看板位于课程详情视图中，而非 Instructor Panel。
 
-1. In the left sidebar, select **Instructor Panel**.
-2. On the **My Courses** tab, click the course title to open its detail page.
-3. Select the **Scoreboard** tab.
+1. 在左侧边栏中，选择 **Instructor Panel**。
+2. 在 **My Courses** 标签页中，点击课程标题打开其详情页面。
+3. 选择 **Scoreboard** 标签页。
 
-**What you should see:** a ranked table listing each student's **Rank**, username, **Total Score**, **Labs Completed**, and per-lab scores. Rows sort by total score first, then by labs completed.
+**你应当看到：**一个排名表格，列出每名学生的 **Rank**、用户名、**Total Score**、**Labs Completed** 以及逐靶场得分。各行先按总分排序，再按已完成靶场数排序。
 
 <figure markdown>
 
-![Course scoreboard ranking students by score and labs completed](img/course-scoreboard-instructor.png)
+![按得分和已完成靶场数为学生排名的课程看板](img/course-scoreboard-instructor.png)
 
-<figcaption>The Scoreboard tab ranks enrolled students with a per-lab score breakdown.</figcaption>
+<figcaption>Scoreboard 标签页为已注册学生排名，并附逐靶场得分明细。</figcaption>
 </figure>
 
-## Read the scoring breakdown
+## 阅读得分明细
 
-Each student's total reflects the score earned on every completed lab. A lab's score factors in completion, the number of submission attempts, and the number of hints opened. For the exact model, see [../06_Lab_Workflow_Reference/04_Scoring_System_Explained.md](../06_Lab_Workflow_Reference/04_Scoring_System_Explained.md).
+每名学生的总分反映其在每个已完成靶场上获得的得分。一个靶场的得分会综合完成情况、提交尝试次数和打开的提示数量。关于精确模型，参见[评分系统说明](../06_Lab_Workflow_Reference/04_Scoring_System_Explained.md)。
 
-To see the scoring rules from the scoreboard itself, open the **Scoring Guide** toggle. The same guide is shared with the course Achievements tab.
+要直接从看板查看评分规则，打开 **Scoring Guide** 开关。同一份指南也与课程的 Achievements 标签页共享。
 
 !!! note
-    The scoreboard is visible to enrolled students as well, not just to you. Students see the same ranked board from the course detail view.
+    看板不仅对你可见，对已注册学生同样可见。学生从课程详情视图看到相同的排名看板。
 
 !!! tip
-    If a score looks wrong after you reset a student's lab, the reset removes that lab's contribution and revokes course-wide achievements. See [11_Resetting_a_Student_Lab.md](11_Resetting_a_Student_Lab.md).
+    如果你重置了某名学生的靶场后得分看起来不对，重置会移除该靶场的得分贡献并撤销课程范围的成就。参见[重置学生靶场](11_Resetting_a_Student_Lab.md)。

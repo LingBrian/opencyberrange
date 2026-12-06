@@ -1,44 +1,44 @@
-# Generating and Sharing Invite Codes
+# 生成与分享邀请码
 
-Every course has an invite code. The code is how students self-enroll: they enter it on their My Courses screen and join the course without any action from you or an administrator. The page shows you how to find, share, and regenerate the code.
+每个课程都有一个邀请码。学生通过它自行注册：在 My Courses 屏幕上输入邀请码即可加入课程，无需你或管理员采取任何操作。本页展示如何找到、分享和重新生成邀请码。
 
-## Prerequisites
+## 前置条件
 
-- A course assigned to you. See [Creating a Course](02_Creating_a_Course.md).
-- The course is active, so students can use the code. See [Managing Course Settings](03_Managing_Course_Settings.md).
+- 一个分配给你的课程。参见[创建课程](02_Creating_a_Course.md)。
+- 课程处于活动状态，这样学生才能使用邀请码。参见[管理课程设置](03_Managing_Course_Settings.md)。
 
-## Finding and copying the code
+## 找到并复制邀请码
 
-The invite code appears on the course card and on the course Students sub-tab.
+邀请码出现在课程卡片和课程的 Students 子标签页上。
 
-1. Open the **Instructor** entry in the left sidebar.
-2. On the **My Courses** tab, find the course card. The footer shows the invite code as a chip.
-3. Click the invite chip to copy the code to your clipboard.
+1. 打开左侧边栏的 **Instructor** 入口。
+2. 在 **My Courses** 标签页中找到课程卡片。页脚以标签形式显示邀请码。
+3. 点击邀请码标签，把邀请码复制到剪贴板。
 
 <figure markdown>
 
-![Course manager Students sub-tab showing the course roster and the invite code](img/course-students.png)
+![显示课程名册和邀请码的课程管理器 Students 子标签页](img/course-students.png)
 
-<figcaption>The Students sub-tab displays the roster and the course invite code that students use to self-enroll.</figcaption>
+<figcaption>Students 子标签页显示名册以及学生用于自行注册的课程邀请码。</figcaption>
 </figure>
 
-**What you should see:** The code copies to your clipboard. Paste it into your syllabus, learning management system, or a message to your students.
+**你应当看到：**邀请码复制到你的剪贴板。把它粘贴到你的教学大纲、学习管理系统，或发给学生的消息中。
 
-## How students use the code
+## 学生如何使用邀请码
 
-A student opens their **My Courses** screen, enters the invite code, and joins. The student must hold a student-role account and the course must be active. See [Joining a Course](../02_Student_Guide/12_Joining_a_Course.md) for the student-side steps.
+学生打开自己的 **My Courses** 屏幕，输入邀请码并加入。学生必须持有学生角色账户，且课程必须处于活动状态。学生一侧的步骤参见[加入课程](../02_Student_Guide/12_Joining_a_Course.md)。
 
-## Regenerating the code
+## 重新生成邀请码
 
-If a code leaks or you want to cut off further sign-ups, regenerate it. Regenerating replaces the current code with a new one.
+如果邀请码泄露，或你想阻止后续注册，就重新生成它。重新生成会用新邀请码替换当前邀请码。
 
-1. From the course view, use the regenerate action on the invite code.
-2. Share the new code with anyone who still needs to join.
+1. 在课程视图中，对邀请码使用重新生成操作。
+2. 把新邀请码分享给仍需要加入的人。
 
-**What you should see:** The chip displays a new code. The previous code stops working immediately.
+**你应当看到：**标签显示新的邀请码。旧邀请码立即失效。
 
 !!! warning
-    Regenerating invalidates the old code. Students who have not yet joined will need the new code, but students already enrolled stay enrolled.
+    重新生成会使旧邀请码失效。尚未加入的学生将需要新邀请码，但已注册的学生仍保持注册状态。
 
 !!! note
-    The invite code is the instructor-available enrollment path. Bulk enrollment from a roster is an administrator action. See [Enrolling Students](05_Enrolling_Students.md).
+    邀请码是教师可用的注册路径。从名册批量注册是管理员操作。参见[注册学生](05_Enrolling_Students.md)。

@@ -1,67 +1,67 @@
-# Creating and Managing Assignments
+# 创建与管理作业
 
-Assignments group a course's labs into ordered units, usually weeks, each with a start date, a due date, and an availability gate. You use them to pace a course: a future-dated assignment stays locked, hiding its labs from students until the start date arrives.
+作业把课程的靶场组合成有序的单元，通常按周划分，每个单元都有开始日期、截止日期和一个可用性门槛。你可以用它们来控制课程节奏：日期在未来的作业保持锁定，在开始日期到来之前把其靶场对学生隐藏。
 
-## Prerequisites
+## 前置条件
 
-- You own the course, or you are an administrator.
-- The labs you plan to group are assigned to the course. See [07_Assigning_Labs_to_a_Course.md](07_Assigning_Labs_to_a_Course.md).
+- 你拥有该课程，或者你是管理员。
+- 你计划分组的靶场已分配到该课程。参见[分配靶场到课程](07_Assigning_Labs_to_a_Course.md)。
 
-## How assignments fit the course
+## 作业如何融入课程
 
-An assignment is a real record in the course, not just a heading in the wiki navigation. Each assignment holds an ordered set of labs and carries its own dates and lock state. A student joins the course, then sees only the assignments whose start date has arrived.
+作业是课程中的真实记录，而不仅仅是 wiki 导航中的一个标题。每个作业持有一组有序的靶场，并带有自己的日期和锁定状态。学生加入课程后，只能看到开始日期已到的作业。
 
-The diagram below shows the path from enrollment to the labs a student can open.
+下图展示从注册到学生能够打开的靶场的路径。
 
 ```mermaid
 flowchart TD
-    A[Admin creates course] --> B[Instructor assigns labs to course]
-    B --> C[Instructor creates assignment with dates]
-    C --> D[Instructor adds labs to the assignment]
-    D --> E{Start date reached?}
-    E -- No --> F[Assignment locked, labs hidden]
-    E -- Yes --> G[Assignment unlocked]
-    G --> H[Enrolled student opens the labs]
+    A[管理员创建课程] --> B[教师向课程分配靶场]
+    B --> C[教师创建带日期的作业]
+    C --> D[教师向作业添加靶场]
+    D --> E{开始日期已到？}
+    E -- 否 --> F[作业锁定，靶场隐藏]
+    E -- 是 --> G[作业解锁]
+    G --> H[已注册学生打开靶场]
 ```
 
-## Create an assignment
+## 创建作业
 
-1. In the left sidebar, select **Instructor Panel**.
-2. On the **My Courses** tab, click the course.
-3. Click the **Assignments** sub-tab.
-4. Click **+ New Assignment**.
-5. Fill in the name, **start datetime**, **due datetime**, and an optional description.
-6. Click **Create**.
+1. 在左侧边栏中，选择 **Instructor Panel**。
+2. 在 **My Courses** 标签页中，点击该课程。
+3. 点击 **Assignments** 子标签页。
+4. 点击 **+ New Assignment**。
+5. 填写名称、**start datetime**、**due datetime** 以及可选描述。
+6. 点击 **Create**。
 
-**What you should see:** a new assignment card with start and due badges and a lab count of zero.
+**你应当看到：**一张新的作业卡片，带有开始和截止徽标，靶场数为零。
 
 <figure markdown>
 
-![Course manager Assignments sub-tab showing assignment cards with start and due badges](img/course-assignments.png)
+![课程管理器 Assignments 子标签页，显示带有开始和截止徽标的作业卡片](img/course-assignments.png)
 
-<figcaption>The Assignments sub-tab holds one card per unit with dates, a lab count, and lock and edit controls.</figcaption>
+<figcaption>Assignments 子标签页为每个单元保存一张卡片，带有日期、靶场数量以及锁定和编辑控件。</figcaption>
 </figure>
 
-## Add labs to an assignment
+## 向作业添加靶场
 
-1. On an assignment card, click to expand it.
-2. In the lab picker, grouped by track and level, select the labs to include.
-3. Add them to the assignment.
+1. 在作业卡片上，点击将其展开。
+2. 在按赛道和关卡分组的靶场选择器中，选择要包含的靶场。
+3. 将它们添加到作业。
 
-**What you should see:** the assignment's lab count rises, and the chosen labs list under the card.
+**你应当看到：**该作业的靶场数量增加，所选靶场列在卡片下方。
 
-## Reorder, lock, edit, and delete
+## 重排、锁定、编辑与删除
 
-- **Reorder:** drag assignment cards into the order you want. The new order saves for the whole class.
-- **Lock or unlock:** use the lock toggle on a card. An assignment with a start date in the future is locked, and its labs stay hidden from students until that date.
-- **Edit:** open the edit control to change the name, dates, or description.
-- **Delete:** remove the assignment; its labs stay assigned to the course and can be regrouped.
+- **重排：**将作业卡片拖动到你想要的顺序。新顺序会对全班保存。
+- **锁定或解锁：**使用卡片上的锁定开关。开始日期在未来的作业处于锁定状态，其靶场会一直对学生隐藏，直到该日期到来。
+- **编辑：**打开编辑控件以更改名称、日期或描述。
+- **删除：**移除该作业；其靶场仍分配到课程，并可重新分组。
 
 !!! note
-    Assignment cards reorder by drag and drop. The course's underlying lab order is a separate list with up and down controls in the course detail view. See [08_Reordering_Course_Labs.md](08_Reordering_Course_Labs.md). Do not conflate the two.
+    作业卡片通过拖放重排。课程底层的靶场顺序是一个单独的列表，在课程详情视图中通过上移和下移控件调整。参见[重新排序课程靶场](08_Reordering_Course_Labs.md)。不要把两者混为一谈。
 
 !!! tip
-    The start date is the real availability gate. To release a week on a fixed day, set the assignment's start datetime to that day. Students see the labs only after the start time passes.
+    开始日期才是真正的可用性门槛。要在固定某天放出某一周的内容，请把作业的开始日期时间设为那一天。只有在开始时间过后，学生才能看到靶场。
 
 !!! warning
-    If you set a custom assignment name or description, avoid Unicode dashes. The per-assignment PDF report fails on them. See [12_Generating_PDF_Reports.md](12_Generating_PDF_Reports.md).
+    如果你设置了自定义的作业名称或描述，请避免使用 Unicode 破折号。按作业生成的 PDF 报告遇到它们会失败。参见[生成 PDF 报告](12_Generating_PDF_Reports.md)。

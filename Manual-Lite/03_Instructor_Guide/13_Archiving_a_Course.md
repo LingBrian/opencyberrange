@@ -1,57 +1,57 @@
-# Archiving a Course
+# 归档课程
 
-Archiving a course deactivates it and moves it out of your active list at the end of a term, while keeping all enrollments, assignments, and student work intact. You use it to retire a finished section without destroying its data.
+归档课程会将其停用，并在学期结束时把它从你的活动列表中移出，同时保持所有注册、作业和学生作业完整无损。你可以用它来停用一个已结束的班级，而不销毁其数据。
 
-## Prerequisites
+## 前置条件
 
-- You own the course, or you are an administrator.
+- 你拥有该课程，或者你是管理员。
 
-## Course states
+## 课程状态
 
-A course moves through three states that you control from the Instructor Panel.
+课程会在三个状态之间流转，这些状态由你在 Instructor Panel 中控制。
 
-The diagram below shows how a course moves between active, inactive, and archived, and where deletion ends the line.
+下图展示课程如何在活动、未激活和已归档之间流转，以及删除在何处终止流程。
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Inactive: admin creates course
-    Inactive --> Active: toggle active
-    Active --> Inactive: toggle active
-    Active --> Archived: Archive
-    Inactive --> Archived: Archive
-    Archived --> Inactive: Unarchive
-    Inactive --> Deleted: Delete
-    Active --> Deleted: Delete
-    Archived --> Deleted: Delete
-    Deleted --> [*]
+    [*] --> 未激活: 管理员创建课程
+    未激活 --> 活动: 切换活动状态
+    活动 --> 未激活: 切换活动状态
+    活动 --> 已归档: 归档
+    未激活 --> 已归档: 归档
+    已归档 --> 未激活: 取消归档
+    未激活 --> 已删除: 删除
+    活动 --> 已删除: 删除
+    已归档 --> 已删除: 删除
+    已删除 --> [*]
 ```
 
-## Archive a course
+## 归档课程
 
-1. In the left sidebar, select **Instructor Panel**.
-2. On the **My Courses** tab, find the course card.
-3. Click the **Archive** icon in the card's actions row.
+1. 在左侧边栏中，选择 **Instructor Panel**。
+2. 在 **My Courses** 标签页中，找到该课程卡片。
+3. 点击卡片操作行中的 **Archive** 图标。
 
-**What you should see:** the course leaves the Active list. It becomes inactive and is filed under the **Archived** filter pill at the top of the My Courses list.
+**你应当看到：**该课程离开 Active 列表。它变为未激活，并归入 My Courses 列表顶部的 **Archived** 筛选标签下。
 
 <figure markdown>
 
-![Course manager Settings sub-tab with archive and delete controls](img/course-card-actions.png)
+![带有归档和删除控件的课程管理器 Settings 子标签页](img/course-card-actions.png)
 
-<figcaption>Course management exposes archive, unarchive, and delete controls alongside the editable settings.</figcaption>
+<figcaption>课程管理在可编辑设置旁边提供归档、取消归档和删除控件。</figcaption>
 </figure>
 
-## Find and unarchive a course
+## 查找并取消归档课程
 
-1. On the **My Courses** tab, click the **Archived** filter pill.
-2. On the archived course card, click the **Unarchive** icon.
+1. 在 **My Courses** 标签页中，点击 **Archived** 筛选标签。
+2. 在已归档的课程卡片上，点击 **Unarchive** 图标。
 
-**What you should see:** the course returns to your list, but it stays **inactive**.
+**你应当看到：**该课程返回你的列表，但它仍保持**未激活**。
 
 !!! warning
-    Unarchiving does not reactivate a course. After you unarchive, the course is inactive and students cannot join or open it. Reactivate it as a separate step by toggling the course active in [03_Managing_Course_Settings.md](03_Managing_Course_Settings.md).
+    取消归档并不会重新激活课程。取消归档后，课程处于未激活状态，学生无法加入或打开它。请将课程重新激活作为单独的一步，在[管理课程设置](03_Managing_Course_Settings.md)中切换课程的活动状态。
 
 !!! note
-    Archived courses drop out of Ops Center stats because those cards count only active courses. An archived course's students stop appearing in [09_Monitoring_Student_Progress.md](09_Monitoring_Student_Progress.md) until you reactivate it.
+    已归档课程会从 Ops Center 统计中消失，因为这些卡片只统计活动课程。在你重新激活之前，已归档课程的学生不再出现在[监控学生进度](09_Monitoring_Student_Progress.md)中。
 
-To remove a course permanently instead of archiving it, see [14_Deleting_a_Course.md](14_Deleting_a_Course.md). Archive is reversible; delete is not.
+要永久移除课程而非归档，参见[删除课程](14_Deleting_a_Course.md)。归档是可逆的；删除则不是。

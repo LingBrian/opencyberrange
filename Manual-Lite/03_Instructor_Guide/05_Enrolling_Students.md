@@ -1,51 +1,51 @@
-# Enrolling Students
+# 注册学生
 
-There are two ways students get into a course: they self-enroll with the invite code, or an administrator bulk-enrolls them from the roster. As an instructor, your path is the invite code. Bulk enrollment is an administrator action. The page explains both so you know which to use and what to ask for.
+学生进入课程有两种方式：用邀请码自行注册，或由管理员从名册批量注册。作为教师，你的路径是邀请码。批量注册是管理员操作。本页解释这两种方式，让你知道该用哪一种以及该请求什么。
 
-## Prerequisites
+## 前置条件
 
-- A course assigned to you and active. See [Managing Course Settings](03_Managing_Course_Settings.md).
-- The course invite code. See [Generating and Sharing Invite Codes](04_Generating_and_Sharing_Invite_Codes.md).
+- 一个分配给你的活动课程。参见[管理课程设置](03_Managing_Course_Settings.md)。
+- 课程邀请码。参见[生成与分享邀请码](04_Generating_and_Sharing_Invite_Codes.md)。
 
-## The two enrollment paths
+## 两种注册路径
 
-The figure shows both routes into a course and who can take each.
+下图展示进入课程的两种路线，以及每种路线谁能使用。
 
 ```mermaid
 flowchart TD
-    A[Course exists and is active] --> B{Who enrolls}
-    B -->|Instructor path| C[Share invite code]
-    C --> D[Student enters code on My Courses]
-    D --> F[Student enrolled]
-    B -->|Admin path| E[Admin bulk enrolls from roster]
+    A[课程存在且处于活动状态] --> B{谁来注册}
+    B -->|教师路径| C[分享邀请码]
+    C --> D[学生在 My Courses 输入邀请码]
+    D --> F[学生完成注册]
+    B -->|管理员路径| E[管理员从名册批量注册]
     E --> F
 ```
 
-### Instructor path: share the invite code
+### 教师路径：分享邀请码
 
-The path available to you. Copy the course invite code and give it to your students; each student enters it on their My Courses screen and joins on their own. See [Generating and Sharing Invite Codes](04_Generating_and_Sharing_Invite_Codes.md) and the student-side [Joining a Course](../02_Student_Guide/12_Joining_a_Course.md).
+这条路径对你是可用的。复制课程邀请码并交给你的学生；每名学生在自己的 My Courses 屏幕上输入邀请码并自行加入。参见[生成与分享邀请码](04_Generating_and_Sharing_Invite_Codes.md)以及学生一侧的[加入课程](../02_Student_Guide/12_Joining_a_Course.md)。
 
-### Admin path: bulk enrollment
+### 管理员路径：批量注册
 
-An administrator can add students to a course directly from the user roster. The enroll controls (a search box, Select All, Clear, per-user checkboxes, and an "Enroll (N)" button) appear only for administrators on the Students sub-tab.
+管理员可以直接从用户名单把学生添加到课程。注册控件（搜索框、Select All、Clear、每用户复选框，以及一个“Enroll (N)”按钮）只在 Students 子标签页上对管理员显示。
 
 <figure markdown>
 
-![Course Students sub-tab showing the roster and invite code](img/course-students.png)
+![显示名册和邀请码的课程 Students 子标签页](img/course-students.png)
 
-<figcaption>The Students sub-tab. The bulk-enroll controls appear here for administrators; instructors see the roster and invite code.</figcaption>
+<figcaption>Students 子标签页。批量注册控件在此对管理员显示；教师看到的是名册和邀请码。</figcaption>
 </figure>
 
-When you open the Students sub-tab as an instructor, you see the roster and a note that students are enrolled by an administrator, rather than the enroll controls.
+当你以教师身份打开 Students 子标签页时，你看到的是名册和一条说明（学生由管理员注册），而不是注册控件。
 
-## What to request from your administrator
+## 向管理员请求什么
 
-If you need a set of students added without the invite code, ask an administrator to bulk-enroll them. Only active, student-role accounts can be enrolled; already-enrolled students and non-students are skipped automatically.
+如果你需要在不使用邀请码的情况下添加一批学生，请管理员批量注册他们。只有活动的学生角色账户才能被注册；已注册的学生和非学生会被自动跳过。
 
 !!! note
-    The invite code is the fastest path for a normal class: distribute it once and students join themselves. Reserve the admin bulk-enroll request for cases where students cannot use the code.
+    对于普通班级，邀请码是最快的路径：分发一次，学生自行加入。只有在学生无法使用邀请码的情况下，才动用管理员批量注册请求。
 
 !!! tip
-    A student must have an approved student-role account before either path works. See [Registering an Account](../01_Getting_Started/04_Registering_an_Account.md).
+    在任一方式可用之前，学生必须拥有已获批准的学生角色账户。参见[注册账户](../01_Getting_Started/04_Registering_an_Account.md)。
 
-To remove a student later, see [Removing Students](06_Removing_Students.md).
+之后要移除学生，参见[移除学生](06_Removing_Students.md)。

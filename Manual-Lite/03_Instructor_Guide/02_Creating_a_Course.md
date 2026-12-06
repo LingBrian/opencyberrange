@@ -1,53 +1,53 @@
-# Creating a Course
+# 创建课程
 
-Course creation on the platform is an administrator action. As an instructor you do not create the course yourself; you ask an administrator to create it and assign it to you. Once the course exists and is assigned, you manage everything about it: settings, invite code, labs, assignments, and reports. The page explains the boundary so you know exactly what to request and what you can do afterward.
+在平台上创建课程是管理员操作。作为教师，你不自己创建课程；你请管理员创建课程并分配给你。课程一旦存在并分配给你，你就管理它的一切：设置、邀请码、靶场、作业和报告。本页说明这条边界，让你清楚知道该请求什么，以及之后你能做什么。
 
-## Prerequisites
+## 前置条件
 
-- An approved instructor account. See [Registering an Account](../01_Getting_Started/04_Registering_an_Account.md).
-- An administrator who can create the course for you.
+- 一个已获批准的教师账户。参见[注册账户](../01_Getting_Started/04_Registering_an_Account.md)。
+- 一位能为你创建课程的管理员。
 
-## Why instructors do not create courses
+## 为什么教师不创建课程
 
-The **Instructor Panel** (the **Instructor** entry in the left sidebar) lists only the courses already assigned to you. When you have none, the panel reads "No courses assigned yet. Contact your administrator to create a course." There is no create-course button in the instructor workspace by design: the create and bulk-enroll actions are reserved for administrators.
+**Instructor Panel**（左侧边栏的 **Instructor** 入口）只列出已分配给你的课程。当你没有课程时，面板显示“No courses assigned yet. Contact your administrator to create a course.”。教师工作区按设计没有创建课程按钮：创建和批量注册操作保留给管理员。
 
-## What to give your administrator
+## 要交给管理员的信息
 
-Provide the administrator with the details below so the course is set up correctly the first time.
+向管理员提供下列细节，以便课程第一次就能正确设置。
 
-| Detail | Why it matters |
+| 细节 | 为什么重要 |
 |--------|----------------|
-| Course name | The display name students see, for example "Cyber Security Fundamentals". |
-| Course code | A short identifier, for example CYB-3350. |
-| Semester | Used for organizing and reporting. |
-| Start date and end date | The end date must be after the start date. |
-| Instructor owner | Name yourself (or another instructor) as the owner so the course appears in that person's Instructor Panel. |
+| 课程名称 | 学生看到的显示名称，例如“Cyber Security Fundamentals”。 |
+| 课程代码 | 简短标识符，例如 CYB-3350。 |
+| 学期 | 用于组织与报告。 |
+| 开始日期和结束日期 | 结束日期必须晚于开始日期。 |
+| 教师所有者 | 把你自己（或另一位教师）指定为所有者，使课程出现在该人的 Instructor Panel 中。 |
 
-The administrator creates the course from the Admin panel. See the Admin Guide for the administrator-side steps.
+管理员从 Admin 面板创建课程。管理员一侧的步骤参见 Admin Guide。
 
-## The course lifecycle
+## 课程生命周期
 
-The figure shows who does what across the life of a course and where the admin and instructor responsibilities meet.
+下图展示在课程整个生命周期中谁做什么，以及管理员与教师的职责在哪里交汇。
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Inactive: admin creates course
-    Inactive --> Active: admin or instructor activates
-    Active --> Archived: instructor archives
-    Archived --> Inactive: instructor unarchives
-    Active --> Deleted: instructor deletes
-    Archived --> Deleted: instructor deletes
-    Deleted --> [*]
+    [*] --> 未激活: 管理员创建课程
+    未激活 --> 活动: 管理员或教师激活
+    活动 --> 已归档: 教师归档
+    已归档 --> 未激活: 教师取消归档
+    活动 --> 已删除: 教师删除
+    已归档 --> 已删除: 教师删除
+    已删除 --> [*]
 ```
 
-A freshly created course starts **inactive** and is invisible to students until someone activates it. After the course is assigned to you, you can:
+新建的课程以**未激活**状态开始，在有人激活它之前对学生不可见。课程分配给你之后，你可以：
 
-- Edit its settings. See [Managing Course Settings](03_Managing_Course_Settings.md).
-- Share its invite code so students self-enroll. See [Generating and Sharing Invite Codes](04_Generating_and_Sharing_Invite_Codes.md).
-- Assign labs and build assignments. See [Assigning Labs to a Course](07_Assigning_Labs_to_a_Course.md).
+- 编辑其设置。参见[管理课程设置](03_Managing_Course_Settings.md)。
+- 分享其邀请码，让学生自行注册。参见[生成与分享邀请码](04_Generating_and_Sharing_Invite_Codes.md)。
+- 分配靶场并构建作业。参见[为课程分配靶场](07_Assigning_Labs_to_a_Course.md)。
 
 !!! warning
-    A new course is inactive. Students cannot join or see it until it is activated, even if you share the invite code. Confirm the course is active before distributing the code.
+    新课程处于未激活状态。即使你分享了邀请码，学生也无法加入或看到它，直到它被激活。分发邀请码前请确认课程已激活。
 
 !!! note
-    Administrators may also bulk-enroll students directly. As an instructor your enrollment path is the invite code; see [Enrolling Students](05_Enrolling_Students.md).
+    管理员也可以直接批量注册学生。作为教师，你的注册路径是邀请码；参见[注册学生](05_Enrolling_Students.md)。

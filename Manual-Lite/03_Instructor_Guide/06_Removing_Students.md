@@ -1,40 +1,40 @@
-# Removing Students
+# 移除学生
 
-Removing a student takes that student off the course roster. You do it when someone drops the class or was enrolled by mistake. Unlike bulk enrollment, removal is an instructor action you can perform yourself.
+移除学生会把该学生从课程名册中去掉。当有人退课或被错误注册时，你就这样做。与批量注册不同，移除是你可以自行执行的教师操作。
 
-## Prerequisites
+## 前置条件
 
-- A course assigned to you. See [Creating a Course](02_Creating_a_Course.md).
-- The student is currently enrolled in that course.
+- 一个分配给你的课程。参见[创建课程](02_Creating_a_Course.md)。
+- 该学生当前已注册该课程。
 
-## Removing a student from the roster
+## 从名册中移除学生
 
-1. Open the **Instructor** entry in the left sidebar.
-2. On the **My Courses** tab, open the course.
-3. Select the **Students** sub-tab.
-4. Find the student's row and click the **Remove** (trash) button in that row's actions.
+1. 打开左侧边栏的 **Instructor** 入口。
+2. 在 **My Courses** 标签页中打开该课程。
+3. 选择 **Students** 子标签页。
+4. 找到该学生的行，点击该行操作中的 **Remove**（垃圾桶）按钮。
 
 <figure markdown>
 
-![Course Students sub-tab roster with per-row Remove action](img/course-students.png)
+![带逐行 Remove 操作的课程 Students 子标签页名册](img/course-students.png)
 
-<figcaption>The Students sub-tab. Each roster row has a Remove action in its action column.</figcaption>
+<figcaption>Students 子标签页。名册的每一行都在其操作列中有一个 Remove 操作。</figcaption>
 </figure>
 
-**What you should see:** The student disappears from the roster. The enrollment link between the student and the course is deleted.
+**你应当看到：**该学生从名册中消失。学生与课程之间的注册关联被删除。
 
-## What removal does and does not do
+## 移除做了什么、没做什么
 
-| Effect | Result |
+| 影响 | 结果 |
 |--------|--------|
-| Course enrollment | Removed. The student no longer sees the course or its labs. |
-| Lab completions and flags | Preserved. Removal does not delete the student's progress records. |
-| Re-joining later | The student can re-join with the invite code, or an administrator can re-enroll them. |
+| 课程注册 | 已移除。该学生不再看到该课程或其靶场。 |
+| 靶场完成记录和 Flag | 保留。移除不会删除该学生的进度记录。 |
+| 之后重新加入 | 该学生可以用邀请码重新加入，或由管理员重新注册。 |
 
 !!! note
-    Removal only severs the enrollment. The student's completions and flag history remain in the platform, so the work is not lost if the student re-joins.
+    移除只切断注册关系。学生的完成记录和 Flag 历史仍保留在平台中，因此如果学生重新加入，其工作不会丢失。
 
 !!! tip
-    To re-add a removed student, share the course invite code again. See [Generating and Sharing Invite Codes](04_Generating_and_Sharing_Invite_Codes.md).
+    要重新添加已移除的学生，再次分享课程邀请码。参见[生成与分享邀请码](04_Generating_and_Sharing_Invite_Codes.md)。
 
-Usernames and emails on the Students sub-tab show in full unless you turn on Privacy Mode, the optional sidebar toggle that is off by default. To review a student's per-lab progress before removing them, see [Monitoring Student Progress](09_Monitoring_Student_Progress.md).
+Students 子标签页上的用户名和邮箱完整显示，除非你打开 Privacy Mode；该模式是可选侧边栏开关，默认关闭。要在移除学生前查看其逐靶场进度，参见[监控学生进度](09_Monitoring_Student_Progress.md)。

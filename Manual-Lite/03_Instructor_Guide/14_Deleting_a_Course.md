@@ -1,41 +1,41 @@
-# Deleting a Course
+# 删除课程
 
-Deleting a course permanently removes it along with its enrollments, lab assignments, assignments, and course achievements. You use it only to discard a course created in error or one you never want to recover. For a reversible alternative, archive the course instead.
+删除课程会永久移除该课程及其注册、靶场分配、作业和课程成就。只有在丢弃一个因错误创建的课程，或一个你永远不想恢复的课程时，才使用它。若需要可逆的替代方案，请改为归档课程。
 
-## Prerequisites
+## 前置条件
 
-- You own the course, or you are an administrator.
-- You have confirmed you do not need the course's enrollment list, assignment structure, or course achievements again.
+- 你拥有该课程，或者你是管理员。
+- 你已确认不再需要该课程的注册名册、作业结构或课程成就。
 
-## Delete vs archive
+## 删除与归档
 
-| Action | Reversible | Removes data | Use when |
+| 操作 | 可逆 | 移除数据 | 何时使用 |
 |--------|------------|--------------|----------|
-| Archive | Yes (unarchive restores the record) | No | A term ends and you want to keep the course for reference |
-| Delete | No | Yes (course, enrollments, assignments, course achievements) | The course was created in error or is no longer wanted |
+| 归档 | 是（取消归档可恢复记录） | 否 | 学期结束，你想保留课程以便参考 |
+| 删除 | 否 | 是（课程、注册、作业、课程成就） | 课程因错误创建或已不再需要 |
 
-## Delete a course
+## 删除课程
 
-1. In the left sidebar, select **Instructor Panel**.
-2. On the **My Courses** tab, find the course card.
-3. Click the **Delete** icon in the card's actions row.
-4. Confirm the deletion when prompted.
+1. 在左侧边栏中，选择 **Instructor Panel**。
+2. 在 **My Courses** 标签页中，找到该课程卡片。
+3. 点击卡片操作行中的 **Delete** 图标。
+4. 在提示时确认删除。
 
-**What you should see:** the course disappears from every filter, Active and Archived alike. It cannot be recovered from the interface.
+**你应当看到：**该课程从所有筛选器中消失，Active 和 Archived 皆然。它无法从界面恢复。
 
 <figure markdown>
 
-![Course management view with the delete control in the actions row](img/course-card-actions.png)
+![带有操作行中删除控件的课程管理视图](img/course-card-actions.png)
 
-<figcaption>The delete control sits in the same actions row as archive, and removal is permanent.</figcaption>
+<figcaption>删除控件与归档位于同一操作行，且移除是永久的。</figcaption>
 </figure>
 
-## What deletion removes
+## 删除会移除什么
 
-Deleting a course cascades to the records tied to it: student enrollments in that course, the course's lab assignments, its assignments and assignment labs, and course achievements earned in it. A student's global lab completion history is stored separately and is not part of the course record, so it survives the delete.
+删除课程会级联到与之关联的记录：该课程中的学生注册、课程的靶场分配、其作业和作业靶场，以及在其中获得的课程成就。学生的全局靶场完成历史单独存储，不属于课程记录，因此会在删除后保留。
 
 !!! warning
-    Deletion is permanent and has no undo. If you only want to retire a course at the end of a term, archive it instead. See [13_Archiving_a_Course.md](13_Archiving_a_Course.md).
+    删除是永久的，无法撤销。如果你只是想在学期结束时停用课程，请改为归档。参见[归档课程](13_Archiving_a_Course.md)。
 
 !!! note
-    Course creation is admin-only, so a deleted course cannot be recreated by you. Ask an administrator to create a replacement if you remove a course by mistake. See [02_Creating_a_Course.md](02_Creating_a_Course.md).
+    课程创建仅限管理员，因此你无法重新创建已删除的课程。如果你误删了课程，请让管理员创建一个替代课程。参见[创建课程](02_Creating_a_Course.md)。

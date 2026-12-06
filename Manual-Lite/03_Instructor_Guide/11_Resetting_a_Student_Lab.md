@@ -1,40 +1,40 @@
-# Resetting a Student Lab
+# 重置学生靶场
 
-Resetting a student lab clears a completion so the student can attempt the exercise again inside the course. You use it when a student finished a lab by accident, shared an answer, or needs a fresh attempt for a regrade.
+重置学生靶场会清除一条完成记录，使该学生可以在课程内再次尝试该练习。当学生意外完成了靶场、分享了答案，或为了重新评分需要重新尝试时，你就用它。
 
-## Prerequisites
+## 前置条件
 
-- You own the course, or you are an administrator.
-- The student is enrolled and the lab is assigned to the course.
-- The lab is already marked **Completed** for that student. The Reset action appears only on completed labs.
+- 你拥有该课程，或你是管理员。
+- 该学生已注册，且靶场已分配到该课程。
+- 该靶场对该学生已标记为 **Completed**。Reset 操作只出现在已完成的靶场上。
 
-## Reset one lab for one student
+## 为一名学生重置一个靶场
 
-1. In the left sidebar, select **Instructor Panel**.
-2. On the **My Courses** tab, click the course.
-3. Click the **Students** sub-tab.
-4. In the student's row, click **View Exercises** to expand the per-lab table.
-5. On a row marked **Completed**, click **Reset**.
+1. 在左侧边栏中，选择 **Instructor Panel**。
+2. 在 **My Courses** 标签页中，点击该课程。
+3. 点击 **Students** 子标签页。
+4. 在该学生的行中，点击 **View Exercises** 展开逐靶场表格。
+5. 在标记为 **Completed** 的行上，点击 **Reset**。
 
-**What you should see:** the lab returns to **Incomplete** for that student, and the student can submit the flag again. The reset is recorded against the course.
+**你应当看到：**该靶场对该学生恢复为 **Incomplete**，该学生可以再次提交 Flag。重置会记录在该课程下。
 
 <figure markdown>
 
-![Students sub-tab with an expanded per-lab table showing the Reset action](img/course-students.png)
+![带展开的逐靶场表格并显示 Reset 操作的 Students 子标签页](img/course-students.png)
 
-<figcaption>Expanding a student row reveals the per-lab table where the Reset action appears on completed labs.</figcaption>
+<figcaption>展开学生行会显示逐靶场表格，Reset 操作在已完成靶场上出现。</figcaption>
 </figure>
 
-## What the reset changes
+## 重置会改变什么
 
-A course reset overlays a reset record on top of the student's completion rather than deleting their global completion record. Within the course, the lab reads as incomplete and the score contribution drops away. Other courses that assign the same lab are unaffected.
+课程重置会在学生的完成记录之上叠加一条重置记录，而不是删除其全局完成记录。在课程内，该靶场显示为未完成，得分贡献随之消失。其他分配了同一靶场的课程不受影响。
 
-A reset also revokes that student's **course-wide achievements**, not only the achievement tied to the single lab. Achievements that depend on clearing a set of labs, such as clean-sweep or streak badges, are removed because the underlying completion no longer counts.
+重置还会撤销该学生的**课程范围成就**，而不只是与单个靶场绑定的成就。取决于完成一组靶场的成就（例如全清或连击徽章）会被移除，因为底层完成记录不再计入。
 
 !!! warning
-    Resetting a lab strips course-wide achievements for that student, not just the one lab's badge. The student re-earns them by completing the work again. Do not use reset as a quick toggle.
+    重置靶场会剥夺该学生的课程范围成就，而不只是一个靶场的徽章。学生需要重新完成作业才能再次获得它们。不要把重置当作快速开关使用。
 
 !!! note
-    The Reset button is hidden on incomplete labs. If you do not see it, the student has not completed that lab yet.
+    Reset 按钮在未完成的靶场上隐藏。如果你看不到它，说明该学生尚未完成该靶场。
 
-After a reset, the scoreboard recalculates on the next load. See [10_Viewing_the_Course_Scoreboard.md](10_Viewing_the_Course_Scoreboard.md).
+重置之后，看板会在下次加载时重新计算。参见[查看课程看板](10_Viewing_the_Course_Scoreboard.md)。

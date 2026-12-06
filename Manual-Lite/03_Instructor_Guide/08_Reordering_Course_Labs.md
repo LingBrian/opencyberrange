@@ -1,49 +1,49 @@
-# Reordering Course Labs
+# 重新排序课程靶场
 
-Reordering sets the sequence in which labs appear to students in a course. You change the order from the course detail view, using up and down controls on each lab. The page also clarifies the difference between reordering course labs and reordering assignments, because they use different mechanisms in different places.
+重新排序设定学生在课程中看到靶场的顺序。你可以在课程详情视图中，通过每个靶场上的上移和下移控件来更改顺序。本页还说明重新排序课程靶场与重新排序作业之间的区别，因为它们在各自不同的位置使用不同的机制。
 
-## Prerequisites
+## 前置条件
 
-- A course assigned to you with labs already assigned. See [Assigning Labs to a Course](07_Assigning_Labs_to_a_Course.md).
+- 一个分配给你且已分配靶场的课程。参见[分配靶场到课程](07_Assigning_Labs_to_a_Course.md)。
 
-## Where reordering lives
+## 重新排序功能的位置
 
-Course-lab reordering is in the **course detail view**, not the Instructor Panel. Open the course (the course detail page) and select the **manage-labs** tab. Each lab row has up and down controls.
+课程靶场重新排序位于**课程详情视图**中，而非 Instructor Panel。打开该课程（课程详情页面），选择 **manage-labs** 标签页。每个靶场行都有上移和下移控件。
 
 <figure markdown>
 
-![Course Exercises management showing the assigned lab list](img/course-reorder-labs.png)
+![显示已分配靶场列表的课程练习管理界面](img/course-reorder-labs.png)
 
-<figcaption>The assigned labs you reorder. Up and down controls in the manage-labs view set the sequence students see.</figcaption>
+<figcaption>你重新排序的已分配靶场。manage-labs 视图中的上移和下移控件设定学生看到的顺序。</figcaption>
 </figure>
 
-## Reordering the labs
+## 重新排序靶场
 
-1. Open the course detail view and select the **manage-labs** tab.
-2. Find the lab you want to move.
-3. Click the up control to move it earlier or the down control to move it later.
+1. 打开课程详情视图并选择 **manage-labs** 标签页。
+2. 找到你想移动的靶场。
+3. 点击上移控件将其提前，或点击下移控件将其推后。
 
-**What you should see:** The lab shifts position and the new order saves immediately. Students see the labs in the order you set.
+**你应当看到：**该靶场移动位置，新顺序立即保存。学生按你设定的顺序看到这些靶场。
 
-## Two different reorder mechanisms
+## 两种不同的重新排序机制
 
-The platform orders course labs and assignments separately. The table keeps them straight.
+平台分别对课程靶场和作业排序。下表厘清二者。
 
-| What you reorder | Where | How |
+| 你重新排序的对象 | 位置 | 方式 |
 |------------------|-------|-----|
-| Course labs | Course detail view, manage-labs tab | Up and down controls per lab |
-| Assignments | Instructor Panel, course Assignments sub-tab | Drag and drop the assignment cards |
+| 课程靶场 | 课程详情视图，manage-labs 标签页 | 每个靶场的上移和下移控件 |
+| 作业 | Instructor Panel，课程的 Assignments 子标签页 | 拖放作业卡片 |
 
 ```mermaid
 flowchart LR
-    A[Course content] --> B[Course labs]
-    A --> C[Assignments]
-    B --> D[Manage-labs tab, up and down]
-    C --> E[Assignments sub-tab, drag and drop]
+    A[课程内容] --> B[课程靶场]
+    A --> C[作业]
+    B --> D[manage-labs 标签页，上移和下移]
+    C --> E[Assignments 子标签页，拖放]
 ```
 
 !!! note
-    Course-lab order uses up and down controls in the course detail view. Assignment order uses drag and drop in the Instructor Panel. The two are separate; reordering one does not change the other.
+    课程靶场的顺序在课程详情视图中使用上移和下移控件。作业的顺序在 Instructor Panel 中使用拖放。二者相互独立；重新排序其中一个不会改变另一个。
 
 !!! tip
-    If you want students to work through content week by week, group labs into assignments and order the assignment cards by dragging them. See [Creating and Managing Assignments](15_Creating_and_Managing_Assignments.md).
+    如果你希望学生逐周完成内容，请把靶场分组到作业中，并通过拖动来排序作业卡片。参见[创建与管理作业](15_Creating_and_Managing_Assignments.md)。
