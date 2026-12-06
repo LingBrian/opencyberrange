@@ -55,14 +55,14 @@ markdown_extensions:
 
 nav:
   - 首页: index.md
-  - "Getting Started":
+  - "快速上手":
     - "平台概览": 01_Getting_Started/01_Platform_Overview.md
     - "系统要求": 01_Getting_Started/02_System_Requirements.md
     - "首次初始化": 01_Getting_Started/03_First_Time_Setup.md
     - "注册账号": 01_Getting_Started/04_Registering_an_Account.md
     - "登录": 01_Getting_Started/05_Logging_In.md
     - "界面导航": 01_Getting_Started/06_Navigating_the_Interface.md
-  - "Student Guide":
+  - "学生指南":
     - "学生面板": 02_Student_Guide/01_Student_Dashboard.md
     - "浏览练习": 02_Student_Guide/02_Browsing_Exercises.md
     - "理解赛道、层级与靶场": 02_Student_Guide/03_Understanding_Tracks_Levels_and_Labs.md
@@ -80,7 +80,7 @@ nav:
     - "成就与徽章": 02_Student_Guide/15_Achievements_and_Badges.md
     - "查看个人资料": 02_Student_Guide/16_Viewing_Your_Profile.md
     - "修改密码": 02_Student_Guide/17_Changing_Your_Password.md
-  - "VPN Setup Guide":
+  - "VPN 配置指南":
     - "VPN 概览": 05_VPN_Setup_Guide/01_VPN_Overview.md
     - "下载 VPN 配置": 05_VPN_Setup_Guide/02_Downloading_Your_VPN_Config.md
     - "在 Linux 安装 WireGuard": 05_VPN_Setup_Guide/03_Installing_WireGuard_on_Linux.md
@@ -89,14 +89,14 @@ nav:
     - "连接 VPN": 05_VPN_Setup_Guide/06_Connecting_to_the_VPN.md
     - "测试连接": 05_VPN_Setup_Guide/07_Testing_Your_Connection.md
     - "VPN 故障排查": 05_VPN_Setup_Guide/08_Troubleshooting_VPN_Issues.md
-  - "Lab Workflow Reference":
+  - "靶场操作参考":
     - "靶场生命周期概览": 06_Lab_Workflow_Reference/01_Lab_Lifecycle_Overview.md
     - "前置解锁机制说明": 06_Lab_Workflow_Reference/02_How_Prerequisite_Unlocking_Works.md
     - "Flag 格式与提交规则": 06_Lab_Workflow_Reference/03_Flag_Format_and_Submission_Rules.md
     - "评分系统说明": 06_Lab_Workflow_Reference/04_Scoring_System_Explained.md
     - "时限与过期": 06_Lab_Workflow_Reference/05_Time_Limits_and_Expiration.md
     - "靶场状态说明": 06_Lab_Workflow_Reference/06_Lab_Statuses_Explained.md
-  - "Troubleshooting":
+  - "故障排查":
     - "登录问题": 07_Troubleshooting/01_Login_Issues.md
     - "账户被锁定": 07_Troubleshooting/02_Account_Locked.md
     - "靶场启动失败": 07_Troubleshooting/03_Lab_Fails_to_Start.md
@@ -104,7 +104,7 @@ nav:
     - "无法访问靶场目标": 07_Troubleshooting/05_Cannot_Reach_Lab_Target.md
     - "Flag 未被接受": 07_Troubleshooting/06_Flag_Not_Accepted.md
     - "会话意外过期": 07_Troubleshooting/07_Session_Expired_Unexpectedly.md
-  - "Instructor Guide":
+  - "教师指南":
     - "教师面板": 03_Instructor_Guide/01_Instructor_Dashboard.md
     - "创建课程": 03_Instructor_Guide/02_Creating_a_Course.md
     - "管理课程设置": 03_Instructor_Guide/03_Managing_Course_Settings.md
@@ -121,14 +121,14 @@ nav:
     - "删除课程": 03_Instructor_Guide/14_Deleting_a_Course.md
     - "创建与管理作业": 03_Instructor_Guide/15_Creating_and_Managing_Assignments.md
     - "课程考核": 03_Instructor_Guide/16_Course_Assessments.md
-  - "Server Deployment":
+  - "服务器部署":
     - "前置条件": 00_Server_Deployment/01_Prerequisites.md
     - "本地部署": 00_Server_Deployment/02_Local_Deployment.md
     - "云端部署": 00_Server_Deployment/03_Cloud_Deployment.md
     - "安装后配置": 00_Server_Deployment/04_Post_Installation.md
     - "卸载": 00_Server_Deployment/05_Uninstallation.md
     - "架构说明": 00_Server_Deployment/06_Architecture.md
-  - "Admin Guide":
+  - "管理员指南":
     - "管理后台概览": 04_Admin_Guide/01_Admin_Panel_Overview.md
     - "审核新用户": 04_Admin_Guide/02_Approving_New_Users.md
     - "手动创建用户": 04_Admin_Guide/03_Creating_Users_Manually.md

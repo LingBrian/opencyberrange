@@ -1,53 +1,53 @@
-# Registering an Account
+# 注册账户
 
-Registration creates your student account. You fill in a short form, the platform creates the account, and an admin approves it before you can log in. Read this page when you are signing up for the first time.
+注册会创建你的学生账户。你填写一个简短表单，平台创建账户，然后由管理员审批后你才能登录。当你首次注册时，请阅读本页。
 
-## Prerequisites
+## 前置条件
 
-- A running platform you can reach in your browser. See [System Requirements](02_System_Requirements.md).
-- An email address and a username you want to use.
+- 一个你可以在浏览器中访问的运行中平台。参见[系统要求](02_System_Requirements.md)。
+- 一个电子邮箱地址，以及你希望使用的用户名。
 
-## What registration involves
+## 注册涉及哪些内容
 
-Registration is open: anyone who can reach the platform can submit the form. Every account is then held for admin approval before it can sign in. There is no invite code for the platform account, no email-verification step, and no second authentication factor.
+注册是开放的：任何能访问平台的人都可以提交表单。之后每个账户在能够登录前都会被留存以待管理员审批。平台账户没有邀请码，没有邮箱验证步骤，也没有第二重身份验证因素。
 
 ```mermaid
 flowchart TB
-  A[Open /register] --> B[Fill the form]
+  A[打开 /register] --> B[填写表单]
   B --> C[Create Account]
-  C --> D[Account created, pending approval]
-  D --> E[Admin approves the account]
-  E --> F[You can log in]
+  C --> D[账户已创建，待审批]
+  D --> E[管理员审批账户]
+  E --> F[你可以登录]
 ```
 
-## Steps
+## 步骤
 
-1. Go to the login page and click **Register here**, or open `/register` directly.
-2. Enter your **Username**. It must start with a letter and may contain letters, numbers, underscores, and hyphens, between 3 and 50 characters.
-3. Enter your **Email** address.
-4. Enter a **Password**. The help text reads: must be at least 8 characters and contain uppercase, lowercase, and a number. The form checks each field as you leave it.
-5. Re-enter the same password in **Confirm Password**.
-6. Click **Create Account**.
+1. 前往登录页并点击 **“Register here”**，或直接打开 `/register`。
+2. 输入你的 **“Username”**。它必须以字母开头，可包含字母、数字、下划线和连字符，长度在 3 到 50 个字符之间。
+3. 输入你的 **“Email”** 地址。
+4. 输入一个 **“Password”**。帮助文本写道：必须至少 8 个字符，并包含大写字母、小写字母和一个数字。表单会在你离开每个字段时进行检查。
+5. 在 **“Confirm Password”** 中再次输入同一个密码。
+6. 点击 **“Create Account”**。
 
-**What you should see:** a success message that reads, "Account created successfully! Your account is pending administrator approval. You will be able to log in once approved." The page then sends you back to the login screen after a few seconds.
+**你应当看到：**一条成功消息，内容为：“账户创建成功！你的账户正在等待管理员审批。审批通过后你即可登录。”随后页面会在几秒后将你送回登录界面。
 
 <figure markdown>
 
-![The registration form with username, email, password, and confirm password fields](img/register.png)
+![含用户名、邮箱、密码和确认密码字段的注册表单](img/register.png)
 
-<figcaption>The registration form collects a username, email, and password; there is no invite code or verification step.</figcaption>
+<figcaption>注册表单收集用户名、邮箱和密码；没有邀请码或验证步骤。</figcaption>
 </figure>
 
-## Approval (on by default)
+## 审批（默认开启）
 
-By default a freshly registered account is held for approval until an admin approves it, and you cannot log in during that wait; no verification email is sent. An administrator can turn approval off in platform settings, in which case new accounts are approved automatically and can sign in immediately. If you are unsure which mode your instance uses, ask your administrator.
+默认情况下，新注册的账户会被留存以待审批，直到管理员批准，等待期间你不能登录；系统不会发送验证邮件。管理员可以在平台设置中关闭审批，此时新账户会自动获批并可立即登录。如果你不确定你的实例使用哪种模式，请问你的管理员。
 
 !!! note
-    If you try to log in before an admin approves you, the platform tells you the account is not yet approved. Contact your instructor or admin if the wait is longer than expected.
+    如果你在管理员审批之前尝试登录，平台会告诉你该账户尚未获批。如果等待时间超出预期，请联系你的教师或管理员。
 
 !!! warning
-    If your chosen username, email, or student ID already belongs to an account, the platform returns a single generic message: "An account with these credentials already exists." The message does not say which field collided, so try a different username and email.
+    如果你选择的用户名、邮箱或学号已属于某个账户，平台会返回一条统一的通用消息：“已存在使用这些凭据的账户。”该消息不会说明是哪个字段冲突，因此请尝试不同的用户名和邮箱。
 
-## After you are approved
+## 审批之后
 
-Once an admin approves your account, sign in: [Logging In](05_Logging_In.md). If your first sign-in fails, see [Login Issues](../07_Troubleshooting/01_Login_Issues.md).
+管理员批准你的账户后，请登录：[登录](05_Logging_In.md)。如果首次登录失败，参见[登录问题](../07_Troubleshooting/01_Login_Issues.md)。

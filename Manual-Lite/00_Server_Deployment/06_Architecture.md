@@ -1,141 +1,141 @@
-# Architecture
+# 架构
 
-The architecture page describes how OpenCyberRange runs: the container stack, the network and IP scheme, the firewall model, lab spawning, and wiki delivery. Read it when you operate a range, debug an install, or plan capacity.
+架构页描述 OpenCyberRange 如何运行：容器栈、网络与 IP 方案、防火墙模型、靶场启动，以及 wiki 交付。在你运维靶场、调试安装或规划容量时阅读本页。
 
-## Container stack
+## 容器栈
 
-The platform runs three core containers defined in `docker-compose.yml`. The backend mounts the Docker socket so it can spawn lab containers on demand.
+平台运行 `docker-compose.yml` 中定义的三个核心容器。后端挂载 Docker socket，以便按需启动靶场容器。
 
-The diagram shows the core services, their ports, and the key mounts.
+下图展示核心服务、它们的端口以及关键挂载。
 
 ```mermaid
 flowchart TB
-    subgraph Core[Core containers]
+    subgraph Core[核心容器]
         FE[ocr-frontend nginx 80 443]
         BE[ocr-backend uvicorn FastAPI 127.0.0.1 8000]
         DB[ocr-db postgres 15 alpine 5432]
     end
     Sock[/var/run/docker.sock/]
-    LabsDir[Labs directory mount]
-    Lab[Spawned lab container 10.100.x]
-    FE -->|proxy| BE
+    LabsDir[labs 目录挂载]
+    Lab[启动的靶场容器 10.100.x]
+    FE -->|代理| BE
     BE --> DB
-    BE -->|mounts| Sock
-    BE -->|mounts| LabsDir
-    BE -->|spawns via socket| Lab
+    BE -->|挂载| Sock
+    BE -->|挂载| LabsDir
+    BE -->|通过 socket 启动| Lab
 ```
 
-| Container | Image | Binding | Role |
+| 容器 | 镜像 | 绑定 | 角色 |
 |-----------|-------|---------|------|
-| `ocr-frontend` | nginx | 80 and 443 | Serves the SPA and the baked-in wiki, proxies the API |
-| `ocr-backend` | uvicorn / FastAPI | 127.0.0.1:8000 | API, lab orchestration, firewall apply |
-| `ocr-db` | postgres:15-alpine | internal 5432 | PostgreSQL, `max_connections=300` |
+| `ocr-frontend` | nginx | 80 和 443 | 提供 SPA 与内置的 wiki，代理 API |
+| `ocr-backend` | uvicorn / FastAPI | 127.0.0.1:8000 | API、靶场编排、应用防火墙 |
+| `ocr-db` | postgres:15-alpine | 内部 5432 | PostgreSQL，`max_connections=300` |
 
-The backend mounts the Docker socket, the labs directory, and the workbook skill.
+后端挂载 Docker socket、labs 目录以及 workbook 技能。
 
-!!! note "Worker count is dynamic"
-    The backend computes its worker count as `(nproc * 2) + 1`, capped at 17. The count is not fixed, so a larger host runs more workers.
+!!! note "工作进程数是动态的"
+    后端按 `(nproc * 2) + 1` 计算其工作进程数，上限为 17。该数量并非固定，因此更大的主机会运行更多工作进程。
 
-!!! warning "In-memory state is not shared across workers"
-    With multiple workers running, a Python dictionary held at module level in one worker is invisible to the others. A value written on one request can read back empty on the next. Any state that must survive across requests uses file-based storage under `/tmp`, not a module-level variable. Keep this in mind when you debug intermittent empty responses.
+!!! warning "内存中的状态不会在工作进程之间共享"
+    在运行多个工作进程时，某个工作进程在模块级持有的 Python 字典对其它工作进程不可见。在一个请求中写入的值，在下一个请求中可能读回为空。任何必须跨请求存活的状态都使用 `/tmp` 下基于文件的存储，而不是模块级变量。当你调试间歇性的空响应时请记住这一点。
 
-## Network and IP scheme
+## 网络与 IP 方案
 
-Student VPN clients live on `10.0.0.x`. Lab networks live under `10.100.0.0/16`, one `10.100.x` subnet per user session.
+学生 VPN 客户端位于 `10.0.0.x`。靶场网络位于 `10.100.0.0/16` 下，每个用户会话一个 `10.100.x` 子网。
 
-The diagram shows a client crossing the VPN to reach its lab subnet.
+下图展示客户端穿越 VPN 到达其靶场子网。
 
 ```mermaid
 flowchart LR
-    Client[Client 10.0.0.x]
+    Client[客户端 10.0.0.x]
     WG[wg0 WireGuard]
-    Lab[Lab subnet 10.100.x]
+    Lab[靶场子网 10.100.x]
     Client --> WG
     WG --> Lab
 ```
 
-| Range | Purpose |
+| 网段 | 用途 |
 |-------|---------|
-| `10.0.0.x` | VPN clients (WireGuard) |
-| `10.100.0.0/16` | Lab networks, one `10.100.x` subnet per session |
+| `10.0.0.x` | VPN 客户端（WireGuard） |
+| `10.100.0.0/16` | 靶场网络，每个会话一个 `10.100.x` 子网 |
 
-## Firewall model
+## 防火墙模型
 
-The firewall isolates the OCR subnets from external interfaces while leaving published ports reachable. `DOCKER-USER` DROP rules block external interfaces from reaching the OCR subnets. Published ports are unaffected because DNAT in `PREROUTING` runs before the `FORWARD` chain.
+防火墙将 OCR 子网与外部接口隔离，同时保持已发布端口可达。`DOCKER-USER` 的 DROP 规则阻止外部接口访问 OCR 子网。已发布端口不受影响，因为 `PREROUTING` 中的 DNAT 在 `FORWARD` 链之前运行。
 
-The rules apply automatically when the backend starts. The diagram shows the startup sequence.
+这些规则在后端启动时自动应用。下图展示启动序列。
 
 ```mermaid
 sequenceDiagram
-    participant BE as Backend startup
+    participant BE as 后端启动
     participant PM as Peer Manager
     participant DM as Docker Manager
     participant FS as iptables rules.v4
     BE->>PM: POST /firewall/ensure
     BE->>DM: ensure_lab_network_isolation
     BE->>DM: ensure_inbound_isolation
-    DM->>FS: persist rules.v4
-    Note over BE,FS: ocr-vpn-firewall.service re-applies on boot
+    DM->>FS: 持久化 rules.v4
+    Note over BE,FS: ocr-vpn-firewall.service 在启动时重新应用
 ```
 
-Because the rules apply on backend start, a reboot self-heals the firewall with no manual step. The rules also persist to `/etc/iptables/rules.v4` and re-apply through `ocr-vpn-firewall.service`. See [How Prerequisite Unlocking Works](../06_Lab_Workflow_Reference/02_How_Prerequisite_Unlocking_Works.md) for related lab-access behavior and [Cannot Reach Lab Target](../07_Troubleshooting/05_Cannot_Reach_Lab_Target.md) for isolation symptoms.
+由于规则在后端启动时应用，重启即可自行修复防火墙，无需手动步骤。规则还会持久化到 `/etc/iptables/rules.v4`，并通过 `ocr-vpn-firewall.service` 重新应用。相关的靶场访问行为见[前置解锁如何工作](../06_Lab_Workflow_Reference/02_How_Prerequisite_Unlocking_Works.md)，隔离相关症状见[无法访问靶场目标](../07_Troubleshooting/05_Cannot_Reach_Lab_Target.md)。
 
-## Lab spawn flow
+## 靶场启动流程
 
-When a student launches a lab, the backend uses the Docker socket to create a per-session container on a fresh `10.100.x` subnet.
+当学生启动一个靶场时，后端使用 Docker socket 在一个全新的 `10.100.x` 子网上创建按会话隔离的容器。
 
 ```mermaid
 sequenceDiagram
-    participant S as Student
-    participant BE as Backend
+    participant S as 学生
+    participant BE as 后端
     participant D as Docker socket
-    participant L as Lab container
-    S->>BE: Launch lab
-    BE->>D: Create network and container
-    D->>L: Start on 10.100.x
-    BE-->>S: Session running, target IP shown
+    participant L as 靶场容器
+    S->>BE: 启动靶场
+    BE->>D: 创建网络与容器
+    D->>L: 在 10.100.x 上启动
+    BE-->>S: 会话运行中，显示目标 IP
 ```
 
-For the full session lifecycle see [Lab Lifecycle Overview](../06_Lab_Workflow_Reference/01_Lab_Lifecycle_Overview.md).
+完整的会话生命周期见[靶场生命周期概览](../06_Lab_Workflow_Reference/01_Lab_Lifecycle_Overview.md)。
 
-## Wiki delivery
+## Wiki 交付
 
-Wiki content is baked into the frontend image at build time. The frontend Dockerfile is a multi-stage build: a node stage builds the SPA, then the nginx stage copies the built site and the `wiki/` tree into `/usr/share/nginx/wiki/`. The namespaced tree holds `range/`, `course/`, `reference/`, and `index.html`.
+Wiki 内容在构建时被烘焙进前端镜像。前端 Dockerfile 是一个多阶段构建：node 阶段构建 SPA，然后 nginx 阶段将构建好的站点和 `wiki/` 目录树复制到 `/usr/share/nginx/wiki/`。带命名空间的目录树包含 `range/`、`course/`、`reference/` 和 `index.html`。
 
 ```mermaid
 flowchart LR
-    Src[Frontend source plus wiki tree] --> Node[node build stage]
+    Src[前端源代码加 wiki 目录树] --> Node[node 构建阶段]
     Node --> Dist[dist SPA]
-    Dist --> Nginx[nginx image]
-    Wiki[wiki tree COPY] --> Nginx
-    Nginx --> FE[ocr-frontend serves SPA and wiki]
+    Dist --> Nginx[nginx 镜像]
+    Wiki[wiki 目录树 COPY] --> Nginx
+    Nginx --> FE[ocr-frontend 提供 SPA 与 wiki]
 ```
 
-!!! warning "Do not docker cp wiki content"
-    Wiki content ships by image bake-in. Copying files into the running container with `docker cp` is lost on the next container recreation. To change wiki content, rebuild the frontend image and bring it up.
+!!! warning "不要用 docker cp 复制 wiki 内容"
+    Wiki 内容通过镜像烘焙发布。用 `docker cp` 将文件复制进运行中的容器，会在下次容器重建时丢失。要更改 wiki 内容，请重新构建前端镜像并启动它。
 
-## Install phase sequence
+## 安装阶段序列
 
-The full-server installer runs eight phases in order. The diagram shows the sequence.
+完整服务器安装程序按顺序运行八个阶段。下图展示该序列。
 
 ```mermaid
 flowchart TD
-    P1[1 Packages] --> P2[2 IP forwarding]
+    P1[1 软件包] --> P2[2 IP 转发]
     P2 --> P3[3 WireGuard]
     P3 --> P4[4 Peer Manager API]
-    P4 --> P5[5 VPN firewall rules]
-    P5 --> P6[6 Firewall ports]
-    P6 --> P7[7 Platform install]
-    P7 --> P8[8 Verification]
+    P4 --> P5[5 VPN 防火墙规则]
+    P5 --> P6[6 防火墙端口]
+    P6 --> P7[7 平台安装]
+    P7 --> P8[8 验证]
 ```
 
-## Security model
+## 安全模型
 
-An impersonation read-only middleware enforces that an admin viewing a student account cannot mutate data: it returns 403 for POST, PUT, DELETE, and PATCH while impersonating, whitelisting only the impersonate, exit, and change-password actions. The admin view is observe-only.
+一个模拟（impersonation）只读中间件强制规定：管理员在查看学生账户时无法修改数据——在模拟期间对 POST、PUT、DELETE 和 PATCH 返回 403，仅将 impersonate、exit 和 change-password 动作列入白名单。管理员视图为纯观察。
 
-## Schema changes
+## 模式变更
 
-The platform has no migration framework. Schema changes are applied as manual `ALTER TABLE` statements against the running database.
+平台没有迁移框架。模式变更通过针对运行中数据库的手动 `ALTER TABLE` 语句来应用。
 
-!!! warning "Plan schema changes by hand"
-    When an update adds a column, you run the matching `ALTER TABLE` yourself. The application does not migrate the schema on start, so a missing column surfaces as a runtime error rather than an auto-applied change.
+!!! warning "请手动规划模式变更"
+    当更新新增一列时，你需要自行运行相应的 `ALTER TABLE`。应用不会在启动时迁移模式，因此缺失的列会表现为运行时错误，而不是自动应用的变更。

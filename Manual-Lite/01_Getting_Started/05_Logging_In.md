@@ -1,61 +1,61 @@
-# Logging In
+# 登录
 
-Logging in opens your session on the platform. You enter your username and password once, and the platform takes you to your dashboard. Read this page when you are signing in for the first time or troubleshooting a failed attempt.
+登录会在平台上开启你的会话。你输入一次用户名和密码，平台便会带你进入你的仪表盘。当你首次登录或排查失败的登录尝试时，请阅读本页。
 
-## Prerequisites
+## 前置条件
 
-- A registered account that an admin has approved. See [Registering an Account](04_Registering_an_Account.md).
-- Your username and password.
+- 一个已注册且经管理员审批的账户。参见[注册账户](04_Registering_an_Account.md)。
+- 你的用户名和密码。
 
-## Steps
+## 步骤
 
-1. Open the login page at `/login`.
-2. Enter your **Username**.
-3. Enter your **Password**.
-4. Click **Sign In**.
+1. 在 `/login` 处打开登录页。
+2. 输入你的 **“Username”**。
+3. 输入你的 **“Password”**。
+4. 点击 **“Sign In”**。
 
-**What you should see:** the platform signs you in and opens your dashboard. Students land on the student dashboard; instructors and admins land on the instructor and admin dashboard.
+**你应当看到：**平台会让你登录并打开你的仪表盘。学生进入学生仪表盘；教师和管理员进入教师与管理员仪表盘。
 
 <figure markdown>
 
-![The login screen with username and password fields and a Sign In button](img/login.png)
+![含用户名和密码字段以及 Sign In 按钮的登录界面](img/login.png)
 
-<figcaption>The login screen takes a username and password; there is no second authentication step.</figcaption>
+<figcaption>登录界面接收用户名和密码；没有第二重身份验证步骤。</figcaption>
 </figure>
 
-## What happens when you sign in
+## 登录时会发生什么
 
-Login is single factor: a username and a password, with no second step. The platform checks your credentials and then routes you based on your account state.
+登录是单因素的：只有用户名和密码，没有第二重步骤。平台会校验你的凭据，然后根据你的账户状态为你引导路由。
 
 ```mermaid
 flowchart TB
-  A[Enter username and password] --> B[Sign In]
-  B --> C{Account state}
-  C -->|approved and active| D[Open dashboard]
-  C -->|not yet approved| E[Account not approved message]
-  C -->|inactive| F[Account inactive message]
-  C -->|wrong password or locked| G[Incorrect username or password]
-  D --> H{Must change password?}
-  H -->|yes| I[Go to change password]
-  H -->|no| J[Stay on dashboard]
+  A[输入用户名和密码] --> B[Sign In]
+  B --> C{账户状态}
+  C -->|已批准且启用| D[打开仪表盘]
+  C -->|尚未批准| E[账户未获批准提示]
+  C -->|未启用| F[账户已停用提示]
+  C -->|密码错误或已锁定| G[用户名或密码错误]
+  D --> H{需要修改密码？}
+  H -->|是| I[前往修改密码]
+  H -->|否| J[停留在仪表盘]
 ```
 
-If your account is flagged to change its password on first sign-in, the platform sends you to the change-password screen before you reach the dashboard.
+如果你的账户被标记为需要在首次登录时修改密码，平台会在你进入仪表盘之前将你送到修改密码界面。
 
-## When sign-in fails
+## 登录失败时
 
-| Message | What it means | What to do |
+| 消息 | 含义 | 该做什么 |
 | --- | --- | --- |
-| Incorrect username or password | The username or password is wrong, or the account is locked from too many failed attempts | Re-enter your credentials carefully. If it keeps failing, see [Account Locked](../07_Troubleshooting/02_Account_Locked.md). |
-| User account not approved. Please wait for admin approval. | An admin has not approved your account yet | Wait for approval, then sign in. See [Registering an Account](04_Registering_an_Account.md). |
-| User account is inactive | An admin has disabled your account | Contact your instructor or admin. |
+| “Incorrect username or password” | 用户名或密码错误，或账户因失败次数过多而被锁定 | 重新仔细输入你的凭据。如果持续失败，参见[账户锁定](../07_Troubleshooting/02_Account_Locked.md)。 |
+| “User account not approved. Please wait for admin approval.” | 管理员尚未批准你的账户 | 等待审批，然后登录。参见[注册账户](04_Registering_an_Account.md)。 |
+| “User account is inactive” | 管理员已停用你的账户 | 联系你的教师或管理员。 |
 
 !!! warning
-    A locked account shows the same "Incorrect username or password" message as a simple typo. The platform does not announce a lockout, so if your correct password is being rejected repeatedly, treat it as a possible lockout and see [Account Locked](../07_Troubleshooting/02_Account_Locked.md).
+    被锁定的账户会显示与简单拼写错误相同的 “Incorrect username or password” 消息。平台不会宣告锁定，因此如果你的正确密码反复被拒绝，请将其视为可能的锁定，并参见[账户锁定](../07_Troubleshooting/02_Account_Locked.md)。
 
 !!! note
-    Repeated rapid attempts are rate limited. If you submit too quickly, pause for a minute before trying again.
+    反复的快速尝试会受到速率限制。如果你提交得太快，请暂停一分钟后再重试。
 
-## After you sign in
+## 登录之后
 
-Get oriented with the layout: [Navigating the Interface](06_Navigating_the_Interface.md). For more on failed sign-ins, see [Login Issues](../07_Troubleshooting/01_Login_Issues.md).
+熟悉一下布局：[界面导航](06_Navigating_the_Interface.md)。关于登录失败的更多内容，参见[登录问题](../07_Troubleshooting/01_Login_Issues.md)。

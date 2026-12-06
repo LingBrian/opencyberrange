@@ -1,73 +1,73 @@
-# Post Installation
+# 安装后配置
 
-After the install finishes you complete the first-run Setup wizard, create the admin account, and verify the platform is healthy. You do this once, the first time anyone opens the platform.
+安装完成后，你需要完成首次运行的安装向导、创建管理员账户，并确认平台运行正常。这一步只需在任何人首次打开平台时做一次。
 
-!!! note "Lab environments keep building after the install"
-    The installer hands you the platform quickly, then pre-builds every lab image in the background so you can set up the range right away instead of waiting. An exercise shows **preparing** until its image is built, then launches instantly; Level-1 labs build first, and a banner on the dashboard shows how many are ready.
+!!! note "安装后实验室环境仍在继续构建"
+    安装程序会很快把平台交给你，然后在后台预构建每个靶场镜像，这样你无需等待即可立即配置靶场。练习会显示**准备中**，直到其镜像构建完成，之后即可瞬间启动；Level-1 靶场最先构建，仪表盘上的横幅会显示已就绪的数量。
 
-## Prerequisites
+## 前置条件
 
-- A finished [Local Deployment](02_Local_Deployment.md) or [Cloud Deployment](03_Cloud_Deployment.md).
-- A browser that can reach the server.
+- 已完成的[本地部署](02_Local_Deployment.md)或[云部署](03_Cloud_Deployment.md)。
+- 一台可访问服务器的浏览器。
 
-## The first-run Setup wizard
+## 首次运行的安装向导
 
-When the database holds no users, the navigation guard checks `/api/setup/status`, sees that setup is incomplete, and redirects the browser to `/setup`. The wizard has four steps.
+当数据库中没有任何用户时，导航守卫会检查 `/api/setup/status`，发现安装未完成，并将浏览器重定向到 `/setup`。该向导共有四个步骤。
 
-The diagram shows the wizard sequence from the first page load to the admin landing on the dashboard.
+下图展示从首次加载页面到管理员进入仪表盘的向导流程。
 
 ```mermaid
 sequenceDiagram
-    participant B as Browser
-    participant API as Backend API
+    participant B as 浏览器
+    participant API as 后端 API
     B->>API: GET /api/setup/status
     API-->>B: setup_complete false
-    B->>B: Step 1 Admin Account
-    B->>B: Step 2 Security Settings
-    B->>B: Step 3 Optional Modules
-    B->>B: Step 4 Review and Complete
+    B->>B: 第 1 步 管理员账户
+    B->>B: 第 2 步 安全设置
+    B->>B: 第 3 步 可选模块
+    B->>B: 第 4 步 审阅并完成
     B->>API: POST /api/setup/complete
-    API-->>B: admin created plus JWT
-    B->>B: Logged in, redirect to dashboard
+    API-->>B: 已创建管理员并签发 JWT
+    B->>B: 已登录，重定向到仪表盘
 ```
 
-### Step 1: Admin Account
+### 第 1 步：管理员账户
 
-Fill the Username, Email, Password, and Confirm Password fields, then click **Next**. The password must be at least eight characters with an uppercase letter, a lowercase letter, and a digit. Use a strong value such as `ChangeThisNow#2026`. If the installer set a setup token, this step also shows a **Setup token** field; paste the token the installer printed (see the note below) before you click **Next**.
+填写用户名、邮箱、密码和确认密码字段，然后点击 **下一步**。密码必须至少八个字符，且包含一个大写字母、一个小写字母和一个数字。请使用诸如 `ChangeThisNow#2026` 的强口令。如果安装程序设置了安装令牌，此步骤还会显示一个 **安装令牌** 字段；在点击 **下一步** 之前，粘贴安装程序打印的令牌（见下方说明）。
 
-### Step 2: Security Settings
+### 第 2 步：安全设置
 
-Set the **Require Admin Approval** toggle. With approval on, new registrations wait in the pending queue until an admin approves them. Click **Next**.
+设置 **需要管理员审批** 开关。开启审批后，新注册会停留在待审批队列中，直到管理员批准。点击 **下一步**。
 
-### Step 3: Optional Modules
+### 第 3 步：可选模块
 
-Review the optional modules step and click **Next**.
+查看可选模块步骤，然后点击 **下一步**。
 
-### Step 4: Review & Complete
+### 第 4 步：审阅并完成
 
-Review your choices and confirm. The wizard posts to `/api/setup/complete`, which creates the admin account, seeds defaults, and returns a JWT so you are logged in immediately as the admin.
+审阅你的选择并确认。向导会向 `/api/setup/complete` 发送 POST 请求，该请求会创建管理员账户、写入默认数据，并返回一个 JWT，因此你会立即以管理员身份登录。
 
-!!! note "Setup token"
-    The installer generates a one-time **setup token** and prints it at the end of its output (it is also written as `SETUP_TOKEN` in the platform's `.env`). The wizard's **Admin Account** step will not create the admin account without it, so nobody who reaches the server first can claim the admin account. Copy the token from the install output into the **Setup token** field, then delete the `SETUP_TOKEN` line from `.env` once your admin account exists. Isolated installs that leave the token unset do not show this field.
+!!! note "安装令牌"
+    安装程序会生成一个一次性的 **安装令牌**，并在其输出末尾打印（它也会作为 `SETUP_TOKEN` 写入平台的 `.env`）。没有该令牌，向导的 **管理员账户** 步骤不会创建管理员账户，因此任何最先访问服务器的人都无法抢先认领管理员账户。请从安装输出中复制令牌到 **安装令牌** 字段，然后在管理员账户创建后从 `.env` 中删除 `SETUP_TOKEN` 行。未设置该令牌的隔离安装不会显示此字段。
 
-!!! warning "The wizard runs once"
-    Setup is single-shot. The backend guards `/api/setup/complete` with an advisory lock and the status check, so a second run returns an error. Once any user exists, the wizard never renders again.
+!!! warning "向导只运行一次"
+    安装是单次性的。后端通过一个咨询锁和状态检查来保护 `/api/setup/complete`，因此第二次运行会返回错误。一旦存在任何用户，该向导便不会再渲染。
 
-!!! note "If a default admin was already seeded"
-    This edition creates the first administrator only through the first-run Setup wizard, which prompts for your own username and password. There is no seeded default admin and no default password to change.
+!!! note "如果已预置默认管理员"
+    此版本仅通过首次运行的安装向导创建第一位管理员，该向导会提示你输入自己的用户名和密码。不存在预置的默认管理员，也没有需要更改的默认密码。
 
-## Verifying the install
+## 验证安装
 
-Confirm the platform is up by logging in as the admin and opening the System tab in the admin panel.
+以管理员身份登录，并在管理员面板中打开系统标签页，即可确认平台已启动。
 
 <figure markdown>
 
-![Admin System tab on a running install](img/post-install-admin.png)
+![运行中安装的管理员系统标签页](img/post-install-admin.png)
 
-<figcaption>The admin System tab on a healthy install confirms the platform is running.</figcaption>
+<figcaption>健康安装的管理员系统标签页可确认平台正在运行。</figcaption>
 </figure>
 
-From the server shell, run the verification checks:
+在服务器 shell 中，运行以下验证检查：
 
 ```bash
 cd ~/opencyberrange
@@ -77,16 +77,16 @@ wg show
 sysctl net.ipv4.ip_forward
 ```
 
-| Check | Expected result |
+| 检查 | 预期结果 |
 |-------|-----------------|
-| `docker compose ps` | `ocr-frontend`, `ocr-backend`, `ocr-db` running |
-| `curl localhost:8000/health` | A healthy JSON response from the backend |
-| `wg show` | The WireGuard interface and its public key |
+| `docker compose ps` | `ocr-frontend`、`ocr-backend`、`ocr-db` 正在运行 |
+| `curl localhost:8000/health` | 后端返回健康的 JSON 响应 |
+| `wg show` | WireGuard 接口及其公钥 |
 | `sysctl net.ipv4.ip_forward` | `net.ipv4.ip_forward = 1` |
 
-Finish by spawning a test lab from the Exercises catalog, then connect over the VPN and ping the lab target. See [Launching a Lab](../02_Student_Guide/04_Launching_a_Lab.md) and [Testing Your Connection](../05_VPN_Setup_Guide/07_Testing_Your_Connection.md).
+最后，从练习目录中启动一个测试靶场，然后通过 VPN 连接并 ping 靶场目标。参见[启动靶场](../02_Student_Guide/04_Launching_a_Lab.md)和[测试你的连接](../05_VPN_Setup_Guide/07_Testing_Your_Connection.md)。
 
-!!! note "Updating later: use sudo, not a plain git pull"
-    The installer and updater run as root under `sudo`, so they pull and write logs as root and leave root-owned files in your clone (its `.git` metadata, `scripts/install.log`, and on updates `scripts/deploy.log`). Update the supported way, with `sudo bash scripts/deploy-updates.sh`, which pulls the latest and redeploys as root. A plain `git pull` as your normal user can fail with permission errors on those root-owned files; if it does, reclaim ownership with `sudo chown -R "$USER:$USER" ~/opencyberrange` and pull again.
+!!! note "日后更新：使用 sudo，而不要直接 git pull"
+    安装程序和更新程序在 `sudo` 下以 root 运行，因此它们以 root 身份拉取并写入日志，并在你的克隆副本中留下 root 所有的文件（其 `.git` 元数据、`scripts/install.log`，以及更新时的 `scripts/deploy.log`）。请用受支持的方式更新，即 `sudo bash scripts/deploy-updates.sh`，它会拉取最新内容并以 root 重新部署。以普通用户身份直接执行 `git pull` 可能在这些 root 所有的文件上因权限错误而失败；若如此，用 `sudo chown -R "$USER:$USER" ~/opencyberrange` 收回所有权后再次拉取。
 
-If login fails after setup, see [Login Issues](../07_Troubleshooting/01_Login_Issues.md).
+如果安装后登录失败，请参见[登录问题](../07_Troubleshooting/01_Login_Issues.md)。

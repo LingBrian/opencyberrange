@@ -1,32 +1,32 @@
-# Uninstallation
+# 卸载
 
-You remove OpenCyberRange when you decommission a range. Teardown happens in a fixed order: stop the containers and disable the platform service first, then remove the VPN, the helper services, and finally the firewall rules. Order matters because the firewall re-applies itself when the backend starts.
+当你退役一个靶场时，就移除 OpenCyberRange。拆除按固定顺序进行：先停止容器并禁用平台服务，然后移除 VPN、辅助服务，最后清理防火墙规则。顺序很重要，因为后端启动时防火墙会重新应用自己。
 
-## Prerequisites
+## 前置条件
 
-- Root or `sudo` access on the host.
-- A backup of any data you want to keep (see the warning below).
+- 主机上的 root 或 `sudo` 权限。
+- 对任何想保留的数据所做的备份（见下方警告）。
 
-!!! warning "Back up the database first"
-    `docker compose down -v` deletes the `postgres_data` volume, which holds every account, course, and result. The deletion is irreversible. If you need the data, run `pg_dump` against the `ocr-db` container before you tear anything down.
+!!! warning "先备份数据库"
+    `docker compose down -v` 会删除 `postgres_data` 卷，其中保存着每个账户、课程和结果。该删除不可逆。如果你需要这些数据，请在拆除任何东西之前，对 `ocr-db` 容器运行 `pg_dump`。
 
-## Teardown order
+## 拆除顺序
 
-The diagram shows the order. Work top to bottom so the firewall is the last thing you flush.
+下图展示顺序。请自上而下操作，让防火墙成为你最后刷新的东西。
 
 ```mermaid
 flowchart TD
-    A[Stop containers, remove volumes] --> B[Disable platform and helper services]
-    B --> C[Stop and disable WireGuard]
-    C --> D[Remove Peer Manager]
-    D --> E[Remove Cloudflare Tunnel if present]
-    E --> F[Clean firewall rules]
-    F --> G[Optionally remove Docker]
+    A[停止容器，移除卷] --> B[禁用平台与辅助服务]
+    B --> C[停止并禁用 WireGuard]
+    C --> D[移除 Peer Manager]
+    D --> E[如存在则移除 Cloudflare Tunnel]
+    E --> F[清理防火墙规则]
+    F --> G[可选地移除 Docker]
 ```
 
-## Steps
+## 步骤
 
-1. Stop the containers and remove their volumes, then remove the runtime directory:
+1. 停止容器并移除其卷，然后删除运行时目录：
 
    ```bash
    cd ~/opencyberrange
@@ -34,14 +34,14 @@ flowchart TD
    sudo rm -rf ~/opencyberrange
    ```
 
-2. Remove the lab base images you no longer need, such as the RangeBox and UbuntuBox images:
+2. 移除你不再需要的靶场基础镜像，例如 RangeBox 和 UbuntuBox 镜像：
 
    ```bash
    docker image ls | grep -E 'rangebox|ubuntubox'
    docker image rm <image-id>
    ```
 
-3. Disable the platform and helper systemd units so nothing re-creates firewall rules on the next boot:
+3. 禁用平台与辅助 systemd 单元，以免下次启动时重新创建防火墙规则：
 
    ```bash
    sudo systemctl disable --now ocr-platform.service
@@ -50,50 +50,50 @@ flowchart TD
    sudo systemctl disable --now docker-wireguard-watcher.service
    ```
 
-4. Stop and disable WireGuard, then remove its configuration:
+4. 停止并禁用 WireGuard，然后移除其配置：
 
    ```bash
    sudo systemctl disable --now wg-quick@wg0
    sudo rm -rf /etc/wireguard/*
    ```
 
-5. Stop and disable the Peer Manager, then remove its directory:
+5. 停止并禁用 Peer Manager，然后移除其目录：
 
    ```bash
    sudo systemctl disable --now ocr-peer-manager.service
    sudo rm -rf /opt/ocr-peer-manager
    ```
 
-6. Remove the Cloudflare Tunnel if you installed one (cloud deployments only): disable the `cloudflared` service and uninstall the package.
+6. 如果你安装过 Cloudflare Tunnel，则将其移除（仅云部署）：禁用 `cloudflared` 服务并卸载该软件包。
 
-7. Clean the firewall rules by removing the persisted rule files:
+7. 通过删除持久化的规则文件来清理防火墙规则：
 
    ```bash
    sudo rm -f /etc/iptables/rules.v4 /etc/iptables/rules.v6
    ```
 
-8. Optionally remove Docker if the host is dedicated to the range and you want it gone.
+8. 如果主机专用于该靶场且你希望一并移除，可选择卸载 Docker。
 
-## Component checklist
+## 组件清单
 
-| Component | Mechanism | Removed by |
+| 组件 | 机制 | 移除方式 |
 |-----------|-----------|------------|
-| Core containers | docker compose | Step 1 |
-| Database volume | `postgres_data` volume | Step 1 (`-v`) |
-| Lab base images | Docker images | Step 2 |
-| Platform service | `ocr-platform.service` | Step 3 |
-| VPN firewall service | `ocr-vpn-firewall.service` | Step 3 |
-| WSTunnel | `ocr-wstunnel.service` | Step 3 |
-| WireGuard watcher | `docker-wireguard-watcher.service` | Step 3 |
-| WireGuard | `wg-quick@wg0` + `/etc/wireguard` | Step 4 |
-| Peer Manager | `ocr-peer-manager.service` + `/opt/ocr-peer-manager` | Step 5 |
-| Cloudflare Tunnel | `cloudflared` | Step 6 |
-| Firewall rules | `/etc/iptables/rules.v4` / `rules.v6` | Step 7 |
+| 核心容器 | docker compose | 第 1 步 |
+| 数据库卷 | `postgres_data` 卷 | 第 1 步（`-v`） |
+| 靶场基础镜像 | Docker 镜像 | 第 2 步 |
+| 平台服务 | `ocr-platform.service` | 第 3 步 |
+| VPN 防火墙服务 | `ocr-vpn-firewall.service` | 第 3 步 |
+| WSTunnel | `ocr-wstunnel.service` | 第 3 步 |
+| WireGuard 监视器 | `docker-wireguard-watcher.service` | 第 3 步 |
+| WireGuard | `wg-quick@wg0` + `/etc/wireguard` | 第 4 步 |
+| Peer Manager | `ocr-peer-manager.service` + `/opt/ocr-peer-manager` | 第 5 步 |
+| Cloudflare Tunnel | `cloudflared` | 第 6 步 |
+| 防火墙规则 | `/etc/iptables/rules.v4` / `rules.v6` | 第 7 步 |
 
-## Gotchas
+## 注意事项
 
-!!! warning "Disable services before flushing the firewall"
-    The firewall re-applies itself when the backend starts. If you flush the rules while the containers or the platform service are still enabled, a reboot re-creates them. Always stop the containers and disable the services first, then clean the firewall.
+!!! warning "在刷新防火墙之前禁用服务"
+    后端启动时防火墙会重新应用自己。如果你在容器或平台服务仍启用时刷新规则，重启后它们会被重新创建。务必先停止容器并禁用服务，然后再清理防火墙。
 
-!!! warning "Flushing iptables clears the whole system"
-    `iptables -F` removes every rule on the host, not only the range's rules. If other software on the host depends on iptables, removing the persisted rule files and rebooting is safer than a blanket flush.
+!!! warning "刷新 iptables 会清空整个系统"
+    `iptables -F` 会移除主机上的每一条规则，而不只是靶场的规则。如果主机上其它软件依赖 iptables，那么删除持久化规则文件并重启，比不加区分地刷新更安全。

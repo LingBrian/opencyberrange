@@ -1,94 +1,94 @@
-# Prerequisites and Sizing
+# 前置条件与规模规划
 
-Before you install OpenCyberRange you size the host, open the right ports, and confirm Docker is available. Read this page first, then follow either [Local Deployment](02_Local_Deployment.md) or [Cloud Deployment](03_Cloud_Deployment.md).
+在安装 OpenCyberRange 之前，你需要规划主机规模、开放正确的端口，并确认 Docker 可用。请先阅读本页，然后按[本地部署](02_Local_Deployment.md)或[云部署](03_Cloud_Deployment.md)进行操作。
 
-## Operating system
+## 操作系统
 
-Use Ubuntu 22.04 LTS or a newer Debian-based distribution. The setup script installs all dependencies through `apt`, so a clean server install is the simplest starting point.
+使用 Ubuntu 22.04 LTS 或更新的基于 Debian 的发行版。安装脚本会通过 `apt` 安装所有依赖，因此使用全新的服务器安装是最简单的起点。
 
-## Hardware
+## 硬件
 
-The host runs three core containers plus every lab container students spawn. Size for the largest class you expect to run at once.
+主机运行三个核心容器，外加学生启动的每一个靶场容器。请按你预期同时运行的最大班级规模来规划。
 
-| Resource | Minimum | Recommended (20+ students) |
+| 资源 | 最低配置 | 推荐配置（20 人以上） |
 |----------|---------|----------------------------|
-| CPU cores | 4 | 8 or more |
-| RAM | 32 GB | 64 GB |
-| Disk (evaluation) | 100 GB | 100 GB |
-| Disk (production, prebuilt images) | 500 GB | 500 GB |
+| CPU 核心 | 4 | 8 或更多 |
+| 内存 | 32 GB | 64 GB |
+| 磁盘（评估用途） | 100 GB | 100 GB |
+| 磁盘（生产环境，预构建镜像） | 500 GB | 500 GB |
 
-CPU core count matters beyond raw throughput: the backend computes its worker count from the host CPU, so an undersized processor lowers concurrency. See [Architecture](06_Architecture.md) for the worker formula.
+CPU 核心数的影响不止于原始吞吐量：后端根据主机 CPU 计算其工作进程数，因此处理器规模不足会降低并发能力。工作进程数的计算公式见[架构](06_Architecture.md)。
 
-Prebuilt lab images consume roughly 200 GB on a production host. An evaluation install that builds images on demand fits in 100 GB.
+预构建的靶场镜像在生产主机上大约占用 200 GB。按需构建镜像的评估安装则可控制在 100 GB 以内。
 
-## Memory and RangeBox capacity
+## 内存与 RangeBox 容量
 
-RAM is the resource that decides how large a class the host can serve at once, and most of it goes to RangeBoxes, the in-browser Kali and Ubuntu desktops students use when they skip the VPN. Each tenant has a predictable footprint:
+RAM 是决定主机能同时服务多大规模班级的资源，其中大部分都分配给了 RangeBox，也就是学生在跳过 VPN 时使用的浏览器内 Kali 和 Ubuntu 桌面。每个租户都有可预测的资源占用：
 
-| Tenant | Approximate RAM | When it runs |
+| 租户 | 大致内存占用 | 运行时机 |
 |--------|-----------------|--------------|
-| Base platform (backend, database, frontend, VPN manager) | ~3 GB | Always |
-| Each RangeBox desktop | 2 GB hard cap | Per active box |
+| 基础平台（后端、数据库、前端、VPN 管理器） | 约 3 GB | 始终运行 |
+| 每个 RangeBox 桌面 | 硬上限 2 GB | 每个活动盒子 |
 
-The platform sizes RangeBox concurrency itself: it starts as many RangeBoxes as the server's free memory can hold, keeping a reserve (8 GB by default) for everything else, and the capacity meter on the dashboard reflects what is actually available. You do not hand-tune a box count. Two environment variables adjust the behavior if you need to:
+平台会自行决定 RangeBox 的并发规模：它按服务器空闲内存能容纳的数量启动 RangeBox，同时为其它一切保留一部分内存（默认 8 GB），仪表盘上的容量计量器反映实际可用的容量。你无需手动调整盒子数量。如需调整行为，可使用两个环境变量：
 
-- `RANGEBOX_MEM_RESERVE_GB` raises or lowers the memory kept free for the platform.
-- `MAX_CONCURRENT_RANGEBOXES` pins a fixed cap and disables the automatic sizing.
+- `RANGEBOX_MEM_RESERVE_GB` 提高或降低为平台保留的空闲内存。
+- `MAX_CONCURRENT_RANGEBOXES` 固定一个上限，并禁用自动规模计算。
 
-A rough budget for planning: `RAM = 3 GB base + (peak concurrent RangeBoxes x 2 GB) + 8 GB reserve`. A 25-student class fits comfortably in 64 GB.
+一个粗略的规划预算：`RAM = 3 GB base + (peak concurrent RangeBoxes x 2 GB) + 8 GB reserve`。一个 25 人的班级在 64 GB 下可从容运行。
 
-## Network ports
+## 网络端口
 
-The platform exposes a small, fixed set of ports. The backend API is never public.
+平台只对外暴露一小组固定端口。后端 API 从不公开。
 
-| Port | Protocol | Exposure | Purpose |
+| 端口 | 协议 | 暴露范围 | 用途 |
 |------|----------|----------|---------|
-| 80 | TCP | Public | Frontend HTTP, redirects to HTTPS when a cert is present |
-| 443 | TCP | Public | Frontend HTTPS |
-| 51820 | UDP | Public | WireGuard VPN |
-| 5555 | TCP | Public | WSTunnel fallback for VPN over WebSocket |
-| 8000 | TCP | Loopback only | Backend API, bound to 127.0.0.1 |
-| 5432 | TCP | Internal | PostgreSQL, container network only |
+| 80 | TCP | 公开 | 前端 HTTP，存在证书时重定向到 HTTPS |
+| 443 | TCP | 公开 | 前端 HTTPS |
+| 51820 | UDP | 公开 | WireGuard VPN |
+| 5555 | TCP | 公开 | 通过 WebSocket 承载 VPN 的 WSTunnel 回退方案 |
+| 8000 | TCP | 仅环回 | 后端 API，绑定到 127.0.0.1 |
+| 5432 | TCP | 内部 | PostgreSQL，仅容器网络 |
 
-The diagram shows which surfaces face the internet and which stay on the host.
+下图展示哪些接口面向互联网、哪些只在主机内部。
 
 ```mermaid
 flowchart TB
-    Student[Student device]
-    subgraph Host[Range server]
+    Student[学生设备]
+    subgraph Host[靶场服务器]
         FE[ocr-frontend nginx 80 443]
         WG[WireGuard 51820 UDP]
         WS[WSTunnel 5555 TCP]
         BE[ocr-backend 127.0.0.1 8000]
         DB[ocr-db postgres 5432]
     end
-    Student -->|public| FE
-    Student -->|public| WG
-    Student -->|public| WS
-    FE -->|loopback| BE
-    BE -->|internal net| DB
+    Student -->|公开| FE
+    Student -->|公开| WG
+    Student -->|公开| WS
+    FE -->|环回| BE
+    BE -->|内部网络| DB
 ```
 
-!!! warning "Never expose port 8000"
-    The backend binds to 127.0.0.1:8000 inside the compose file. Publishing it to a public interface would expose the full API surface. Leave the binding as it is.
+!!! warning "切勿暴露 8000 端口"
+    后端在 compose 文件中绑定到 127.0.0.1:8000。将其发布到公共接口会暴露完整的 API 面。请保持绑定不变。
 
 ## Docker
 
-The installer runs preflight checks and installs Docker Engine and Docker Compose v2 if they are missing, then adds your user to the `docker` group.
+安装程序会执行预检查，并在缺失时安装 Docker Engine 与 Docker Compose v2，然后将你的用户加入 `docker` 组。
 
-!!! warning "Log out after the group is added"
-    Docker group membership takes effect on your next login. If you run the installer and immediately call `docker ps` in the same shell, it fails with a permission error. Log out and back in, then continue.
+!!! warning "加入组后请注销重新登录"
+    Docker 组成员身份在下次登录时生效。如果你运行安装程序后立即在同一 shell 中调用 `docker ps`，会因权限错误而失败。请注销并重新登录，然后继续。
 
-## Getting the source
+## 获取源代码
 
-Clone the repository into a directory named `opencyberrange`. The runtime directory and the helper scripts both assume that name.
+将仓库克隆到名为 `opencyberrange` 的目录中。运行时目录和辅助脚本都假定使用该名称。
 
 ```bash
 git clone https://github.com/syntaxoverride/opencyberrange.git
 cd opencyberrange
 ```
 
-The runtime directory is `~/opencyberrange`. Deployment scripts live in the repository root under `scripts/`.
+运行时目录为 `~/opencyberrange`。部署脚本位于仓库根目录下的 `scripts/`。
 
-!!! tip "Next step"
-    For a classroom on one LAN, go to [Local Deployment](02_Local_Deployment.md). For an internet-reachable range, go to [Cloud Deployment](03_Cloud_Deployment.md).
+!!! tip "下一步"
+    对于同一局域网内的教室，请前往[本地部署](02_Local_Deployment.md)。对于可从互联网访问的靶场，请前往[云部署](03_Cloud_Deployment.md)。
