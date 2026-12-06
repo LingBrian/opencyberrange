@@ -1,64 +1,64 @@
-# Working Inside a Lab
+# 在靶场内工作
 
-The Active Lab panel is the single screen that hosts everything you do during an exercise: the scenario, your objectives, the network and target details, the workbook link, the flag form, hints, and the session timer. Once a lab is running, you spend your time here.
+Active Lab 面板是承载你在一次练习中所做一切的唯一屏幕：场景、你的目标、网络与目标详情、工作簿链接、Flag 表单、提示以及会话计时器。靶场一旦运行，你就把时间花在这里。
 
-## Prerequisites
+## 前置条件
 
-- A running lab. See [Launching a Lab](04_Launching_a_Lab.md).
-- A way to reach the targets: either the VPN tunnel or the in-browser RangeBox desktop. See [Connecting via VPN](05_Connecting_via_VPN.md).
+- 一个正在运行的靶场。参见[启动靶场](04_Launching_a_Lab.md)。
+- 一种访问目标的方式：VPN 隧道或浏览器内的 RangeBox 桌面。参见[通过 VPN 连接](05_Connecting_via_VPN.md)。
 
-## What the panel contains
+## 面板包含的内容
 
-The Active Lab panel slides up on the track page. From top to bottom it shows:
+Active Lab 面板会在赛道页面上滑出。从上到下它显示：
 
-- **Scenario:** the situation and goal, rendered from the lab's brief.
-- **Objectives:** the list of things to accomplish.
-- **Exercise Network:** the subnet for the lab, plus a "Your targets:" list of per-node IPs when the lab provides them. When it does not, the section reads "Scan the network to discover target machines."
-- **Target Hostnames:** a snippet you can add to your `/etc/hosts` file.
-- **Open Workbook:** a button that opens the lab's workbook in a new tab.
-- **Submit Flag:** the form where you enter your answer. See [Submitting Flags](07_Submitting_Flags.md).
-- **Hints:** time-gated help. See [Using Hints](08_Using_Hints.md).
-- A countdown timer and a **+1 Hour** button. See [Extending a Lab Session](09_Extending_a_Lab_Session.md).
+- **Scenario**：从靶场简介渲染出的情境与目标。
+- **Objectives**：要完成的事项清单。
+- **Exercise Network**：靶场的子网，外加一个“Your targets:”列表，在靶场提供时列出每个节点的 IP。当它不提供时，该区域显示“Scan the network to discover target machines.”
+- **Target Hostnames**：一段你可以添加到 `/etc/hosts` 文件的片段。
+- **Open Workbook**：一个在新标签页中打开靶场工作簿的按钮。
+- **Submit Flag**：你输入答案的表单。参见[提交 Flag](07_Submitting_Flags.md)。
+- **Hints**：按时间解锁的帮助。参见[使用提示](08_Using_Hints.md)。
+- 一个倒计时计时器和一个 **+1 Hour** 按钮。参见[延长靶场会话](09_Extending_a_Lab_Session.md)。
 
 <figure markdown>
 
-![The Active Lab panel of a running lab showing the Active badge, timer, scenario, objectives, and Exercise Network](img/working-in-a-lab.png)
+![一个运行中靶场的 Active Lab 面板，显示 Active 徽章、计时器、场景、目标和 Exercise Network](img/working-in-a-lab.png)
 
-<figcaption>The Active Lab panel hosts the scenario, network details, workbook link, flag form, and hints for the running lab.</figcaption>
+<figcaption>Active Lab 面板承载运行中靶场的场景、网络详情、工作簿链接、Flag 表单和提示。</figcaption>
 </figure>
 
-## Reach the targets two ways
+## 通过两种方式访问目标
 
-You attack the same lab targets from one of two starting points. The diagram below shows both.
+你从两个起点之一攻击相同的靶场目标。下图展示了这两者。
 
 ```mermaid
 flowchart LR
-    subgraph Option A
-        RB[RangeBox browser desktop] --> Bridge[Lab bridge]
+    subgraph 方案 A
+        RB[RangeBox 浏览器桌面] --> Bridge[靶场桥接]
     end
-    subgraph Option B
-        Local[Your machine] --> WG[WireGuard tunnel] --> Bridge
+    subgraph 方案 B
+        Local[你的机器] --> WG[WireGuard 隧道] --> Bridge
     end
-    Bridge --> Tgt[Lab targets 10.100.x]
+    Bridge --> Tgt[靶场目标 10.100.x]
 ```
 
-**RangeBox** is a Kali or Ubuntu desktop that runs in your browser, already on the lab network. Launch it from the panel and it opens in a dedicated tab. Its toolbar offers Reconnect, Clipboard send and get, Minimize, and Fullscreen. You need no VPN for RangeBox.
+**RangeBox** 是一个在你的浏览器中运行、且已位于靶场网络中的 Kali 或 Ubuntu 桌面。从面板启动它，它会在一个专用标签页中打开。它的工具栏提供 Reconnect、Clipboard send and get、Minimize 和 Fullscreen。RangeBox 不需要 VPN。
 
-**Your own machine** reaches the same targets over the WireGuard tunnel. Use this when you prefer your local tools.
+**你自己的机器**通过 WireGuard 隧道访问相同的目标。当你偏好本地工具时使用这种方式。
 
-## Steps to start working
+## 开始工作的步骤
 
-1. Read the **Scenario** and **Objectives** at the top of the panel.
-2. Note the target IPs in **Exercise Network**, or plan to scan the subnet if no IPs are listed.
-3. Connect: launch RangeBox from the panel, or activate your VPN tunnel.
-4. Open the workbook with **Open Workbook** for guided steps when one is provided.
-5. Work toward the objectives, then submit your flag.
+1. 阅读面板顶部的 **Scenario** 和 **Objectives**。
+2. 记下 **Exercise Network** 中的目标 IP；如果没有列出 IP，则计划扫描该子网。
+3. 连接：从面板启动 RangeBox，或激活你的 VPN 隧道。
+4. 在提供工作簿时，用 **Open Workbook** 打开它以获得分步指导。
+5. 朝着目标工作，然后提交你的 Flag。
 
-**What you should see:** target IPs in the Exercise Network section, or a prompt to scan the network, and a reachable target once your connection is up.
+**你应当看到：**Exercise Network 区域中的目标 IP，或一条扫描网络的提示，以及连接建立后可访问的目标。
 
-## When something looks off
+## 当某处看起来不对时
 
-!!! note "Per-node IPs only appear for some labs"
-    Target IPs in "Your targets:" show only when the lab is built to expose them. Other labs ask you to scan the subnet to find hosts. Both are normal.
+!!! note "每节点 IP 仅在某些靶场中出现"
+    “Your targets:”中的目标 IP 仅在靶场构建为暴露它们时显示。其他靶场要求你扫描子网以发现主机。两者都正常。
 
-If a target will not respond, see [Cannot Reach Lab Target](../07_Troubleshooting/05_Cannot_Reach_Lab_Target.md).
+如果某个目标不响应，参见[无法访问靶场目标](../07_Troubleshooting/05_Cannot_Reach_Lab_Target.md)。

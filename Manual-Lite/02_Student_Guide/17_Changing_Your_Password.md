@@ -1,68 +1,68 @@
-# Changing Your Password
+# 修改你的密码
 
-Change your password whenever you want a new one, or when the platform requires it before you continue. The same form serves both the voluntary change and the forced change.
+任何时候你想换一个新密码，或者平台要求你先修改密码才能继续时，都可以修改密码。同一个表单同时用于主动修改与强制修改。
 
-## Prerequisites
+## 前置条件
 
-- You know your current password. See [Logging In](../01_Getting_Started/05_Logging_In.md).
+- 你知道自己当前的密码。参见[登录](../01_Getting_Started/05_Logging_In.md)。
 
-## Two entry points
+## 两个入口点
 
-You can change your password from either place:
+你可以从以下任一位置修改密码：
 
-- The full **Change Password** page, which the platform sends you to when a password change is required.
-- The Change Password section on your profile. See [Viewing Your Profile](16_Viewing_Your_Profile.md).
+- 完整的 **Change Password** 页面，当需要修改密码时平台会把你送到这里。
+- 你个人资料上的 Change Password 分区。参见[查看你的个人资料](16_Viewing_Your_Profile.md)。
 
-## Steps
+## 步骤
 
-1. Open the Change Password page or the profile section.
-2. In **Current Password**, type the password you log in with now.
-3. In **New Password**, type your new password.
-4. In **Confirm New Password**, type the new password again.
-5. Click **Change Password**. The button reads "Changing Password..." while it works.
+1. 打开 Change Password 页面或个人资料上的该分区。
+2. 在 **Current Password** 中，输入你当前登录所用的密码。
+3. 在 **New Password** 中，输入你的新密码。
+4. 在 **Confirm New Password** 中，再次输入新密码。
+5. 点击 **Change Password**。处理期间该按钮显示 “Changing Password...”。
 
-**What you should see:** a success result. After a forced change, you continue into the platform. Each field has a show or hide toggle so you can check what you typed.
+**你应当看到：**一条成功结果。在强制修改之后，你会继续进入平台。每个字段都有一个显示或隐藏的切换开关，让你核对自己输入的内容。
 
 <figure markdown>
 
-![Change password form with current, new, and confirm fields](img/change-password.png)
+![带有当前密码、新密码和确认字段的修改密码表单](img/change-password.png)
 
-<figcaption>The change password form takes your current password, a new password, and a confirmation, each with a show or hide toggle.</figcaption>
+<figcaption>修改密码表单接收你的当前密码、一个新密码和一次确认，每项都带有显示或隐藏开关。</figcaption>
 </figure>
 
-## Password rules
+## 密码规则
 
-Your new password must meet all of these:
+你的新密码必须满足以下全部条件：
 
-- At least 8 characters.
-- At least one uppercase letter.
-- At least one lowercase letter.
-- At least one number.
+- 至少 8 个字符。
+- 至少一个大写字母。
+- 至少一个小写字母。
+- 至少一个数字。
 
-An example that meets the rules is `Range2026#`. Use `#` rather than `!` in your passwords.
+满足这些规则的一个示例是 `Range2026#`。在密码中请使用 `#` 而不是 `!`。
 
-## Forced change
+## 强制修改
 
-When your account is flagged to change its password, the platform redirects you to the Change Password page and keeps you there until you set a new password. A banner reads "Your password must be changed before you can continue." Complete the form to clear the requirement and continue.
+当你的账户被标记为需要修改密码时，平台会把你重定向到 Change Password 页面，并让你停留在那里，直到你设置新密码。横幅显示 “Your password must be changed before you can continue.”。完成该表单即可清除这项要求并继续。
 
 ```mermaid
 flowchart LR
-    A[Log in] --> B{Must change password?}
-    B -->|Yes| C[Change Password page]
-    C --> D[Set new password]
-    D --> E[Continue into platform]
-    B -->|No| E
+    A[登录] --> B{是否需要修改密码？}
+    B -->|是| C[Change Password 页面]
+    C --> D[设置新密码]
+    D --> E[继续进入平台]
+    B -->|否| E
 ```
 
-## Errors
+## 错误
 
-| Message | Cause | Fix |
+| 消息 | 原因 | 修复 |
 |---------|-------|-----|
-| Current password is incorrect | The current password did not match | Re-enter your current password |
-| Passwords do not match | New and confirm differ | Type the same value in both new fields |
-| Weak password | Missing a length or character class | Meet all four rules above |
+| Current password is incorrect | 当前密码不匹配 | 重新输入你的当前密码 |
+| Passwords do not match | 新密码与确认密码不一致 | 在两个新密码字段中输入相同的值 |
+| Weak password | 缺少长度或字符类别 | 满足上述四条规则 |
 
-!!! note "Submission is rate limited"
-    Repeated attempts are limited. If you submit too many times in a short window, wait a minute before trying again.
+!!! note "提交受速率限制"
+    重复尝试会受到限制。如果你在短时间内提交次数过多，请等一分钟后再试。
 
-If you cannot log in to reach this page, see [Login Issues](../07_Troubleshooting/01_Login_Issues.md).
+如果你无法登录以到达此页面，参见[登录问题](../07_Troubleshooting/01_Login_Issues.md)。

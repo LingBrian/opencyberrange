@@ -1,45 +1,45 @@
-# Viewing the Scoreboard
+# 查看看板
 
-Check the course scoreboard to see your rank against classmates, your points, and the badges you have earned. The scoreboard is per course; it is not a platform wide leaderboard.
+查看课程看板，以了解你相对同学的排名、你的分数以及你已获得的徽章。看板按课程独立；它不是平台级排行榜。
 
-## Prerequisites
+## 前置条件
 
-- Enrollment in a course. See [Joining a Course](12_Joining_a_Course.md).
+- 已注册一门课程。参见[加入课程](12_Joining_a_Course.md)。
 
-## Opening the scoreboard
+## 打开看板
 
-1. Open the course from **Courses**.
-2. Click the **Scoreboard** tab.
+1. 从 **Courses** 打开该课程。
+2. 点击 **Scoreboard** 标签页。
 
-**What you should see:** a ranked table with one row per student showing rank, name, a progress bar reading "X of Y", and a badge count. Expand any row to see per lab scores and achievement icons.
+**你应当看到：**一张排名表，每名学生一行，显示排名、姓名、读作 “X of Y” 的进度条以及徽章数量。展开任意一行即可查看逐靶场分数与成就图标。
 
 <figure markdown>
 
-![Course scoreboard with ranked rows, progress bars, and badge counts](img/course-scoreboard.png)
+![带有排名行、进度条和徽章数量的课程看板](img/course-scoreboard.png)
 
-<figcaption>The scoreboard ranks every enrolled student by points and shows each student's progress and earned badges.</figcaption>
+<figcaption>看板按分数为每名已注册学生排名，并显示每名学生的进度与已获得徽章。</figcaption>
 </figure>
 
-## How points are scored
+## 分数如何计算
 
-A collapsible **Scoring Guide** on the tab explains the points. Your score comes from solved labs plus two bonuses.
+标签页上有一个可折叠的 **Scoring Guide**，用于说明分数。你的分数来自已解出的靶场加上两项奖励。
 
-| Source | Points |
+| 来源 | 分数 |
 |--------|--------|
-| Each completed lab | 100 |
-| Solved with no hints | 25 |
-| Solved on first attempt | 25 |
+| 每个完成的靶场 | 100 |
+| 无提示解出 | 25 |
+| 首次尝试解出 | 25 |
 
-Expanding your row breaks the total down by lab, so you can see which solves and bonuses contributed.
+展开你自己那一行会按靶场拆分总分，让你看到是哪些解出与奖励构成了它。
 
-## Rank versus dashboard
+## 排名与仪表盘
 
-The scoreboard rank is specific to one course. The Your Rank card on your dashboard reflects your first enrolled active course. To see ranks in other courses, open each course and view its Scoreboard tab.
+看板排名只针对一门课程。仪表盘上的 Your Rank 卡片反映你最先注册的活动课程。要查看其他课程的排名，请打开每门课程并查看其 Scoreboard 标签页。
 
-!!! note "Empty scoreboard"
-    Before anyone in the course solves a lab, the scoreboard shows an empty state. Solve an assigned lab to appear on it. See [Course Labs and Assignments](13_Course_Labs_and_Assignments.md).
+!!! note "看板为空"
+    在课程中有人解出靶场之前，看板显示空状态。解出一个分配的靶场即可出现在其上。参见[课程靶场与作业](13_Course_Labs_and_Assignments.md)。
 
-!!! tip "Earn the bonuses"
-    Solving without requesting a hint and getting the flag on your first attempt each add 25 points. Requesting a hint forfeits the no hints bonus for that lab. See [Using Hints](08_Using_Hints.md).
+!!! tip "赢得奖励分"
+    不请求提示即解出，以及在首次尝试中拿到 Flag，各加 25 分。请求提示会丧失该靶场的无提示奖励。参见[使用提示](08_Using_Hints.md)。
 
-The badges in the scoreboard rows are course achievements. See [Achievements and Badges](15_Achievements_and_Badges.md) for what each one means.
+看板各行中的徽章就是课程成就。各项含义参见[成就与徽章](15_Achievements_and_Badges.md)。

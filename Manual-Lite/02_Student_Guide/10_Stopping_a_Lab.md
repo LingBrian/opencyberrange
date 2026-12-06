@@ -1,57 +1,57 @@
-# Stopping a Lab
+# 停止靶场
 
-Stop a lab when you want to end a session before solving it, switch to a different exercise, or free your single active session slot. Stopping tears down the lab environment and returns the lab to its available state.
+当你想要在解题之前结束会话、切换到另一个练习，或释放你唯一的活动会话槽位时，请停止靶场。停止会拆除靶场环境并将靶场恢复为可用状态。
 
-## Prerequisites
+## 前置条件
 
-- A running lab session. See [Launching a Lab](04_Launching_a_Lab.md).
+- 一个正在运行的靶场会话。参见[启动靶场](04_Launching_a_Lab.md)。
 
-## Two ways to stop
+## 两种停止方式
 
-You can stop from two controls, both of which run the same teardown:
+你可以从两个控件停止，它们运行相同的拆除流程：
 
-- The red **Stop** button on the lab row in the track page.
-- The **Stop Exercise** button in the header of the Active Lab panel.
+- 赛道页靶场行上的红色 **“Stop”** 按钮。
+- Active Lab 面板标题栏中的 **“Stop Exercise”** 按钮。
 
 <figure markdown>
 
-![The Active Lab panel control bar with the red Stop Exercise button next to the session timer](img/active-lab-stop.png)
+![Active Lab 面板控制栏，红色 Stop Exercise 按钮位于会话计时器旁](img/active-lab-stop.png)
 
-<figcaption>The Stop Exercise button sits in the Active Lab panel header, beside the session timer and the +1 Hour control.</figcaption>
+<figcaption>Stop Exercise 按钮位于 Active Lab 面板标题栏中，紧邻会话计时器和 +1 Hour 控件。</figcaption>
 </figure>
 
-## Steps
+## 步骤
 
-1. Open the Active Lab panel, or find the lab row showing your running session.
-2. Click **Stop Exercise** (or **Stop** on the row).
-3. A confirmation dialog asks "Are you sure you want to stop this exercise?". Click OK.
-4. The panel clears and the lab returns to its available state. If you launched the lab from a course, you return to the course page; otherwise the track view refreshes.
+1. 打开 Active Lab 面板，或找到显示你正在运行的会话的靶场行。
+2. 点击 **“Stop Exercise”**（或靶场行上的 **“Stop”**）。
+3. 确认对话框会询问 “Are you sure you want to stop this exercise?”。点击 OK。
+4. 面板清空，靶场恢复为可用状态。如果你从课程启动靶场，你会返回课程页；否则赛道视图会刷新。
 
-**What you should see:** the Active Lab panel closes, the timer disappears, and the lab row shows a **Launch** button again instead of an active session.
+**你应当看到：**Active Lab 面板关闭，计时器消失，靶场行再次显示 **“Launch”** 按钮，而不是活动会话。
 
-## Stopping is not completing
+## 停止并不等于完成
 
-Stopping a lab does not mark it complete. Only a correct flag advances your progress. If you stop a lab before submitting the correct flag, you lose any work inside that environment and the lab stays incomplete.
+停止靶场不会将其标记为完成。只有正确的 Flag 才会推进你的进度。如果你在提交正确 Flag 之前停止靶场，你会丢失该环境内的任何工作，且靶场保持未完成。
 
-A correct flag also stops the lab automatically. See [Submitting Flags](07_Submitting_Flags.md) for the auto teardown behavior.
+正确的 Flag 也会自动停止靶场。关于自动拆除行为，参见[提交 Flag](07_Submitting_Flags.md)。
 
-The lifecycle below shows where Stop fits relative to launch, solve, and expiry.
+下图显示 Stop 相对于启动、解题和到期的位置。
 
 ```mermaid
 stateDiagram-v2
     [*] --> Available
-    Available --> Running: Launch
-    Running --> Available: Stop (not complete)
-    Running --> Completed: Correct flag (auto stop)
-    Running --> Expired: Timer reaches zero
-    Expired --> Available: Background sweep
+    Available --> Running: 启动
+    Running --> Available: 停止（未完成）
+    Running --> Completed: 正确 Flag（自动停止）
+    Running --> Expired: 计时器归零
+    Expired --> Available: 后台清扫
     Completed --> [*]
 ```
 
-!!! warning "Your environment is destroyed"
-    Stopping a lab tears down its containers and network. Any shells, files, or notes inside the lab disappear. Copy anything you need out first.
+!!! warning "你的环境会被销毁"
+    停止靶场会拆除其容器和网络。靶场内的任何 shell、文件或笔记都会消失。请先把需要的内容复制出去。
 
-!!! note "Single active session"
-    You can run only one lab at a time. Stopping your current lab frees the slot so you can launch another. Launching a second lab while one runs returns the error "You already have an active lab session. Please stop it first."
+!!! note "单一活动会话"
+    你一次只能运行一个靶场。停止当前靶场会释放槽位，以便你启动另一个。在一个靶场运行时启动第二个靶场会返回错误 “You already have an active lab session. Please stop it first.”
 
-If the Stop button does nothing, or you cannot launch a new lab afterward, see [Lab Fails to Start](../07_Troubleshooting/03_Lab_Fails_to_Start.md).
+如果 Stop 按钮没有反应，或者之后无法启动新靶场，参见[靶场启动失败](../07_Troubleshooting/03_Lab_Fails_to_Start.md)。

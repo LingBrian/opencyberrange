@@ -1,53 +1,53 @@
-# Tracking Your Progress
+# 跟踪你的进度
 
-Track how many exercises you have solved, see which exercise comes next, and check your standing in a course. Progress surfaces appear on your dashboard, on the Exercises hub, and inside each track.
+跟踪你已解决多少练习、查看下一个练习是什么，并检查你在课程中的排名。进度信息会出现在你的仪表盘、Exercises hub 以及每个赛道内。
 
-## Where progress shows
+## 进度显示在哪里
 
-Your progress appears in four places:
+你的进度出现在四个地方：
 
-- **Dashboard cards:** Next Objective, My Progress (a bar plus "X / Y labs completed"), VPN Status, and Your Rank.
-- **Exercises hub:** a three stat summary at the top (Completed, Total Exercises, Overall Progress percent) plus a progress bar on each track card.
-- **Track page:** a per level completion ring and a green "Complete" badge when a level is finished.
-- **Course scoreboard:** your rank and points inside a course. See [Viewing the Scoreboard](14_Viewing_the_Scoreboard.md).
+- **仪表盘卡片：**Next Objective、My Progress（一个进度条加上 “X / Y labs completed”）、VPN Status 和 Your Rank。
+- **Exercises hub**：顶部有三项统计摘要（已完成靶场、练习总数、总体进度百分比），以及每个赛道卡片上的进度条。
+- **赛道页：**每个层级的完成环，以及层级完成后的绿色 “Complete” 徽章。
+- **课程看板：**你在课程内的排名和分数。参见[查看看板](14_Viewing_the_Scoreboard.md)。
 
 <figure markdown>
 
-![Student dashboard with Next Objective, My Progress, VPN Status, and Your Rank cards](img/student-dashboard.png)
+![含 Next Objective、My Progress、VPN Status 和 Your Rank 卡片的学生仪表盘](img/student-dashboard.png)
 
-<figcaption>The dashboard shows your next exercise, completed count, VPN state, and course rank when you are enrolled in an active course.</figcaption>
+<figcaption>当你注册了活动课程时，仪表盘会显示你的下一个练习、已完成数量、VPN 状态和课程排名。</figcaption>
 </figure>
 
-## What counts as completed
+## 什么算作已完成
 
-A lab counts as completed only when you submit its correct flag. Opening a lab, working in it, or stopping it does not advance your progress. The platform records a completion when a flag is solved, so your numbers reflect solved exercises, not attempts.
+只有当你提交正确的 Flag 时，靶场才算完成。打开靶场、在其中操作或停止靶场都不会推进你的进度。平台在 Flag 被解出时记录一次完成，因此你的数字反映的是已解决的练习，而不是尝试次数。
 
-## How your dashboard numbers are built
+## 你的仪表盘数字如何构成
 
-The diagram below shows how a solved flag flows into the progress surfaces.
+下图显示解出的 Flag 如何流入各进度界面。
 
 ```mermaid
 flowchart LR
-    A[Submit correct flag] --> B[Completion recorded]
-    B --> C[Dashboard count and percent]
-    B --> D[Track and level progress bars]
-    B --> E[Course score and rank]
+    A[提交正确 Flag] --> B[记录完成]
+    B --> C[仪表盘计数与百分比]
+    B --> D[赛道与层级进度条]
+    B --> E[课程得分与排名]
 ```
 
-## Course scoring
+## 课程评分
 
-Inside a course, your rank uses a points formula. Each solved lab earns a base score, with bonuses for solving without hints and on your first attempt.
+在课程内，你的排名使用分数公式。每个解出的靶场都会获得基础分，并因不使用提示和在首次尝试中解出而获得额外分数。
 
-| Source | Points |
+| 来源 | 分数 |
 |--------|--------|
-| Each completed lab | 100 |
-| Solved with no hints | 25 |
-| Solved on first attempt | 25 |
+| 每个完成的靶场 | 100 |
+| 无提示解出 | 25 |
+| 首次尝试解出 | 25 |
 
-!!! note "Rank card is conditional"
-    The Your Rank card appears only when you are enrolled in an active course that has assigned labs. If you are not enrolled in such a course, the card does not render and your dashboard shows progress without a rank.
+!!! note "排名卡片是有条件的"
+    Your Rank 卡片仅在你注册了已分配靶场的活动课程时出现。如果你没有注册这样的课程，该卡片不会渲染，你的仪表盘会显示进度但没有排名。
 
-!!! tip "All labs completed"
-    When you finish every available exercise, the Next Objective card reads "All labs completed!" instead of pointing to a next lab.
+!!! tip "所有靶场已完成"
+    当你完成所有可用练习后，Next Objective 卡片会显示 “All labs completed!”，而不再指向下一个靶场。
 
-Course exclusive labs count toward your progress only while you are enrolled and the course is active. To see your full account state and enrollment, open [Viewing Your Profile](16_Viewing_Your_Profile.md).
+课程专属靶场仅在你已注册且课程处于活动状态时才计入你的进度。要查看你的完整账户状态和注册信息，请打开[查看你的个人资料](16_Viewing_Your_Profile.md)。

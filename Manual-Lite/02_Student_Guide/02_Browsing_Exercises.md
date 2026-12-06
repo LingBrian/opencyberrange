@@ -1,48 +1,48 @@
-# Browsing Exercises
+# 浏览练习
 
-The Exercises hub is where you find every training path open to you. The page groups labs into tracks, shows your progress in each, and lets you open a track to see its levels and labs. Start here whenever you want to choose what to work on.
+Exercises hub 是你找到所有对你开放的训练路径的地方。该页把靶场按赛道分组，显示你在每个赛道中的进度，并让你打开一个赛道查看其关卡和靶场。每当你想选择要做什么时，都从这里开始。
 
-## Prerequisites
+## 前置条件
 
-- A logged-in, approved account. See [Logging In](../01_Getting_Started/05_Logging_In.md).
+- 一个已登录且已批准的账户。参见[登录](../01_Getting_Started/05_Logging_In.md)。
 
-## Open the hub
+## 打开 hub
 
-The hub lives at `/exercises`. You reach it from the **Exercises** item in the left sidebar, from the **Resume Training** button on your dashboard, or by typing the address directly. The platform redirects the older `/labs` and `/curriculum` addresses here, so any old bookmark still lands you on the same page.
+hub 位于 `/exercises`。你可以从左侧边栏的 **Exercises** 项、仪表盘上的 **“Resume Training”** 按钮，或直接输入地址到达它。平台会把旧的 `/labs` 和 `/curriculum` 地址重定向到这里，因此任何旧书签仍会把你带到同一页面。
 
 <figure markdown>
 
-![The Exercises hub showing the overall progress summary and a grid of track cards](img/browsing-exercises.png)
+![Exercises hub，显示总体进度摘要和赛道卡片网格](img/browsing-exercises.png)
 
-<figcaption>The Exercises hub lists your tracks as cards, each with a progress bar and exercise count.</figcaption>
+<figcaption>Exercises hub 把赛道列为卡片，每张卡片带进度条和练习计数。</figcaption>
 </figure>
 
-The page opens with the title "Exercises" and a three-stat **Overall Progress** summary: labs Completed, Total Exercises, and Overall Progress percent. Below the summary sits a grid of track cards.
+页面打开时标题为“Exercises”，并带有一个三项统计的 **Overall Progress** 摘要：已完成靶场、练习总数和总体进度百分比。摘要下方是赛道卡片网格。
 
-Each track card shows:
+每张赛道卡片显示：
 
-- An icon and the track name.
-- A short description of the track.
-- An "X/Y exercises" count.
-- A "Level N" chip marking your current level in that track.
-- A progress bar, and a green "Complete" badge once you finish the track.
+- 一个图标和赛道名称。
+- 赛道的简短描述。
+- 一个“X/Y exercises”计数。
+- 一个“Level N”标签，标记你在该赛道中的当前关卡。
+- 一个进度条，以及完成该赛道后的绿色“Complete”徽章。
 
-## Choose a track and open it
+## 选择一个赛道并打开它
 
-1. Open `/exercises` from the sidebar.
-2. Scan the track cards and read the descriptions to pick a path.
-3. Click a track card. The platform opens that track at `/exercises/<slug>`, where the levels and labs appear.
+1. 从侧边栏打开 `/exercises`。
+2. 浏览赛道卡片并阅读描述，以选择一条路径。
+3. 点击一张赛道卡片。平台会在 `/exercises/<slug>` 打开该赛道，关卡和靶场就在那里出现。
 
-**What you should see:** the track page loads with its levels listed as an accordion and the labs inside each level. See [Understanding Tracks, Levels, and Labs](03_Understanding_Tracks_Levels_and_Labs.md).
+**你应当看到：**赛道页面加载出来，其关卡以折叠面板形式列出，每个关卡内是靶场。参见[理解赛道、关卡与靶场](03_Understanding_Tracks_Levels_and_Labs.md)。
 
-## When the hub looks empty or different
+## hub 看起来为空或与众不同时
 
-!!! note "Empty state"
-    If no active tracks are published, the hub shows "No learning paths available yet". Check back later or ask your instructor.
+!!! note "空状态"
+    如果没有发布任何活动赛道，hub 会显示“No learning paths available yet”。请稍后再查看，或询问你的教师。
 
-!!! tip "Deep links open the right track"
-    A link that carries a lab, course, or wiki reference resolves automatically and drops you into the matching track. Instructors and the dashboard use these links so you do not have to hunt for a lab by hand.
+!!! tip "深链接会打开正确的赛道"
+    带有靶场、课程或 wiki 引用的链接会自动解析，并把你带入匹配的赛道。教师和仪表盘都使用这些链接，因此你不必手动寻找靶场。
 
-Reordering handles on the track cards belong to instructors and admins only. As a student you never see them, and the card order is fixed for you.
+赛道卡片上的重排手柄仅属于教师和管理员。作为学生，你永远看不到它们，卡片顺序对你是固定的。
 
-If a track you expect is missing, the labs in it may be reserved for a course you have not joined. See [Course Labs and Assignments](13_Course_Labs_and_Assignments.md).
+如果某个你预期的赛道缺失，其中的靶场可能保留给了你尚未加入的课程。参见[课程靶场与作业](13_Course_Labs_and_Assignments.md)。

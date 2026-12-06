@@ -1,64 +1,64 @@
-# Connecting via VPN
+# 通过 VPN 连接
 
-Lab targets live on isolated subnets with no path in from the public internet. A WireGuard VPN tunnel is how you reach them from your own machine. Set the tunnel up once, and you connect to any lab you launch. The full platform-wide VPN guide covers each operating system in detail; this page is the student-side summary.
+靶场目标位于隔离的子网中，从公共互联网没有路径可以进入。WireGuard VPN 隧道是你从自己的机器访问它们的方式。把隧道设置一次，你就能连接到你启动的任何靶场。完整的平台级 VPN 指南详细涵盖每种操作系统；本页是学生侧的摘要。
 
-## Prerequisites
+## 前置条件
 
-- A logged-in, approved account. See [Logging In](../01_Getting_Started/05_Logging_In.md).
-- A WireGuard client installed for your operating system. See the [VPN Setup Guide](../05_VPN_Setup_Guide/01_VPN_Overview.md).
+- 一个已登录且已批准的账户。参见[登录](../01_Getting_Started/05_Logging_In.md)。
+- 为你的操作系统安装的 WireGuard 客户端。参见 [VPN 设置指南](../05_VPN_Setup_Guide/01_VPN_Overview.md)。
 
-## Download your VPN config
+## 下载你的 VPN 配置
 
-1. Open the VPN setup page at `/vpn-setup`, or click **Setup VPN** or **Download Config** on your dashboard VPN card.
-2. Download your WireGuard configuration file.
-3. Import the file into your WireGuard client and activate the tunnel.
-4. Launch a lab and connect to its target IPs.
+1. 在 `/vpn-setup` 打开 VPN 设置页，或点击仪表盘 VPN 卡片上的 **Setup VPN** 或 **Download Config**。
+2. 下载你的 WireGuard 配置文件。
+3. 把该文件导入你的 WireGuard 客户端并激活隧道。
+4. 启动一个靶场并连接到它的目标 IP。
 
 <figure markdown>
 
-![The VPN setup page with the configuration download area](img/vpn-setup.png)
+![VPN 设置页，含配置下载区域](img/vpn-setup.png)
 
-<figcaption>The VPN setup page provides your WireGuard configuration download and connection details.</figcaption>
+<figcaption>VPN 设置页提供你的 WireGuard 配置下载与连接详情。</figcaption>
 </figure>
 
-The first time you download your config, the platform generates a key pair, assigns you a client IP, and registers you as a peer. After that, your VPN card on the dashboard reads "Registered" and shows your client IP.
+首次下载配置时，平台会生成一个密钥对、为你分配一个客户端 IP，并把你注册为一个对等端。此后，仪表盘上的 VPN 卡片会显示“Registered”，并显示你的客户端 IP。
 
-**What you should see:** after you activate the tunnel, your WireGuard client reports a handshake, and you can reach the target IPs listed in the Exercise Network section of a running lab.
+**你应当看到：**激活隧道后，你的 WireGuard 客户端报告一次握手，并且你能访问运行中靶场的 Exercise Network 区域列出的目标 IP。
 
-## How the connection works
+## 连接如何工作
 
-The diagram below shows the path from downloading your config to reaching a lab target.
+下图展示了从下载配置到访问靶场目标的路径。
 
 ```mermaid
 sequenceDiagram
-    participant You
-    participant Platform
-    participant WG as WireGuard client
-    participant Lab as Lab subnet
-    You->>Platform: Download config
-    Platform-->>You: Config with keys and client IP
-    You->>WG: Import config and activate
-    WG->>Platform: Handshake, tunnel up
-    You->>Lab: Reach target IPs through tunnel
+    participant You as 你
+    participant Platform as 平台
+    participant WG as WireGuard 客户端
+    participant Lab as 靶场子网
+    You->>Platform: 下载配置
+    Platform-->>You: 带密钥与客户端 IP 的配置
+    You->>WG: 导入配置并激活
+    WG->>Platform: 握手，隧道建立
+    You->>Lab: 通过隧道访问目标 IP
 ```
 
-Your config routes the lab subnets through the tunnel. The table below lists the address ranges it carries.
+你的配置把靶场子网路由到隧道中。下表列出它承载的地址范围。
 
-| Routed range | Purpose |
+| 路由范围 | 用途 |
 |--------------|---------|
-| 10.100.0.0/14 | Lab target networks |
-| 10.104.0.0/13 | Lab target networks |
-| 10.112.0.0/12 | Lab target networks |
-| 10.128.0.0/9 | Lab target networks |
+| 10.100.0.0/14 | 靶场目标网络 |
+| 10.104.0.0/13 | 靶场目标网络 |
+| 10.112.0.0/12 | 靶场目标网络 |
+| 10.128.0.0/9 | 靶场目标网络 |
 
-The platform web interface is not one of these ranges: you reach it over HTTPS at the server address, not through the tunnel. The standalone RangeBox pool (10.50.0.0/16) is deliberately left off so the tunnel never overrides that range on your own network.
+平台 Web 界面不属于上述任何范围：你通过 HTTPS 在服务器地址访问它，而不是通过隧道。独立的 RangeBox 池（10.50.0.0/16）被有意排除，这样隧道永远不会覆盖你自己网络中的该范围。
 
-## When the tunnel does not connect
+## 当隧道无法连接时
 
-!!! note "RangeBox needs no VPN"
-    If you use the in-browser RangeBox desktop, you work from a machine already on the lab network and do not need the VPN at all. See [Working Inside a Lab](06_Working_Inside_a_Lab.md).
+!!! note "RangeBox 不需要 VPN"
+    如果你使用浏览器内的 RangeBox 桌面，你从一台已位于靶场网络中的机器上工作，完全不需要 VPN。参见[在靶场内工作](06_Working_Inside_a_Lab.md)。
 
-!!! warning "Targets are isolated"
-    Lab subnets have no internet access. The tunnel is the only way in from your own machine. If a target seems unreachable, confirm the tunnel is active and your handshake is recent. See [Testing Your Connection](../05_VPN_Setup_Guide/07_Testing_Your_Connection.md).
+!!! warning "目标是隔离的"
+    靶场子网没有互联网访问。隧道是你从自己机器进入的唯一途径。如果某个目标看似不可达，请确认隧道处于活动状态并且你的握手是近期的。参见[测试你的连接](../05_VPN_Setup_Guide/07_Testing_Your_Connection.md)。
 
-If your download succeeds but you still cannot reach a target, see [VPN Connection Problems](../07_Troubleshooting/04_VPN_Connection_Problems.md) and [Cannot Reach Lab Target](../07_Troubleshooting/05_Cannot_Reach_Lab_Target.md).
+如果你的下载成功但仍无法访问目标，参见[VPN 连接问题](../07_Troubleshooting/04_VPN_Connection_Problems.md)和[无法访问靶场目标](../07_Troubleshooting/05_Cannot_Reach_Lab_Target.md)。

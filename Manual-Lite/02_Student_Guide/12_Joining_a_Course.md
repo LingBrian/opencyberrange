@@ -1,58 +1,58 @@
-# Joining a Course
+# 加入课程
 
-Join a course to access its assigned labs, course wiki, scoreboard, and achievements. You join with an invite code that your instructor shares.
+加入课程以访问其分配的靶场、课程 wiki、看板和成就。你使用教师分享的邀请码加入。
 
-## Prerequisites
+## 前置条件
 
-- An approved account. See [Registering an Account](../01_Getting_Started/04_Registering_an_Account.md).
-- An invite code from your instructor.
+- 一个已获批准的账户。参见[注册账户](../01_Getting_Started/04_Registering_an_Account.md)。
+- 一个来自你教师的邀请码。
 
-## Two entry points
+## 两个入口点
 
-You can join a course from either of two screens, both of which submit the same code:
+你可以从两个界面之一加入课程，两者提交同一个邀请码：
 
-- The **Join a Course** card on the Courses page.
-- The Course Enrollment section on your profile. See [Viewing Your Profile](16_Viewing_Your_Profile.md).
+- 课程页面上的 **Join a Course** 卡片。
+- 你个人资料上的 Course Enrollment 分区。参见[查看你的个人资料](16_Viewing_Your_Profile.md)。
 
-## Steps
+## 步骤
 
-1. Open **Courses** from the sidebar.
-2. In the **Join a Course** card, type the invite code your instructor gave you into the invite code field.
-3. Click **Join**. The button reads "Joining..." while it works.
-4. Read the message below the field. On success it confirms enrollment and the course appears in your course list.
+1. 从侧边栏打开 **Courses**。
+2. 在 **Join a Course** 卡片中，将教师给你的邀请码输入到邀请码字段。
+3. 点击 **“Join”**。处理期间按钮显示 “Joining...”。
+4. 阅读字段下方的消息。成功时会确认注册，课程会出现在你的课程列表中。
 
-**What you should see:** a success message and a new course card in your list. Open the card to reach the course exercises, scoreboard, and achievements.
+**你应当看到：**一条成功消息，以及你的列表中出现一张新的课程卡片。打开该卡片即可进入课程练习、看板和成就。
 
 <figure markdown>
 
-![Courses page with the Join a Course card and enrolled course cards](img/course-list.png)
+![含 Join a Course 卡片和已注册课程卡片的课程页面](img/course-list.png)
 
-<figcaption>The Courses page lists your enrolled courses and provides the invite code field to join a new one.</figcaption>
+<figcaption>课程页面列出你已注册的课程，并提供用于加入新课程的邀请码字段。</figcaption>
 </figure>
 
-The flow below shows what happens from receiving a code to seeing the course.
+下图显示从收到邀请码到看到课程的过程。
 
 ```mermaid
 flowchart LR
-    A[Instructor shares invite code] --> B[Enter code and click Join]
-    B --> C{Code valid and course active?}
-    C -->|Yes| D[Enrollment created]
-    C -->|No| E[Error message]
-    D --> F[Course appears in Courses list]
+    A[教师分享邀请码] --> B[输入邀请码并点击 Join]
+    B --> C{邀请码有效且课程活动？}
+    C -->|是| D[创建注册]
+    C -->|否| E[错误消息]
+    D --> F[课程出现在课程列表中]
 ```
 
-## Join errors
+## 加入错误
 
-| Message | Cause | Fix |
+| 消息 | 原因 | 修复 |
 |---------|-------|-----|
-| Invalid invite code or course is not active | Code is wrong or the course is inactive | Confirm the exact code with your instructor |
-| This course has ended | The course end date has passed | Ask your instructor whether the course is still open |
-| Already enrolled in this course | You already joined | Open the course from your list |
+| Invalid invite code or course is not active | 邀请码错误或课程未激活 | 与你的教师确认准确邀请码 |
+| This course has ended | 课程结束日期已过 | 询问你的教师课程是否仍开放 |
+| Already enrolled in this course | 你已经加入 | 从你的列表中打开该课程 |
 
-!!! note "Inactive courses stay hidden"
-    Even after you enroll, a course that is inactive does not appear in your course list. You see only active enrollments.
+!!! note "未激活课程保持隐藏"
+    即使你已注册，未激活的课程也不会出现在你的课程列表中。你只会看到活动注册。
 
-!!! tip "Codes are case sensitive"
-    Type the invite code exactly as given. A trailing space or a changed letter case can produce the "Invalid invite code" error.
+!!! tip "邀请码区分大小写"
+    按给定内容原样输入邀请码。末尾多余的空格或更改字母大小写都会产生 “Invalid invite code” 错误。
 
-Once enrolled, work through the assigned labs on the [Course Labs and Assignments](13_Course_Labs_and_Assignments.md) page.
+注册之后，请在[课程靶场与作业](13_Course_Labs_and_Assignments.md)页面完成分配的靶场。

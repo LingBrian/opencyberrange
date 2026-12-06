@@ -1,63 +1,63 @@
-# Understanding Tracks, Levels, and Labs
+# 理解赛道、关卡与靶场
 
-The platform organizes every exercise into three tiers: tracks, levels, and labs. Knowing how the three fit together explains why some labs are open while others stay locked, and how your progress moves you forward. Read this page once and the rest of the Student Guide makes more sense.
+平台把每个练习组织成三个层级：赛道、关卡和靶场。了解三者如何配合，可以解释为什么有些靶场是开放的而另一些保持锁定，以及你的进度如何推动你前进。读一遍本页，学生指南其余部分就更容易理解。
 
-## Prerequisites
+## 前置条件
 
-- Familiarity with the Exercises hub. See [Browsing Exercises](02_Browsing_Exercises.md).
+- 熟悉 Exercises hub。参见[浏览练习](02_Browsing_Exercises.md)。
 
-## The three tiers
+## 三个层级
 
-A **track** is a full subject path, such as Windows, Linux, Networking, Bean & Byte, or Network Security. Each track has its own color and icon and contains an ordered set of levels.
+**赛道**是一条完整的主题路径，例如 Windows、Linux、网络、Bean & Byte 或网络安全。每个赛道有自己的颜色和图标，并包含一组有序的关卡。
 
-A **level** is a stage inside a track, numbered in order. Each level holds an ordered set of labs and reports its own completion count.
+**关卡**是赛道内的一个阶段，按顺序编号。每个关卡包含一组有序的靶场，并报告自己的完成计数。
 
-A **lab** is a single exercise: an environment you launch, work in, and finish by submitting a flag. Each lab carries a difficulty, an estimated duration, the tools it expects, and an optional workbook.
+**靶场**是一个单独的练习：你启动它、在其中工作，并通过提交 Flag 来完成它。每个靶场都带有难度、预计时长、它期望的工具以及一个可选的工作簿。
 
-The diagram below shows the hierarchy and where sequential locking applies.
+下图展示了这种层级结构，以及顺序锁定在何处适用。
 
 ```mermaid
 flowchart TD
-    T[Track: Windows, Linux, Networking, ...] --> L1[Level 1]
-    T --> L2[Level 2]
-    L1 --> A[Lab 1: unlocked]
-    L1 --> B[Lab 2: locked until Lab 1 done]
-    L1 --> C[Lab 3: locked until Lab 2 done]
-    L2 --> D[Lab 1: unlocks after Level 1]
-    A -.complete.-> B
-    B -.complete.-> C
+    T[赛道：Windows、Linux、网络、...] --> L1[关卡 1]
+    T --> L2[关卡 2]
+    L1 --> A[靶场 1：已解锁]
+    L1 --> B[靶场 2：在靶场 1 完成前锁定]
+    L1 --> C[靶场 3：在靶场 2 完成前锁定]
+    L2 --> D[靶场 1：关卡 1 之后解锁]
+    A -.完成.-> B
+    B -.完成.-> C
 ```
 
-## How labs unlock
+## 靶场如何解锁
 
-Labs unlock in order. A lab stays locked until you complete the lab before it. A locked row shows "Complete previous exercise" and is not clickable. Completing a lab means submitting its correct flag; opening or stopping a lab does not unlock the next one. See [How Prerequisite Unlocking Works](../06_Lab_Workflow_Reference/02_How_Prerequisite_Unlocking_Works.md).
+靶场按顺序解锁。一个靶场会保持锁定，直到你完成它前面的靶场。锁定的行会显示“Complete previous exercise”，且不可点击。完成靶场意味着提交其正确的 Flag；打开或停止靶场不会解锁下一个。参见[前置条件解锁如何工作](../06_Lab_Workflow_Reference/02_How_Prerequisite_Unlocking_Works.md)。
 
-The "Level N" chip on a track card and the per-level completion rings on the track page tell you where you are in the sequence.
+赛道卡片上的“Level N”标签，以及赛道页面上每个关卡的完成环，会告诉你在这条序列中的位置。
 
 <figure markdown>
 
-![A track page listing levels with completion rings, one level expanded to show its lab rows with Launch buttons](img/track-detail.png)
+![一个赛道页面，列出各关卡及完成环，其中一个关卡展开以显示其靶场行与 Launch 按钮](img/track-detail.png)
 
-<figcaption>A track page lists its levels with completion rings; expanding a level shows its lab rows, each with a Launch button when unlocked.</figcaption>
+<figcaption>赛道页面列出各关卡及完成环；展开一个关卡会显示其靶场行，每个靶场行在解锁时带一个 Launch 按钮。</figcaption>
 </figure>
 
-## What you see on a lab row
+## 靶场行上你会看到什么
 
-| Element | Meaning |
+| 元素 | 含义 |
 |---------|---------|
-| Lab name and scenario brief | The exercise title and a one-line setup |
-| Difficulty | The expected skill level |
-| Duration | The estimated time to finish |
-| Tools | The main tools the lab expects you to use |
-| Drill badge (blue) | A short command drill rather than a full scenario |
-| Launch button | The lab is unlocked and ready to start |
-| "Complete previous exercise" | The lab is locked behind an earlier one |
+| 靶场名称与场景简介 | 练习标题和一行设置说明 |
+| 难度 | 期望的技能水平 |
+| 时长 | 完成所需的预计时间 |
+| 工具 | 靶场期望你使用的主要工具 |
+| Drill 徽章（蓝色） | 一个简短命令演练，而非完整场景 |
+| Launch 按钮 | 靶场已解锁并准备好开始 |
+| “Complete previous exercise” | 靶场被前一个靶场锁定 |
 
-Drill labs are short, focused command exercises. They carry a blue "Drill" badge and often show their target IPs directly so you can practice commands without first discovering hosts.
+Drill 靶场是简短、专注的命令练习。它们带有蓝色“Drill”徽章，并且常常直接显示其目标 IP，让你无需先发现主机就能练习命令。
 
-## Labs you will not see in the main list
+## 你在主列表中看不到的靶场
 
-!!! note "Course-only labs"
-    Some labs are reserved for a specific course. Course-only labs do not appear in the main track list. You reach them only inside the course your instructor assigned them to. See [Course Labs and Assignments](13_Course_Labs_and_Assignments.md).
+!!! note "仅课程靶场"
+    有些靶场保留给特定课程。仅课程靶场不会出现在主赛道列表中。你只能在教师把这些靶场分配到的课程内访问它们。参见[课程靶场与作业](13_Course_Labs_and_Assignments.md)。
 
-To start a lab once you understand the model, see [Launching a Lab](04_Launching_a_Lab.md).
+理解了这套模型之后，若要启动靶场，参见[启动靶场](04_Launching_a_Lab.md)。
