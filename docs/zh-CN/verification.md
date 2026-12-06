@@ -145,7 +145,8 @@ CH_LIN03 五个页面实测：导论 882、命令执行 2,637、历史分析 2,8
 
 校验（脚本逐文件比对汉化前基线 0d9cf71）：围栏代码块逐行全等、行内代码多重集全等、Markdown 链接目标集合全等、4 空格缩进命令/配置行全等、无 BOM/CRLF/U+FFFD、无失效内部链接；mkdocs build 生成 90 页；导航标题与各页 H1 一致性已校正（37 处）。
 
-部署状态：旧目标机 192.168.0.111 不可达；新目标机 192.168.10.200 为 LXC，缺 CAP_SYS_ADMIN 导致 runc 无法挂载 /proc，Docker 无法启动容器。已在该机构建站点并写入 /opt/ocr-runtime/frontend/wiki/reference/manual-lite（90 页），但因前端容器无法运行，尚未完成线上访问验证。
+部署状态：已在 192.168.10.200（Proxmox 开嵌套后 Docker 恢复）重建前端镜像并上线。`wikis.yaml` 把该站点注册为 `reference.manual`，线上路径为 `/wiki/reference/manual/`（此前误部署到未注册的 `reference/manual-lite`，已纠正并清除）。
+上线实测（`https://192.168.10.200/wiki/reference/manual/`，带 wiki_auth Cookie）：首页 926、学生指南 07 共 1118、管理员指南 16 共 1115、VPN 03 共 1048、故障排查 06 共 1258 个汉字，标题与正文均为中文，`<html lang="zh">`。
 ### 参考手册（Manual-Lite）汉化与部署
 
 90 篇正文全部译为简体中文（index.md + 服务器部署 6 + 快速上手 6 + 学生 17 + 教师 16 + 管理员 23 + VPN 8 + 靶场参考 6 + 故障排查 7）。
