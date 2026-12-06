@@ -1,57 +1,57 @@
-# Editing Lab Metadata
+# 编辑靶场元数据
 
-You edit an exercise's metadata to fix its name, set the run duration, set difficulty, or move it into a different track and level. The Details tab of the Edit Exercise modal holds these fields.
+你编辑练习的元数据来修正其名称、设置运行时长、设置难度，或将其移动到不同的赛道和关卡。Edit Exercise 模态框的 Details 标签页包含这些字段。
 
-## Prerequisites
+## 前置条件
 
-- An admin account. See [Admin Panel Overview](01_Admin_Panel_Overview.md).
-- The Exercises tab. See [Managing Labs](08_Managing_Labs.md).
+- 一个管理员账户。参见[管理员面板概览](01_Admin_Panel_Overview.md)。
+- Exercises 标签页。参见[管理靶场](08_Managing_Labs.md)。
 
-## Open the Details tab
+## 打开 Details 标签页
 
-1. On the Exercises tab, find the exercise and click the **Edit exercise** action (the pencil icon) on the row.
-2. The modal opens with two tabs at the top, **Details** and **Compose**. Stay on **Details**.
+1. 在 Exercises 标签页上找到该练习，点击该行上的 **Edit exercise** 操作（铅笔图标）。
+2. 模态框打开后顶部有两个标签页：**Details** 和 **Compose**。保持在 **Details** 上。
 
 <figure markdown>
 
-![Edit Exercise modal open on the Details tab with name, duration, difficulty, track, and level fields](img/admin-edit-lab.png)
+![Edit Exercise 模态框打开在 Details 标签页，显示名称、时长、难度、赛道和关卡字段](img/admin-edit-lab.png)
 
-<figcaption>The Edit Exercise modal's Details tab edits the exercise name, duration, difficulty, track, and level.</figcaption>
+<figcaption>Edit Exercise 模态框的 Details 标签页用于编辑练习的名称、时长、难度、赛道和关卡。</figcaption>
 </figure>
 
-## Fields on the Details tab
+## Details 标签页上的字段
 
-| Field | What it sets |
+| 字段 | 设置内容 |
 | --- | --- |
-| Name | The exercise name shown in catalogs and tables |
-| Duration (minutes) | The expected run time |
-| Difficulty | Beginner, Intermediate, or Advanced |
-| Track | The track the exercise belongs to, or Course Assessments for no track |
-| Level | The level within the chosen track; appears once a track is selected |
+| Name | 目录和表格中显示的练习名称 |
+| Duration (minutes) | 预期的运行时长 |
+| Difficulty | Beginner、Intermediate 或 Advanced |
+| Track | 练习所属的赛道；不属于任何赛道时为 Course Assessments |
+| Level | 所选赛道内的关卡；选中赛道后出现 |
 
-The Compose tab holds the Docker Compose definition and is a separate concern from metadata.
+Compose 标签页包含 Docker Compose 定义，与元数据是两回事。
 
-## Save the change
+## 保存更改
 
-1. Edit the fields you need.
-2. Click **Save Changes**.
+1. 编辑你需要的字段。
+2. 点击 **Save Changes**。
 
-**What you should see:** the modal closes and the row reflects the new values, for example the changed difficulty badge or track placement.
+**你应该看到：**模态框关闭，该行反映新的值，例如更改后的难度标记或赛道归属。
 
 ```mermaid
 flowchart LR
-  R[Exercise row] --> P[Click pencil]
-  P --> D[Details tab]
-  D --> N[Name, Duration, Difficulty]
-  D --> T[Track and Level]
-  N --> S[Save Changes]
+  R[练习行] --> P[点击铅笔]
+  P --> D[Details 标签页]
+  D --> N[名称、时长、难度]
+  D --> T[赛道和关卡]
+  N --> S[保存更改]
   T --> S
 ```
 
-!!! warning "A re-scan can overwrite manual edits"
-    Some metadata is read from the lab definition on disk during a scan. Editing a field here, then running **Scan for Exercises**, can overwrite your change with the value from the definition. Edit the lab definition itself when you want the change to survive a scan.
+!!! warning "重新扫描可能覆盖手动编辑"
+    某些元数据在扫描期间从磁盘上的靶场定义读取。在此处编辑字段后再运行 **Scan for Exercises**，可能用定义中的值覆盖你的更改。若希望更改在扫描后仍然保留，请直接编辑靶场定义本身。
 
-!!! note "Difficulty is a single word"
-    The difficulty value is stored in a short column. Use a single-word value (Beginner, Intermediate, Advanced); a compound value can fail to save.
+!!! note "难度是单个词"
+    难度值存储在一个较短的列中。请使用单个词的值（Beginner、Intermediate、Advanced）；复合值可能无法保存。
 
-To assign an exercise to a track that does not yet exist, build the track first under Exercises, Tracks and Levels. To change the active state or visibility instead of metadata, see [Enabling and Disabling Labs](09_Enabling_and_Disabling_Labs.md).
+要将练习分配到一个尚不存在的赛道，请先在 Exercises 的 Tracks and Levels 下创建该赛道。若要更改活动状态或可见性而非元数据，参见[启用和禁用靶场](09_Enabling_and_Disabling_Labs.md)。

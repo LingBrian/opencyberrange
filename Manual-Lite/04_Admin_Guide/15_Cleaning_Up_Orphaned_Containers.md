@@ -1,41 +1,41 @@
-# Cleaning Up Orphaned Containers
+# 清理孤儿容器
 
-An orphaned container is a lab container left running with no matching session in the database, usually after a crash or an interrupted teardown. Orphans hold disk, memory, and network resources, so you clear them to keep the host clean. The platform exposes orphan cleanup as a maintenance action backed by the orphan-cleanup endpoint.
+孤儿容器是指仍在运行、但在数据库中没有匹配会话的靶场容器，通常出现在崩溃或拆除被中断之后。孤儿容器会占用磁盘、内存和网络资源，因此你要清除它们以保持主机整洁。平台将孤儿清理作为一项维护操作提供，并由孤儿清理端点支撑。
 
-## Prerequisites
+## 前置条件
 
-- An [admin account](../01_Getting_Started/05_Logging_In.md) signed in to the Admin Panel.
-- No legitimate session mid-spawn. Confirm the Sessions view first. See [Monitoring Active Sessions](13_Monitoring_Active_Sessions.md).
+- 一个已登录管理员面板的[管理员账户](../01_Getting_Started/05_Logging_In.md)。
+- 没有合法会话正在启动中。先确认 Sessions 视图。参见[监控活动会话](13_Monitoring_Active_Sessions.md)。
 
-## What an orphan is
+## 什么是孤儿
 
-The diagram below contrasts a healthy session with an orphaned container.
+下图对比了健康会话与孤儿容器。
 
 ```mermaid
 flowchart TD
-  subgraph Healthy
-    A[Session row in database] --> B[Lab containers running]
+  subgraph Healthy [健康会话]
+    A[数据库中的会话记录] --> B[正在运行的靶场容器]
   end
-  subgraph Orphan
-    C[No session row] --> D[Lab containers still running]
+  subgraph Orphan [孤儿容器]
+    C[无会话记录] --> D[靶场容器仍在运行]
   end
 ```
 
-A healthy session has a database row that points at running containers. An orphan is the reverse of a stale session: containers keep running while their session row is gone.
+健康会话有一条指向正在运行容器的数据库记录。孤儿是陈旧会话的反面：容器继续运行，而它们的会话记录已经不存在。
 
-## How to clear orphans
+## 如何清除孤儿
 
-Two paths reduce orphaned and unused container resources from the Admin Panel:
+有两条途径可从管理员面板减少孤儿和未使用的容器资源：
 
-1. Open the **Sessions** view under **Monitoring** and check for cards with the stale warning. For a session whose row exists but has lost its containers, use **Reset Stale**. For a session whose containers must be torn down, use **Force Stop**. See [Terminating Sessions](14_Terminating_Sessions.md).
-2. Open the **Exercises** tab and click **Disk Management** in the panel header. Use **Prune Unused Images** and **Prune Build Cache** to reclaim space held by containers and images that no session references. See [Disk Management](24_Disk_Management.md).
+1. 在 **Monitoring** 下打开 **Sessions** 视图，检查带有陈旧警告的卡片。对于记录存在但失去容器的会话，使用 **Reset Stale**。对于必须拆除容器的会话，使用 **Force Stop**。参见[终止会话](14_Terminating_Sessions.md)。
+2. 打开 **Exercises** 标签页，点击面板顶部的 **Disk Management**。使用 **Prune Unused Images** 和 **Prune Build Cache** 回收被没有会话引用的容器和镜像占用的空间。参见[磁盘管理](24_Disk_Management.md)。
 
-**What you should see:** The stale or stuck cards clear from the Sessions view, and the Disk Management modal reports freed space after a prune.
+**你应该看到：**陈旧或卡住的卡片从 Sessions 视图中清除，并且 Disk Management 模态框在 prune 之后报告释放的空间。
 
-!!! warning "Do not clean up during an active spawn"
-    A lab that is mid-spawn can briefly look orphaned before its session row is committed. Confirm the Sessions view shows no spawning lab before you prune, so you do not remove a container that a student is about to use.
+!!! warning "不要在启动过程中清理"
+    正在启动的靶场可能在其会话记录提交之前短暂地看起来像孤儿。在 prune 之前确认 Sessions 视图没有正在启动的靶场，以免移除学生即将使用的容器。
 
-!!! note "Orphans differ from stale sessions"
-    A stale session has a database row but no containers, cleared with Reset Stale. An orphan has containers but no row, cleared by pruning unused images and caches in Disk Management.
+!!! note "孤儿与陈旧会话不同"
+    陈旧会话有数据库记录但没有容器，用 Reset Stale 清除。孤儿有容器但没有记录，通过 Disk Management 中的 prune 未使用镜像和缓存来清除。
 
-If pruning does not free the space you expect, check the [Disk Management](24_Disk_Management.md) modal.
+如果 prune 没有释放你预期的空间，请检查 [Disk Management](24_Disk_Management.md) 模态框。

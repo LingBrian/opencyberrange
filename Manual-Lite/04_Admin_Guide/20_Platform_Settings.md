@@ -1,59 +1,59 @@
-# Platform Settings
+# 平台设置
 
-Platform Settings is where you tune platform-wide behavior: general identity values, security limits, lab defaults, and VPN parameters. You open it when you need to change a value that applies to every user, not to a single course or lab.
+平台设置是你调整整个平台行为的地方：通用身份值、安全限制、靶场默认值和 VPN 参数。当你需要更改作用于每个用户（而非单个课程或靶场）的值时，就打开它。
 
-## Prerequisites
+## 前置条件
 
-- An admin account. See [Admin Panel Overview](01_Admin_Panel_Overview.md).
+- 一个管理员账户。参见[管理员面板概览](01_Admin_Panel_Overview.md)。
 
-## Where it lives
+## 所在位置
 
-The settings screen is the **Settings** tab of the Admin Panel, reached from the **Settings** link in the left sidebar (or directly at `/admin?tab=settings`). The settings live behind four category tabs: General, Security, Labs, and VPN.
+设置屏幕是管理员面板的 **Settings** 标签页，可从左侧边栏的 **Settings** 链接进入（或直接访问 `/admin?tab=settings`）。设置分为四个类别标签页：General、Security、Labs 和 VPN。
 
-The four settings categories and what each one controls.
+四个设置类别以及每个类别所控制的内容。
 
 ```mermaid
 flowchart LR
-  S[Settings tab] --> G[General]
+  S[设置标签页] --> G[General]
   S --> SE[Security]
   S --> L[Labs]
   S --> V[VPN]
-  G --> A[Platform wide values]
+  G --> A[平台级值]
   SE --> A
   L --> A
   V --> A
 ```
 
-## Steps
+## 步骤
 
-1. Open the **Settings** tab from the sidebar.
-2. Click a category tab: **General**, **Security**, **Labs**, or **VPN**.
-3. Edit the values in the rows. Each row uses the control that fits its type:
-   - A boolean shows an **Enabled** / **Disabled** toggle button.
-   - A value whose key contains "color" shows a color picker.
-   - Any other value shows a text or password input. Keys with units show the unit beside the input.
-4. Hover the small **i** icon next to a setting name to read its description.
-5. Click **Save Settings** to write your changes.
+1. 从边栏打开 **Settings** 标签页。
+2. 点击某个类别标签页：**General**、**Security**、**Labs** 或 **VPN**。
+3. 编辑各行中的值。每一行都使用与其类型相匹配的控件：
+   - 布尔值显示 **Enabled** / **Disabled** 切换按钮。
+   - 键名包含 "color" 的值显示颜色选择器。
+   - 其他任何值显示文本或密码输入框。带单位的键会在输入框旁显示单位。
+4. 将鼠标悬停在设置名称旁的小 **i** 图标上以阅读其说明。
+5. 点击 **Save Settings** 保存你的更改。
 
 <figure markdown>
 
-![Admin Settings tab showing the category tabs and editable setting rows](img/admin-settings.png)
+![Admin Settings 标签页，显示类别标签页和可编辑的设置行](img/admin-settings.png)
 
-<figcaption>The Settings tab with category tabs across the top and one editable row per value.</figcaption>
+<figcaption>Settings 标签页顶部横排显示各分类标签，每个值对应一个可编辑行。</figcaption>
 </figure>
 
-## What you should see
+## 你应该看到
 
-After you click **Save Settings**, the button shows "Saving..." and then returns to "Save Settings". The values you entered persist when you switch categories and return.
+点击 **Save Settings** 后，按钮会显示 “Saving...”，随后恢复为 “Save Settings”。你输入的值会在你切换类别并返回后仍然保留。
 
-!!! warning "No exclamation marks in any value"
-    Use `#` instead of `!` in any credential or password setting. An exclamation mark breaks shell handling through bash history expansion.
+!!! warning "任何值中都不要使用感叹号"
+    在任何凭据或密码设置中，用 `#` 代替 `!`。感叹号会通过 bash 历史展开破坏 shell 处理。
 
-!!! warning "No Unicode dashes in any value"
-    Do not paste en-dashes or em-dashes into a setting value. The PDF report generator uses a latin-1 font and crashes on Unicode dashes. Use a hyphen, comma, colon, or period.
+!!! warning "任何值中都不要使用 Unicode 破折号"
+    不要将短破折号或长破折号粘贴到设置值中。PDF 报告生成器使用 latin-1 字体，遇到 Unicode 破折号会崩溃。请使用连字符、逗号、冒号或句点。
 
-!!! note "Secret values are masked"
-    A secret value renders as a row of dots. To change it you type the full new value; the masked placeholder is not the stored secret.
+!!! note "机密值会被遮蔽"
+    机密值会渲染为一行圆点。要更改它，你需要输入完整的新值；被遮蔽的占位符并不是存储的机密。
 
-!!! tip "Empty categories are normal"
-    A category with no live settings shows "No settings in this category." That is expected, not an error.
+!!! tip "空类别是正常的"
+    没有实际设置的类别会显示 “No settings in this category.”。这是预期行为，不是错误。

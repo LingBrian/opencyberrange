@@ -1,45 +1,45 @@
-# Monitoring Active Sessions
+# 监控活动会话
 
-The Sessions view shows every running lab session on the platform in real time, with its student, exercise, time remaining, VPN connectivity, RangeBox status, and container health. You use it to confirm that a student's lab is healthy, to spot stale or expiring sessions, and to reach the per-session actions for support.
+Sessions 视图实时显示平台上每一个正在运行的靶场会话，包括其学生、练习、剩余时间、VPN 连接状况、RangeBox 状态和容器健康状况。你可以用它确认学生的靶场是否健康、发现陈旧或即将到期的会话，并进入单个会话的支持操作。
 
-## Prerequisites
+## 前置条件
 
-- An [admin account](../01_Getting_Started/05_Logging_In.md) signed in to the Admin Panel.
+- 一个已登录管理员面板的[管理员账户](../01_Getting_Started/05_Logging_In.md)。
 
-## Steps
+## 步骤
 
-1. In the left sidebar, click **Monitoring**. The panel opens at `/admin?tab=monitoring` with the **Sessions** sub-tab selected by default.
-2. Read the **Active Sessions** count in the panel header. Each running session renders as a card.
-3. Inspect a session card. It shows the student, the exercise name, the time remaining, a **VPN** badge (Connected, Disconnected, Not Registered, or No Config), the container list, and CPU and RAM usage.
-4. Click **Refresh** in the header to pull the latest health snapshot at any time.
-5. Use the **Recent History** table at the bottom to review past sessions. Filter it with the time-range pills (1h, 6h, 24h, 7d, All, or Custom).
+1. 在左侧边栏中点击 **Monitoring**。面板会在 `/admin?tab=monitoring` 处打开，并默认选中 **Sessions** 子标签页。
+2. 查看面板顶部的 **Active Sessions** 计数。每个正在运行的会话渲染为一张卡片。
+3. 检查会话卡片。它会显示学生、练习名称、剩余时间、**VPN** 徽章（Connected、Disconnected、Not Registered 或 No Config）、容器列表以及 CPU 和 RAM 占用。
+4. 随时点击顶部的 **Refresh** 拉取最新的健康快照。
+5. 使用底部的 **Recent History** 表格查看过去的会话。用时间范围胶囊按钮（1h、6h、24h、7d、All 或 Custom）筛选。
 
-**What you should see:** One card per running session with live status badges, plus a history table of recent sessions below.
+**你应该看到：**每个正在运行的会话对应一张带实时状态徽章的卡片，下方还有一张近期会话历史表格。
 
 <figure markdown>
 
-![Monitoring Sessions sub-tab showing session health cards](img/admin-monitoring-sessions.png)
+![Monitoring Sessions 子标签页显示会话健康卡片](img/admin-monitoring-sessions.png)
 
-<figcaption>The Sessions sub-tab lists each running session with VPN, container, and resource status, plus a recent-history table.</figcaption>
+<figcaption>Sessions 子标签页列出每个正在运行的会话及其 VPN、容器和资源状态，并附一张近期历史表格。</figcaption>
 </figure>
 
-Per-session cards expose these actions:
+每个会话卡片提供以下操作：
 
-| Action | What it does |
+| 操作 | 作用 |
 | --- | --- |
-| Logs | Opens the container logs for that session. |
-| Impersonate | Connects your RangeBox to the student's lab network (a session bridge, not a read-only preview). |
-| Reset Stale | Marks a stale session as stopped so the student can start a new lab. Shown only when the session is stale. |
-| Re-sync VPN | Re-registers the student's VPN peer. Shown only when the VPN has a config but is not connected. |
-| Force Stop | Tears down the session's containers and stops it. |
+| Logs | 打开该会话的容器日志。 |
+| Impersonate | 将你的 RangeBox 连接到学生的靶场网络（这是会话桥接，不是只读预览）。 |
+| Reset Stale | 将陈旧会话标记为已停止，以便学生启动新的靶场。仅当会话陈旧时显示。 |
+| Re-sync VPN | 重新注册学生的 VPN 对等端。仅当 VPN 已有配置但未连接时显示。 |
+| Force Stop | 拆除该会话的容器并停止它。 |
 
-!!! note "Stale sessions are flagged"
-    A session whose database row says running but has no containers is marked stale with a warning. Clear it with **Reset Stale**, covered in [Terminating Sessions](14_Terminating_Sessions.md).
+!!! note "陈旧会话会被标记"
+    数据库记录显示为运行中但没有任何容器的会话会被标记为陈旧并给出警告。用 **Reset Stale** 清除它，详见[终止会话](14_Terminating_Sessions.md)。
 
-!!! note "Diagnostic sessions are tagged"
-    Sessions the Exercise Tester spins up to validate a lab carry a **Diagnostics** tag and are excluded from student-facing statistics.
+!!! note "诊断会话带有标签"
+    Exercise Tester 为验证靶场而启动的会话带有 **Diagnostics** 标签，且不计入面向学生的统计。
 
-!!! tip "Privacy mode masks names"
-    With privacy mode on, the User column shows masked names so you can monitor safely even when real students are active.
+!!! tip "隐私模式会遮蔽姓名"
+    开启隐私模式后，User 列显示遮蔽后的姓名，因此即使有真实学生在线，你也可以安全地监控。
 
-The Sessions, VPN Peers, and Activity Log views are sub-tabs of Monitoring. An old `?tab=sessions` link still resolves to this view. For VPN, see [Managing VPN Peers](16_Managing_VPN_Peers.md).
+Sessions、VPN Peers 和 Activity Log 视图是 Monitoring 的子标签页。旧的 `?tab=sessions` 链接仍会解析到此视图。关于 VPN，参见[管理 VPN 对等端](16_Managing_VPN_Peers.md)。

@@ -1,48 +1,48 @@
-# Enabling and Disabling Labs
+# 启用和禁用靶场
 
-You enable an exercise to make it available and disable one to take it out of circulation. The toggle is one of two independent gates that decide whether a student sees an exercise; the other is visibility. Knowing the difference keeps you from hiding a lab you meant to publish.
+你启用练习使其可用，禁用一个练习使其退出流通。该切换开关是决定学生能否看到练习的两道独立关卡之一；另一道是可见性。理解这一区别可以避免你隐藏本想发布的靶场。
 
-## Prerequisites
+## 前置条件
 
-- An admin account. See [Admin Panel Overview](01_Admin_Panel_Overview.md).
-- The Exercises tab. See [Managing Labs](08_Managing_Labs.md).
+- 一个管理员账户。参见[管理员面板概览](01_Admin_Panel_Overview.md)。
+- Exercises 标签页。参见[管理靶场](08_Managing_Labs.md)。
 
-## Two independent gates
+## 两道独立的关卡
 
-An exercise reaches a student only when both gates allow it.
+只有当两道关卡都允许时，练习才会到达学生。
 
-| Gate | Values | Set from |
+| 关卡 | 取值 | 设置位置 |
 | --- | --- | --- |
-| Active state | Enabled or Disabled | The eye toggle on the row, or bulk toggle |
-| Visibility | Public, Course, Pending, Draft | The Visibility select on the row |
+| 活动状态 | Enabled 或 Disabled | 行上的眼睛切换开关，或批量切换 |
+| 可见性 | Public、Course、Pending、Draft | 行上的 Visibility 选择框 |
 
-A disabled exercise is hidden from students no matter what its visibility says. An enabled exercise still respects its visibility: a Draft or Course exercise does not appear in the public catalog even when enabled.
+无论可见性如何设置，已禁用的练习都会对学生隐藏。已启用的练习仍遵循其可见性：即使已启用，Draft 或 Course 练习也不会出现在公开目录中。
 
 ```mermaid
 flowchart TD
-  L[Exercise] --> A{Active?}
-  A -- disabled --> H[Hidden from students]
-  A -- enabled --> V{Visibility}
-  V -- public --> P[In public catalog]
-  V -- course --> C[Course view only]
-  V -- draft or pending --> H
+  L[练习] --> A{已启用？}
+  A -- 已禁用 --> H[对学生隐藏]
+  A -- 已启用 --> V{可见性}
+  V -- public --> P[在公开目录中]
+  V -- course --> C[仅课程视图]
+  V -- draft 或 pending --> H
 ```
 
-## Enable or disable one exercise
+## 启用或禁用一个练习
 
-1. On the Exercises tab, use the **Status** sidebar to filter to **Disabled** or **Enabled**, or search for the exercise.
-2. Click the **Disable/Enable** toggle (the eye icon) on the row. The tooltip reads "Enable" on a disabled row and "Disable" on an enabled one.
+1. 在 Exercises 标签页上，使用 **Status** 侧边栏筛选到 **Disabled** 或 **Enabled**，或搜索该练习。
+2. 点击该行上的 **Disable/Enable** 切换开关（眼睛图标）。在已禁用的行上提示文字为 “Enable”，在已启用的行上为 “Disable”。
 
-**What you should see:** the row's state flips. A disabled row appears dimmed and moves under the Disabled status filter; an enabled row appears under Enabled.
+**你应该看到：**该行的状态翻转。已禁用的行显示为灰暗并移动到 Disabled 状态筛选下；已启用的行出现在 Enabled 下。
 
 <figure markdown>
 
-![Exercises table showing enabled and disabled rows with the Status filter](img/admin-exercises.png)
+![显示已启用和已禁用行以及 Status 筛选的 Exercises 表格](img/admin-exercises.png)
 
-<figcaption>The Status sidebar separates enabled from disabled exercises, and the eye toggle flips an exercise's active state.</figcaption>
+<figcaption>Status 侧边栏将已启用和已禁用的练习分开，眼睛切换开关翻转练习的活动状态。</figcaption>
 </figure>
 
-!!! note "Visibility is set separately"
-    To publish or hide an exercise without disabling it, change the Visibility select on the row rather than the eye toggle. The two settings are independent.
+!!! note "可见性是单独设置的"
+    要在不禁用练习的情况下发布或隐藏它，请更改行上的 Visibility 选择框，而不是眼睛切换开关。这两个设置相互独立。
 
-To change an exercise's name, difficulty, or track placement, see [Editing Lab Metadata](10_Editing_Lab_Metadata.md).
+要更改练习的名称、难度或赛道归属，参见[编辑靶场元数据](10_Editing_Lab_Metadata.md)。

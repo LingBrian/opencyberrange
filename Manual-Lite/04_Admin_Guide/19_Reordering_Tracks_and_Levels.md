@@ -1,44 +1,44 @@
-# Reordering Tracks and Levels
+# 重排赛道和关卡
 
-The order in which tracks and levels appear to students comes from a sort value on each item. You change that order to surface a track higher in the catalog or to resequence the levels inside a track. The platform exposes reorder endpoints that set the sort value for tracks and for the levels within a track.
+赛道和关卡向学生显示的顺序来自每个条目上的排序值。你可以更改该顺序，以便在目录中把某个赛道排得更靠前，或重新排列某个赛道内关卡的次序。平台提供了重排端点，用于设置赛道以及赛道内关卡的排序值。
 
-## Prerequisites
+## 前置条件
 
-- An [admin account](../01_Getting_Started/05_Logging_In.md) signed in to the Admin Panel.
-- The tracks and levels already exist. See [Managing Tracks and Levels](18_Managing_Tracks_and_Levels.md).
+- 一个已登录管理员面板的[管理员账户](../01_Getting_Started/05_Logging_In.md)。
+- 赛道和关卡已存在。参见[管理赛道和关卡](18_Managing_Tracks_and_Levels.md)。
 
-## How ordering works
+## 排序如何运作
 
-Each track and each level carries a sort value, and the catalog lists items from lowest to highest. The flow below shows what a reorder changes.
+每个赛道和每个关卡都带有一个排序值，目录按从低到高的顺序列出条目。下面的流程图展示了重排会改变什么。
 
 ```mermaid
 flowchart LR
-  A[Reorder request] --> B[Sort value updated]
-  B --> C[Catalog re-renders in new order]
+  A[重排请求] --> B[排序值已更新]
+  B --> C[目录按新顺序重新渲染]
 ```
 
-## Steps
+## 步骤
 
-1. In the left sidebar, click **Exercises** to open `/admin?tab=exercises`.
-2. In the left column under Management, click **Tracks & Levels** to open the Curriculum Management view.
-3. Confirm the current order by reading the track list top to bottom and expanding a track to see its levels in sequence.
-4. Apply the reorder. The reorder behavior is driven by the track and level sort values that the platform reorder endpoints set.
+1. 在左侧边栏中点击 **Exercises** 打开 `/admin?tab=exercises`。
+2. 在左栏的 Management 下点击 **Tracks & Levels** 打开 Curriculum Management 视图。
+3. 从上到下阅读赛道列表，并展开某个赛道以按顺序查看其关卡，从而确认当前顺序。
+4. 应用重排。重排行为由平台重排端点所设置的赛道和关卡排序值驱动。
 
-**What you should see:** After the sort values change, the track list and the levels inside a track render in the new sequence in both the admin view and the student catalog.
+**你应该看到：**排序值更改后，赛道列表以及赛道内的关卡会在管理员视图和学生目录中都按新顺序渲染。
 
-The order rules to keep in mind:
+需要记住的排序规则：
 
-| Item | Order driver | Note |
+| 条目 | 排序依据 | 说明 |
 | --- | --- | --- |
-| Tracks | Track sort value | Lower value lists first |
-| Levels | Level sort value within a track | Lower value lists first |
-| Standard exercises | Exercise sort value | Standard exercises list before drills |
-| Command drills | Sort value offset above standard | Drills sort after standard exercises in a level |
+| 赛道 | 赛道排序值 | 值越小越靠前 |
+| 关卡 | 赛道内的关卡排序值 | 值越小越靠前 |
+| 标准练习 | 练习排序值 | 标准练习排在演练之前 |
+| 命令演练 | 高于标准范围的排序值偏移 | 演练在同一关卡中排在标准练习之后 |
 
-!!! note "Drills sort after standard exercises"
-    Command drill exercises carry a sort value offset above the standard range, so they appear after the standard exercises inside the same level.
+!!! note "演练排在标准练习之后"
+    命令演练类练习带有高于标准范围的排序值偏移，因此它们在同一关卡内出现在标准练习之后。
 
-!!! tip "Verify in the student catalog"
-    After reordering, view a track as a student would to confirm the sequence renders the way you intend. See [Understanding Tracks, Levels, and Labs](../02_Student_Guide/03_Understanding_Tracks_Levels_and_Labs.md).
+!!! tip "在学生目录中验证"
+    重排之后，以学生的视角查看某个赛道，以确认顺序按你预期的方式渲染。参见[理解赛道、关卡与靶场](../02_Student_Guide/03_Understanding_Tracks_Levels_and_Labs.md)。
 
-To create or rename the tracks and levels you are ordering, see [Managing Tracks and Levels](18_Managing_Tracks_and_Levels.md).
+要创建或重命名你正在排序的赛道和关卡，参见[管理赛道和关卡](18_Managing_Tracks_and_Levels.md)。

@@ -1,68 +1,68 @@
-# Managing Labs
+# 管理靶场
 
-The Exercises tab is where you browse, filter, and act on every lab on the platform. You work here to find an exercise, change its visibility, run a quick test, clear cached images, or open it for editing. The platform calls each lab an Exercise.
+Exercises 标签页是你浏览、筛选并对平台上每个靶场进行操作的地方。你在这里找到练习、更改其可见性、运行快速测试、清除缓存的镜像，或打开它进行编辑。平台将每个靶场称为 Exercise。
 
-## Prerequisites
+## 前置条件
 
-- An admin account. See [Admin Panel Overview](01_Admin_Panel_Overview.md).
+- 一个管理员账户。参见[管理员面板概览](01_Admin_Panel_Overview.md)。
 
-## Open the Exercises tab
+## 打开 Exercises 标签页
 
-1. Open the Admin Panel and click **Exercises** in the sidebar. The route is `/admin?tab=exercises`.
+1. 打开管理员面板，点击侧边栏中的 **Exercises**。路由为 `/admin?tab=exercises`。
 
-**What you should see:** the Exercises panel with a left sidebar (Topics, Status, Management), header buttons, and the exercise table.
+**你应该看到：**Exercises 面板，包含左侧边栏（Topics、Status、Management）、顶部按钮和练习表格。
 
 <figure markdown>
 
-![Exercises management tab with the lab table and the Topics, Status, and Management sidebar](img/admin-exercises.png)
+![带靶场表格和 Topics、Status、Management 侧边栏的 Exercises 管理标签页](img/admin-exercises.png)
 
-<figcaption>The Exercises tab lists every exercise, with a left sidebar for topic, status, and management views.</figcaption>
+<figcaption>Exercises 标签页列出每个练习，左侧边栏提供按主题、状态和管理视图的浏览。</figcaption>
 </figure>
 
-## Header buttons
+## 顶部按钮
 
-| Button | Action |
+| 按钮 | 操作 |
 | --- | --- |
-| Disk Management | Opens the Docker images and build-cache modal |
-| Scan for Exercises | Runs lab discovery to pick up new or changed lab definitions |
-| + Create Exercise | Opens the modal to define a new exercise |
+| Disk Management | 打开 Docker 镜像与构建缓存模态框 |
+| Scan for Exercises | 运行靶场发现，以获取新增或变更的靶场定义 |
+| + Create Exercise | 打开模态框以定义新练习 |
 
-## Filter and find an exercise
+## 筛选并查找练习
 
-The left sidebar narrows the list:
+左侧边栏可缩小列表范围：
 
-- **Topics** filters by track, or shows **All Exercises**.
-- **Status** filters by Enabled or Disabled, or shows All.
-- **Management** switches to the **Tracks & Levels** and **Workbook** views.
+- **Topics** 按赛道筛选，或显示 **All Exercises**。
+- **Status** 按 Enabled 或 Disabled 筛选，或显示 All。
+- **Management** 切换到 **Tracks & Levels** 和 **Workbook** 视图。
 
-The filter bar above the table adds a search box, a difficulty filter, an instructor filter, and a visibility filter.
+表格上方的筛选栏提供搜索框、难度筛选、讲师筛选和可见性筛选。
 
-## Per-row actions
+## 每行操作
 
-Each exercise row carries these actions:
+每个练习行都带有以下操作：
 
-| Action | Effect |
+| 操作 | 效果 |
 | --- | --- |
-| Edit exercise (pencil) | Opens the Edit Exercise modal. See [Editing Lab Metadata](10_Editing_Lab_Metadata.md) |
-| Delete cached Docker images (trash) | Clears the cached image so the next spawn rebuilds |
-| Disable/Enable toggle (eye) | Turns the exercise on or off. See [Enabling and Disabling Labs](09_Enabling_and_Disabling_Labs.md) |
+| Edit exercise（铅笔） | 打开 Edit Exercise 模态框。参见[编辑靶场元数据](10_Editing_Lab_Metadata.md) |
+| Delete cached Docker images（垃圾桶） | 清除缓存的镜像，以便下次启动时重新构建 |
+| Disable/Enable 切换开关（眼睛图标） | 打开或关闭练习。参见[启用和禁用靶场](09_Enabling_and_Disabling_Labs.md) |
 
-The Visibility select in each row sets Public, Course, Pending, or Draft.
+每行中的 Visibility 选择框可设置为 Public、Course、Pending 或 Draft。
 
 ```mermaid
 flowchart LR
-  S[Exercises tab] --> T[Pick track or All]
-  T --> F[Filter and search]
-  F --> A[Act on a row]
-  A --> E[Edit]
-  A --> Q[Test]
-  A --> C[Clear cached images]
-  A --> V[Set visibility]
-  A --> G[Toggle on/off]
+  S[Exercises 标签页] --> T[选择赛道或 All]
+  T --> F[筛选和搜索]
+  F --> A[对某行执行操作]
+  A --> E[编辑]
+  A --> Q[测试]
+  A --> C[清除缓存镜像]
+  A --> V[设置可见性]
+  A --> G[开启/关闭]
 ```
 
-!!! tip "Scan for Exercises picks up new labs"
-    After adding or changing a lab definition on disk, click **Scan for Exercises** to register it. Discovery may report scan warnings, which appear in a dismissible banner above the table.
+!!! tip "Scan for Exercises 会获取新的靶场"
+    在磁盘上添加或更改靶场定义后，点击 **Scan for Exercises** 将其注册。发现过程可能报告扫描警告，这些警告会显示在表格上方的可关闭横幅中。
 
-!!! warning "Stale cached images hide changes"
-    A cached lab image can mask a changed Dockerfile, so the next spawn runs the old build. Click the per-row **Delete cached Docker images** action to force a rebuild on the next spawn.
+!!! warning "过期的缓存镜像会掩盖变更"
+    缓存的靶场镜像可能掩盖已更改的 Dockerfile，导致下次启动运行旧的构建。点击每行的 **Delete cached Docker images** 操作，以强制下次启动时重新构建。

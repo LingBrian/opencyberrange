@@ -1,45 +1,45 @@
-# Deleting Users
+# 删除用户
 
-You delete a user to remove a throwaway or duplicate account for good. Deletion is permanent and removes the account's data with it, so prefer disabling an account when you only want to stop someone from signing in.
+你删除用户以永久移除一次性或重复的账户。删除是永久的，会连同账户的数据一起移除，因此当你只想阻止某人登录时，优先选择禁用账户。
 
-## Prerequisites
+## 前置条件
 
-- An admin account. See [Admin Panel Overview](01_Admin_Panel_Overview.md).
+- 一个管理员账户。参见[管理员面板概览](01_Admin_Panel_Overview.md)。
 
-## Delete versus disable
+## 删除与禁用的区别
 
-Two row actions remove access in different ways. Disable is reversible; Delete is not.
+两个行内操作以不同方式移除访问权限。禁用是可逆的；删除则不是。
 
-| Action | Control | Effect | Reversible |
+| 操作 | 控件 | 效果 | 可逆 |
 | --- | --- | --- | --- |
-| Disable | Disable/Enable toggle | Deactivates the account; it cannot sign in but the record stays | Yes, re-enable from the same toggle |
-| Delete | Trash icon | Removes the account and cascades to its sessions, enrollments, and progress | No |
+| 禁用 | “Disable/Enable” 切换开关 | 停用账户；该账户无法登录，但记录保留 | 是，可从同一开关重新启用 |
+| 删除 | 垃圾桶图标 | 移除账户，并级联移除其会话、课程注册和进度 | 否 |
 
 ```mermaid
 flowchart TD
-  R[User row] --> Q{Want it back later?}
-  Q -- yes --> D[Disable, account kept]
-  Q -- no --> X[Delete, record removed]
-  D --> E[Enable to restore]
-  X --> G[Gone, data cascaded]
+  R[用户行] --> Q{以后还想恢复吗？}
+  Q -- 是 --> D[禁用，保留账户]
+  Q -- 否 --> X[删除，移除记录]
+  D --> E[启用以恢复]
+  X --> G[已删除，数据级联移除]
 ```
 
-## Disable an account
+## 禁用账户
 
-1. Open the Admin Panel and click **Users** in the sidebar (`/admin?tab=users`).
-2. On the row, click the **Disable** action. The same control reads **Enable** for an account that is already disabled.
+1. 打开管理员面板，点击侧边栏中的 **Users**（`/admin?tab=users`）。
+2. 在该行上点击 **Disable** 操作。对于已禁用的账户，同一控件显示为 **Enable**。
 
-**What you should see:** the row marks the account inactive. The Disabled status filter lists it, and the user can no longer sign in until you enable it again.
+**你应该看到：**该行将账户标记为非活动。“Disabled” 状态筛选会列出它，并且在你再次启用之前，该用户无法登录。
 
-## Delete an account
+## 删除账户
 
-1. Find the account on the Users tab.
-2. Click the **Delete** action (the trash icon) on the row.
-3. Confirm the deletion when prompted.
+1. 在 Users 标签页上找到该账户。
+2. 点击该行上的 **Delete** 操作（垃圾桶图标）。
+3. 提示时确认删除。
 
-**What you should see:** the row disappears and the account is gone. Rejecting a pending account from the [Pending list](02_Approving_New_Users.md) performs the same delete.
+**你应该看到：**该行消失，账户已被删除。从[待审批列表](02_Approving_New_Users.md)拒绝一个待审批账户会执行同样的删除。
 
-!!! warning "Delete cascades and cannot be undone"
-    Deleting a user removes that account's lab sessions, course enrollments, and progress along with the record. Never delete a real student. When in doubt, disable instead.
+!!! warning "删除会级联且无法撤销"
+    删除用户会连记录一起移除该账户的靶场会话、课程注册和进度。绝不要删除真实的学生账户。有疑问时，改为禁用。
 
-To deactivate without removing data, use Disable above. To change account details, see [Editing User Accounts](04_Editing_User_Accounts.md).
+要在不移除数据的情况下停用，请使用上面的禁用操作。要更改账户详细信息，参见[编辑用户账户](04_Editing_User_Accounts.md)。

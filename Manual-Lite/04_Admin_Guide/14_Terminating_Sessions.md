@@ -1,41 +1,41 @@
-# Terminating Sessions
+# 终止会话
 
-You stop a single running lab session, clear a session that lost its containers, or stop every session at once from the Sessions view. Use these controls when a lab is stuck, when a student needs to free their one active slot, or when you are clearing the platform before maintenance.
+你可以停止单个正在运行的靶场会话、清除失去容器的会话，或从 Sessions 视图一次性停止所有会话。当靶场卡住、学生需要释放其唯一的活动名额，或你需要在维护前清理平台时，使用这些控件。
 
-## Prerequisites
+## 前置条件
 
-- An [admin account](../01_Getting_Started/05_Logging_In.md) signed in to the Admin Panel.
-- At least one session in the Sessions view. See [Monitoring Active Sessions](13_Monitoring_Active_Sessions.md).
+- 一个已登录管理员面板的[管理员账户](../01_Getting_Started/05_Logging_In.md)。
+- Sessions 视图中至少有一个会话。参见[监控活动会话](13_Monitoring_Active_Sessions.md)。
 
-## Steps
+## 步骤
 
-1. In the left sidebar, click **Monitoring** to open `/admin?tab=monitoring` on the **Sessions** sub-tab.
-2. Locate the session card you want to act on.
-3. Stop one session: click **Force Stop** on its card. The action tears down the session's containers and stops it.
-4. Clear a stale session: when a card shows the stale warning, click **Reset Stale**. A confirmation explains that the session is marked stopped so the student can start a new lab.
-5. Stop everything: click **Terminate All** in the panel header to stop every running session at once. The button is disabled when no sessions exist.
+1. 在左侧边栏中点击 **Monitoring**，在 **Sessions** 子标签页上打开 `/admin?tab=monitoring`。
+2. 找到你要操作的会话卡片。
+3. 停止单个会话：点击其卡片上的 **Force Stop**。该操作会拆除该会话的容器并停止它。
+4. 清除陈旧会话：当卡片显示陈旧警告时，点击 **Reset Stale**。确认提示会说明该会话已被标记为停止，以便学生启动新的靶场。
+5. 停止全部：点击面板顶部的 **Terminate All**，一次性停止所有正在运行的会话。没有会话时该按钮被禁用。
 
-**What you should see:** The targeted card disappears from the Active Sessions list, or all cards clear for Terminate All. The session moves into the Recent History table with a stopped status.
+**你应该看到：**目标卡片从 Active Sessions 列表中消失，或者使用 Terminate All 后所有卡片都被清空。该会话会带着已停止状态移入 Recent History 表格。
 
 <figure markdown>
 
-![Sessions sub-tab with the Force Stop and Terminate All controls](img/admin-monitoring-sessions.png)
+![带有 Force Stop 和 Terminate All 控件的 Sessions 子标签页](img/admin-monitoring-sessions.png)
 
-<figcaption>Force Stop ends one session; Terminate All in the header ends every running session.</figcaption>
+<figcaption>Force Stop 结束单个会话；顶部的 Terminate All 结束所有正在运行的会话。</figcaption>
 </figure>
 
-The three teardown actions differ in what they touch:
+这三种拆除操作的影响范围不同：
 
-| Action | When to use | Effect |
+| 操作 | 何时使用 | 效果 |
 | --- | --- | --- |
-| Force Stop | A single live session is stuck or must end | Tears down that session's containers and marks it stopped |
-| Reset Stale | The database shows running but no containers exist | Clears the database row only, freeing the student's active slot |
-| Terminate All | Clearing the platform before maintenance | Stops every running session at once |
+| Force Stop | 单个活动会话卡住或必须结束 | 拆除该会话的容器并将其标记为已停止 |
+| Reset Stale | 数据库显示运行中但没有任何容器 | 只清除数据库记录，释放学生的活动名额 |
+| Terminate All | 维护前清理平台 | 一次性停止所有正在运行的会话 |
 
-!!! warning "Reset Stale does not stop containers"
-    Reset Stale only clears the database row for a session that has no containers. If containers are still running, use Force Stop, which tears them down.
+!!! warning "Reset Stale 不会停止容器"
+    Reset Stale 只清除没有容器的会话的数据库记录。如果容器仍在运行，请使用 Force Stop，它会将它们拆除。
 
-!!! warning "Clearing history is destructive"
-    The **Clear History** button under Recent History removes session history rows used for audit retention. Clearing history does not affect the Activity Log.
+!!! warning "清除历史具有破坏性"
+    Recent History 下方的 **Clear History** 按钮会移除用于审计留存的会话历史记录。清除历史不影响 Activity Log。
 
-A correct flag submission already auto-stops and tears down a student's lab, so manual termination is for stuck or abandoned sessions. If a session expired on its own without tearing down, see [Session Expired Unexpectedly](../07_Troubleshooting/07_Session_Expired_Unexpectedly.md).
+正确提交 flag 会自动停止并拆除学生的靶场，因此手动终止适用于卡住或被弃置的会话。如果某个会话自行到期却没有被拆除，参见[会话意外过期](../07_Troubleshooting/07_Session_Expired_Unexpectedly.md)。
