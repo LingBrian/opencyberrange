@@ -1,56 +1,56 @@
-# Cannot Reach Lab Target
+# 无法访问靶场目标
 
-Use this page when the tunnel is up but pings, scans, or browser requests to a lab target time out. The target lives on an isolated per-user subnet, and several conditions can block reachability: the VPN, the lab status, a stale IP, services still booting, or firewall rule ordering on ports 80 and 443. Work through the table to find which one applies.
+当隧道已建立，但发往靶场目标的 ping、扫描或浏览器请求超时时，请使用本页。目标位于隔离的每用户子网中，有多种情况会阻断可达性：VPN、靶场状态、过期的 IP、仍在启动的服务，或 80 与 443 端口上的防火墙规则顺序。请顺着表格逐项排查，找出适用的是哪一种。
 
-## Prerequisites
+## 前置条件
 
-- A running lab. See [Launching a Lab](../02_Student_Guide/04_Launching_a_Lab.md).
-- A working VPN tunnel. See [VPN Connection Problems](04_VPN_Connection_Problems.md).
-- The target IP from the Active Lab panel. See [Working Inside a Lab](../02_Student_Guide/06_Working_Inside_a_Lab.md).
+- 一个正在运行的靶场。参见[启动靶场](../02_Student_Guide/04_Launching_a_Lab.md)。
+- 一条可用的 VPN 隧道。参见[VPN 连接问题](04_VPN_Connection_Problems.md)。
+- 从 Active Lab 面板取得的目标 IP。参见[在靶场内部工作](../02_Student_Guide/06_Working_Inside_a_Lab.md)。
 
-## Where to find the target IP
+## 去哪里找目标 IP
 
-The Active Lab panel on the exercise page lists the target IP or IPs for your running session. Targets sit on a per-user subnet in the 10.100 family. The panel also shows a hosts-file hint when a lab uses a hostname.
+练习页面上的 Active Lab 面板会列出你正在运行的会话的目标 IP（可能不止一个）。目标位于 10.100 网段的每用户子网中。当靶场使用主机名时，该面板还会显示 hosts 文件提示。
 
-## Symptom, cause, and fix
+## 症状、原因与修复
 
-| Symptom | Cause | Fix |
+| 症状 | 原因 | 修复 |
 | --- | --- | --- |
-| All traffic to the target times out | The VPN is down or has no handshake | Reconnect the tunnel. See [VPN Connection Problems](04_VPN_Connection_Problems.md) |
-| Nothing responds and the lab card looks idle | The lab is not in the running status | Launch the lab and confirm it shows running |
-| You reach a different host than expected | You are using an IP from a previous session | Read the current target IP from the Active Lab panel; the subnet changes per session |
-| Lab shows running but ports refuse for the first minute | Services inside the container are still booting | Wait 30 to 60 seconds after the running status, then retry |
-| Ports 80 and 443 show closed while others respond | Firewall rule ordering for the relay is intercepting those ports | An administrator runs the firewall audit and selects **Fix Rules** to restore correct ordering |
-| The target cannot reach the internet or your host LAN | Lab egress to the internet and host LAN is blocked on purpose | Expected behavior; design your work to stay inside the lab subnet |
-| The lab network appears to be missing | A rare network-not-created condition from a prior crash | Stop the lab and launch it again |
+| 所有发往目标的流量都超时 | VPN 未建立或没有握手 | 重新连接隧道。参见[VPN 连接问题](04_VPN_Connection_Problems.md) |
+| 完全没有响应，靶场卡片看起来空闲 | 靶场不处于 running 状态 | 启动靶场并确认它显示 running |
+| 你访问到的主机与预期不同 | 你正在使用上一个会话的 IP | 从 Active Lab 面板读取当前目标 IP；子网会随会话变化 |
+| 靶场显示 running，但最初一分钟内端口拒绝连接 | 容器内的服务仍在启动 | 在进入 running 状态后等待 30 到 60 秒，然后重试 |
+| 80 和 443 端口显示为关闭，而其他端口有响应 | 针对中继的防火墙规则顺序拦截了这些端口 | 管理员运行防火墙审计并选择 **“Fix Rules”** 以恢复正确的顺序 |
+| 目标无法访问互联网或你的主机局域网 | 靶场到互联网和主机局域网的出口被有意阻止 | 这是预期行为；请把工作设计为留在靶场子网内 |
+| 靶场网络似乎不存在 | 先前崩溃导致的罕见“网络未创建”情况 | 停止靶场并再次启动它 |
 
 !!! note
-    Lab subnets are isolated from the internet, from the host LAN, and from the platform backend by design. Failure to reach the internet from inside a lab is not a bug; it keeps each student's environment contained.
+    按设计，靶场子网与互联网、主机局域网以及平台后端相互隔离。从靶场内部无法访问互联网不是缺陷；它让每个学生的环境保持封闭。
 
 !!! tip
-    A target that has just reached the running status may still be starting its services. A short wait before scanning saves a false negative.
+    刚刚进入 running 状态的目标可能仍在启动其服务。扫描前稍作等待，可以避免误判。
 
-## Cannot reach target decision flow
+## 无法访问目标的决策流程
 
-The diagram below shows the order to check when a target will not respond.
+下图展示了目标没有响应时应按什么顺序检查。
 
 ```mermaid
 flowchart TD
-  A[Cannot reach target] --> B{VPN up with handshake}
-  B -- No --> C[Reconnect VPN]
-  B -- Yes --> D{Lab status running}
-  D -- No --> E[Launch lab]
-  D -- Yes --> F{Using current target IP}
-  F -- No --> G[Read IP from Active Lab panel]
-  F -- Yes --> H{Ports 80 or 443 only}
-  H -- Yes --> I[Admin runs Fix Rules]
-  H -- No --> J{Service still booting}
-  J -- Yes --> K[Wait 30 to 60 seconds]
-  J -- No --> L[Stop and relaunch]
+  A[无法访问目标] --> B{VPN 已建立且有握手}
+  B -- 否 --> C[重新连接 VPN]
+  B -- 是 --> D{靶场状态为 running}
+  D -- 否 --> E[启动靶场]
+  D -- 是 --> F{使用当前目标 IP}
+  F -- 否 --> G[从 Active Lab 面板读取 IP]
+  F -- 是 --> H{仅 80 或 443 端口}
+  H -- 是 --> I[管理员运行 Fix Rules]
+  H -- 否 --> J{服务仍在启动}
+  J -- 是 --> K[等待 30 到 60 秒]
+  J -- 否 --> L[停止并重新启动]
 ```
 
-## Related pages
+## 相关页面
 
-- [VPN Connection Problems](04_VPN_Connection_Problems.md)
-- [Working Inside a Lab](../02_Student_Guide/06_Working_Inside_a_Lab.md)
-- [Lab Statuses Explained](../06_Lab_Workflow_Reference/06_Lab_Statuses_Explained.md)
+- [VPN 连接问题](04_VPN_Connection_Problems.md)
+- [在靶场内部工作](../02_Student_Guide/06_Working_Inside_a_Lab.md)
+- [靶场状态说明](../06_Lab_Workflow_Reference/06_Lab_Statuses_Explained.md)

@@ -1,49 +1,49 @@
-# Installing WireGuard on macOS
+# 在 macOS 上安装 WireGuard
 
-On macOS you use the WireGuard application from the Mac App Store to import your config file and activate the tunnel. The platform does not ship a macOS setup panel; the config you download is standard WireGuard and imports without editing. Follow this page to connect from a Mac.
+在 macOS 上，你使用 Mac App Store 中的 WireGuard 应用导入配置文件并激活隧道。平台不提供 macOS 设置面板；你下载的配置是标准 WireGuard 配置，无需编辑即可导入。按照本页操作从 Mac 连接。
 
-## Prerequisites
+## 前置条件
 
-- Your config file `ocr-vpn.conf` downloaded. See [02_Downloading_Your_VPN_Config.md](02_Downloading_Your_VPN_Config.md).
-- Permission to install applications and grant network access on your Mac.
+- 已下载配置文件 `ocr-vpn.conf`。参见[下载 VPN 配置](02_Downloading_Your_VPN_Config.md)。
+- 有权在你的 Mac 上安装应用并授予网络访问权限。
 
-## Steps
+## 步骤
 
-1. Install WireGuard from the Mac App Store, then open it.
+1. 从 Mac App Store 安装 WireGuard，然后打开它。
 
-2. Click **Import tunnel(s) from file** and select your `ocr-vpn.conf` file.
+2. 点击 **Import tunnel(s) from file**，然后选择你的 `ocr-vpn.conf` 文件。
 
-3. If macOS asks to allow the WireGuard network extension, approve it. Then select the tunnel and click **Activate**.
+3. 如果 macOS 请求允许 WireGuard 网络扩展，请批准它。然后选中该隧道并点击 **Activate**。
 
-**What you should see.** The tunnel shows as active with the lab subnets under the allowed IPs and a **Latest handshake** time once traffic flows. Your VPN IP from the platform appears in the tunnel detail. Back on the VPN setup page, the status reads **Registered**.
+**你应看到的效果。** 隧道会显示为活动状态，allowed IPs 下有靶场子网，以及流量开始流动后出现的 **Latest handshake** 时间。来自平台的 VPN IP 会出现在隧道详情中。回到 VPN 设置页面，状态显示为 **Registered**。
 
-The flow from download to a working tunnel looks like this.
+从下载到隧道可用的流程如下所示。
 
 ```mermaid
 flowchart LR
-  D[Download ocr-vpn.conf] --> I[Import tunnel in WireGuard app]
-  I --> P[Approve network extension]
-  P --> A[Activate tunnel]
-  A --> H[Latest handshake appears]
-  H --> R[VPN setup page reads Registered]
+  D[下载 ocr-vpn.conf] --> I[在 WireGuard 应用中导入隧道]
+  I --> P[批准网络扩展]
+  P --> A[激活隧道]
+  A --> H[出现 Latest handshake]
+  H --> R[VPN 设置页面显示 Registered]
 ```
 
-## Where macOS differs from Linux
+## macOS 与 Linux 的不同之处
 
-The config carries shell hooks for a port 443 fallback and a passive lab mirror. The macOS application does not run those hooks.
+该配置带有 shell 钩子，用于 443 端口回退和被动靶场镜像。macOS 应用不会运行这些钩子。
 
-| Feature | Linux command line | macOS app |
+| 特性 | Linux 命令行 | macOS 应用 |
 | --- | --- | --- |
-| Split-tunnel routing of lab subnets | Yes | Yes |
-| Automatic 443 fallback on UDP-blocked networks | Yes | No |
-| Passive lab mirror interface | Yes | No |
+| 靶场子网的分离隧道路由 | 是 | 是 |
+| 在封锁 UDP 的网络上的自动 443 回退 | 是 | 否 |
+| 被动靶场镜像接口 | 是 | 否 |
 
 !!! warning
-    On a network that blocks UDP, the macOS app does not fall back to port 443 on its own. If the handshake never completes, your network may be blocking UDP. Use [01_VPN_Overview.md](01_VPN_Overview.md) RangeBox instead.
+    在封锁 UDP 的网络上，macOS 应用不会自行回退到 443 端口。如果握手始终无法完成，你的网络可能正在封锁 UDP。请改用[VPN 概览](01_VPN_Overview.md)中的 RangeBox。
 
 !!! note
-    macOS may prompt for the network-extension permission the first time you activate the tunnel. Without it the tunnel cannot route traffic.
+    macOS 可能在你首次激活隧道时请求网络扩展权限。没有它，隧道无法路由流量。
 
-## Next step
+## 下一步
 
-Confirm the connection works: [07_Testing_Your_Connection.md](07_Testing_Your_Connection.md). For problems, see [08_Troubleshooting_VPN_Issues.md](08_Troubleshooting_VPN_Issues.md).
+确认连接可用：[测试你的连接](07_Testing_Your_Connection.md)。如遇问题，参见[排查 VPN 问题](08_Troubleshooting_VPN_Issues.md)。

@@ -1,35 +1,35 @@
-# Installing WireGuard on Linux
+# 在 Linux 上安装 WireGuard
 
-On Linux you install WireGuard once, place your config file, and bring the tunnel up from a terminal. The VPN setup page shows these same steps in its Linux Setup Instructions panel, with a copy button on each command. Follow this page to set up the command-line tunnel.
+在 Linux 上，你安装一次 WireGuard，放置好配置文件，然后从终端启动隧道。VPN 设置页面的 Linux Setup Instructions 面板会显示这些相同的步骤，每条命令都有一个复制按钮。按照本页操作来设置命令行隧道。
 
-## Prerequisites
+## 前置条件
 
-- Your config file `ocr-vpn.conf` downloaded. See [02_Downloading_Your_VPN_Config.md](02_Downloading_Your_VPN_Config.md).
-- A terminal with sudo rights on your machine.
+- 已下载配置文件 `ocr-vpn.conf`。参见[下载 VPN 配置](02_Downloading_Your_VPN_Config.md)。
+- 一个在你的机器上具有 sudo 权限的终端。
 
-## Steps
+## 步骤
 
-1. Install WireGuard. On Debian, Ubuntu, and Kali:
+1. 安装 WireGuard。在 Debian、Ubuntu 和 Kali 上：
 
         sudo apt update && sudo apt install wireguard -y
 
-    WireGuard is the only thing you install by hand. Every other component the tunnel needs installs itself the first time you connect.
+    WireGuard 是你唯一需要手动安装的东西。隧道所需的其他所有组件都会在你首次连接时自行安装。
 
-    On Fedora or RHEL use `sudo dnf install wireguard-tools`. On Arch use `sudo pacman -S wireguard-tools`.
+    在 Fedora 或 RHEL 上使用 `sudo dnf install wireguard-tools`。在 Arch 上使用 `sudo pacman -S wireguard-tools`。
 
-2. Move the downloaded config into WireGuard's directory and lock down its permissions:
+2. 将下载的配置移入 WireGuard 的目录并锁定其权限：
 
         sudo mv ~/Downloads/ocr-vpn.conf /etc/wireguard/ && sudo chmod 600 /etc/wireguard/ocr-vpn.conf
 
-    The tunnel name comes from the filename, so the file must stay named `ocr-vpn.conf` and live in `/etc/wireguard/`.
+    隧道名称来自文件名，因此文件必须保持命名为 `ocr-vpn.conf` 并位于 `/etc/wireguard/`。
 
-3. Bring the tunnel up:
+3. 启动隧道：
 
         sudo wg-quick up ocr-vpn
 
-    The first connection can take a few extra seconds while the networking components install themselves.
+    首次连接可能会多花几秒钟，因为网络组件会自行安装。
 
-**What you should see.** The `wg-quick up` command prints the interface and route setup, similar to:
+**你应看到的效果。** `wg-quick up` 命令会打印接口和路由设置，类似于：
 
     [#] ip link add ocr-vpn type wireguard
     [#] wg setconf ocr-vpn /dev/fd/63
@@ -37,40 +37,40 @@ On Linux you install WireGuard once, place your config file, and bring the tunne
     [#] ip link set mtu ... up dev ocr-vpn
     [#] ip -4 route add 10.100.0.0/14 dev ocr-vpn
 
-The `10.0.0.X` address is your own VPN IP. The route lines show the lab subnets that the tunnel carries.
+`10.0.0.X` 地址是你自己的 VPN IP。路由行显示隧道所承载的靶场子网。
 
 <figure markdown>
 
-![The VPN setup page with the Linux Setup Instructions panel expanded](img/vpn-linux.png)
+![VPN 设置页面，Linux Setup Instructions 面板已展开](img/vpn-linux.png)
 
-<figcaption>The VPN setup page carries the same Linux steps with a copy button on each command.</figcaption>
+<figcaption>VPN 设置页面包含相同的 Linux 步骤，每条命令都有一个复制按钮。</figcaption>
 </figure>
 
-## Subnets the tunnel routes
+## 隧道路由的子网
 
-The config is split-tunnel: it adds routes only for the lab networks below and leaves your normal internet traffic on your regular connection.
+该配置采用分离隧道：它只为下面的靶场网络添加路由，让你的正常互联网流量留在常规连接上。
 
-| Subnet | Purpose |
+| 子网 | 用途 |
 | --- | --- |
-| 10.100.0.0/14 | Lab target networks |
-| 10.104.0.0/13 | Lab target networks |
-| 10.112.0.0/12 | Lab target networks |
-| 10.128.0.0/9 | Lab target networks |
+| 10.100.0.0/14 | 靶场目标网络 |
+| 10.104.0.0/13 | 靶场目标网络 |
+| 10.112.0.0/12 | 靶场目标网络 |
+| 10.128.0.0/9 | 靶场目标网络 |
 
-## Disconnecting
+## 断开连接
 
-When you finish your labs, bring the tunnel down:
+完成靶场后，关闭隧道：
 
     sudo wg-quick down ocr-vpn
 
-The command stops the VPN and cleans up the tunnel.
+该命令会停止 VPN 并清理隧道。
 
 !!! note
-    Each command needs sudo. Without it WireGuard cannot create the network interface.
+    每条命令都需要 sudo。没有它，WireGuard 无法创建网络接口。
 
 !!! tip
-    If a command fails, see the issue and fix table in [08_Troubleshooting_VPN_Issues.md](08_Troubleshooting_VPN_Issues.md).
+    如果某条命令失败，请参见[排查 VPN 问题](08_Troubleshooting_VPN_Issues.md)中的症状与修复表。
 
-## Next step
+## 下一步
 
-Verify the tunnel and reach a lab: [06_Connecting_to_the_VPN.md](06_Connecting_to_the_VPN.md) and [07_Testing_Your_Connection.md](07_Testing_Your_Connection.md).
+验证隧道并访问靶场：[连接到 VPN](06_Connecting_to_the_VPN.md)和[测试你的连接](07_Testing_Your_Connection.md)。

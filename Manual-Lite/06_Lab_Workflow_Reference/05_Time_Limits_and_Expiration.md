@@ -1,43 +1,43 @@
-# Time Limits and Expiration
+# 时间限制与到期
 
-A lab session runs on a clock. A standard Docker lab gives you two hours, you can add time with a button while it runs, and an expired session is torn down automatically. Read this page to learn the timing rules and how to extend a session.
+靶场会话按计时运行。标准 Docker 靶场给你两小时，你可以在会话运行时用按钮增加时间，而过期的会话会被自动拆除。阅读本页以了解计时规则以及如何延长会话。
 
-## Prerequisites
+## 前置条件
 
-- [Launching a Lab](../02_Student_Guide/04_Launching_a_Lab.md)
-- [Extending a Lab Session](../02_Student_Guide/09_Extending_a_Lab_Session.md)
+- [启动靶场](../02_Student_Guide/04_Launching_a_Lab.md)
+- [延长靶场会话](../02_Student_Guide/09_Extending_a_Lab_Session.md)
 
-## The default clock
+## 默认时钟
 
-A Docker lab starts with a two-hour clock. The active-lab panel shows a countdown timer. The timer switches to a warning style when fewer than ten minutes remain, so you have a clear cue to extend or wrap up.
+Docker 靶场启动时带有两小时时钟。活动靶场面板显示一个倒计时。当剩余时间少于十分钟时，计时器会切换为警告样式，让你有明确的提示去延长或收尾。
 
-## Extending a Docker lab
+## 延长 Docker 靶场
 
-While the session is running, click the "+1 Hour" button to add exactly one hour. You can click it again as the clock runs down; there is no fixed cap on extensions for a standard Docker lab.
+在会话运行期间，点击“+1 Hour”按钮可恰好增加一小时。随着时钟减少，你可以再次点击它；标准 Docker 靶场对延长次数没有固定上限。
 
-The timeline below shows the default clock, the warning cue, and the extend action.
+下面的时间线展示了默认时钟、警告提示和延长操作。
 
 ```mermaid
 flowchart LR
-    A[Start: 2 hour clock] --> B[Work]
-    B --> C[Warning under 10 min]
-    C --> D[Click +1 Hour]
+    A[开始：2 小时时钟] --> B[工作]
+    B --> C[不足 10 分钟时警告]
+    C --> D[点击 +1 Hour]
     D --> B
-    C --> E[Clock reaches zero]
-    E --> F[Expiry sweep tears down]
+    C --> E[时钟归零]
+    E --> F[到期清扫拆除]
 ```
 
 !!! note
-    The "+1 Hour" button works only while the session status is `running`. A session still in `starting` returns "No active lab session found" if you try to extend it.
+    “+1 Hour”按钮仅在会话状态为 `running` 时有效。仍处于 `starting` 的会话如果你尝试延长，会返回“No active lab session found”。
 
-## How expiration is enforced
+## 到期如何强制执行
 
-A background loop runs about every two minutes. When the loop finds a session past its clock, it destroys the environment and marks the session `expired`. Because the sweep is periodic, teardown can lag up to about two minutes after the clock hits zero.
+后台循环大约每两分钟运行一次。当循环发现某个会话超过其时钟时，它会销毁环境并将该会话标记为 `expired`。由于清扫是周期性的，拆除在时钟归零后可能滞后最多约两分钟。
 
 !!! warning
-    An expired session cannot be recovered. If your work depends on a result inside the lab, save or copy it before the timer runs out. See [Session Expired Unexpectedly](../07_Troubleshooting/07_Session_Expired_Unexpectedly.md).
+    过期会话无法恢复。如果你的工作依赖于靶场内的某个结果，请在计时器耗尽前保存或复制它。参见[会话意外过期](../07_Troubleshooting/07_Session_Expired_Unexpectedly.md)。
 
-## Related pages
+## 相关页面
 
-- [Lab Lifecycle Overview](01_Lab_Lifecycle_Overview.md)
-- [Lab Statuses Explained](06_Lab_Statuses_Explained.md)
+- [靶场生命周期概览](01_Lab_Lifecycle_Overview.md)
+- [靶场状态说明](06_Lab_Statuses_Explained.md)

@@ -1,65 +1,65 @@
-# Account Locked
+# 账户锁定
 
-Use this page when five wrong passwords in a row lock your account. A lock blocks sign in for 30 minutes, and the login screen does not announce the lock: it returns the same generic error as any other failed attempt. The steps below explain how the lock clears and what an administrator can do.
+当连续五次输错密码导致账户被锁定时，请使用本页。锁会阻止登录 30 分钟，而且登录界面不会宣告锁定：它返回的通用错误与其他任何失败的尝试相同。下面的步骤说明了锁如何清除，以及管理员可以做什么。
 
-## Prerequisites
+## 前置条件
 
-- An approved account. See [Registering an Account](../01_Getting_Started/04_Registering_an_Account.md).
-- Access to an administrator if you cannot wait out the lock window.
+- 一个已批准的账户。参见[注册账户](../01_Getting_Started/04_Registering_an_Account.md)。
+- 如果你无法等到锁定窗口结束，需要有联系管理员的途径。
 
-## How the lock works
+## 锁定如何运作
 
-After five consecutive wrong passwords, the platform locks the account and records the lock time. While locked, every sign in fails with "Incorrect username or password", even when you finally type the correct password.
+连续五次输错密码之后，平台会锁定该账户并记录锁定时间。在锁定期间，每次登录都会失败并返回 “Incorrect username or password”，即使你最终输入了正确的密码也一样。
 
 <figure markdown>
 
-![The login screen returns a generic error while an account is locked](img/login-screen.png)
+![账户被锁定时登录界面返回通用错误](img/login-screen.png)
 
-<figcaption>A locked account shows the same generic error as a wrong password; there is no separate lock notice.</figcaption>
+<figcaption>被锁定的账户显示与密码错误相同的通用错误；没有单独的锁定提示。</figcaption>
 </figure>
 
-## Symptom, cause, and fix
+## 症状、原因与修复
 
-| Symptom | Cause | Fix |
+| 症状 | 原因 | 修复 |
 | --- | --- | --- |
-| Correct password keeps failing with the generic error | Five failed attempts locked the account | Wait 30 minutes, then sign in once with the correct password |
-| Still locked after waiting | The lock clears on the first attempt after the window, not on a timer | Make one sign in attempt with the correct password; that attempt clears the lock and logs you in |
-| You cannot wait 30 minutes | A lock window is in force | Ask an administrator to unlock the account from the Admin Users panel |
-| An administrator locked the account manually | A manual lock has no expiry time, so it does not auto-clear | An administrator must unlock it manually |
-| Every administrator account is locked out | All admins hit the lock at once | Run a direct database update to clear `is_locked` and reset `failed_attempts` for the affected rows |
+| 正确的密码持续失败并返回通用错误 | 五次失败的尝试锁定了该账户 | 等待 30 分钟，然后用正确的密码登录一次 |
+| 等待之后仍然被锁定 | 锁会在窗口过后的第一次尝试时清除，而不是由计时器清除 | 用正确的密码发起一次登录尝试；该次尝试会清除锁定并让你登录 |
+| 你无法等待 30 分钟 | 锁定窗口正在生效 | 请管理员从 Admin Users 面板解锁该账户 |
+| 管理员手动锁定了该账户 | 手动锁定没有到期时间，因此不会自动清除 | 必须由管理员手动解锁 |
+| 每个管理员账户都被锁定了 | 所有管理员同时触发了锁定 | 运行直接的数据库更新，对受影响的行清除 `is_locked` 并重置 `failed_attempts` |
 
-To clear an all-admins-locked situation from the database:
+要从数据库清除“所有管理员都被锁定”的情况：
 
 ```sql
 UPDATE users SET is_locked = false, failed_attempts = 0 WHERE username = 'testadmin';
 ```
 
 !!! note
-    Auto-unlock is lazy. The platform does not run a timer that flips the lock off at the 30-minute mark; it clears the lock the next time you try to sign in after the window has passed. If you keep trying during the window, each attempt fails and does not extend the lock.
+    自动解锁是惰性的。平台不会运行一个在 30 分钟时把锁关掉的计时器；它会等你过了窗口之后下一次尝试登录时再清除锁。如果你在窗口期内不停尝试，每次尝试都会失败，且不会延长锁定。
 
 !!! tip
-    A successful sign in resets the failed-attempt counter to zero, so once you are back in you start fresh.
+    登录成功会把失败尝试计数器重置为零，所以一旦你重新登录进来，就是从头开始。
 
-## Admin unlock
+## 管理员解锁
 
-An administrator opens the Admin Panel, goes to the Users list, finds the account, and selects **Unlock**. The unlock clears the lock flag and resets the failed-attempt counter immediately.
+管理员打开 Admin Panel，进入 Users 列表，找到该账户，然后选择 **“Unlock”**。解锁会清除锁定标志并立即重置失败尝试计数器。
 
-## Lockout state machine
+## 锁定状态机
 
-The diagram below shows how an account moves between the unlocked and locked states.
+下图展示了账户如何在未锁定与锁定状态之间转换。
 
 ```mermaid
 stateDiagram-v2
   [*] --> Unlocked
-  Unlocked --> Unlocked: wrong password under 5 total
-  Unlocked --> Locked: 5th wrong password
-  Unlocked --> Unlocked: correct password resets counter
-  Locked --> Unlocked: 30 minutes pass then next attempt
-  Locked --> Unlocked: admin unlock
-  Locked --> Locked: attempt during window
+  Unlocked --> Unlocked: 累计不足 5 次时输错密码
+  Unlocked --> Locked: 第 5 次输错密码
+  Unlocked --> Unlocked: 密码正确则重置计数器
+  Locked --> Unlocked: 过 30 分钟后下一次尝试
+  Locked --> Unlocked: 管理员解锁
+  Locked --> Locked: 窗口期内尝试
 ```
 
-## Related pages
+## 相关页面
 
-- [Login Issues](01_Login_Issues.md)
-- [Logging In](../01_Getting_Started/05_Logging_In.md)
+- [登录问题](01_Login_Issues.md)
+- [登录](../01_Getting_Started/05_Logging_In.md)

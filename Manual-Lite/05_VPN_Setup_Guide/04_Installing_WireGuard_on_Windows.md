@@ -1,45 +1,45 @@
-# Installing WireGuard on Windows
+# 在 Windows 上安装 WireGuard
 
-On Windows you use the official WireGuard application to import your config file and activate the tunnel. The platform does not ship a Windows setup panel; the config you download is standard WireGuard and imports without editing. Follow this page to connect from a Windows machine.
+在 Windows 上，你使用官方 WireGuard 应用导入配置文件并激活隧道。平台不提供 Windows 设置面板；你下载的配置是标准 WireGuard 配置，无需编辑即可导入。按照本页操作从 Windows 机器连接。
 
-## Prerequisites
+## 前置条件
 
-- Your config file `ocr-vpn.conf` downloaded. See [02_Downloading_Your_VPN_Config.md](02_Downloading_Your_VPN_Config.md).
-- Permission to install the WireGuard application on your machine.
+- 已下载配置文件 `ocr-vpn.conf`。参见[下载 VPN 配置](02_Downloading_Your_VPN_Config.md)。
+- 有权在你的机器上安装 WireGuard 应用。
 
-## Steps
+## 步骤
 
-1. Install the WireGuard application from wireguard.com for Windows, then open it.
+1. 从 wireguard.com 安装适用于 Windows 的 WireGuard 应用，然后打开它。
 
-2. Click **Add Tunnel** (the arrow next to it offers **Import tunnel(s) from file**), then select your `ocr-vpn.conf` file.
+2. 点击 **Add Tunnel**（其旁边的箭头提供 **Import tunnel(s) from file**），然后选择你的 `ocr-vpn.conf` 文件。
 
-3. With the new tunnel selected, click **Activate**.
+3. 选中新的隧道后，点击 **Activate**。
 
-**What you should see.** The tunnel row turns active and shows a public key, the lab subnets under the allowed IPs, and a **Latest handshake** time once traffic flows. Your VPN IP from the platform appears in the tunnel detail. Return to the VPN setup page and the status reads **Registered**.
+**你应看到的效果。** 隧道行会变为活动状态，并显示一个公钥、allowed IPs 下的靶场子网，以及流量开始流动后出现的 **Latest handshake** 时间。来自平台的 VPN IP 会出现在隧道详情中。回到 VPN 设置页面，状态显示为 **Registered**。
 
-## Where Windows differs from Linux
+## Windows 与 Linux 的不同之处
 
-The config file carries shell hooks that install a port 443 fallback and a passive lab mirror. The Windows application does not run those hooks, so the diagram below applies.
+配置文件带有 shell 钩子，用于安装 443 端口回退和被动靶场镜像。Windows 应用不会运行这些钩子，因此适用下图。
 
 ```mermaid
 flowchart TD
-  A{Does your network block UDP?} -->|No| B[Tunnel connects normally]
-  A -->|Yes| C[Windows app has no auto 443 fallback]
-  C --> D[Run wstunnel manually, or use RangeBox]
+  A{你的网络会封锁 UDP 吗？} -->|否| B[隧道正常连接]
+  A -->|是| C[Windows 应用没有自动 443 回退]
+  C --> D[手动运行 wstunnel，或改用 RangeBox]
 ```
 
-| Feature | Linux command line | Windows app |
+| 特性 | Linux 命令行 | Windows 应用 |
 | --- | --- | --- |
-| Split-tunnel routing of lab subnets | Yes | Yes |
-| Automatic 443 fallback on UDP-blocked networks | Yes | No |
-| Passive lab mirror interface | Yes | No |
+| 靶场子网的分离隧道路由 | 是 | 是 |
+| 在封锁 UDP 的网络上的自动 443 回退 | 是 | 否 |
+| 被动靶场镜像接口 | 是 | 否 |
 
 !!! warning
-    On a network that blocks UDP, the Windows app does not fall back to port 443 on its own. If your handshake never completes, your network may be blocking UDP. Use [01_VPN_Overview.md](01_VPN_Overview.md) RangeBox, or run wstunnel by hand if you are comfortable doing so.
+    在封锁 UDP 的网络上，Windows 应用不会自行回退到 443 端口。如果你的握手始终无法完成，你的网络可能正在封锁 UDP。请使用[VPN 概览](01_VPN_Overview.md)中的 RangeBox，如果你有把握，也可以手动运行 wstunnel。
 
 !!! note
-    Re-downloading the config gives you the same keys and VPN IP, so you can re-import it without re-registering.
+    重新下载配置会得到相同的密钥和 VPN IP，因此你可以重新导入而无需重新注册。
 
-## Next step
+## 下一步
 
-Confirm the connection works: [07_Testing_Your_Connection.md](07_Testing_Your_Connection.md). For problems, see [08_Troubleshooting_VPN_Issues.md](08_Troubleshooting_VPN_Issues.md).
+确认连接可用：[测试你的连接](07_Testing_Your_Connection.md)。如遇问题，参见[排查 VPN 问题](08_Troubleshooting_VPN_Issues.md)。

@@ -1,49 +1,49 @@
-# Lab Fails to Start
+# 靶场启动失败
 
-Use this page when **Launch** does not bring a lab to the running state. A lab can stall on the starting status, refuse to start because another session is already active, or fail with an error. The causes and fixes below map each outcome to a recovery step.
+当 **“Launch”** 无法把靶场带到运行状态时，请使用本页。靶场可能停留在 starting 状态，可能因为已有另一个会话处于活动状态而拒绝启动，也可能因错误而失败。下面的原因与修复为每种结果分别给出了恢复步骤。
 
-## Prerequisites
+## 前置条件
 
-- You are signed in and viewing a track or course exercise page. See [Launching a Lab](../02_Student_Guide/04_Launching_a_Lab.md).
-- You understand the lab lifecycle. See [Lab Lifecycle Overview](../06_Lab_Workflow_Reference/01_Lab_Lifecycle_Overview.md).
+- 你已登录，并且正在查看赛道或课程的练习页面。参见[启动靶场](../02_Student_Guide/04_Launching_a_Lab.md)。
+- 你了解靶场生命周期。参见[靶场生命周期概览](../06_Lab_Workflow_Reference/01_Lab_Lifecycle_Overview.md)。
 
-## How a launch proceeds
+## 一次启动如何进行
 
-When you select **Launch**, the platform creates a session in the starting status, builds the network and containers, and moves the session to running. Only one active lab session is allowed at a time.
+当你选择 **“Launch”** 时，平台会创建一个处于 starting 状态的会话，构建网络与容器，然后把会话移到 running。同一时间只允许一个活动靶场会话。
 
-## Symptom, cause, and fix
+## 症状、原因与修复
 
-| Symptom | Cause | Fix |
+| 症状 | 原因 | 修复 |
 | --- | --- | --- |
-| "You already have an active lab session. Please stop it first." | A lab is already running under your account | Stop the running lab with **Stop Exercise**, then launch the new one |
-| Stuck on the starting status for a minute or two | The container image is being pulled or built for the first time | Wait; the first build of a large image is slow, and later launches reuse the cached image |
-| "Failed to start lab environment. Please try again or contact an administrator." | The spawn raised an error and the session was set to the error status | Select **Stop Exercise** to clear it, then launch again; if it repeats, contact an administrator |
-| Lab session sits in the error status | A previous spawn failed | Stop the errored session, then relaunch |
-| Lab starts but a browser RangeBox is missing | RangeBox capacity was exhausted | The lab still runs; RangeBox is disabled silently and you connect over the VPN instead. See [Connecting via VPN](../02_Student_Guide/05_Connecting_via_VPN.md) |
+| “You already have an active lab session. Please stop it first.” | 你的账户下已经有一个靶场在运行 | 用 **“Stop Exercise”** 停止正在运行的靶场，然后启动新的靶场 |
+| 在 starting 状态停留一两分钟 | 容器镜像正在首次拉取或构建 | 等待；大型镜像的首次构建很慢，之后的启动会复用缓存镜像 |
+| “Failed to start lab environment. Please try again or contact an administrator.” | 启动过程抛出错误，会话被置为 error 状态 | 选择 **“Stop Exercise”** 清除它，然后再次启动；如果反复出现，请联系管理员 |
+| 靶场会话停留在 error 状态 | 之前的一次启动失败了 | 停止出错的会话，然后重新启动 |
+| 靶场启动了，但缺少浏览器中的 RangeBox | RangeBox 容量已耗尽 | 靶场仍在运行；RangeBox 会被静默禁用，你改用 VPN 连接。参见[通过 VPN 连接](../02_Student_Guide/05_Connecting_via_VPN.md) |
 
 !!! note
-    A RangeBox capacity shortage does not fail the lab. The platform disables RangeBox for that session and the lab continues, so connect through the VPN if the in-browser desktop does not appear.
+    RangeBox 容量不足不会让靶场失败。平台会为该会话禁用 RangeBox，靶场继续运行，因此如果浏览器内的桌面没有出现，请通过 VPN 连接。
 
 !!! warning
-    Only one active session is allowed. If you try to launch a second lab while one runs, the platform rejects it with the active-session message rather than starting both.
+    只允许一个活动会话。如果你在一个靶场运行时尝试启动第二个靶场，平台会以活动会话的消息拒绝它，而不是把两者都启动。
 
-## Lab start decision flow
+## 靶场启动决策流程
 
-The diagram below shows how a launch resolves to running, an error, or a rejection.
+下图展示了启动如何归结为 running、error 或被拒绝。
 
 ```mermaid
 flowchart TD
-  A[Select Launch] --> B{Active session already exists}
-  B -- Yes --> C[Rejected: stop it first]
-  B -- No --> D[Create session: starting]
-  D --> E[Build network and containers]
-  E --> F{Spawn succeeded}
-  F -- No --> G[Status error: try again]
-  F -- Yes --> H[Status running]
+  A[选择 Launch] --> B{已存在活动会话}
+  B -- 是 --> C[被拒绝：请先停止它]
+  B -- 否 --> D[创建会话：starting]
+  D --> E[构建网络与容器]
+  E --> F{启动成功}
+  F -- 否 --> G[状态 error：请重试]
+  F -- 是 --> H[状态 running]
 ```
 
-## Related pages
+## 相关页面
 
-- [Launching a Lab](../02_Student_Guide/04_Launching_a_Lab.md)
-- [Lab Statuses Explained](../06_Lab_Workflow_Reference/06_Lab_Statuses_Explained.md)
-- [Stopping a Lab](../02_Student_Guide/10_Stopping_a_Lab.md)
+- [启动靶场](../02_Student_Guide/04_Launching_a_Lab.md)
+- [靶场状态说明](../06_Lab_Workflow_Reference/06_Lab_Statuses_Explained.md)
+- [停止靶场](../02_Student_Guide/10_Stopping_a_Lab.md)

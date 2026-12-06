@@ -1,66 +1,66 @@
-# How Prerequisite Unlocking Works
+# 前置条件解锁的工作方式
 
-Some tracks gate their exercises so you complete them in order: a lab stays locked until you finish the one before it. Other tracks leave everything open, and labs assigned through a course ignore locking entirely. Read this page when an exercise shows a lock icon and you want to know what unlocks it.
+有些赛道会对练习设门禁，要求你按顺序完成：一个靶场会保持锁定，直到你完成它前面的那个。其他赛道则一切开放，通过课程分配的靶场完全忽略锁定。当某个练习显示锁图标而你想知道是什么解锁它时，请阅读本页。
 
-## Prerequisites
+## 前置条件
 
-- [Understanding Tracks, Levels, and Labs](../02_Student_Guide/03_Understanding_Tracks_Levels_and_Labs.md)
-- [Browsing Exercises](../02_Student_Guide/02_Browsing_Exercises.md)
+- [理解赛道、关卡与靶场](../02_Student_Guide/03_Understanding_Tracks_Levels_and_Labs.md)
+- [浏览练习](../02_Student_Guide/02_Browsing_Exercises.md)
 
-## What a locked exercise looks like
+## 锁定的练习是什么样子
 
-On a track page, a locked exercise shows a lock icon and the text "Complete previous exercise." You cannot open or start it until its prerequisite is satisfied. Completed exercises show a filled bar, and the next exercise you should do is marked as current.
+在赛道页面上，锁定的练习会显示一个锁图标和文字“Complete previous exercise.”。在其前置条件满足之前，你无法打开或启动它。已完成的练习显示实心条，而你应该做的下一个练习被标记为当前。
 
-## When a lab is unlocked
+## 靶场何时解锁
 
-The platform decides whether a lab is unlocked by walking a short series of checks. The first one that matches wins.
+平台通过走一系列简短检查来决定靶场是否解锁。第一个匹配的检查胜出。
 
-| Check | Result |
+| 检查 | 结果 |
 |-------|--------|
-| You are an admin | Unlocked (admins bypass all gating) |
-| The lab has no level | Unlocked |
-| The track is non-sequential | Unlocked (the whole track is open) |
-| The lab was assigned through your course | Unlocked (course assignment bypasses sequencing) |
-| The lab is the first active lab of the first level | Unlocked |
-| The previous active lab in the same level is completed | Unlocked |
-| The lab is the first of a level and every active lab in the previous level is completed | Unlocked |
-| None of the above | Locked |
+| 你是管理员 | 已解锁（管理员绕过所有门禁） |
+| 靶场没有关卡 | 已解锁 |
+| 赛道是非顺序的 | 已解锁（整个赛道开放） |
+| 靶场是通过你的课程分配的 | 已解锁（课程分配绕过顺序限制） |
+| 靶场是第一关卡的第一个活动靶场 | 已解锁 |
+| 同一关卡中前一个活动靶场已完成 | 已解锁 |
+| 靶场是某关卡的第一个，且前一关卡的所有活动靶场都已完成 | 已解锁 |
+| 以上都不满足 | 已锁定 |
 
-The flow below shows the order of these checks.
+下面的流程展示了这些检查的顺序。
 
 ```mermaid
 flowchart TD
-    A[Open track] --> B{Admin?}
-    B -->|Yes| U[Unlocked]
-    B -->|No| C{Lab has no level?}
-    C -->|Yes| U
-    C -->|No| D{Track non-sequential?}
-    D -->|Yes| U
-    D -->|No| E{Assigned via course?}
-    E -->|Yes| U
-    E -->|No| F{First lab of first level?}
-    F -->|Yes| U
-    F -->|No| G{Previous lab in level complete?}
-    G -->|Yes| U
-    G -->|No| H{First in level and prior level all complete?}
-    H -->|Yes| U
-    H -->|No| L[Locked]
+    A[开放赛道] --> B{是管理员?}
+    B -->|是| U[已解锁]
+    B -->|否| C{靶场没有关卡?}
+    C -->|是| U
+    C -->|否| D{赛道非顺序?}
+    D -->|是| U
+    D -->|否| E{通过课程分配?}
+    E -->|是| U
+    E -->|否| F{第一关卡的第一个靶场?}
+    F -->|是| U
+    F -->|否| G{同关卡的前一个靶场已完成?}
+    G -->|是| U
+    G -->|否| H{是关卡首个且前一关卡全部完成?}
+    H -->|是| U
+    H -->|否| L[已锁定]
 ```
 
-## What counts as completed
+## 什么算作已完成
 
-A lab counts toward unlocking only when you have submitted a correct flag for it. Opening a lab, using hints, or running out of time does not count. See [Flag Format and Submission Rules](03_Flag_Format_and_Submission_Rules.md).
+只有当你就某个靶场提交了正确的 Flag 时，它才计入解锁。打开靶场、使用提示或用尽时间都不算。参见 [Flag 格式与提交规则](03_Flag_Format_and_Submission_Rules.md)。
 
 !!! note
-    The order of exercises follows each lab's sort order, not the date it was created. An admin who reorders a level changes which lab unlocks which.
+    练习的顺序遵循每个靶场的排序顺序，而不是其创建日期。管理员重新排序关卡会改变哪个靶场解锁哪个。
 
 !!! tip
-    Inactive labs are skipped in the chain, so a disabled exercise in the middle of a level does not permanently block the labs after it.
+    非活动靶场会在链条中被跳过，因此关卡中间一个被禁用的练习不会永久阻塞其后的靶场。
 
 !!! warning
-    A course-assigned lab is unlocked regardless of your track progress. If a lab opens "out of order," it is almost always one your instructor assigned through a course. See [Course Labs and Assignments](../02_Student_Guide/13_Course_Labs_and_Assignments.md).
+    通过课程分配的靶场无论你的赛道进度如何都会解锁。如果一个靶场“乱序”开放，它几乎总是你的教师通过课程分配的。参见[课程靶场与作业](../02_Student_Guide/13_Course_Labs_and_Assignments.md)。
 
-## Related pages
+## 相关页面
 
-- [Lab Lifecycle Overview](01_Lab_Lifecycle_Overview.md)
-- [Tracking Your Progress](../02_Student_Guide/11_Tracking_Your_Progress.md)
+- [靶场生命周期概览](01_Lab_Lifecycle_Overview.md)
+- [跟踪你的进度](../02_Student_Guide/11_Tracking_Your_Progress.md)

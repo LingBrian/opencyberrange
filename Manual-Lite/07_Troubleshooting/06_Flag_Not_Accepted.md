@@ -1,57 +1,57 @@
-# Flag Not Accepted
+# Flag 未被接受
 
-Use this page when you submit a flag and the platform rejects it. The Submit Flag form compares your entry against the stored answer after trimming surrounding whitespace, and the comparison is case-sensitive. The most common cause is a case mismatch or a copy-paste artifact. The table below covers each rejection.
+当你提交 Flag 而平台拒绝它时，请使用本页。Submit Flag 表单会在去除两端空白后把你的输入与存储的答案比较，且比较区分大小写。最常见的原因是大小写不匹配，或复制粘贴时带入了杂散字符。下表涵盖各种拒绝情形。
 
-## Prerequisites
+## 前置条件
 
-- A running lab with the Submit Flag form visible. See [Submitting Flags](../02_Student_Guide/07_Submitting_Flags.md).
-- The expected flag format. See [Flag Format and Submission Rules](../06_Lab_Workflow_Reference/03_Flag_Format_and_Submission_Rules.md).
+- 一个正在运行、且显示 Submit Flag 表单的靶场。参见[提交 Flag](../02_Student_Guide/07_Submitting_Flags.md)。
+- 预期的 Flag 格式。参见[Flag 格式与提交规则](../06_Lab_Workflow_Reference/03_Flag_Format_and_Submission_Rules.md)。
 
-## How submission is checked
+## 提交如何被校验
 
-The Submit Flag form sits in the Active Lab panel with the placeholder `OCR{your_flag_here}`. On submit, the platform strips leading and trailing whitespace, then compares your flag against the stored value. The comparison preserves case, so `OCR{Abc}` and `OCR{abc}` are different flags.
+Submit Flag 表单位于 Active Lab 面板中，占位符为 `OCR{your_flag_here}`。提交时，平台会去除前导和尾随空白，然后把你的 Flag 与存储的值比较。比较保留大小写，因此 `OCR{Abc}` 与 `OCR{abc}` 是不同的 Flag。
 
-## Symptom, cause, and fix
+## 症状、原因与修复
 
-| Symptom | Cause | Fix |
+| 症状 | 原因 | 修复 |
 | --- | --- | --- |
-| Correct-looking flag is rejected | Case mismatch; the comparison is case-sensitive | Resubmit with the exact case the lab produced |
-| Flag rejected after copy and paste | A hidden character or stray space rode along | Retype the flag, or paste then delete any trailing space |
-| Flag rejected and you have the wrong braces | The format is `OCR{...}` with lowercase letters, digits, and underscores inside | Match the format exactly, including the `OCR{` prefix and closing brace |
-| "Flag is required" | The field was empty on submit | Enter a flag before submitting |
-| "Too many attempts. Please wait 60 seconds." | More than 10 submissions in a minute for this lab | Wait 60 seconds, then submit again |
-| "You have already completed this lab!" | The lab is already complete | No action needed; the completion is recorded and the lab stops in the background |
-| A flag from another lab is rejected | Each flag is unique to its lab | Submit the flag for the lab you are working in |
+| 看起来正确的 Flag 被拒绝 | 大小写不匹配；比较区分大小写 | 按靶场给出的确切大小写重新提交 |
+| 复制粘贴后 Flag 被拒绝 | 隐藏字符或多余空格被一并带了进来 | 重新手动输入 Flag，或粘贴后删除任何尾随空格 |
+| Flag 被拒绝，而且你的花括号用错了 | 格式是 `OCR{...}`，内部为小写字母、数字和下划线 | 完全匹配该格式，包括 `OCR{` 前缀和结尾花括号 |
+| “Flag is required” | 提交时该字段为空 | 提交前先输入 Flag |
+| “Too many attempts. Please wait 60 seconds.” | 该靶场在一分钟内提交超过 10 次 | 等待 60 秒，然后再次提交 |
+| “You have already completed this lab!” | 该靶场已经完成 | 无需操作；完成记录已保存，靶场会在后台停止 |
+| 来自另一个靶场的 Flag 被拒绝 | 每个 Flag 对其靶场唯一 | 提交你正在其中工作的那个靶场的 Flag |
 
 !!! warning
-    Flag matching is case-sensitive. Whitespace around the flag is trimmed for you, but the letters inside the braces must match exactly. A single capital letter in the wrong place causes a rejection.
+    Flag 匹配区分大小写。Flag 周围的空白会为你去除，但花括号内的字母必须完全一致。放错位置的一个大写字母就会导致拒绝。
 
 !!! note
-    Some labs hand you an encoded value, such as Base64 or hex, that you must decode into the `OCR{...}` form before submitting. Decoding is part of those specific labs, not a platform behavior; the platform always expects the final decoded flag.
+    有些靶场会交给你一个编码后的值，例如 Base64 或十六进制，你必须先把它解码成 `OCR{...}` 形式再提交。解码是这些特定靶场的一部分，而不是平台行为；平台始终期望最终解码后的 Flag。
 
 !!! tip
-    A correct flag stops and tears down the lab automatically, so submit it only once you are ready to end the session.
+    正确的 Flag 会自动停止并拆除靶场，因此只有在你准备好结束会话时才提交它。
 
-## Flag validation flow
+## Flag 校验流程
 
-The diagram below shows how a submitted flag is checked.
+下图展示了提交的 Flag 如何被检查。
 
 ```mermaid
 flowchart TD
-  A[Submit flag] --> B{Field empty}
-  B -- Yes --> C[Flag is required]
-  B -- No --> D{Under rate limit}
-  D -- No --> E[Too many attempts wait 60 seconds]
-  D -- Yes --> F{Already completed}
-  F -- Yes --> G[You have already completed this lab]
-  F -- No --> H[Trim whitespace then compare case sensitive]
-  H --> I{Matches stored flag}
-  I -- No --> J[Rejected]
-  I -- Yes --> K[Completion recorded and lab stops]
+  A[提交 Flag] --> B{字段为空}
+  B -- 是 --> C[Flag is required]
+  B -- 否 --> D{在速率限制之内}
+  D -- 否 --> E[Too many attempts wait 60 seconds]
+  D -- 是 --> F{已完成}
+  F -- 是 --> G[You have already completed this lab]
+  F -- 否 --> H[去除空白后按大小写敏感比较]
+  H --> I{与存储的 Flag 匹配}
+  I -- 否 --> J[被拒绝]
+  I -- 是 --> K[记录完成并停止靶场]
 ```
 
-## Related pages
+## 相关页面
 
-- [Submitting Flags](../02_Student_Guide/07_Submitting_Flags.md)
-- [Flag Format and Submission Rules](../06_Lab_Workflow_Reference/03_Flag_Format_and_Submission_Rules.md)
-- [Scoring System Explained](../06_Lab_Workflow_Reference/04_Scoring_System_Explained.md)
+- [提交 Flag](../02_Student_Guide/07_Submitting_Flags.md)
+- [Flag 格式与提交规则](../06_Lab_Workflow_Reference/03_Flag_Format_and_Submission_Rules.md)
+- [评分系统说明](../06_Lab_Workflow_Reference/04_Scoring_System_Explained.md)
