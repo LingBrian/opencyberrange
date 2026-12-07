@@ -35,20 +35,20 @@ credentials:
 
 hints:
   - text: |
-      You have sudo access. Start by searching common data directories:
-      /var/backups, /opt, and hidden dotfiles. Look for files with unusual
-      extensions (.b64, .gpg) and hidden directories. The command
-      find / -name ".*" -type f 2>/dev/null can reveal concealed files.
+      你拥有 sudo 访问权限。先搜索常见数据目录：
+      /var/backups、/opt 和隐藏 dotfile。寻找带异常
+      扩展名（.b64、.gpg）的文件和隐藏目录。命令
+      find / -name ".*" -type f 2>/dev/null 可以发现被隐藏的文件。
     unlock_after_minutes: 15
   - text: |
-      Token 1 is in a base64-encoded file under /var/backups/obsidian/.
-      Token 2 is locked in a GPG-encrypted archive under /opt/obsidian/data/ -
-      check the operator's shell history for the decryption passphrase.
-      Token 3 is hex-encoded inside a hidden dotfile under /opt/obsidian/.
+      Token 1 在 /var/backups/obsidian/ 下的一个 base64 编码文件中。
+      Token 2 被锁定在 /opt/obsidian/data/ 下的 GPG 加密归档中——
+      检查操作员的 shell 历史以获取解密口令。
+      Token 3 在 /opt/obsidian/ 下的一个隐藏 dotfile 中以十六进制编码。
     unlock_after_minutes: 25
   - text: |
-      1. base64 -d /var/backups/obsidian/export.b64 and look for the assessment_marker value
-      2. Check ~/.bash_history for the gpg command with --passphrase, then run it
+      1. base64 -d /var/backups/obsidian/export.b64 并寻找 assessment_marker 值
+      2. 在 ~/.bash_history 中检查带 --passphrase 的 gpg 命令，然后运行它
       3. cat /opt/obsidian/.cache/.data_store | xxd -r -p
     unlock_after_minutes: 35
 

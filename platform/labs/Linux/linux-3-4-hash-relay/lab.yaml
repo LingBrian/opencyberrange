@@ -40,24 +40,24 @@ credentials:
 
 hints:
   - text: |
-      Start by enumerating the filesystem for backup files and sensitive data.
-      Look in common locations like /opt, /var/backups, and /tmp. Files named
-      shadow, passwd, or anything with .bak are high-value targets. Check file
-      permissions - a world-readable shadow backup is a serious finding.
+      先枚举文件系统中的备份文件与敏感数据。
+      查看常见位置，如 /opt、/var/backups 和 /tmp。名为
+      shadow、passwd 或任何带 .bak 的文件是高价值目标。检查文件
+      权限——全局可读的 shadow 备份是严重发现。
     unlock_after_minutes: 15
   - text: |
-      There is a shadow backup at /opt/blackrock/backups/shadow.bak that is
-      world-readable. Extract the engineer user's hash and crack it with john:
+      /opt/blackrock/backups/shadow.bak 有一份 shadow 备份，它
+      全局可读。提取 engineer 用户的哈希并用 john 破解：
       john --wordlist=/usr/share/wordlists/rockyou.txt shadow.bak
-      The engineer's password is weak and will crack quickly. Once cracked,
-      switch to the engineer account and look for credential files.
+      engineer 的密码很弱，会很快破解。破解之后，
+      切换到 engineer 账户并寻找凭据文件。
     unlock_after_minutes: 25
   - text: |
-      After cracking the engineer hash, log in as engineer and check their
-      home directory. There is a secrets.txt file containing credentials for
-      the devops account. Use those credentials to log in as devops and read
-      the flag from their home directory. The full flag is assembled from
-      tokens found along the relay chain.
+      破解 engineer 哈希后，以 engineer 登录并检查其
+      家目录。有一个 secrets.txt 文件，包含
+      devops 账户的凭据。使用这些凭据以 devops 登录并
+      从其家目录读取 Flag。完整 Flag 由
+      沿中继链找到的 token 组装而成。
     unlock_after_minutes: 35
 
 topology:

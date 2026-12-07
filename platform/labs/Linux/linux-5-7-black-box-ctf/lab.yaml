@@ -31,25 +31,25 @@ credentials: []
 
 hints:
   - text: |
-      Start by scanning all hosts in the environment. One server runs a web
-      application with a search feature. Test that search for common injection
-      vulnerabilities. Another server has a web page - always view the source.
+      扫描环境中的所有主机。一台服务器运行带搜索功能的 Web
+      应用。测试该搜索功能是否存在常见注入
+      漏洞。另一台服务器有一个 Web 页面——始终查看源代码。
     unlock_after_minutes: 30
   - text: |
-      The web app on server-alpha uses a SQL backend. Try UNION-based injection
-      on the search endpoint to enumerate tables and extract data. On server-bravo,
-      HTML comments sometimes contain useful information. After gaining SSH access,
-      look for other user accounts and their files. The sysadmin user has notes
-      about other systems in their home directory.
+      server-alpha 上的 Web 应用使用 SQL 后端。在搜索端点
+      尝试基于 UNION 的注入以枚举表并提取数据。在 server-bravo 上，
+      HTML 注释有时包含有用信息。获得 SSH 访问权限后，
+      寻找其他用户账户及其文件。sysadmin 用户在其家目录中
+      有关于其他系统的笔记。
     unlock_after_minutes: 50
   - text: |
-      server-alpha: /search?q=' UNION SELECT 1,flag_value,3,4 FROM secrets-- -
-      server-bravo: HTML comment has SSH creds. Pivot from contractor to sysadmin
-      using creds in project_notes.txt. Token 2 in /home/sysadmin/marker.txt.
-      Check sysadmin's .ssh/config for charlie creds.
-      server-charlie: SUID find binary - use find /root -name flag.txt -exec cat {} ;
-      After privesc, check /opt/titan/credentials.txt for delta creds.
-      server-delta: Use tshark or strings on the PCAP to find the token.
+      server-alpha：/search?q=' UNION SELECT 1,flag_value,3,4 FROM secrets-- -
+      server-bravo：HTML 注释中有 SSH 凭据。使用 project_notes.txt 中的
+      凭据从 contractor 转向 sysadmin。Token 2 在 /home/sysadmin/marker.txt。
+      检查 sysadmin 的 .ssh/config 获取 charlie 凭据。
+      server-charlie：SUID find 二进制文件——使用 find /root -name flag.txt -exec cat {} ;
+      提权后，检查 /opt/titan/credentials.txt 获取 delta 凭据。
+      server-delta：在 PCAP 上使用 tshark 或 strings 寻找 token。
     unlock_after_minutes: 70
 
 topology:

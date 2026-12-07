@@ -43,29 +43,29 @@ credentials:
 
 hints:
   - text: |
-      Start by getting an overview of the capture. How many packets are there?
-      What protocols are used? Who is the workstation (10.20.1.105) talking to?
-      Try: tcpdump -r capture.pcap -n | head -50
-      Or: tshark -r capture.pcap -q -z conv,ip
+      先对捕获文件做整体概览。有多少数据包？
+      使用了哪些协议？工作站（10.20.1.105）在与谁通信？
+      尝试：tcpdump -r capture.pcap -n | head -50
+      或：tshark -r capture.pcap -q -z conv,ip
     unlock_after_minutes: 10
   - text: |
-      There are three types of suspicious outbound traffic from 10.20.1.105:
-      1. HTTP POST to an external IP (198.51.100.47) - look at the POST body
-      2. FTP session to another external IP (203.0.113.22) - check the PASS command
-      3. DNS TXT queries to a suspicious domain - the subdomain is the IOC
-      Filter by protocol: tshark -r capture.pcap -Y "http" or "ftp" or "dns.qry.type==16"
+      来自 10.20.1.105 的可疑出站流量有三类：
+      1. 发往外部 IP（198.51.100.47）的 HTTP POST——查看 POST 体
+      2. 到另一外部 IP（203.0.113.22）的 FTP 会话——检查 PASS 命令
+      3. 对可疑域名的 DNS TXT 查询——子域名就是 IOC
+      按协议过滤：tshark -r capture.pcap -Y "http" or "ftp" or "dns.qry.type==16"
     unlock_after_minutes: 20
   - text: |
-      Extract the three IOC markers:
-      1. HTTP POST body contains token=p4ck3t:
+      提取三个 IOC 标记：
+      1. HTTP POST 体包含 token=p4ck3t：
          tshark -r capture.pcap -Y "http.request.method==POST" -T fields -e http.file_data
-         Or: tcpdump -r capture.pcap -A port 80 | grep token=
-      2. FTP PASS command contains the second marker:
+         或：tcpdump -r capture.pcap -A port 80 | grep token=
+      2. FTP PASS 命令包含第二个标记：
          tshark -r capture.pcap -Y "ftp.request.command==PASS" -T fields -e ftp.request.arg
-         Or: tcpdump -r capture.pcap -A port 21 | grep PASS
-      3. DNS TXT query subdomain is the third marker:
+         或：tcpdump -r capture.pcap -A port 21 | grep PASS
+      3. DNS TXT 查询子域名是第三个标记：
          tshark -r capture.pcap -Y "dns.qry.type==16" -T fields -e dns.qry.name
-         Look for the query prefixed with "token_" in evil-c2.net. The value after "token_" is the IOC.
+         寻找 evil-c2.net 中以 "token_" 为前缀的查询。 "token_" 之后的值就是 IOC。
     unlock_after_minutes: 30
 
 topology:

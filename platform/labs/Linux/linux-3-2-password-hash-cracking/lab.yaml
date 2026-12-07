@@ -36,21 +36,21 @@ credentials:
 
 hints:
   - text: |
-      Start by exploring the filesystem for backup files. Common backup
-      locations include /opt, /var/backups, /tmp, and home directories.
-      Look for files named shadow, passwd, or anything with .bak extension.
+      先在文件系统中寻找备份文件。常见的备份位置
+      包括 /opt、/var/backups、/tmp 和家目录。
+      寻找名为 shadow、passwd，或任何带 .bak 扩展名的文件。
     unlock_after_minutes: 8
   - text: |
-      There's a backup of /etc/shadow at /opt/ironforge/backups/shadow.bak.
-      It's world-readable (the vulnerability). Copy the hashes and crack
-      them with john: john --wordlist=/usr/share/wordlists/rockyou.txt shadow.bak
-      Focus on the sysadmin user - their password is weak.
+      /opt/ironforge/backups/shadow.bak 有一份 /etc/shadow 的备份。
+      它全局可读（这就是漏洞）。复制哈希并用 john 破解：
+      用 john 破解：john --wordlist=/usr/share/wordlists/rockyou.txt shadow.bak
+      重点关注 sysadmin 用户——他的密码很弱。
     unlock_after_minutes: 18
   - text: |
-      Crack the shadow.bak file with john. The sysadmin password is "dragon".
-      Switch to the sysadmin account: su sysadmin (password: dragon).
-      Then read /home/sysadmin/flag.txt for the second flag part.
-      The first part is in the backup directory alongside the shadow file.
+      用 john 破解 shadow.bak 文件。sysadmin 的密码是 "dragon"。
+      切换到 sysadmin 账户：su sysadmin（密码：dragon）。
+      然后读取 /home/sysadmin/flag.txt 获取第二段 Flag。
+      第一段在与 shadow 文件同目录的备份目录中。
     unlock_after_minutes: 26
 
 topology:

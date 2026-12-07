@@ -30,21 +30,21 @@ credentials: []
 
 hints:
   - text: |
-      SNMP runs on UDP port 161. Standard nmap TCP scans won't find it.
-      Use a UDP scan: nmap -sU -p 161 <target_ip>
-      Then try: snmpwalk -v2c -c public <target_ip>
+      SNMP 运行在 UDP 端口 161 上。标准 nmap TCP 扫描发现不了它。
+      使用 UDP 扫描：nmap -sU -p 161 <target_ip>
+      然后尝试：snmpwalk -v2c -c public <target_ip>
     unlock_after_minutes: 8
   - text: |
-      The "public" community string gives access to standard system info.
-      Do a full walk and examine the output carefully. Look at sysDescr,
-      sysContact, and sysLocation - the tokens are embedded in these fields.
+      "public" community string 可访问标准系统信息。
+      做一次完整 walk 并仔细检查输出。查看 sysDescr、
+      sysContact 和 sysLocation——token 就嵌入在这些字段中。
     unlock_after_minutes: 16
   - text: |
-      Run: snmpwalk -v2c -c public <target_ip> system
-      Token 1 is in sysDescr (1.3.6.1.2.1.1.1.0)
-      Token 2 is in sysLocation (1.3.6.1.2.1.1.6.0)
-      Token 3 is in sysContact (1.3.6.1.2.1.1.4.0)
-      Extract the token values after "Token:" in each field.
+      运行：snmpwalk -v2c -c public <target_ip> system
+      Token 1 在 sysDescr（1.3.6.1.2.1.1.1.0）
+      Token 2 在 sysLocation（1.3.6.1.2.1.1.6.0）
+      Token 3 在 sysContact（1.3.6.1.2.1.1.4.0）
+      提取每个字段中 "Token:" 之后的 token 值。
     unlock_after_minutes: 22
 
 topology:

@@ -47,32 +47,32 @@ credentials:
 
 hints:
   - text: |
-      Start on the IDS sensor. Use tcpdump to observe traffic on port 80 - you
-      should see HTTP POST requests arriving every few seconds targeting the /login
-      endpoint. Look at the request bodies - the attacker is sending different
-      username/password combinations. Note that most responses contain "login_failed"
-      while some contain "login_success". Identify the patterns before writing rules.
+      从 IDS 传感器开始。使用 tcpdump 观察 80 端口的流量——你
+      应该会看到 HTTP POST 请求每隔几秒到达，目标是 /login
+      端点。查看请求体——攻击者正在发送不同的
+      用户名/密码组合。注意多数响应包含 "login_failed"，
+      而有些包含 "login_success"。在编写规则之前先识别模式。
     unlock_after_minutes: 15
   - text: |
-      The attacker sends HTTP POST login attempts to the IDS sensor every 3 seconds.
-      Write Suricata rules in /etc/suricata/rules/local.rules on the sensor:
-      - Rule 1: Detect POST requests with "password" in the body (brute-force attempts)
-      - Rule 2: Detect POST requests with "campaign=brut3" in the body (the successful login marker)
-      After writing rules, reload Suricata with:
+      攻击者每 3 秒向 IDS 传感器发送一次 HTTP POST 登录尝试。
+      在传感器上的 /etc/suricata/rules/local.rules 中编写 Suricata 规则：
+      - 规则 1：检测请求体中带 "password" 的 POST 请求（暴力破解尝试）
+      - 规则 2：检测请求体中带 "campaign=brut3" 的 POST 请求（登录成功标记）
+      编写规则后，用以下命令重载 Suricata：
       sudo kill -USR2 $(pgrep -x Suricata-Main)
     unlock_after_minutes: 25
   - text: |
-      Example Suricata rules:
+      Suricata 规则示例：
       alert http any any -> any any (msg:"Brute Force Login Attempt"; flow:to_server,established; content:"POST"; http_method; content:"password"; http_client_body; sid:1000001; rev:1;)
       alert http any any -> any any (msg:"Campaign Marker Detected"; flow:to_server,established; content:"POST"; http_method; content:"campaign=brut3"; http_client_body; sid:1000002; rev:1;)
 
-      After reloading, wait 15-20 seconds for the next attack cycle. Then check:
+      重载之后，等待 15-20 秒进入下一个攻击周期。然后检查：
       jq 'select(.alert)' /var/log/suricata/eve.json
 
-      Token 1 (brut3) is in the campaign parameter of the successful login payload.
-      Token 2 (d3t3ct) is in the exfil parameter of the failed login payloads.
-      For token 3, SSH to the target web portal and examine the nginx access log -
-      the attacker's User-Agent string contains the final IOC.
+      Token 1（brut3）在登录成功载荷的 campaign 参数中。
+      Token 2（d3t3ct）在登录失败载荷的 exfil 参数中。
+      第三段 token：SSH 到目标 Web 门户并检查 nginx 访问日志——
+      攻击者的 User-Agent 字符串包含最终的 IOC。
     unlock_after_minutes: 35
 
 topology:

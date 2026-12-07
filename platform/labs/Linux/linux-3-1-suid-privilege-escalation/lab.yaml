@@ -40,24 +40,24 @@ credentials:
 
 hints:
   - text: |
-      Start by enumerating the system. What user are you? What groups do you belong
-      to? Look for common privilege escalation vectors: SUID binaries, writable
-      scripts, cron jobs, sudo permissions. One of these will give you a path to
-      root.
+      先枚举系统。你是什么用户？你属于哪些组？
+      寻找常见的权限提升途径：SUID 二进制文件、可写
+      脚本、cron 任务、sudo 权限。其中之一会给你通向
+      root 的路径。
     unlock_after_minutes: 8
   - text: |
-      SUID binaries are executables that run with the file owner's permissions
-      (often root) regardless of who runs them. Search for them with:
+      SUID 二进制文件是以文件所有者权限（通常是 root）运行的可执行文件，
+      无论由谁运行。用以下命令查找它们：
       find / -perm -4000 -type f 2>/dev/null
-      Compare what you find against normal SUID binaries. Which ones look unusual
-      or shouldn't normally have the SUID bit set?
+      将找到的文件与正常的 SUID 二进制文件对比。哪些看起来不寻常，
+      或本不应设置 SUID 位？
     unlock_after_minutes: 16
   - text: |
-      The "find" binary has the SUID bit set, which is abnormal. GTFOBins documents
-      a well-known technique for this:
+      "find" 二进制文件设置了 SUID 位，这是不正常的。GTFOBins 记录了
+      一种众所周知的技术：
       find . -exec /bin/sh -p \; -quit
-      The -p flag preserves the elevated effective UID. Once you have a root shell,
-      read /root/flag.txt for the flag.
+      -p 标志会保留提升后的有效 UID。一旦获得 root shell，
+      读取 /root/flag.txt 获取 Flag。
     unlock_after_minutes: 24
 
 topology:

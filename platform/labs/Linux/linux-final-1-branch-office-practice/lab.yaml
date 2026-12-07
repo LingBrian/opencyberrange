@@ -36,34 +36,34 @@ credentials: []
 
 hints:
   - text: |
-      Begin with a full sweep of the branch subnet using nmap. The file server
-      exposes more than just SMB; check UDP for SNMP. Token 1 is embedded in
-      an SNMP system field. snmpwalk with the default community string will
-      return it. The web portal exposes only HTTP on port 80; the login form
-      you need is not on the homepage.
+      先使用 nmap 对分支子网进行完整扫描。文件服务器
+      暴露的不仅是 SMB；检查 UDP 上的 SNMP。Token 1 嵌入在
+      一个 SNMP 系统字段中。使用默认 community string 的 snmpwalk
+      会返回它。Web 门户仅暴露 80 端口的 HTTP；你需要的
+      登录表单不在主页上。
     unlock_after_minutes: 60
   - text: |
-      SMB phase: smbclient -L lists shares with anonymous access. One share
-      has a handover document from the previous IT admin that leaks the
-      password for a backup service account. Use those credentials to access
-      the restricted share and read token 2 from a status report file.
-      Web phase: run gobuster against the portal with a directory wordlist
-      to discover the hidden login path. The login form is vulnerable to
-      authentication bypass via SQL injection. Token 3 appears on the
-      staff dashboard after authentication bypass.
+      SMB 阶段：smbclient -L 列出允许匿名访问的共享。有一个共享
+      包含前任 IT 管理员交接文档，其中泄露了
+      备份服务账户的密码。使用这些凭据访问
+      受限共享并从状态报告文件中读取 token 2。
+      Web 阶段：用目录字典对门户运行 gobuster
+      以发现隐藏的登录路径。该登录表单可通过 SQL 注入
+      绕过认证。Token 3 在认证绕过后的
+      员工仪表盘上出现。
     unlock_after_minutes: 90
   - text: |
-      File server commands:
+      文件服务器命令：
         snmpwalk -v2c -c public <fs_ip> system
         smbclient -L //<fs_ip> -N
         smbclient //<fs_ip>/branch-shared -N
         smbclient //<fs_ip>/dispatch-backups -U dispatch_svc%B4ckup_Atl4s_2024#
-      Web portal commands:
+      Web 门户命令：
         gobuster dir -u http://<portal_ip>/ -w /usr/share/wordlists/dirb/common.txt
-        Look for /staff-portal/ in the output, then post to
-        /staff-portal/login with username=admin and a SQLi payload
-        such as: password=anything' OR '1'='1
-      Each phase yields a token. Assemble in order:
+        在输出中寻找 /staff-portal/，然后向
+        /staff-portal/login 发送 username=admin 与 SQLi 载荷
+        例如：password=anything' OR '1'='1
+      每个阶段产生一个 token。按顺序组装：
         OCR{token1_token2_token3}
     unlock_after_minutes: 120
 

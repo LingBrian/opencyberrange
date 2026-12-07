@@ -34,21 +34,21 @@ credentials:
 
 hints:
   - text: |
-      Start by discovering what SMB shares are available. Use smbclient or
-      enum4linux: smbclient -L //<target_ip> -N (the -N flag means no password).
-      Look at which shares allow anonymous/guest access.
+      首先发现有哪些 SMB 共享可用。使用 smbclient 或
+      enum4linux：smbclient -L //<target_ip> -N（-N 标志表示无密码）。
+      查看哪些共享允许匿名/来宾访问。
     unlock_after_minutes: 8
   - text: |
-      The "general" share allows anonymous access. Connect with:
+      "general" 共享允许匿名访问。连接方式：
       smbclient //<target_ip>/general -N
-      Download and read all files - one contains Token 1, another leaks credentials
-      for the restricted "hr_data" share.
+      下载并读取所有文件——其中一个包含 Token 1，另一个泄露了
+      受限 "hr_data" 共享的凭据。
     unlock_after_minutes: 16
   - text: |
-      In the general share, read onboarding_notes.txt for the HR service account
-      credentials: hr_svc / Bl4ckw3ll_HR#. Then access the restricted share:
+      在 general 共享中，读取 onboarding_notes.txt 获取 HR 服务账户
+      凭据：hr_svc / Bl4ckw3ll_HR#。然后访问受限共享：
       smbclient //<target_ip>/hr_data -U hr_svc%Bl4ckw3ll_HR#
-      Token 2 is in a file on that share.
+      Token 2 位于该共享中的一个文件里。
     unlock_after_minutes: 22
 
 topology:

@@ -39,23 +39,23 @@ credentials:
 
 hints:
   - text: |
-      Start by examining the departed employee's home directory. Look for
-      encrypted files, shell history, notes, and any personal documents.
-      The encryption method matters. Not all files use the same tool.
+      先检查离职员工的家目录。寻找
+      加密文件、shell 历史、笔记以及任何个人文档。
+      加密方式很重要。并非所有文件都使用同一工具。
     unlock_after_minutes: 10
   - text: |
-      Check the .bash_history file in the departed employee's home directory.
-      It reveals that Marcus used openssl enc (not GPG) to encrypt his files.
-      The company's passphrase recovery policy is in /etc/company-policy/.
-      The passphrase follows a specific format combining company data with
-      employee information.
+      检查离职员工家目录中的 .bash_history 文件。
+      它显示 Marcus 使用 openssl enc（而非 GPG）加密其文件。
+      公司的口令恢复策略在 /etc/company-policy/ 中。
+      口令遵循结合公司数据
+      与员工信息的特定格式。
     unlock_after_minutes: 18
   - text: |
-      The passphrase format from /etc/company-policy/encryption-standard.txt is:
+      /etc/company-policy/encryption-standard.txt 中的口令格式为：
       {Company_Prefix}-{Employee_ID}-{Year}
-      Marcus's employee ID is in /home/mwebb/employee-record.txt (EMP-4471).
-      The company prefix is CryptoVault. Assemble: CryptoVault-EMP-4471-2025
-      Then decrypt: openssl enc -aes-256-cbc -d -pbkdf2 -in audit_backup.enc
+      Marcus 的员工 ID 在 /home/mwebb/employee-record.txt 中（EMP-4471）。
+      公司前缀是 CryptoVault。组装：CryptoVault-EMP-4471-2025
+      然后解密：openssl enc -aes-256-cbc -d -pbkdf2 -in audit_backup.enc
       -out audit.txt -pass pass:CryptoVault-EMP-4471-2025
     unlock_after_minutes: 25
 

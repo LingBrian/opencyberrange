@@ -44,21 +44,21 @@ credentials:
 
 hints:
   - text: |
-      Start by exploring the teller workstation. Web applications often store
-      database credentials in environment files. Check /var/www/ for application
-      directories containing .env files. The database host, username, and password
-      will let you reach the next system.
+      先探索 teller 工作站。Web 应用通常将
+      数据库凭据存储在环境文件中。检查 /var/www/ 下包含 .env 文件的
+      应用目录。数据库主机、用户名和密码
+      将让你到达下一个系统。
     unlock_after_minutes: 15
   - text: |
-      On the application server, look for service configuration files. API gateway
-      configs are commonly stored under /opt/ in YAML format. The config will
-      contain both an API endpoint and authentication key for the core service.
-      Also check the home directory for assessment tokens.
+      在应用服务器上，寻找服务配置文件。API 网关
+      配置通常以 YAML 格式存储在 /opt/ 下。该配置将
+      包含核心服务的 API 端点与认证密钥。
+      还要检查家目录中的评估 token。
     unlock_after_minutes: 25
   - text: |
-      Use curl to query the core API. The endpoint is on port 8080 at the /api/vault
-      path. You need to pass the API key in an X-API-Key header. Combine all three
-      tokens in the format: first_second_third to build the flag.
+      使用 curl 查询核心 API。端点位于 8080 端口的 /api/vault
+      路径。你需要在 X-API-Key 头中传递 API 密钥。按以下格式
+      组合全部三个 token：first_second_third 以构建 Flag。
     unlock_after_minutes: 35
 
 topology:

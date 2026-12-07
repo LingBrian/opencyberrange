@@ -42,21 +42,21 @@ credentials:
 
 hints:
   - text: |
-      You're on the web server as the webdev user. Start by exploring the
-      filesystem - web applications often store configuration files with database
-      credentials. Check common locations: /var/www/, application directories,
-      and any files ending in .env, .conf, .cfg, or .ini.
+      你以 webdev 用户身份位于 Web 服务器上。先探索
+      文件系统——Web 应用通常以配置文件存储数据库
+      凭据。检查常见位置：/var/www/、应用目录，
+      以及任何以 .env、.conf、.cfg 或 .ini 结尾的文件。
     unlock_after_minutes: 8
   - text: |
-      Look in /var/www/crestline-portal/. The application has a .env file and a
-      config/ directory. One of these contains the database credentials including
-      the hostname, username, and password. Use those to SSH to the database server.
+      查看 /var/www/crestline-portal/。该应用有一个 .env 文件和一个
+      config/ 目录。其中之一包含数据库凭据，包括
+      主机名、用户名和密码。用它们 SSH 到数据库服务器。
     unlock_after_minutes: 16
   - text: |
-      The file /var/www/crestline-portal/.env contains DB_PASS=F1n4nc3_DB_Pr0d#
-      and DB_HOST=dbserver. Use these credentials to SSH to the database server
-      as dbadmin. Once there, check the dbadmin home directory for the assessment
-      marker. The first flag part is on the webserver in the config directory.
+      文件 /var/www/crestline-portal/.env 包含 DB_PASS=F1n4nc3_DB_Pr0d#
+      和 DB_HOST=dbserver。使用这些凭据以 dbadmin 身份 SSH 到数据库
+      服务器。到达之后，检查 dbadmin 家目录中的评估
+      标记。第一段 Flag 位于 Web 服务器上的 config 目录中。
     unlock_after_minutes: 24
 
 topology:

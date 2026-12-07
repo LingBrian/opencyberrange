@@ -45,30 +45,30 @@ credentials:
 
 hints:
   - text: |
-      Start on the IDS sensor. Use tcpdump to observe traffic on port 80 - you
-      should see HTTP requests arriving every few seconds. Look at the request
-      methods, URIs, and bodies. The attacker is using two different attack
-      techniques. Identify the patterns before writing rules.
+      从 IDS 传感器开始。使用 tcpdump 观察 80 端口的流量——你
+      应该会看到 HTTP 请求每隔几秒到达。查看请求
+      方法、URI 和请求体。攻击者正在使用两种不同的攻击
+      技术。在编写规则之前先识别模式。
     unlock_after_minutes: 10
   - text: |
-      The attacker sends two types of HTTP attacks to the IDS sensor: GET requests
-      with SQL injection in the URL query string (look for UNION SELECT), and POST
-      requests with command injection in the body (look for system commands like
-      cat /etc). Write a separate Suricata rule for each in
-      /etc/suricata/rules/local.rules on the analyst box, then reload with:
+      攻击者向 IDS 传感器发送两类 HTTP 攻击：URL 查询字符串中
+      带 SQL 注入的 GET 请求（寻找 UNION SELECT），以及请求体中
+      带命令注入的 POST 请求（寻找类似
+      cat /etc 的系统命令）。在分析机上的
+      /etc/suricata/rules/local.rules 中为每种攻击分别编写 Suricata 规则，然后用以下命令重载：
       sudo kill -USR2 $(pgrep -x Suricata-Main)
     unlock_after_minutes: 20
   - text: |
-      Example Suricata rules:
+      Suricata 规则示例：
       alert http any any -> any any (msg:"SQLi Detected"; content:"UNION SELECT"; nocase; http_uri; sid:1000001; rev:1;)
       alert http any any -> any any (msg:"CMDi Detected"; content:"cat /etc"; nocase; http_client_body; sid:1000002; rev:1;)
 
-      After reloading, wait 15-20 seconds for the next attack cycle. Then check:
+      重载之后，等待 15-20 秒进入下一个攻击周期。然后检查：
       jq 'select(.alert)' /var/log/suricata/eve.json
 
-      The payloads contain campaign and exfil tags - those are your first two flag
-      parts. For the third part, SSH to the target web portal and examine the nginx
-      access log. The attacker's User-Agent string contains the final IOC.
+      载荷中包含 campaign 与 exfil 标签——那就是你的前两段 Flag。
+      第三段：SSH 到目标 Web 门户并检查 nginx
+      访问日志。攻击者的 User-Agent 字符串包含最终的 IOC。
     unlock_after_minutes: 30
 
 topology:

@@ -40,24 +40,24 @@ credentials:
 
 hints:
   - text: |
-      The intranet has more than what's visible on the homepage. Web applications
-      often have directories for internal resources, documentation, and backups.
-      Use directory enumeration techniques to discover hidden paths on the web
-      server.
+      内网的内容比主页上可见的更多。Web 应用
+      通常有用于内部资源、文档和备份的目录。
+      使用目录枚举技术在 Web 服务器上
+      发现隐藏路径。
     unlock_after_minutes: 10
   - text: |
-      Look for backup directories on the web server. The path /backups/ is
-      restricted, but legacy backup paths may still be accessible. Try common
-      variations like /backups/legacy/, /backups/old/, or /backups/archive/.
-      The SQL dump file inside contains database credentials.
+      在 Web 服务器上寻找备份目录。路径 /backups/ 是
+      受限的，但旧版备份路径可能仍可访问。尝试常见的
+      变体，如 /backups/legacy/、/backups/old/ 或 /backups/archive/。
+      其中的 SQL 转储文件包含数据库凭据。
     unlock_after_minutes: 18
   - text: |
-      The file at http://<target_ip>/backups/legacy/meridian_dump.sql contains
-      the credentials: meridian_app / M3r1d14n_App_2024#. Connect to the
-      database server on port 3306:
+      文件 http://<target_ip>/backups/legacy/meridian_dump.sql 包含
+      凭据：meridian_app / M3r1d14n_App_2024#。连接到
+      3306 端口上的数据库服务器：
       mysql -h <db_ip> -u meridian_app -p'M3r1d14n_App_2024#'
-      Then enumerate databases with SHOW DATABASES, explore tables with
-      SHOW TABLES, and look for compliance-related tables.
+      然后使用 SHOW DATABASES 枚举数据库，使用
+      SHOW TABLES 探索表，并寻找与合规相关的表。
     unlock_after_minutes: 25
 
 topology:

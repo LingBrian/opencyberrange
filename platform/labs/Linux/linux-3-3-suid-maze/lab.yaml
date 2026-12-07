@@ -41,25 +41,25 @@ credentials:
 
 hints:
   - text: |
-      Start with basic enumeration. Check your identity, group memberships, and
-      sudo permissions. Then search for SUID binaries:
+      从基础枚举开始。检查你的身份、组成员关系
+      和 sudo 权限。然后搜索 SUID 二进制文件：
       find / -perm -4000 -type f 2>/dev/null
-      You should find five binaries with SUID set. Most are harmless - your job
-      is to figure out which one is not.
+      你应该找到五个设置了 SUID 的二进制文件。多数无害——你的任务是
+      找出哪一个不是。
     unlock_after_minutes: 15
   - text: |
-      Look at the file /opt/cobalt/readme.txt for context on which SUID binaries
-      are standard system utilities and which are custom installations. One of the
-      five is a well-known GTFOBins candidate. Cross-reference what you find with
-      https://gtfobins.github.io/ to identify exploitation techniques.
+      查看 /opt/cobalt/readme.txt，了解哪些 SUID 二进制文件
+      是标准系统工具、哪些是自定义安装的上下文。这五个中有一个
+      是众所周知的 GTFOBins 候选。将你的发现与
+      https://gtfobins.github.io/ 交叉比对以识别利用技术。
     unlock_after_minutes: 25
   - text: |
-      The "find" binary has the SUID bit set, which is abnormal. GTFOBins documents
-      a well-known privilege escalation technique for SUID find:
+      "find" 二进制文件设置了 SUID 位，这是不正常的。GTFOBins 记录了
+      针对 SUID find 的一种众所周知的权限提升技术：
       find . -exec /bin/sh -p \; -quit
-      The -p flag preserves the elevated effective UID. Once you have a root shell,
-      look in /root/ for the second token. Combine the token from ~/clue.txt with
-      the one from /root/flag.txt in the format OCR{token1_token2}.
+      -p 标志会保留提升后的有效 UID。一旦获得 root shell，
+      在 /root/ 中寻找第二个 token。将 ~/clue.txt 中的 token 与
+      /root/flag.txt 中的 token 按 OCR{token1_token2} 格式组合。
     unlock_after_minutes: 35
 
 topology:

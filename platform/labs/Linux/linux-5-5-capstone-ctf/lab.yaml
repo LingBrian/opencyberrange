@@ -32,26 +32,26 @@ credentials: []
 
 hints:
   - text: |
-      Start with the web frontend. Enumerate all services with nmap. The web
-      application has an API that serves order data. One API endpoint has an
-      IDOR (Insecure Direct Object Reference) vulnerability - it returns data
-      for any order ID without authorization. Interesting data might include
-      internal system credentials.
+      从 Web 前端开始。用 nmap 枚举所有服务。该 Web
+      应用有一个提供订单数据的 API。其中一个 API 端点存在
+      IDOR（不安全的直接对象引用）漏洞——它无需授权就返回
+      任意订单 ID 的数据。有趣的数据可能包括
+      内部系统凭据。
     unlock_after_minutes: 30
   - text: |
-      Try /api/orders/1 through /api/orders/10. Order #7 contains internal
-      notes with SSH credentials for the appserver. Marker 1 is in the web
-      frontend's config. SSH to the appserver as the discovered user. The
-      appserver has python3 with SUID - use it for privesc. Then find the
-      database credentials and query the datastore.
+      尝试 /api/orders/1 到 /api/orders/10。订单 #7 包含带
+      appserver SSH 凭据的内部备注。标记 1 位于 Web
+      前端的配置中。以发现的用户身份 SSH 到 appserver。该
+      appserver 有带 SUID 的 python3——用它提权。然后找到
+      数据库凭据并查询数据存储。
     unlock_after_minutes: 50
   - text: |
-      Frontend: curl http://<webfront>/api/orders/7 - gives SSH creds
-      Also: curl http://<webfront>/api/config (broken access) - marker 1
-      Appserver: ssh appuser@<appserver> with discovered password.
-      Privesc: python3 -c "import os;os.setuid(0);os.system('/bin/sh')"
-      Marker 2 in /root/marker.txt. DB creds in /opt/zenith/db.conf.
-      Datastore: mysql -h <datastore> -u zenith_app -p'...' zenith -e "SELECT * FROM flags"
+      前端：curl http://<webfront>/api/orders/7 - 提供 SSH 凭据
+      另外：curl http://<webfront>/api/config（访问控制失效）- 标记 1
+      Appserver：ssh appuser@<appserver>，使用发现的密码。
+      提权：python3 -c "import os;os.setuid(0);os.system('/bin/sh')"
+      标记 2 在 /root/marker.txt。DB 凭据在 /opt/zenith/db.conf。
+      数据存储：mysql -h <datastore> -u zenith_app -p'...' zenith -e "SELECT * FROM flags"
     unlock_after_minutes: 70
 
 topology:
