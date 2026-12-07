@@ -30,20 +30,13 @@ credentials: []
 
 hints:
   - text: |
-      Start with a comprehensive nmap scan. Use -sV for version detection and
-      scan a wide port range. The default 1000 ports may miss services on
-      non-standard ports. Try: nmap -sV -p 1-10000 <target_ip>
+      先用 nmap 做一次全面的扫描。用 -sV 做版本探测，并扫描较宽的端口范围。默认的 1000 个端口可能漏掉运行在非标准端口上的服务。试试：nmap -sV -p 1-10000 <target_ip>
     unlock_after_minutes: 5
   - text: |
-      You should discover at least four services. For each one, interact with
-      it directly: curl for HTTP, ftp for FTP (try anonymous login), and
-      netcat (nc) for unknown services. Check page source for HTTP, download
-      files from FTP, and read banners on other ports.
+      你应当至少发现四个服务。对每一个都要直接与它交互：HTTP 用 curl，FTP 用 ftp（试试匿名登录），未知服务用 netcat（nc）。检查 HTTP 页面的源码，从 FTP 下载文件，并读取其他端口上的横幅。
     unlock_after_minutes: 12
   - text: |
-      Token 1 is in the HTML source of the web page (port 80) - view source.
-      Token 2 is in a file on the FTP server (port 21) - login as anonymous.
-      Token 3 is in the banner of a service on port 8888 - use: nc <ip> 8888
+      Token 1 在网页（80 端口）的 HTML 源码里——查看源码。Token 2 在 FTP 服务器（21 端口）上的某个文件里——以匿名身份登录。Token 3 在 8888 端口某服务的横幅里——使用：nc <ip> 8888
     unlock_after_minutes: 18
 
 topology:

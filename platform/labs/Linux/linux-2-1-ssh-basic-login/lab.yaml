@@ -33,90 +33,90 @@ flag: "OCR{m0td_1nf0}"
 
 hints:
   - text: |
-      **SSH Authentication** is the gateway to Linux system access:
+      **SSH 认证**是进入 Linux 系统访问的门户：
 
-      **Authentication methods:**
-      - **Password**: Traditional username/password
-      - **Public key**: Cryptographic key pairs (more secure)
-      - **Keyboard-interactive**: Challenge-response
-      - **GSSAPI**: Kerberos-based authentication
-      - **Certificate**: SSH certificates
+      **认证方式：**
+      - **口令**：传统的用户名/口令
+      - **公钥**：密码学密钥对（更安全）
+      - **键盘交互**：挑战/应答
+      - **GSSAPI**：基于 Kerberos 的认证
+      - **证书**：SSH 证书
 
-      **Why password authentication testing matters:**
-      - **Weak passwords**: Common passwords are easily guessed
-      - **Default credentials**: Vendors ship with default accounts
-      - **Password reuse**: Same password across multiple systems
-      - **Brute force**: Automated password guessing
-      - **Credential stuffing**: Using leaked password databases
+      **为什么口令认证测试很重要：**
+      - **弱口令**：常见口令很容易被猜中
+      - **默认凭据**：厂商出货时自带默认账户
+      - **口令复用**：多个系统使用同一口令
+      - **暴力破解**：自动化的口令猜测
+      - **凭据填充**：使用已泄漏的口令数据库
 
-      **SSH connection process:**
-      1. **Connection**: Client connects to server port 22
-      2. **Key exchange**: Secure channel established
-      3. **Server authentication**: Host key verification
-      4. **User authentication**: Username/password or key
-      5. **Session establishment**: Shell access granted
-      6. **MOTD display**: Welcome message shown
-      7. **Shell prompt**: Interactive access
+      **SSH 连接过程：**
+      1. **连接**：客户端连接到服务器的 22 端口
+      2. **密钥交换**：建立安全信道
+      3. **服务器认证**：校验主机密钥
+      4. **用户认证**：用户名/口令或密钥
+      5. **建立会话**：获得 shell 访问
+      6. **显示 MOTD**：显示欢迎消息
+      7. **Shell 提示符**：进入交互式访问
 
-      **Pre-authentication vs post-authentication:**
+      **认证前与认证后：**
 
-      **Pre-authentication (before login):**
-      - Warning banners
-      - Legal notices
-      - No sensitive information should be here
-      - Visible to anyone connecting
+      **认证前（登录之前）：**
+      - 警告横幅
+      - 法律声明
+      - 此处不应出现任何敏感信息
+      - 任何连接者都能看到
 
-      **Post-authentication (after login):**
-      - MOTD (Message of the Day)
-      - System information
-      - Administrative notices
-      - Last login information
-      - Only visible to authenticated users
+      **认证后（登录之后）：**
+      - MOTD（当日消息）
+      - 系统信息
+      - 管理通知
+      - 最近登录信息
+      - 仅已认证用户可见
 
-      **Information disclosure through MOTD:**
-      - System version and patch level
-      - Administrative contacts
-      - Maintenance schedules
-      - Network topology information
-      - Custom messages from administrators
-      - Sometimes: Passwords, keys, or sensitive data (misconfiguration)
+      **通过 MOTD 造成的信息泄露：**
+      - 系统版本与补丁级别
+      - 管理员联系方式
+      - 维护计划
+      - 网络拓扑信息
+      - 管理员自定义消息
+      - 有时还有：口令、密钥或敏感数据（配置不当）
 
-      **Security considerations:**
-      - Strong passwords reduce brute force success
-      - Public key auth eliminates password attacks
-      - Failed login attempts should be logged
-      - Account lockout policies prevent brute force
-      - MOTD should not contain sensitive information
+      **安全考量：**
+      - 强口令能降低暴力破解的成功率
+      - 公钥认证可消除口令攻击
+      - 登录失败尝试应被记录
+      - 账户锁定策略可阻止暴力破解
+      - MOTD 不应包含敏感信息
 
-      **Penetration testing value:**
-      - Tests password strength policies
-      - Identifies default credentials
-      - Discovers information disclosure
-      - Assesses authentication security
-      - Establishes system access for further testing
+      **渗透测试价值：**
+      - 检验口令强度策略
+      - 识别默认凭据
+      - 发现信息泄露
+      - 评估认证安全性
+      - 为后续测试建立系统访问
 
-      Successful SSH authentication provides system access and post-login information.
+      成功完成 SSH 认证即可获得系统访问与登录后的信息。
     unlock_after_minutes: 0
 
   - text: |
-      **SSH client usage** for authentication testing:
+      **SSH 客户端用法**（用于认证测试）：
 
-      **Basic SSH connection syntax:**
+      **基本的 SSH 连接语法：**
       ```bash
       ssh username@hostname
       ```
-      or
+      或
       ```bash
       ssh username@IP_address
       ```
 
-      **SSH with explicit port:**
+      **指定端口的 SSH：**
       ```bash
       ssh -p 22 username@hostname
       ```
-      (Port 22 is default, -p flag used for non-standard ports)
+      （22 端口是默认值，非标准端口才需要用 -p 参数）
 
-      **Authentication process:**
+      **认证过程：**
       ```bash
       $ ssh financecorp@<target_ip>
 
@@ -132,86 +132,86 @@ hints:
       financecorp@server:~$
       ```
 
-      **First-time connection:**
-      - SSH shows host key fingerprint
-      - Asks for confirmation (type "yes")
-      - Adds host to `~/.ssh/known_hosts`
-      - Prevents MITM attacks on future connections
+      **首次连接：**
+      - SSH 会显示主机密钥指纹
+      - 询问是否确认（输入 "yes"）
+      - 将主机写入 `~/.ssh/known_hosts`
+      - 防止后续连接遭受中间人攻击
 
-      **Password entry:**
-      - Prompt: `username@host's password:`
-      - Type password (no visual feedback)
-      - Press Enter
-      - Authentication succeeds or fails
+      **输入口令：**
+      - 提示符：`username@host's password:`
+      - 输入口令（无任何回显）
+      - 按回车
+      - 认证成功或失败
 
-      **Failed authentication:**
+      **认证失败：**
       ```
       Permission denied, please try again.
       ```
-      - Wrong username or password
-      - Account locked
-      - Authentication method not allowed
+      - 用户名或口令错误
+      - 账户被锁定
+      - 不允许使用该认证方式
 
-      **Successful authentication:**
-      - MOTD displays (if configured)
-      - Last login information shown
-      - Shell prompt appears
-      - Can execute commands
+      **认证成功：**
+      - 显示 MOTD（若已配置）
+      - 显示最近登录信息
+      - 出现 shell 提示符
+      - 可以执行命令
 
-      **Reading MOTD:**
-      - Displayed automatically after login
-      - Scrolls past quickly on long messages
-      - Read carefully for information
-      - May contain administrative notes
+      **阅读 MOTD：**
+      - 登录后自动显示
+      - 消息较长时会快速滚过
+      - 仔细阅读以提取信息
+      - 可能包含管理备注
 
-      **SSH client options:**
-      - `-v`: Verbose (debugging connection issues)
-      - `-p <port>`: Specify port (for non-standard ports)
-      - `-i <keyfile>`: Use specific private key
-      - `-l <username>`: Alternative username specification
+      **SSH 客户端选项：**
+      - `-v`：详细输出（排查连接问题）
+      - `-p <port>`：指定端口（用于非标准端口）
+      - `-i <keyfile>`：使用指定的私钥
+      - `-l <username>`：另一种指定用户名的方式
 
-      **Alternative syntax:**
+      **另一种写法：**
       ```bash
       ssh -l financecorp <target_ip>
       ```
-      Equivalent to:
+      等价于：
       ```bash
       ssh financecorp@<target_ip>
       ```
 
-      **After connection:**
-      - You have interactive shell access
-      - Can execute commands
-      - Navigate file system
-      - Type `exit` or `logout` to disconnect
+      **连接之后：**
+      - 你已获得交互式 shell 访问
+      - 可以执行命令
+      - 可以浏览文件系统
+      - 输入 `exit` 或 `logout` 断开连接
 
-      SSH authentication provides access to the remote system and displays post-login messages.
+      SSH 认证为你提供远程系统的访问权限，并显示登录后的消息。
     unlock_after_minutes: 5
 
   - text: |
-      **MOTD (Message of the Day)** analysis:
+      **MOTD（当日消息）**分析：
 
-      **What is MOTD:**
-      - Text displayed after successful SSH login
-      - Configured by system administrators
-      - Can be static file or dynamically generated
-      - Provides information to authenticated users
+      **什么是 MOTD：**
+      - SSH 登录成功后显示的文字
+      - 由系统管理员配置
+      - 可以是静态文件，也可以动态生成
+      - 向已认证用户提供信息
 
-      **MOTD file locations:**
-      - **Static MOTD**: `/etc/motd`
-      - **Dynamic MOTD**: Scripts in `/etc/update-motd.d/`
-      - **Pre-login banner**: `/etc/issue.net` (before authentication)
+      **MOTD 文件位置：**
+      - **静态 MOTD**：`/etc/motd`
+      - **动态 MOTD**：`/etc/update-motd.d/` 中的脚本
+      - **登录前横幅**：`/etc/issue.net`（认证之前）
 
-      **Common MOTD content:**
-      - Welcome message
-      - System information (hostname, OS, kernel)
-      - Last login details
-      - Administrative announcements
-      - Maintenance schedules
-      - Support contact information
-      - Security warnings
+      **MOTD 的常见内容：**
+      - 欢迎消息
+      - 系统信息（主机名、操作系统、内核）
+      - 最近登录详情
+      - 管理公告
+      - 维护计划
+      - 支持联系方式
+      - 安全警告
 
-      **Example MOTD:**
+      **MOTD 示例：**
       ```
       Welcome to FinanceCorp Production Server
       ========================================
@@ -226,137 +226,136 @@ hints:
       Unauthorized access is prohibited.
       ```
 
-      **Information disclosure risks:**
+      **信息泄露风险：**
 
-      **Beneficial information for attackers:**
-      - **OS version**: Identifies kernel exploits
-      - **Hostname**: Network topology understanding
-      - **Kernel version**: Local privilege escalation research
-      - **Software versions**: Vulnerability identification
-      - **Network information**: IP addresses, subnets, gateways
-      - **Administrative contacts**: Social engineering targets
-      - **Maintenance windows**: Optimal attack timing
+      **对攻击者有用的信息：**
+      - **操作系统版本**：可定位内核漏洞利用
+      - **主机名**：有助于理解网络拓扑
+      - **内核版本**：可用于本地权限提升研究
+      - **软件版本**：可用于识别漏洞
+      - **网络信息**：IP 地址、网段、网关
+      - **管理员联系方式**：社工攻击目标
+      - **维护窗口**：最佳攻击时机
 
-      **Sensitive data sometimes found:**
-      - Default passwords in "temporary" notices
-      - Internal IP addresses and network ranges
-      - Detailed system configurations
-      - Application versions and paths
-      - Backup schedules and locations
-      - Development/staging server information
+      **有时能发现的敏感数据：**
+      - “临时”通知里的默认口令
+      - 内网 IP 地址与网段
+      - 详细的系统配置
+      - 应用版本与路径
+      - 备份计划与位置
+      - 开发/预发布服务器信息
 
-      **Security best practices for MOTD:**
-      - Generic welcome message only
-      - No system version information
-      - No network topology details
-      - Legal notice/warning only
-      - Remove default/sample MOTDs
+      **MOTD 的安全最佳实践：**
+      - 只放通用欢迎消息
+      - 不含系统版本信息
+      - 不含网络拓扑细节
+      - 仅保留法律声明/警告
+      - 删除默认/示例 MOTD
 
-      **Penetration testing value:**
-      - Confirms successful authentication
-      - Gathers system information
-      - Identifies OS and kernel versions
-      - Discovers administrative procedures
-      - May reveal sensitive information
-      - Informs privilege escalation strategy
+      **渗透测试价值：**
+      - 确认认证成功
+      - 收集系统信息
+      - 识别操作系统与内核版本
+      - 发现管理流程
+      - 可能泄露敏感信息
+      - 为权限提升策略提供依据
 
-      **After reading MOTD:**
-      - Document all information
-      - Note system versions for vulnerability research
-      - Look for administrative notes
-      - Check for sensitive data
-      - Use information for next steps
+      **读完 MOTD 之后：**
+      - 记录所有信息
+      - 记下系统版本以便研究漏洞
+      - 留意管理备注
+      - 检查是否有敏感数据
+      - 将信息用于下一步行动
 
-      **Exiting SSH session:**
+      **退出 SSH 会话：**
       ```bash
       exit
       ```
-      or
+      或
       ```bash
       logout
       ```
-      or press `Ctrl+D`
+      或按 `Ctrl+D`
 
-      MOTD provides valuable post-authentication intelligence about the target system.
+      MOTD 能提供关于目标系统、价值很高的认证后情报。
     unlock_after_minutes: 10
 
   - text: |
-      **SSH authentication workflow** for FinanceCorp:
+      FinanceCorp 的 **SSH 认证流程**：
 
-      **Step 1: Identify SSH service**
-      From previous enumeration:
-      - SSH running on port 22
-      - Service: OpenSSH
-      - Authentication methods available
+      **第 1 步：识别 SSH 服务**
+      根据此前的枚举结果：
+      - SSH 运行在 22 端口
+      - 服务：OpenSSH
+      - 可用的认证方式
 
-      **Step 2: Prepare credentials**
-      Test credentials provided:
-      - **Username**: `financecorp`
-      - **Password**: `Welcome2024#`
+      **第 2 步：准备凭据**
+      已提供的测试凭据：
+      - **用户名**：`financecorp`
+      - **口令**：`Welcome2024#`
 
-      **Step 3: Initiate SSH connection**
+      **第 3 步：发起 SSH 连接**
       ```bash
       ssh financecorp@<target>
       ```
 
-      **Step 4: Accept host key (first connection)**
+      **第 4 步：接受主机密钥（首次连接）**
       ```
       The authenticity of host '<target>' can't be established.
       ECDSA key fingerprint is SHA256:...
       Are you sure you want to continue connecting (yes/no)? yes
       ```
-      Type: `yes` and press Enter
+      输入：`yes` 后按回车
 
-      **Step 5: Enter password**
+      **第 5 步：输入口令**
       ```
       financecorp@<target>'s password:
       ```
-      Type: `Welcome2024#` and press Enter
-      (No visual feedback while typing password)
+      输入：`Welcome2024#` 后按回车（输入口令时没有回显）
 
-      **Step 6: Successful authentication**
-      - MOTD displays
-      - System information shown
-      - Shell prompt appears
+      **第 6 步：认证成功**
+      - 显示 MOTD
+      - 显示系统信息
+      - 出现 shell 提示符
 
-      **Step 7: Read MOTD completely**
-      - Scroll back if message is long
-      - Note all information
-      - Look for administrative messages
-      - Document system details
+      **第 7 步：完整阅读 MOTD**
+      - 消息较长时向上翻页
+      - 记下所有信息
+      - 留意管理消息
+      - 记录系统细节
 
-      **Step 8: Document findings**
-      - Authentication successful (confirms credentials work)
-      - System information from MOTD
-      - Any sensitive data disclosed
-      - Administrative contacts or procedures
+      **第 8 步：记录发现**
+      - 认证成功（确认凭据可用）
+      - 从 MOTD 得到的系统信息
+      - 任何被泄露的敏感数据
+      - 管理员联系方式或流程
 
-      **Common issues and solutions:**
+      **常见问题与解决办法：**
 
-      **Issue: Connection refused**
+      **问题：连接被拒绝**
       ```
       ssh: connect to host X.X.X.X port 22: Connection refused
       ```
-      - SSH not running
-      - Firewall blocking
-      - Wrong IP address
+      - SSH 未运行
+      - 防火墙拦截
+      - IP 地址错误
 
-      **Issue: Permission denied**
+      **问题：权限被拒绝**
       ```
       Permission denied, please try again.
       ```
-      - Wrong password
-      - Wrong username
-      - Account disabled
+      - 口令错误
+      - 用户名错误
+      - 账户已被禁用
 
-      **Issue: Host key verification failed**
+      **问题：主机密钥校验失败**
       ```
       WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!
       ```
-      - Server key changed (security risk or legitimate change)
-      - Remove old key: `ssh-keygen -R <hostname>`
+      - 服务器密钥已改变（可能是安全风险，也可能是正常更换）
+      - 删除旧密钥：`ssh-keygen -R <hostname>`
 
-      **Successful connection workflow:**
+      **成功连接的流程：**
       ```bash
       $ ssh financecorp@<target_ip>
       [host key verification]
@@ -367,84 +366,83 @@ hints:
       financecorp@server:~$
       ```
 
-      Use the provided credentials to authenticate and read the complete MOTD.
+      使用提供的凭据完成认证，并完整阅读 MOTD。
     unlock_after_minutes: 15
 
   - text: |
-      To authenticate to FinanceCorp's SSH server:
+      要认证到 FinanceCorp 的 SSH 服务器：
 
-      **Command:**
+      **命令：**
       ```bash
       ssh financecorp@<target>
       ```
 
-      **Credentials:**
-      - **Username**: `financecorp`
-      - **Password**: `Welcome2024#`
+      **凭据：**
+      - **用户名**：`financecorp`
+      - **口令**：`Welcome2024#`
 
-      **Expected interaction:**
+      **预期的交互过程：**
 
-      **1. Connection initiation:**
+      **1. 发起连接：**
       ```bash
       $ ssh financecorp@<target_IP>
       ```
 
-      **2. Host key verification (first connection):**
+      **2. 校验主机密钥（首次连接）：**
       ```
       The authenticity of host '<target_IP>' can't be established.
       ECDSA key fingerprint is SHA256:...
       Are you sure you want to continue connecting (yes/no/[fingerprint])?
       ```
-      **Type**: `yes` and press Enter
+      **输入**：`yes` 后按回车
 
-      **3. Password prompt:**
+      **3. 口令提示符：**
       ```
       Warning: Permanently added '<target_IP>' (ECDSA) to the list of known hosts.
       financecorp@<target_IP>'s password:
       ```
-      **Type**: `Welcome2024#` and press Enter
-      (Characters won't appear on screen)
+      **输入**：`Welcome2024#` 后按回车（屏幕上不会显示输入的字符）
 
-      **4. MOTD displays:**
-      After successful authentication, you'll see:
-      - Welcome message
-      - System information
-      - Administrative notices
-      - **The flag** in the MOTD content
+      **4. MOTD 显示：**
+      认证成功后，你会看到：
+      - 欢迎消息
+      - 系统信息
+      - 管理通知
+      - MOTD 内容里的 **Flag**
 
-      **5. Shell prompt appears:**
+      **5. 出现 shell 提示符：**
       ```
       financecorp@server:~$
       ```
 
-      **What to look for:**
-      - Read the **complete** MOTD message
-      - Flag is in the post-login welcome message
-      - Appears after successful authentication
-      - Before the shell prompt
+      **需要留意的地方：**
+      - 阅读**完整**的 MOTD 消息
+      - Flag 在登录后的欢迎消息里
+      - 在认证成功后出现
+      - 出现在 shell 提示符之前
 
-      **Important notes:**
-      - The flag is NOT in pre-authentication banner
-      - Must successfully log in to see MOTD
-      - MOTD is displayed automatically after authentication
-      - Read all lines of the MOTD carefully
+      **重要说明：**
+      - Flag 不在认证前的横幅里
+      - 必须成功登录才能看到 MOTD
+      - MOTD 在认证后自动显示
+      - 逐行仔细阅读 MOTD
 
-      **To exit after finding the flag:**
+      **找到 Flag 后退出：**
       ```bash
       exit
       ```
-      or press `Ctrl+D`
+      或按 `Ctrl+D`
 
-      **Troubleshooting:**
-      - If password fails: Verify you're typing `Welcome2024#` exactly (case-sensitive)
-      - If connection fails: Verify target IP and that SSH is running
-      - If no MOTD: It displayed but scrolled past-it's already shown
+      **故障排查：**
+      - 若口令失败：确认你输入的 `Welcome2024#` 完全一致（区分大小写）
+      - 若连接失败：确认目标 IP 正确且 SSH 正在运行
+      - 若没看到 MOTD：它其实已经显示，只是滚动过去了
 
-      The flag appears in the MOTD (Message of the Day) after successful SSH authentication.
+      Flag 会在 SSH 认证成功后出现在 MOTD（当日消息）中。
     unlock_after_minutes: 20
 
   - text: |
-      Successful SSH authentication and MOTD analysis:
+      成功完成 SSH 认证与 MOTD 分析：
 
       ```bash
       $ ssh financecorp@<target_ip>
@@ -482,83 +480,83 @@ hints:
       financecorp@fin-prod-web-01:~$
       ```
 
-      **Flag location: MOTD**
-      - **Appears**: After successful authentication
-      - **Location**: In the Message of the Day
-      - **Flag**: `OCR{...}`
-      - **Context**: Displayed among system information
+      **Flag 的位置：MOTD**
+      - **出现时机**：认证成功之后
+      - **位置**：在当日消息（MOTD）中
+      - **Flag**：`OCR{...}`
+      - **上下文**：夹杂在系统信息中显示
 
-      **MOTD analysis:**
+      **MOTD 分析：**
 
-      **System information gathered:**
-      - **Hostname**: `fin-prod-web-01`
-      - **OS**: Ubuntu 20.04.3 LTS
-      - **Kernel**: 5.4.0-96-generic
-      - **Uptime**: 47 days (system stability indicator)
+      **收集到的系统信息：**
+      - **主机名**：`fin-prod-web-01`
+      - **操作系统**：Ubuntu 20.04.3 LTS
+      - **内核**：5.4.0-96-generic
+      - **运行时长**：47 天（系统稳定性指标）
 
-      **Administrative contacts:**
-      - IT Support: it@financecorp.local
-      - Security: security@financecorp.local
-      (Useful for social engineering or reporting findings)
+      **管理员联系方式：**
+      - IT 支持：it@financecorp.local
+      - 安全团队：security@financecorp.local
+      （可用于社工攻击或上报发现）
 
-      **Security notice:**
-      - Activity monitored and logged
-      - Standard warning for users
-      - Indicates logging may be active
+      **安全提示：**
+      - 所有活动都被监控并记录
+      - 面向用户的标准警告
+      - 说明日志记录很可能处于开启状态
 
-      **Last login information:**
-      - Previous login: Fri Jan 3 14:23:11 2025
-      - Source IP: 10.10.14.5
-      - Helps detect unauthorized access
+      **最近登录信息：**
+      - 上次登录：Fri Jan 3 14:23:11 2025
+      - 来源 IP：10.10.14.5
+      - 有助于发现未授权访问
 
-      **Critical lessons:**
+      **关键经验：**
 
-      **1. Post-authentication information disclosure:**
-      - MOTD only visible after successful login
-      - Contains system details not in pre-auth banner
-      - Provides intelligence for privilege escalation
+      **1. 认证后的信息泄露：**
+      - MOTD 只在成功登录后可见
+      - 含有认证前横幅里没有的系统细节
+      - 为权限提升提供情报
 
-      **2. Information value for attackers:**
+      **2. 信息对攻击者的价值：**
 
-      **OS and kernel version (Ubuntu 20.04.3, kernel 5.4.0-96):**
-      - Research: `searchsploit linux kernel 5.4`
-      - Privilege escalation vulnerabilities
-      - Local exploits for this specific version
+      **操作系统与内核版本（Ubuntu 20.04.3，内核 5.4.0-96）：**
+      - 检索：`searchsploit linux kernel 5.4`
+      - 权限提升类漏洞
+      - 针对该特定版本的本地利用
 
-      **Hostname (fin-prod-web-01):**
-      - Indicates production web server
-      - Naming convention reveals network structure
-      - Suggests other servers: fin-prod-web-02, fin-prod-db-01, etc.
+      **主机名（fin-prod-web-01）：**
+      - 表明这是生产环境的 Web 服务器
+      - 命名规则暴露了网络结构
+      - 暗示还存在其他服务器：fin-prod-web-02、fin-prod-db-01 等
 
-      **Uptime (47 days):**
-      - System hasn't been recently patched/rebooted
-      - May be missing security updates
-      - Stable target for exploitation
+      **运行时长（47 天）：**
+      - 系统近期未打补丁或重启
+      - 可能缺少安全更新
+      - 对利用而言是稳定的目标
 
-      **3. Credential validation:**
-      - Test credentials work: `financecorp:Welcome2024#`
-      - Weak password pattern (Welcome + Year + #)
-      - Suggests password policy may be predictable
-      - Could try variations: Welcome2025#, Welcome2023#
+      **3. 凭据验证：**
+      - 测试凭据有效：`financecorp:Welcome2024#`
+      - 弱口令规律（Welcome + 年份 + #）
+      - 说明口令策略可能可预测
+      - 可以尝试变体：Welcome2025#、Welcome2023#
 
-      **4. Next steps after authentication:**
-      With valid SSH access, penetration tester would:
-      - Enumerate user privileges: `id`, `sudo -l`
-      - Search for sensitive files
-      - Check for SUID binaries
-      - Attempt privilege escalation
-      - Lateral movement to other systems
+      **4. 认证之后的下一步：**
+      拿到有效的 SSH 访问权限后，渗透测试人员会：
+      - 枚举用户权限：`id`、`sudo -l`
+      - 搜索敏感文件
+      - 检查 SUID 程序
+      - 尝试权限提升
+      - 向其他系统横向移动
 
-      **Real-world MOTD examples:**
+      **真实环境中的 MOTD 示例：**
 
-      **Good MOTD (minimal information):**
+      **好的 MOTD（信息最少）：**
       ```
       Welcome to Production Server
       Unauthorized access is prohibited.
       All activity is logged.
       ```
 
-      **Bad MOTD (too much information):**
+      **糟糕的 MOTD（信息过多）：**
       ```
       Welcome to Database Server (db-prod-01)
       Ubuntu 18.04 (kernel 4.15.0-old-vulnerable)
@@ -566,9 +564,9 @@ hints:
       Admin password temporarily: Admin123# (change after first login)
       ```
 
-      **5. Professional penetration testing practice:**
+      **5. 专业渗透测试实践：**
 
-      **Documentation:**
+      **文档记录：**
       ```
       Service: SSH (OpenSSH)
       Port: 22/TCP
@@ -592,33 +590,30 @@ hints:
       - Implement MFA for SSH access
       ```
 
-      **6. SSH authentication security:**
+      **6. SSH 认证安全：**
 
-      **Current state (weak):**
-      - Password authentication enabled
-      - Weak password pattern
-      - No MFA
-      - Verbose MOTD
+      **当前状态（薄弱）：**
+      - 启用了口令认证
+      - 弱口令规律
+      - 没有多因素认证
+      - MOTD 信息过多
 
-      **Secure configuration:**
-      - Public key authentication only
-      - No password authentication
-      - MFA required
-      - Minimal MOTD information
-      - Failed login attempt monitoring
-      - Account lockout policies
+      **安全配置：**
+      - 仅启用公钥认证
+      - 禁用口令认证
+      - 强制多因素认证
+      - MOTD 信息最小化
+      - 监控登录失败尝试
+      - 账户锁定策略
 
-      **7. Command to exit:**
+      **7. 退出命令：**
       ```bash
       financecorp@fin-prod-web-01:~$ exit
       logout
       Connection to <target_ip> closed.
       ```
 
-      The flag demonstrates successful SSH authentication and highlights the
-      intelligence-gathering value of post-login MOTD messages. In real penetration
-      testing, this system information guides privilege escalation and further
-      exploitation strategies.
+      该 Flag 表明你成功完成了 SSH 认证，也凸显了登录后 MOTD 消息的情报收集价值。在真实渗透测试中，这些系统信息会指导权限提升与进一步的利用策略。
     unlock_after_minutes: 25
 
 credentials:
