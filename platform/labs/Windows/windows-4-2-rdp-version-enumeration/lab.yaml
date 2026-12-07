@@ -22,69 +22,59 @@ flag: "OCR{rdp_v3rs10n}"
 
 hints:
   - text: |
-      ## What is RDP Version Enumeration?
+      ## 什么是 RDP 版本枚举？
 
-      **RDP Version Enumeration** goes beyond simple service detection. While detection
-      confirms that an RDP service exists, enumeration extracts **detailed information**
-      about the protocol version, encryption capabilities, authentication methods, and
-      system configuration.
+      **RDP 版本枚举**超越了简单的服务检测。检测只确认存在 RDP 服务，而枚举则提取关于协议版本、加密能力、身份验证方式和系统配置的**详细信息**。
 
-      ### Why Version Enumeration Matters
+      ### 版本枚举为何重要
 
-      Different RDP versions and configurations have different security implications:
+      不同的 RDP 版本与配置带来不同的安全影响：
 
-      - **Encryption levels**: RDP supports multiple encryption levels (40-bit, 56-bit,
-        128-bit, and FIPS). Weak encryption can be exploited for man-in-the-middle attacks.
-      - **Protocol versions**: Older protocol versions may lack NLA (Network Level
-        Authentication), making them vulnerable to pre-authentication attacks.
-      - **Known vulnerabilities**: Specific versions are associated with critical CVEs:
-        - **BlueKeep (CVE-2019-0708)**: Remote code execution in older RDP versions
-        - **DejaBlue (CVE-2019-1181/1182)**: Affects newer Windows versions
-      - **NTLM information disclosure**: RDP can leak domain names, NetBIOS names,
-        DNS names, and OS version information through NTLM authentication.
+      - **加密级别**：RDP 支持多种加密级别（40 位、56 位、128 位和 FIPS）。弱加密可被用于中间人攻击。
+      - **协议版本**：较旧的协议版本可能缺少 NLA（网络级身份验证），从而易受认证前攻击。
+      - **已知漏洞**：特定版本与关键 CVE 相关联：
+        - **BlueKeep（CVE-2019-0708）**：旧版 RDP 中的远程代码执行
+        - **DejaBlue（CVE-2019-1181/1182）**：影响较新的 Windows 版本
+      - **NTLM 信息泄露**：RDP 可能通过 NTLM 身份验证泄露域名、NetBIOS 名称、DNS 名称和操作系统版本信息。
 
-      Understanding the exact version and capabilities of an RDP service allows you
-      to identify specific attack vectors and misconfigurations.
+      了解 RDP 服务的准确版本与能力，可以让你识别出具体的攻击向量和配置缺陷。
     unlock_after_minutes: 0
 
   - text: |
-      ## Tools for RDP Enumeration: Nmap NSE Scripts
+      ## 用于 RDP 枚举的工具：Nmap NSE 脚本
 
-      Nmap includes specialized **NSE (Nmap Scripting Engine)** scripts designed
-      specifically for RDP enumeration. These scripts extract detailed protocol
-      and configuration information.
+      Nmap 内置了专门为 RDP 枚举设计的 **NSE（Nmap 脚本引擎）**脚本。这些脚本可以提取详细的协议与配置信息。
 
-      ### Key RDP Enumeration Scripts
+      ### 关键的 RDP 枚举脚本
 
-      | Script                  | Purpose                                          |
+      | 脚本                  | 用途                                              |
       |------------------------|--------------------------------------------------|
-      | `rdp-enum-encryption`  | Enumerates supported encryption protocols/levels  |
-      | `rdp-ntlm-info`        | Extracts system info via NTLM authentication      |
-      | `ssl-cert`             | Examines the SSL/TLS certificate details          |
-      | `ssl-enum-ciphers`     | Lists supported SSL/TLS cipher suites             |
+      | `rdp-enum-encryption`  | 枚举支持的加密协议/级别                            |
+      | `rdp-ntlm-info`        | 通过 NTLM 身份验证提取系统信息                     |
+      | `ssl-cert`             | 检查 SSL/TLS 证书详情                             |
+      | `ssl-enum-ciphers`     | 列出支持的 SSL/TLS 密码套件                       |
 
-      ### Basic NSE Script Syntax
+      ### NSE 脚本基本语法
 
       ```bash
       nmap --script <script_name> -p <port> <target>
       ```
 
-      You can run multiple scripts at once by separating them with commas:
+      你可以用逗号分隔，一次运行多个脚本：
 
       ```bash
       nmap --script script1,script2 -p <port> <target>
       ```
 
-      ### Installation
+      ### 安装
 
-      Nmap and its scripts are typically pre-installed. If not:
+      Nmap 及其脚本通常已预装。如果没有：
 
       ```bash
       sudo apt update && sudo apt install nmap -y
       ```
 
-      The NSE scripts are located in `/usr/share/nmap/scripts/` and you can list
-      available RDP scripts with:
+      NSE 脚本位于 `/usr/share/nmap/scripts/`，你可以用下面的命令列出可用的 RDP 脚本：
 
       ```bash
       ls /usr/share/nmap/scripts/rdp*
@@ -92,146 +82,135 @@ hints:
     unlock_after_minutes: 5
 
   - text: |
-      ## Understanding RDP Encryption and NTLM Enumeration
+      ## 理解 RDP 加密与 NTLM 枚举
 
-      ### rdp-enum-encryption Script
+      ### rdp-enum-encryption 脚本
 
-      This script probes the RDP service to determine which encryption protocols and
-      levels are supported. It tests for:
+      该脚本探测 RDP 服务，判断其支持哪些加密协议与级别。它会测试：
 
-      - **Standard RDP Security**: The original RDP encryption (RC4-based)
-        - 40-bit encryption (weak, exportable)
-        - 56-bit encryption (weak)
-        - 128-bit encryption (standard)
-        - FIPS 140-1 compliant encryption
-      - **TLS Security (CredSSP/NLA)**: Modern encryption using TLS
-      - **SSL Security**: Certificate-based encryption
+      - **标准 RDP 安全**：原始的 RDP 加密（基于 RC4）
+        - 40 位加密（较弱，可出口）
+        - 56 位加密（较弱）
+        - 128 位加密（标准）
+        - 符合 FIPS 140-1 的加密
+      - **TLS 安全（CredSSP/NLA）**：使用 TLS 的现代加密
+      - **SSL 安全**：基于证书的加密
 
-      A service supporting only weak encryption levels (40-bit or 56-bit) is a
-      significant finding in a penetration test.
+      一个只支持弱加密级别（40 位或 56 位）的服务，在渗透测试中是重要发现。
 
-      ### rdp-ntlm-info Script
+      ### rdp-ntlm-info 脚本
 
-      When NLA (Network Level Authentication) is enabled, the RDP server responds
-      with NTLM authentication data that can reveal:
+      当启用 NLA（网络级身份验证）时，RDP 服务器会在 NTLM 身份验证数据中作出响应，这些数据可能泄露：
 
-      - **Target_Name**: The domain or workgroup name
-      - **NetBIOS_Domain_Name**: The NetBIOS domain name
-      - **NetBIOS_Computer_Name**: The server's NetBIOS name
-      - **DNS_Domain_Name**: The fully qualified domain name
-      - **DNS_Computer_Name**: The server's FQDN
-      - **Product_Version**: The exact OS version number
+      - **Target_Name**：域或工作组名称
+      - **NetBIOS_Domain_Name**：NetBIOS 域名
+      - **NetBIOS_Computer_Name**：服务器的 NetBIOS 名称
+      - **DNS_Domain_Name**：完全限定域名
+      - **DNS_Computer_Name**：服务器的 FQDN
+      - **Product_Version**：准确的操作系统版本号
 
-      This information is invaluable for mapping the network and identifying the
-      target operating system without needing credentials.
+      这些信息对于绘制网络拓扑以及在没有凭据的情况下识别目标操作系统极为宝贵。
 
-      ### What xrdp Reveals
+      ### xrdp 会暴露什么
 
-      Since the target runs **xrdp** (an open-source RDP implementation), the
-      enumeration results may differ from native Windows RDP. xrdp typically
-      supports TLS encryption and may expose different NTLM information compared
-      to Microsoft's implementation.
+      由于目标运行的是 **xrdp**（一种开源 RDP 实现），枚举结果可能与原生 Windows RDP 有所不同。xrdp 通常支持 TLS 加密，并且与微软的实现相比可能暴露不同的 NTLM 信息。
     unlock_after_minutes: 10
 
   - text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本靶场的分步工作流程
 
-      ### Step 1: Basic Service Version Check
+      ### 步骤 1：基础服务版本检查
 
-      Start by confirming the RDP service and getting baseline version info:
+      先确认 RDP 服务并获取基础版本信息：
 
       ```bash
       nmap -sV -p 3389 -Pn <target>
       ```
 
-      Note the service name and version in the output.
+      注意输出中的服务名称和版本。
 
-      ### Step 2: Run RDP Encryption Enumeration
+      ### 步骤 2：运行 RDP 加密枚举
 
-      Use the `rdp-enum-encryption` script to identify supported encryption:
+      使用 `rdp-enum-encryption` 脚本识别支持的加密方式：
 
       ```bash
       nmap --script rdp-enum-encryption -p 3389 -Pn <target>
       ```
 
-      Review the output for:
-      - Which encryption protocols are supported
-      - Whether weak encryption levels are available
-      - The security level classification
+      查看输出中的：
+      - 支持哪些加密协议
+      - 是否存在弱加密级别
+      - 安全级别分类
 
-      ### Step 3: Run NTLM Information Extraction
+      ### 步骤 3：运行 NTLM 信息提取
 
-      Use the `rdp-ntlm-info` script to extract system information:
+      使用 `rdp-ntlm-info` 脚本提取系统信息：
 
       ```bash
       nmap --script rdp-ntlm-info -p 3389 -Pn <target>
       ```
 
-      Review the output for system name, domain, and version details.
+      查看输出中的系统名称、域和版本细节。
 
-      ### Step 4: Combine All Enumeration Scripts
+      ### 步骤 4：组合所有枚举脚本
 
-      Run all relevant scripts together for comprehensive results:
+      将相关脚本一起运行以获得全面结果：
 
       ```bash
       nmap --script rdp-enum-encryption,rdp-ntlm-info -sV -p 3389 -Pn <target>
       ```
 
-      ### Step 5: Document and Retrieve the Flag
+      ### 步骤 5：记录并取得 Flag
 
-      After completing the enumeration, connect to retrieve the flag using the
-      provided credentials to confirm your findings.
+      完成枚举后，使用提供的凭据连接以确认你的发现并取得 Flag。
     unlock_after_minutes: 15
 
   - text: |
-      ## Exact Commands to Run
+      ## 需要运行的确切命令
 
-      ### Comprehensive RDP Enumeration Scan
+      ### 全面的 RDP 枚举扫描
 
       ```bash
       nmap -sV -sC --script rdp-enum-encryption,rdp-ntlm-info -p 3389 -Pn <target>
       ```
 
-      This single command:
-      - `-sV` : Detects the service version
-      - `-sC` : Runs default scripts alongside specified ones
-      - `--script rdp-enum-encryption,rdp-ntlm-info` : Runs both RDP-specific scripts
-      - `-p 3389` : Targets the RDP port
-      - `-Pn` : Skips ping host discovery
+      这一条命令完成：
+      - `-sV`：检测服务版本
+      - `-sC`：在运行指定脚本的同时运行默认脚本
+      - `--script rdp-enum-encryption,rdp-ntlm-info`：同时运行两个 RDP 专用脚本
+      - `-p 3389`：针对 RDP 端口
+      - `-Pn`：跳过 ping 主机发现
 
-      ### Retrieve the Flag After Enumeration
+      ### 枚举之后取得 Flag
 
-      Once you have enumerated the RDP version and capabilities, connect to the
-      target to retrieve the flag:
+      枚举出 RDP 版本与能力后，连接到目标以取得 Flag：
 
       ```bash
       sudo apt install freerdp2-x11 -y
       xfreerdp /v:<target> /u:rdpuser /p:password123 /cert:ignore
       ```
 
-      After connecting, read the flag:
+      连接成功后，读取 Flag：
 
       ```bash
       cat /home/rdpuser/flag.txt
       ```
 
-      Note: This target does not have a full desktop environment. If the
-      graphical connection fails, look for alternative access methods or try
-      running xfreerdp with the `/exec` or command-line options.
+      注意：该目标没有完整的桌面环境。如果图形连接失败，请寻找其他访问方式，或尝试用 `/exec` 或命令行选项运行 xfreerdp。
     unlock_after_minutes: 20
 
   - text: |
-      ## Complete Solution Walkthrough
+      ## 完整解法演示
 
-      ### 1. Run the Full Enumeration Scan
+      ### 1. 运行完整的枚举扫描
 
       ```bash
       nmap -sV -sC --script rdp-enum-encryption,rdp-ntlm-info -p 3389 -Pn <target>
       ```
 
-      ### 2. Expected Output
+      ### 2. 预期输出
 
-      You should see output similar to:
+      你应当看到类似这样的输出：
 
       ```
       Starting Nmap 7.94 ( https://nmap.org )
@@ -260,27 +239,27 @@ hints:
       |_  System_Time: ...
       ```
 
-      ### 3. Key Findings to Document
+      ### 3. 需要记录的关键发现
 
-      From this output, note:
-      - The RDP implementation is **xrdp**
-      - Supported encryption levels and protocols
-      - Any NTLM information leaked (domain, computer name, version)
+      从该输出中注意：
+      - RDP 实现为 **xrdp**
+      - 支持的加密级别与协议
+      - 泄露的 NTLM 信息（域、计算机名、版本）
 
-      ### 4. Retrieve the Flag
+      ### 4. 取得 Flag
 
       ```bash
       sudo apt install freerdp2-x11 -y
       xfreerdp /v:<target> /u:rdpuser /p:password123 /cert:ignore +clipboard
       ```
 
-      Once connected (or through alternative access), read the flag:
+      连接成功（或通过替代方式访问）后，读取 Flag：
 
       ```bash
       cat /home/rdpuser/flag.txt
       ```
 
-      Submit the `OCR{...}` flag to complete the lab.
+      提交 `OCR{...}` Flag 即可完成本靶场。
     unlock_after_minutes: 25
 
 credentials:

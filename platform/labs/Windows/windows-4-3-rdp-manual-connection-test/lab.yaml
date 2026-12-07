@@ -22,285 +22,263 @@ flag: "OCR{rdp_m4nu4l_c0nn3ct}"
 
 hints:
   - text: |
-      ## What is a Manual RDP Connection Test?
+      ## 什么是手动 RDP 连接测试？
 
-      A **manual RDP connection test** is the process of connecting to a remote system
-      using known or discovered credentials via an RDP client. This simulates what an
-      attacker would do after obtaining valid credentials through reconnaissance,
-      credential dumping, phishing, or other methods.
+      **手动 RDP 连接测试**是指用已知或已发现的凭据，通过 RDP 客户端连接远程系统的过程。它模拟的是攻击者通过侦察、凭据提取、钓鱼等手段获得有效凭据之后的动作。
 
-      ### Why Manual Connection Testing Matters
+      ### 手动连接测试为何重要
 
-      In penetration testing, proving that credentials work is a critical step:
+      在渗透测试中，证明凭据确实可用是关键一步：
 
-      - **Validates discovered credentials**: Confirms that username/password combinations
-        actually grant access to the target system
-      - **Demonstrates impact**: Shows the client what an attacker can do with compromised
-        credentials - full graphical desktop access
-      - **Identifies post-exploitation opportunities**: Once connected, you can explore
-        the system for sensitive data, misconfigurations, and lateral movement paths
-      - **Tests authentication controls**: Reveals whether the system enforces account
-        lockout, MFA, IP restrictions, or other defensive measures
+      - **验证已发现的凭据**：确认用户名/密码组合确实能获得对目标系统的访问
+      - **展示影响**：向客户说明攻击者拿到泄露凭据后能做什么——完整的图形化桌面访问
+      - **识别后渗透机会**：连接之后，你可以探查系统中的敏感数据、配置缺陷和横向移动路径
+      - **检验身份验证控制**：揭示系统是否启用账户锁定、MFA、IP 限制或其他防御措施
 
-      ### RDP vs Other Remote Access
+      ### RDP 与其他远程访问方式对比
 
-      Unlike command-line access (SSH, WinRM), RDP provides a **full graphical desktop
-      session**. This means an attacker gains the same experience as a legitimate user
-      sitting at the computer - they can open applications, browse files, access the
-      clipboard, and interact with the GUI.
+      与命令行访问（SSH、WinRM）不同，RDP 提供的是**完整的图形化桌面会话**。这意味着攻击者获得的体验与坐在计算机前的合法用户相同——可以打开应用程序、浏览文件、使用剪贴板并与图形界面交互。
 
-      In this lab, you will connect to the FinanceCorp system using known credentials
-      and a graphical RDP client to demonstrate unauthorized access.
+      在本靶场中，你将用已知凭据和图形化 RDP 客户端连接 FinanceCorp 系统，演示未授权访问。
     unlock_after_minutes: 0
 
   - text: |
-      ## Tool Introduction: xfreerdp (FreeRDP Client)
+      ## 工具介绍：xfreerdp（FreeRDP 客户端）
 
-      **xfreerdp** is the command-line RDP client from the FreeRDP project. It is the
-      most widely used open-source RDP client for Linux and is included in most
-      penetration testing distributions.
+      **xfreerdp** 是 FreeRDP 项目提供的命令行 RDP 客户端。它是 Linux 上使用最广泛的开源 RDP 客户端，多数渗透测试发行版都已收录。
 
-      ### Installation
+      ### 安装
 
       ```bash
       sudo apt update && sudo apt install freerdp2-x11 -y
       ```
 
-      ### Basic Syntax
+      ### 基本语法
 
       ```bash
       xfreerdp /v:<target> /u:<username> /p:<password> [options]
       ```
 
-      ### Common xfreerdp Options
+      ### 常用 xfreerdp 选项
 
-      | Option          | Purpose                                           |
+      | 选项            | 用途                                               |
       |-----------------|---------------------------------------------------|
-      | `/v:<host>`     | Target hostname or IP address                     |
-      | `/port:<port>`  | Target port (default: 3389)                       |
-      | `/u:<user>`     | Username for authentication                       |
-      | `/p:<pass>`     | Password for authentication                       |
-      | `/cert:ignore`  | Accept any certificate (skip TLS validation)      |
-      | `/size:WxH`     | Set screen resolution (e.g., `/size:1280x720`)    |
-      | `+clipboard`    | Enable clipboard sharing between local and remote |
-      | `/dynamic-resolution` | Allow resizing the window dynamically        |
-      | `/sec:tls`      | Force TLS security mode                           |
-      | `/sec:rdp`      | Force standard RDP security mode                  |
+      | `/v:<host>`     | 目标主机名或 IP 地址                               |
+      | `/port:<port>`  | 目标端口（默认：3389）                             |
+      | `/u:<user>`     | 用于身份验证的用户名                               |
+      | `/p:<pass>`     | 用于身份验证的密码                                 |
+      | `/cert:ignore`  | 接受任意证书（跳过 TLS 校验）                      |
+      | `/size:WxH`     | 设置屏幕分辨率（例如 `/size:1280x720`）            |
+      | `+clipboard`    | 启用本地与远程之间的剪贴板共享                     |
+      | `/dynamic-resolution` | 允许动态调整窗口大小                        |
+      | `/sec:tls`      | 强制使用 TLS 安全模式                              |
+      | `/sec:rdp`      | 强制使用标准 RDP 安全模式                          |
 
-      ### Alternative RDP Clients
+      ### 其他 RDP 客户端
 
-      Other RDP clients available on Linux include:
-      - **rdesktop**: Older, simpler RDP client
-      - **Remmina**: GUI-based remote desktop client
-      - **vinagre**: GNOME remote desktop viewer
+      Linux 上还可使用以下 RDP 客户端：
+      - **rdesktop**：较旧、更简单的 RDP 客户端
+      - **Remmina**：图形界面的远程桌面客户端
+      - **vinagre**：GNOME 远程桌面查看器
     unlock_after_minutes: 5
 
   - text: |
-      ## Practical Examples and Connection Details
+      ## 实战示例与连接细节
 
-      ### Understanding xfreerdp Connection Flow
+      ### 理解 xfreerdp 的连接流程
 
-      When you connect via xfreerdp, several things happen:
+      当你通过 xfreerdp 连接时，会发生以下几件事：
 
-      1. **TCP Connection**: Client connects to target port 3389
-      2. **TLS Negotiation**: Encryption is established (you may see certificate warnings)
-      3. **Authentication**: Your credentials are validated against the server
-      4. **Session Creation**: If successful, a desktop session is created
-      5. **Desktop Rendering**: The remote desktop is displayed in a local window
+      1. **TCP 连接**：客户端连接到目标的 3389 端口
+      2. **TLS 协商**：建立加密（你可能会看到证书警告）
+      3. **身份验证**：你的凭据会由服务器校验
+      4. **创建会话**：如果成功，将创建一个桌面会话
+      5. **渲染桌面**：远程桌面显示在本地窗口中
 
-      ### Common Connection Examples
+      ### 常见连接示例
 
-      Basic connection:
+      基础连接：
       ```bash
       xfreerdp /v:192.168.1.100 /u:admin /p:password /cert:ignore
       ```
 
-      Connection with specific resolution:
+      指定分辨率的连接：
       ```bash
       xfreerdp /v:192.168.1.100 /u:admin /p:password /cert:ignore /size:1280x720
       ```
 
-      Connection with clipboard and dynamic resolution:
+      带剪贴板和动态分辨率的连接：
       ```bash
       xfreerdp /v:192.168.1.100 /u:admin /p:password /cert:ignore +clipboard /dynamic-resolution
       ```
 
-      ### Certificate Handling
+      ### 证书处理
 
-      The `/cert:ignore` flag is essential in lab environments. Without it, xfreerdp
-      will prompt you to verify the server's TLS certificate, which can block automated
-      connections. In real penetration tests, you should note certificate details as
-      they can reveal domain information.
+      `/cert:ignore` 参数在靶场环境中必不可少。没有它，xfreerdp 会提示你验证服务器的 TLS 证书，这可能会阻塞自动化连接。在真实渗透测试中，你应当注意记录证书细节，因为它们可能泄露域信息。
 
-      ### This Lab's Target
+      ### 本靶场的目标
 
-      This lab target runs **xrdp with an xfce4 desktop environment**. This means:
-      - You will get a full graphical desktop session
-      - The desktop uses the lightweight XFCE window manager
-      - You can open a terminal emulator within the desktop to run commands
-      - Files on the system are accessible through the file manager or terminal
+      本靶场目标运行的是 **xrdp 加 xfce4 桌面环境**。这意味着：
+      - 你将获得完整的图形化桌面会话
+      - 桌面使用轻量的 XFCE 窗口管理器
+      - 你可以在桌面内打开终端模拟器来运行命令
+      - 通过文件管理器或终端可以访问系统上的文件
     unlock_after_minutes: 10
 
   - text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本靶场的分步工作流程
 
-      ### Step 1: Install the RDP Client
+      ### 步骤 1：安装 RDP 客户端
 
-      Ensure xfreerdp is installed on your attack machine:
+      确保你的攻击机上已安装 xfreerdp：
 
       ```bash
       sudo apt update && sudo apt install freerdp2-x11 -y
       ```
 
-      Verify installation:
+      验证安装：
       ```bash
       xfreerdp --version
       ```
 
-      ### Step 2: Verify the Target RDP Service
+      ### 步骤 2：确认目标 RDP 服务
 
-      Confirm the RDP service is running before attempting to connect:
+      在尝试连接之前，先确认 RDP 服务正在运行：
 
       ```bash
       nmap -p 3389 -Pn <target>
       ```
 
-      You should see port 3389 as **open**.
+      你应当看到 3389 端口为**开放**状态。
 
-      ### Step 3: Connect with Known Credentials
+      ### 步骤 3：使用已知凭据连接
 
-      Use xfreerdp with the credentials provided in the lab scenario:
+      使用靶场场景中提供的凭据运行 xfreerdp：
 
       ```bash
       xfreerdp /v:<target> /u:admin /p:password /cert:ignore
       ```
 
-      ### Step 4: Navigate the Remote Desktop
+      ### 步骤 4：浏览远程桌面
 
-      Once connected, you will see the XFCE desktop. To find the flag:
-      - Right-click the desktop and open a **Terminal Emulator**
-      - Or use the application menu to find a terminal application
-      - Navigate to the flag location using the command line
+      连接成功后，你会看到 XFCE 桌面。要找到 Flag：
+      - 在桌面空白处右键，打开**终端模拟器**
+      - 或者通过应用程序菜单找到终端程序
+      - 用命令行切换到 Flag 所在的位置
 
-      ### Step 5: Read the Flag
+      ### 步骤 5：读取 Flag
 
-      In the terminal on the remote system, read the flag file:
+      在远程系统的终端中读取 Flag 文件：
 
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      ### Step 6: Document and Submit
+      ### 步骤 6：记录并提交
 
-      Copy the flag value and submit it. Note any interesting findings about
-      the system configuration for your penetration test report.
+      复制 Flag 值并提交。同时记录关于系统配置的任何有意思的发现，用于你的渗透测试报告。
     unlock_after_minutes: 15
 
   - text: |
-      ## Exact Commands to Run
+      ## 需要运行的确切命令
 
-      ### Install FreeRDP Client
+      ### 安装 FreeRDP 客户端
 
       ```bash
       sudo apt update && sudo apt install freerdp2-x11 -y
       ```
 
-      ### Connect to the Target
+      ### 连接到目标
 
       ```bash
       xfreerdp /v:<target> /u:admin /p:password /cert:ignore +clipboard /size:1280x720
       ```
 
-      This command:
-      - `/v:<target>` : Connects to the lab target on port 3389
-      - `/u:admin` : Authenticates as the "admin" user
-      - `/p:password` : Uses the password "password"
-      - `/cert:ignore` : Skips certificate verification
-      - `+clipboard` : Enables clipboard sharing (useful for copying the flag)
-      - `/size:1280x720` : Sets a comfortable resolution
+      该命令的作用：
+      - `/v:<target>`：连接靶场目标的 3389 端口
+      - `/u:admin`：以 "admin" 用户身份认证
+      - `/p:password`：使用密码 "password"
+      - `/cert:ignore`：跳过证书校验
+      - `+clipboard`：启用剪贴板共享（便于复制 Flag）
+      - `/size:1280x720`：设置舒适的分辨率
 
-      ### Once Connected to the Remote Desktop
+      ### 连接远程桌面之后
 
-      Open a terminal in the XFCE desktop session (right-click desktop, select
-      "Open Terminal Here" or find Terminal in the application menu), then run:
+      在 XFCE 桌面会话中打开终端（在桌面空白处右键，选择 "Open Terminal Here"，或在应用程序菜单中找到终端），然后运行：
 
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      ### Copy the Flag
+      ### 复制 Flag
 
-      If clipboard sharing is enabled (`+clipboard`), you can select the flag
-      text in the remote terminal, copy it (Ctrl+Shift+C in the remote terminal),
-      and paste it locally.
+      如果启用了剪贴板共享（`+clipboard`），你可以在远程终端中选中 Flag 文本，复制它（远程终端中按 Ctrl+Shift+C），然后在本地粘贴。
 
-      ### Disconnect
+      ### 断开连接
 
-      Close the xfreerdp window or press Ctrl+C in your local terminal to
-      disconnect the RDP session.
+      关闭 xfreerdp 窗口，或在本地终端中按 Ctrl+C 断开 RDP 会话。
     unlock_after_minutes: 20
 
   - text: |
-      ## Complete Solution Walkthrough
+      ## 完整解法演示
 
-      ### 1. Install the RDP Client
+      ### 1. 安装 RDP 客户端
 
       ```bash
       sudo apt update && sudo apt install freerdp2-x11 -y
       ```
 
-      ### 2. Verify the Service is Running
+      ### 2. 确认服务正在运行
 
       ```bash
       nmap -p 3389 -sV -Pn <target>
       ```
 
-      Expected output:
+      预期输出：
       ```
       PORT     STATE SERVICE        VERSION
       3389/tcp open  ms-wbt-server  xrdp
       ```
 
-      ### 3. Connect via RDP
+      ### 3. 通过 RDP 连接
 
       ```bash
       xfreerdp /v:<target> /u:admin /p:password /cert:ignore +clipboard /size:1280x720
       ```
 
-      Expected behavior:
-      - A new window opens showing the xrdp login screen or the XFCE desktop
-      - The XFCE desktop will load with a panel at the top or bottom
+      预期行为：
+      - 弹出一个新窗口，显示 xrdp 登录界面或 XFCE 桌面
+      - XFCE 桌面加载后，顶部或底部会有面板
 
-      ### 4. Open a Terminal
+      ### 4. 打开终端
 
-      In the XFCE desktop:
-      - Right-click on the desktop background
-      - Select **"Open Terminal Here"** from the context menu
-      - Alternatively, look for **"Terminal Emulator"** in the application menu
+      在 XFCE 桌面中：
+      - 在桌面背景上右键
+      - 从上下文菜单中选择 **"Open Terminal Here"**
+      - 或者在应用程序菜单中查找 **"Terminal Emulator"**
 
-      ### 5. Read the Flag
+      ### 5. 读取 Flag
 
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      Expected output:
+      预期输出：
       ```
       OCR{...}
       ```
 
-      ### 6. Submit the Flag
+      ### 6. 提交 Flag
 
-      Copy the flag value from the terminal output and submit it through the
-      lab platform to complete the exercise.
+      从终端输出中复制 Flag 值，通过靶场平台提交，完成本练习。
 
-      ### Troubleshooting
+      ### 故障排查
 
-      If the connection fails:
-      - Ensure port 3389 is open: `nmap -p 3389 -Pn <target>`
-      - Try forcing TLS: `xfreerdp /v:<target> /u:admin /p:password /cert:ignore /sec:tls`
-      - Try without NLA: `xfreerdp /v:<target> /u:admin /p:password /cert:ignore /sec:rdp`
-      - Check your network connectivity to the target
+      如果连接失败：
+      - 确认 3389 端口开放：`nmap -p 3389 -Pn <target>`
+      - 尝试强制 TLS：`xfreerdp /v:<target> /u:admin /p:password /cert:ignore /sec:tls`
+      - 尝试禁用 NLA：`xfreerdp /v:<target> /u:admin /p:password /cert:ignore /sec:rdp`
+      - 检查到目标的网络连通性
     unlock_after_minutes: 25
 
 credentials:

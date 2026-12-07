@@ -23,211 +23,188 @@ flag: "OCR{rdp_d3t3ct}"
 
 hints:
   - text: |
-      ## What is RDP Service Detection?
+      ## 什么是 RDP 服务检测？
 
-      **Remote Desktop Protocol (RDP)** is a proprietary protocol developed by Microsoft
-      that provides a graphical interface for connecting to another computer over a network.
-      RDP typically runs on **TCP port 3389** and is one of the most commonly targeted
-      services in penetration testing.
+      **远程桌面协议（RDP）**是微软开发的一种专有协议，它提供通过网络连接到另一台计算机的图形界面。RDP 通常运行在 **TCP 3389 端口**上，是渗透测试中最常被瞄准的服务之一。
 
-      ### Why RDP Detection Matters
+      ### RDP 检测为何重要
 
-      RDP is a **high-value target** for attackers because:
-      - It provides **direct graphical access** to a system if credentials are compromised
-      - It is frequently exposed on both internal networks and the internet
-      - Misconfigured RDP services can be vulnerable to brute force, man-in-the-middle,
-        and protocol-level attacks (e.g., BlueKeep - CVE-2019-0708)
-      - Many organizations leave RDP enabled with weak or default credentials
+      RDP 之所以是攻击者的**高价值目标**，原因在于：
+      - 一旦凭据泄露，它就提供对系统的**直接图形化访问**
+      - 它经常同时暴露在内网和互联网上
+      - 配置不当的 RDP 服务可能容易遭受暴力破解、中间人攻击和协议层攻击（例如 BlueKeep - CVE-2019-0708）
+      - 许多组织让 RDP 保持启用状态，并使用弱密码或默认凭据
 
-      ### Detection as the First Step
+      ### 检测作为第一步
 
-      Before you can exploit or assess an RDP service, you must first **detect** that it
-      exists. Service detection involves scanning the target to identify open ports and
-      the services running on them. For RDP, this means confirming that port 3389 is open
-      and that an RDP-compatible service is listening.
+      在利用或评估 RDP 服务之前，你必须先**检测**它是否存在。服务检测包括扫描目标，找出开放的端口以及运行在这些端口上的服务。对 RDP 来说，就是确认 3389 端口开放，并且有兼容 RDP 的服务在监听。
 
-      In this lab, your goal is to detect the RDP service running on the FinanceCorp
-      target system and identify basic information about it.
+      在本靶场中，你的目标是检测 FinanceCorp 目标系统上运行的 RDP 服务，并识别出关于它的基本信息。
     unlock_after_minutes: 0
 
   - text: |
-      ## Tool Introduction: Nmap for Service Detection
+      ## 工具介绍：用于服务检测的 Nmap
 
-      **Nmap** (Network Mapper) is the go-to tool for network discovery and service
-      detection. It can identify open ports, running services, and even specific software
-      versions.
+      **Nmap**（Network Mapper）是网络发现与服务检测的首选工具。它可以识别开放端口、运行中的服务，甚至具体的软件版本。
 
-      ### Installation
+      ### 安装
 
-      Nmap is pre-installed on most penetration testing distributions. If you need to
-      install it:
+      Nmap 在多数渗透测试发行版中已预装。如需安装：
 
       ```bash
       sudo apt update && sudo apt install nmap -y
       ```
 
-      ### Basic Syntax
+      ### 基本语法
 
       ```bash
       nmap [scan_type] [options] <target>
       ```
 
-      ### Key Flags for Service Detection
+      ### 服务检测的关键参数
 
-      | Flag  | Purpose                                      |
+      | 参数  | 用途                                          |
       |-------|----------------------------------------------|
-      | `-p`  | Specify port(s) to scan (e.g., `-p 3389`)    |
-      | `-sV` | Probe open ports to determine service/version |
-      | `-sC` | Run default NSE (Nmap Scripting Engine) scripts|
-      | `-Pn` | Skip host discovery, treat host as online     |
-      | `-sT` | TCP connect scan (full handshake)             |
-      | `-sS` | SYN scan (half-open, stealthier)              |
+      | `-p`  | 指定要扫描的端口（例如 `-p 3389`）            |
+      | `-sV` | 探测开放端口以确定服务/版本                   |
+      | `-sC` | 运行默认的 NSE（Nmap 脚本引擎）脚本           |
+      | `-Pn` | 跳过主机发现，将主机视为在线                  |
+      | `-sT` | TCP 连接扫描（完整握手）                      |
+      | `-sS` | SYN 扫描（半开放，更隐蔽）                    |
 
-      For RDP detection, the most important flags are `-p 3389` to target the RDP port
-      and `-sV` to identify the service version.
+      对 RDP 检测而言，最重要的参数是用于指定 RDP 端口的 `-p 3389`，以及用于识别服务版本的 `-sV`。
     unlock_after_minutes: 5
 
   - text: |
-      ## RDP Service Detection in Practice
+      ## 实战中的 RDP 服务检测
 
-      When you scan port 3389 with version detection, nmap performs a **TCP handshake**
-      with the port and then sends protocol-specific probes to identify what software
-      is running.
+      当你用版本检测扫描 3389 端口时，nmap 会与该端口完成一次 **TCP 握手**，然后发送协议专用的探测包以识别正在运行的软件。
 
-      ### What to Expect on RDP Services
+      ### 在 RDP 服务上可预期的情况
 
-      RDP services can appear in nmap results in several ways:
+      RDP 服务在 nmap 结果中可能有几种表现形式：
 
-      - **Microsoft Terminal Services** - Native Windows RDP implementation
-      - **xrdp** - Open-source RDP server commonly found on Linux systems
-      - **ms-wbt-server** - Microsoft Windows-based Terminal Server
+      - **Microsoft Terminal Services** - Windows 原生的 RDP 实现
+      - **xrdp** - 常见于 Linux 系统的开源 RDP 服务器
+      - **ms-wbt-server** - 基于 Microsoft Windows 的终端服务器
 
-      ### Common nmap Output for RDP
+      ### RDP 的常见 nmap 输出
 
       ```
       PORT     STATE SERVICE        VERSION
       3389/tcp open  ms-wbt-server  xrdp
       ```
 
-      ### Additional Information from Service Detection
+      ### 服务检测得到的附加信息
 
-      Version detection (`-sV`) can reveal:
-      - The **specific RDP implementation** (Microsoft vs xrdp vs FreeRDP)
-      - The **protocol version** supported
-      - The **operating system** hints (Windows vs Linux)
-      - Whether **Network Level Authentication (NLA)** is required
+      版本检测（`-sV`）可以揭示：
+      - **具体的 RDP 实现**（Microsoft、xrdp 或 FreeRDP）
+      - 支持的**协议版本**
+      - **操作系统**线索（Windows 或 Linux）
+      - 是否要求**网络级身份验证（NLA）**
 
-      In this lab, the target is running **xrdp**, an open-source RDP server. This is
-      significant because xrdp has different security characteristics compared to
-      Microsoft's native RDP implementation.
+      在本靶场中，目标运行的是 **xrdp**，一个开源的 RDP 服务器。这一点很重要，因为 xrdp 的安全特性与微软原生 RDP 实现有所不同。
 
-      ### Port States
+      ### 端口状态
 
-      Nmap reports ports in several states:
-      - **open** - The port is accepting connections
-      - **closed** - The port is accessible but no service is listening
-      - **filtered** - A firewall is blocking access to the port
+      Nmap 会把端口报告为几种状态：
+      - **open** - 端口正在接受连接
+      - **closed** - 端口可访问但没有服务在监听
+      - **filtered** - 防火墙阻止了对该端口的访问
     unlock_after_minutes: 10
 
   - text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本靶场的分步工作流程
 
-      Follow these steps to detect the RDP service on the FinanceCorp target:
+      按以下步骤检测 FinanceCorp 目标上的 RDP 服务：
 
-      ### Step 1: Verify Connectivity
+      ### 步骤 1：验证连通性
 
-      Before scanning, confirm you can reach the target:
+      扫描之前，先确认你能到达目标：
 
       ```bash
       ping -c 3 <target>
       ```
 
-      If ping is blocked, that is okay - nmap can still scan the target using the
-      `-Pn` flag to skip host discovery.
+      如果 ping 被拦截也没关系——nmap 仍可使用 `-Pn` 参数跳过主机发现来扫描目标。
 
-      ### Step 2: Quick Port Check
+      ### 步骤 2：快速端口检查
 
-      Run a fast scan to check if port 3389 is open:
+      运行一次快速扫描，检查 3389 端口是否开放：
 
       ```bash
       nmap -p 3389 <target>
       ```
 
-      This tells you whether the port is open, closed, or filtered.
+      这会告诉你该端口是开放、关闭还是被过滤。
 
-      ### Step 3: Service Version Detection
+      ### 步骤 3：服务版本检测
 
-      Once you confirm the port is open, run a version detection scan:
+      确认端口开放后，运行版本检测扫描：
 
       ```bash
       nmap -p 3389 -sV <target>
       ```
 
-      This will identify the specific service and version running on port 3389.
+      这样就能识别出 3389 端口上运行的具体服务与版本。
 
-      ### Step 4: Analyze the Results
+      ### 步骤 4：分析结果
 
-      Look at the nmap output for:
-      - The **STATE** column (should show "open")
-      - The **SERVICE** column (should show "ms-wbt-server" or similar)
-      - The **VERSION** column (will show the RDP implementation)
+      查看 nmap 输出中的：
+      - **STATE** 列（应显示 "open"）
+      - **SERVICE** 列（应显示 "ms-wbt-server" 或类似名称）
+      - **VERSION** 列（会显示 RDP 实现）
 
-      ### Step 5: Retrieve the Flag
+      ### 步骤 5：取得 Flag
 
-      Once you have successfully detected the RDP service, the flag will be accessible.
-      You may need to connect to the service to retrieve it. Check if credentials were
-      provided in the lab description.
+      成功检测到 RDP 服务后，Flag 就可以访问了。你可能需要连接到该服务才能取得它。请检查靶场说明中是否提供了凭据。
     unlock_after_minutes: 15
 
   - text: |
-      ## Exact Commands to Run
+      ## 需要运行的确切命令
 
-      Run the following nmap command to detect the RDP service:
+      运行下面的 nmap 命令来检测 RDP 服务：
 
       ```bash
       nmap -sV -sC -p 3389 -Pn <target>
       ```
 
-      This command:
-      - `-sV` : Detects service version on the open port
-      - `-sC` : Runs default nmap scripts for additional information
-      - `-p 3389` : Targets only the RDP port
-      - `-Pn` : Skips ping check (useful if ICMP is blocked)
+      该命令的作用：
+      - `-sV`：检测开放端口上的服务版本
+      - `-sC`：运行默认的 nmap 脚本以获取附加信息
+      - `-p 3389`：只针对 RDP 端口
+      - `-Pn`：跳过 ping 检查（ICMP 被拦截时有用）
 
-      ### After Detection: Retrieving the Flag
+      ### 检测之后：取得 Flag
 
-      The flag is stored on the target system. Once you have confirmed RDP is running,
-      you can connect using the provided credentials with an RDP client:
+      Flag 存放在目标系统上。确认 RDP 正在运行后，你可以用提供的凭据通过 RDP 客户端连接：
 
       ```bash
       sudo apt install freerdp2-x11 -y
       xfreerdp /v:<target> /u:rdpuser /p:password123 /cert:ignore
       ```
 
-      Once connected, read the flag file:
+      连接成功后，读取 Flag 文件：
 
       ```bash
       cat /home/rdpuser/flag.txt
       ```
 
-      Note: This target does not have a desktop environment, so the xfreerdp
-      connection may drop. As an alternative, if nmap scripts reveal enough
-      information, you may be able to retrieve the flag through other means.
-      Try connecting via any available service that the scan reveals.
+      注意：该目标没有桌面环境，因此 xfreerdp 连接可能会中断。作为替代，如果 nmap 脚本泄露了足够的信息，你也可能通过其他途径取得 Flag。尝试连接扫描所揭示的任何可用服务。
     unlock_after_minutes: 20
 
   - text: |
-      ## Complete Solution Walkthrough
+      ## 完整解法演示
 
-      ### 1. Run the Service Detection Scan
+      ### 1. 运行服务检测扫描
 
       ```bash
       nmap -sV -sC -p 3389 -Pn <target>
       ```
 
-      ### 2. Expected Output
+      ### 2. 预期输出
 
-      You should see output similar to:
+      你应当看到类似这样的输出：
 
       ```
       Starting Nmap 7.94 ( https://nmap.org )
@@ -245,32 +222,29 @@ hints:
       |   Subject: commonName=...
       ```
 
-      This confirms:
-      - Port 3389 is **open**
-      - The service is identified as **ms-wbt-server**
-      - The implementation is **xrdp**
+      这可以确认：
+      - 3389 端口处于**开放**状态
+      - 服务被识别为 **ms-wbt-server**
+      - 实现为 **xrdp**
 
-      ### 3. Connect and Retrieve the Flag
+      ### 3. 连接并取得 Flag
 
-      Install the FreeRDP client and connect:
+      安装 FreeRDP 客户端并连接：
 
       ```bash
       sudo apt install freerdp2-x11 -y
       xfreerdp /v:<target> /u:rdpuser /p:password123 /cert:ignore +clipboard
       ```
 
-      If the graphical connection fails (no desktop environment), try reading the
-      flag directly through an SSH-like session or alternative method available
-      on the target.
+      如果图形连接失败（没有桌面环境），可以尝试通过类似 SSH 的会话或目标上可用的其他方式直接读取 Flag。
 
-      Once connected or through alternative access, read the flag:
+      连接成功或通过替代方式访问后，读取 Flag：
 
       ```bash
       cat /home/rdpuser/flag.txt
       ```
 
-      The flag will be in the format `OCR{...}`. Submit this flag to complete
-      the lab.
+      Flag 的格式为 `OCR{...}`。提交该 Flag 即可完成本靶场。
     unlock_after_minutes: 25
 
 credentials:
