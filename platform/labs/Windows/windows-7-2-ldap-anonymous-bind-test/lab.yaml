@@ -24,95 +24,79 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding Anonymous LDAP Binds
+      ## 理解匿名 LDAP 绑定
 
-      In LDAP terminology, a **bind** is the authentication step that occurs
-      when a client connects to an LDAP server. There are several types of
-      binds:
+      在 LDAP 术语中，**绑定**是客户端连接 LDAP 服务器时发生的认证步骤。绑定有几种类型：
 
-      ### Types of LDAP Binds
+      ### LDAP 绑定的类型
 
-      1. **Anonymous Bind** -- No credentials provided; the client connects
-         without authenticating. The server grants limited (or full) read
-         access depending on its Access Control Lists (ACLs).
+      1. **匿名绑定**——不提供凭据；客户端未认证即连接。服务器根据其访问控制列表（ACL）授予有限（或完全）的读访问。
 
-      2. **Simple Bind** -- Username (Distinguished Name) and password are
-         sent in cleartext. This is the most basic authenticated bind.
+      2. **简单绑定**——用户名（可分辨名称）与密码以明文发送。这是最基本的已认证绑定。
 
-      3. **SASL Bind** -- Uses the Simple Authentication and Security Layer
-         framework for more advanced authentication mechanisms (Kerberos,
-         DIGEST-MD5, EXTERNAL, etc.).
+      3. **SASL 绑定**——使用简单认证与安全层框架，支持更高级的认证机制（Kerberos、DIGEST-MD5、EXTERNAL 等）。
 
-      ### Why Anonymous Binds Are Dangerous
+      ### 为何匿名绑定危险
 
-      Anonymous binds allow **unauthenticated access** to directory data.
-      This is a significant security risk because:
+      匿名绑定允许对目录数据进行**未认证访问**。这是重大安全风险，因为：
 
-      - Attackers can enumerate **all users** in the directory
-      - **Group memberships** reveal privilege hierarchies
-      - **Email addresses** enable phishing campaigns
-      - **Password policies** reveal lockout thresholds
-      - **Organizational structure** aids social engineering
-      - **Service accounts** often have weak passwords
+      - 攻击者可枚举目录中的**所有用户**
+      - **组成员关系**揭示权限层级
+      - **电子邮件地址**可用于钓鱼活动
+      - **密码策略**揭示锁定阈值
+      - **组织结构**有助于社会工程
+      - **服务账户**往往密码较弱
 
-      ### The Security Misconfiguration
+      ### 安全配置错误
 
-      Many LDAP servers ship with anonymous binds **enabled by default**.
-      OpenLDAP, in particular, allows anonymous read access unless explicitly
-      configured otherwise. This is a common finding in penetration tests.
+      许多 LDAP 服务器出厂时即**默认启用**匿名绑定。尤其是 OpenLDAP，除非明确配置，否则允许匿名读访问。这是渗透测试中常见的发现。
 
-      In this lab, your task is to **test whether anonymous binds are
-      permitted** on the target LDAP server. If they are, you can access
-      directory information without any credentials.
+      在本靶场中，你的任务是**测试目标 LDAP 服务器是否允许匿名绑定**。如果允许，你无需任何凭据即可访问目录信息。
 
-      ### Real-World Impact
+      ### 现实世界的影响
 
-      In real penetration tests, anonymous LDAP access has led to:
+      在真实的渗透测试中，匿名 LDAP 访问曾导致：
 
-      - Complete user enumeration of Fortune 500 companies
-      - Discovery of service account credentials in description fields
-      - Mapping of entire Active Directory forests
-      - Identification of accounts with "Password Never Expires" set
+      - 完整枚举财富 500 强公司的用户
+      - 在 description 字段中发现服务账户凭据
+      - 绘制整个 Active Directory 林
+      - 识别设置了“密码永不过期”的账户
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## Tool Introduction: ldapsearch
+      ## 工具介绍：ldapsearch
 
-      **ldapsearch** is the primary command-line tool for querying LDAP
-      directories. It is part of the `ldap-utils` package (also called
-      `openldap-clients` on some distributions).
+      **ldapsearch** 是查询 LDAP 目录的主要命令行工具。它属于 `ldap-utils` 包（在某些发行版中也叫 `openldap-clients`）。
 
-      ### Installing ldapsearch
+      ### 安装 ldapsearch
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils
       ```
 
-      ### Basic Syntax
+      ### 基本语法
 
       ```
       ldapsearch [options] [filter] [attributes]
       ```
 
-      ### Key Flags for Anonymous Binding
+      ### 匿名绑定的关键参数
 
-      | Flag       | Purpose                                      |
+      | 参数       | 用途                                      |
       |------------|----------------------------------------------|
-      | `-x`       | Use simple authentication (not SASL)         |
-      | `-H`       | LDAP URI (e.g., `ldap://target:389`)         |
-      | `-b`       | Base DN -- where to start searching          |
-      | `-s`       | Scope: `base`, `one`, or `sub`               |
-      | `-D`       | Bind DN (username) -- omit for anonymous     |
-      | `-w`       | Bind password -- omit for anonymous          |
-      | `-W`       | Prompt for password interactively            |
-      | `-LLL`     | Clean output (no comments, no version)       |
+      | `-x`       | 使用简单认证（非 SASL）         |
+      | `-H`       | LDAP URI（例如 `ldap://target:389`）         |
+      | `-b`       | 基础 DN——从哪里开始搜索          |
+      | `-s`       | 搜索范围：`base`、`one` 或 `sub`               |
+      | `-D`       | 绑定 DN（用户名）——匿名时省略     |
+      | `-w`       | 绑定密码——匿名时省略          |
+      | `-W`       | 交互式提示输入密码            |
+      | `-LLL`     | 精简输出（无注释、无版本）       |
 
-      ### Anonymous Bind = No -D and No -w
+      ### 匿名绑定 = 不提供 -D 与 -w
 
-      The critical concept: for an **anonymous bind**, you use the `-x` flag
-      for simple authentication but you **do not provide** `-D` (bind DN) or
-      `-w` (password). The absence of credentials signals an anonymous bind.
+      关键概念：对于**匿名绑定**，你使用 `-x` 参数进行简单认证，但**不提供** `-D`（绑定 DN）或 `-w`（密码）。缺少凭据即表示匿名绑定。
 
       ```bash
       # Anonymous bind (no credentials)
@@ -122,16 +106,15 @@ hints:
       ldapsearch -x -H ldap://<target> -D "cn=admin,dc=example,dc=com" -w "password"
       ```
 
-      ### Search Scopes
+      ### 搜索范围
 
-      - **base** -- Only the entry specified by `-b` (Root DSE if `-b ""`)
-      - **one** -- One level below the base DN
-      - **sub** -- Entire subtree below the base DN (most comprehensive)
+      - **base**——仅 `-b` 指定的条目（若 `-b ""` 则为 Root DSE）
+      - **one**——基础 DN 下的一层
+      - **sub**——基础 DN 下的整个子树（最全面）
 
-      ### Root DSE Query (The Simplest Test)
+      ### Root DSE 查询（最简单的测试）
 
-      The Root DSE (empty base DN with base scope) is the standard way to
-      test if an LDAP server responds to anonymous queries:
+      Root DSE（空基础 DN 加 base 范围）是测试 LDAP 服务器是否响应匿名查询的标准方式：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base
@@ -140,21 +123,20 @@ hints:
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Practical Anonymous Bind Testing
+      ## 实用的匿名绑定测试
 
-      ### What Happens During an Anonymous Bind
+      ### 匿名绑定过程中会发生什么
 
-      When you connect to an LDAP server without credentials, the server
-      decides how to handle the request based on its ACL configuration:
+      当你无凭据连接到 LDAP 服务器时，服务器根据其 ACL 配置决定如何处理请求：
 
-      1. **Accept** -- The bind succeeds with `result: 0 Success`
-      2. **Reject** -- The bind fails with `result: 48 Inappropriate Authentication`
-         or `result: 50 Insufficient Access`
-      3. **Accept but restrict** -- The bind succeeds but returns no data
+      1. **接受**——绑定成功，返回 `result: 0 Success`
+      2. **拒绝**——绑定失败，返回 `result: 48 Inappropriate Authentication`
+         或 `result: 50 Insufficient Access`
+      3. **接受但受限**——绑定成功但不返回数据
 
-      ### Reading ldapsearch Output
+      ### 阅读 ldapsearch 输出
 
-      A successful anonymous bind looks like this:
+      成功的匿名绑定如下所示：
 
       ```
       # extended LDIF
@@ -178,19 +160,18 @@ hints:
       # numEntries: 1
       ```
 
-      The key indicator is `result: 0 Success` -- this means the anonymous
-      bind was accepted and the server returned data.
+      关键指标是 `result: 0 Success`——这意味着匿名绑定被接受，服务器返回了数据。
 
-      ### A Failed Anonymous Bind
+      ### 失败的匿名绑定
 
-      If anonymous binds are disabled, you might see:
+      如果匿名绑定被禁用，你可能看到：
 
       ```
       ldap_bind: Inappropriate authentication (48)
           additional info: anonymous bind disallowed
       ```
 
-      Or the bind might succeed but return no entries:
+      或者绑定成功但不返回任何条目：
 
       ```
       # search result
@@ -199,10 +180,9 @@ hints:
       # numResponses: 1
       ```
 
-      ### Testing Different Query Types
+      ### 测试不同类型的查询
 
-      After confirming anonymous bind works with a Root DSE query, try
-      progressively deeper queries:
+      确认匿名绑定可通过 Root DSE 查询使用后，尝试逐步更深的查询：
 
       ```bash
       # Root DSE (always works if anonymous bind is allowed)
@@ -216,119 +196,117 @@ hints:
         "(objectClass=person)"
       ```
 
-      ### Using nmap for Anonymous Bind Testing
+      ### 使用 nmap 进行匿名绑定测试
 
-      You can also test anonymous binds with nmap:
+      你还可以用 nmap 测试匿名绑定：
 
       ```bash
       nmap -p 389 --script ldap-rootdse <target>
       nmap -p 389 --script ldap-search <target>
       ```
 
-      If these scripts return data, anonymous binds are working.
+      如果这些脚本返回数据，说明匿名绑定可用。
 
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本靶场的分步工作流程
 
-      ### Step 1: Install Required Tools
+      ### 第 1 步：安装所需工具
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils nmap
       ```
 
-      ### Step 2: Confirm LDAP Service Is Running
+      ### 第 2 步：确认 LDAP 服务正在运行
 
       ```bash
       nmap -p 389 -sV <target>
       ```
 
-      Verify port 389 is open and running OpenLDAP.
+      核实 389 端口开放且运行 OpenLDAP。
 
-      ### Step 3: Test Anonymous Bind with Root DSE Query
+      ### 第 3 步：用 Root DSE 查询测试匿名绑定
 
-      This is the core test. Query the Root DSE without credentials:
+      这是核心测试。在无凭据的情况下查询 Root DSE：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base
       ```
 
-      **What to look for:**
+      **要查找的内容：**
 
-      - `result: 0 Success` -- anonymous bind worked
-      - `objectClass: OpenLDAProotDSE` -- server identity confirmed
-      - `namingContexts` -- reveals the base DN for further queries
+      - `result: 0 Success`——匿名绑定成功
+      - `objectClass: OpenLDAProotDSE`——服务器身份已确认
+      - `namingContexts`——揭示可供进一步查询的基础 DN
 
-      ### Step 4: Verify with a Subtree Search
+      ### 第 4 步：用子树搜索核实
 
-      If the Root DSE query succeeds, try a broader search:
+      如果 Root DSE 查询成功，尝试更广泛的搜索：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" -s sub
       ```
 
-      This attempts to dump the entire directory tree anonymously.
+      这会尝试匿名导出整个目录树。
 
-      ### Step 5: Test with Clean Output
+      ### 第 5 步：用精简输出测试
 
-      Use `-LLL` for cleaner output without comments:
+      使用 `-LLL` 获得不含注释的更干净输出：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base -LLL
       ```
 
-      ### Step 6: Document Your Findings
+      ### 第 6 步：记录你的发现
 
-      Note the following:
+      记录以下内容：
 
-      - Did the anonymous bind succeed? (`result: 0 Success`)
-      - What information was returned? (namingContexts, supported versions)
-      - Can you query beyond the Root DSE?
-      - What object classes and entries are accessible?
+      - 匿名绑定是否成功？（`result: 0 Success`）
+      - 返回了哪些信息？（namingContexts、支持的版本）
+      - 你能否查询 Root DSE 之外的内容？
+      - 哪些对象类与条目可访问？
 
-      ### Step 7: Retrieve the Flag
+      ### 第 7 步：获取 Flag
 
-      Explore the LDAP directory to locate the flag. It may be embedded
-      within directory entries. Search through the results of your
-      subtree queries for the flag value.
+      探查 LDAP 目录以定位 Flag。它可能嵌在目录条目之中。在你的子树查询结果中搜索 Flag 值。
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" \
         "(objectClass=*)" -LLL
       ```
 
-      Look for the `OCR{...}` pattern in the output.
+      在输出中寻找 `OCR{...}` 模式。
 
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands for Anonymous Bind Testing
+      ## 匿名绑定测试的精确命令
 
-      ### The Core Anonymous Bind Test
+      ### 核心匿名绑定测试
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base
       ```
 
-      Breakdown:
+      各参数含义：
 
-      - `-x` -- Use simple authentication (required)
-      - `-H ldap://<target>` -- Connect to target on port 389
-      - `-b ""` -- Search from the Root DSE (empty base DN)
-      - `-s base` -- Only return the Root DSE entry itself
+      - `-x`——使用简单认证（必需）
+      - `-H ldap://<target>`——连接到目标的 389 端口
+      - `-b ""`——从 Root DSE 开始搜索（空基础 DN）
+      - `-s base`——仅返回 Root DSE 条目本身
 
-      No `-D` or `-w` flags = **anonymous bind**.
+      没有 `-D` 或 `-w` 参数 = **匿名绑定**。
 
-      ### Query with All Operational Attributes
+      ### 查询所有操作属性
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base "+" "*"
       ```
 
-      The `+` requests operational attributes, `*` requests user attributes.
+      `+` 请求操作属性，`*` 请求用户属性。
 
-      ### Requesting Specific Attributes
+      ### 请求特定属性
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base namingContexts
@@ -336,28 +314,28 @@ hints:
       ldapsearch -x -H ldap://<target> -b "" -s base supportedSASLMechanisms
       ```
 
-      ### Full Directory Dump (After Base DN Discovery)
+      ### 完整目录导出（发现基础 DN 之后）
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" \
         -s sub "(objectClass=*)" -LLL
       ```
 
-      ### Search for Flag in Directory Entries
+      ### 在目录条目中搜索 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" \
         -s sub "(objectClass=*)" -LLL | grep -i "OCR{"
       ```
 
-      Or search description fields specifically:
+      或专门搜索 description 字段：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" \
         "(description=*OCR*)" -LLL
       ```
 
-      ### Alternative: nmap Verification
+      ### 替代方案：nmap 核实
 
       ```bash
       nmap -p 389 --script ldap-rootdse <target>
@@ -366,34 +344,34 @@ hints:
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整解法演练
 
-      ### Step 1: Install Tools
+      ### 第 1 步：安装工具
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils nmap
       ```
 
-      ### Step 2: Confirm LDAP Is Running
+      ### 第 2 步：确认 LDAP 正在运行
 
       ```bash
       nmap -p 389 -sV <target>
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       PORT    STATE SERVICE VERSION
       389/tcp open  ldap    OpenLDAP 2.2.X - 2.4.X
       ```
 
-      ### Step 3: Perform the Anonymous Bind Test
+      ### 第 3 步：执行匿名绑定测试
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       # extended LDIF
@@ -417,15 +395,15 @@ hints:
       # numEntries: 1
       ```
 
-      The `result: 0 Success` confirms anonymous bind is allowed.
+      `result: 0 Success` 确认匿名绑定被允许。
 
-      ### Step 4: Query Operational Attributes
+      ### 第 4 步：查询操作属性
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base "+"
       ```
 
-      **Expected output includes:**
+      **预期输出包括：**
 
       ```
       dn:
@@ -434,44 +412,40 @@ hints:
       subschemaSubentry: cn=Subschema
       ```
 
-      ### Step 5: Dump the Directory
+      ### 第 5 步：导出目录
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" \
         -s sub "(objectClass=*)" -LLL
       ```
 
-      This dumps all entries accessible via anonymous bind. Browse through
-      the output carefully for entries containing the flag.
+      这会导出可通过匿名绑定访问的所有条目。仔细浏览输出，寻找包含 Flag 的条目。
 
-      ### Step 6: Find the Flag
+      ### 第 6 步：找到 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" \
         -s sub "(objectClass=*)" -LLL | grep -i "OCR{"
       ```
 
-      The flag `OCR{...}` will appear in the LDAP directory data,
-      typically in a description or custom attribute of an entry.
+      Flag `OCR{...}` 会出现在 LDAP 目录数据中，通常位于某个条目的 description 或自定义属性中。
 
-      ### Summary
+      ### 汇总
 
-      | Test                    | Result                        |
+      | 测试                    | 结果                        |
       |-------------------------|-------------------------------|
-      | Port 389 Open           | Yes                           |
-      | Anonymous Bind          | Allowed (result: 0 Success)   |
-      | Root DSE Accessible     | Yes                           |
-      | Directory Enumerable    | Yes                           |
-      | Base DN                 | dc=financecorp,dc=local       |
+      | 389 端口开放           | 是                           |
+      | 匿名绑定          | 允许（result: 0 Success）   |
+      | Root DSE 可访问     | 是                           |
+      | 目录可枚举    | 是                           |
+      | 基础 DN                 | dc=financecorp,dc=local       |
 
-      ### Penetration Testing Report Note
+      ### 渗透测试报告备注
 
-      > **Finding**: Anonymous LDAP bind is permitted on port 389.
-      > Unauthenticated users can query the Root DSE and enumerate the
-      > directory tree without any credentials. **Risk**: High.
-      > **Recommendation**: Disable anonymous binds by configuring
-      > `olcDisallows: bind_anon` in the OpenLDAP configuration, or
-      > set appropriate ACLs to restrict anonymous read access.
+      > **发现**：389 端口允许匿名 LDAP 绑定。
+      > 未认证用户无需任何凭据即可查询 Root DSE 并枚举目录树。**风险**：高。
+      > **建议**：在 OpenLDAP 配置中设置 `olcDisallows: bind_anon` 以禁用匿名绑定，
+      > 或设置适当的 ACL 限制匿名读访问。
 
 workbook: "wiki/range/winpt/CH07_LDAP_Enumeration/02_LDAP_Anonymous_Bind_Test/"
 

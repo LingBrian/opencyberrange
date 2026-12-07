@@ -26,58 +26,46 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding LDAP Service Detection
+      ## 理解 LDAP 服务检测
 
-      **Lightweight Directory Access Protocol (LDAP)** is a protocol used to access
-      and manage directory information services over a network. In enterprise
-      environments, LDAP is the backbone of **Active Directory (AD)**, Microsoft's
-      directory service that stores information about users, computers, groups,
-      and organizational units.
+      **轻量级目录访问协议（LDAP）**是一种用于通过网络访问和管理目录信息服务的协议。在企业环境中，LDAP 是 **Active Directory（AD）** 的骨干，后者是微软的目录服务，存储关于用户、计算机、组与组织单位的信息。
 
-      ### Why LDAP Detection Matters in Penetration Testing
+      ### 为何 LDAP 检测在渗透测试中重要
 
-      LDAP services are high-value targets during a penetration test because they
-      can expose:
+      LDAP 服务在渗透测试中是高价值目标，因为它们可能暴露：
 
-      - **User accounts** -- valid usernames for credential attacks
-      - **Group memberships** -- privilege structure and admin accounts
-      - **Organizational Units (OUs)** -- how the company is structured
-      - **Computer accounts** -- machines joined to the domain
-      - **Service accounts** -- often have weak or predictable passwords
-      - **Password policies** -- lockout thresholds, complexity requirements
+      - **用户账户**——用于凭据攻击的有效用户名
+      - **组成员关系**——权限结构与管理员账户
+      - **组织单位（OU）**——公司如何组织
+      - **计算机账户**——加入域的机器
+      - **服务账户**——往往使用弱密码或可预测密码
+      - **密码策略**——锁定阈值、复杂度要求
 
-      ### LDAP Fundamentals
+      ### LDAP 基础
 
-      LDAP operates on a **client-server model**:
+      LDAP 采用**客户端-服务器模型**：
 
-      - **Port 389** -- Standard LDAP (cleartext)
-      - **Port 636** -- LDAPS (LDAP over SSL/TLS)
-      - **Port 3268** -- Global Catalog (multi-domain queries)
-      - **Port 3269** -- Global Catalog over SSL
+      - **389 端口**——标准 LDAP（明文）
+      - **636 端口**——LDAPS（LDAP over SSL/TLS）
+      - **3268 端口**——全局编录（多域查询）
+      - **3269 端口**——SSL 上的全局编录
 
-      In this lab, the target is running **OpenLDAP (slapd)** on the standard
-      port **389**. Your first task is simply to **detect** that this service
-      exists and is listening on the network.
+      本靶场中，目标在标准端口 **389** 上运行 **OpenLDAP（slapd）**。你的第一个任务只是**检测**该服务是否存在并在网络上监听。
 
-      ### The Reconnaissance Phase
+      ### 侦察阶段
 
-      Service detection is the first step in any LDAP assessment. Before you can
-      query the directory, bind anonymously, or enumerate users, you need to
-      confirm that LDAP is actually running and identify the implementation
-      (OpenLDAP, Active Directory, etc.).
+      服务检测是任何 LDAP 评估的第一步。在查询目录、匿名绑定或枚举用户之前，你需要确认 LDAP 确实在运行，并识别其实现（OpenLDAP、Active Directory 等）。
 
-      Think of it like checking if a door exists before trying to open it.
+      可以把它想象成在试图开门之前先确认门是否存在。
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## Tool Introduction: Nmap for LDAP Detection
+      ## 工具介绍：用于 LDAP 检测的 Nmap
 
-      **Nmap** (Network Mapper) is the industry-standard tool for network
-      discovery and service detection. For LDAP detection, you will use nmap's
-      **service version detection** capabilities.
+      **Nmap**（Network Mapper）是网络发现与服务检测的行业标准工具。对于 LDAP 检测，你将使用 nmap 的**服务版本检测**能力。
 
-      ### Key Nmap Flags for This Lab
+      ### 本靶场的关键 Nmap 参数
 
       ```
       -p <port>       Specify port(s) to scan
@@ -87,175 +75,162 @@ hints:
       --script        Run specific NSE scripts
       ```
 
-      ### Installing Nmap (if needed)
+      ### 安装 Nmap（如需要）
 
       ```bash
       sudo apt update && sudo apt install -y nmap
       ```
 
-      ### Basic Nmap Service Detection
+      ### 基本的 Nmap 服务检测
 
-      The simplest way to detect an LDAP service:
+      检测 LDAP 服务最简单的方式：
 
       ```bash
       nmap -p 389 <target>
       ```
 
-      This tells you if port 389 is **open**, **closed**, or **filtered**, but
-      does not identify the service. To identify what is actually running:
+      这会告诉你 389 端口是**开放**、**关闭**还是**被过滤**，但不会识别服务。要识别实际运行的服务：
 
       ```bash
       nmap -p 389 -sV <target>
       ```
 
-      The `-sV` flag sends service-specific probes and analyzes responses to
-      determine the software name and version.
+      `-sV` 参数会发送服务专用的探测报文，并分析响应，以确定软件名称与版本。
 
-      ### LDAP-Specific Nmap NSE Scripts
+      ### LDAP 专用的 Nmap NSE 脚本
 
-      Nmap includes several scripts specifically for LDAP:
+      Nmap 包含多个专用于 LDAP 的脚本：
 
-      | Script              | Purpose                                    |
+      | 脚本              | 用途                                    |
       |---------------------|--------------------------------------------|
-      | `ldap-rootdse`      | Retrieves Root DSE (server information)    |
-      | `ldap-search`       | Performs LDAP search queries               |
-      | `ldap-brute`        | Brute-force LDAP authentication            |
-      | `ldap-novell-getpass` | Retrieve Universal Passwords (Novell)    |
+      | `ldap-rootdse`      | 获取 Root DSE（服务器信息）    |
+      | `ldap-search`       | 执行 LDAP 搜索查询               |
+      | `ldap-brute`        | 暴力破解 LDAP 认证            |
+      | `ldap-novell-getpass` | 获取通用密码（Novell）    |
 
-      For service detection, `ldap-rootdse` is especially useful as it reveals
-      the LDAP implementation and supported features.
+      对于服务检测，`ldap-rootdse` 尤其有用，因为它能揭示 LDAP 实现及支持的功能。
 
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Practical LDAP Detection Techniques
+      ## 实用的 LDAP 检测技术
 
-      ### Understanding Nmap Version Detection Output
+      ### 理解 Nmap 版本检测输出
 
-      When nmap performs version detection on an LDAP service, it sends specially
-      crafted probes and analyzes the responses. Here is what typical output
-      looks like:
+      当 nmap 对 LDAP 服务执行版本检测时，它会发送特制的探测报文并分析响应。典型输出如下：
 
       ```
       PORT    STATE SERVICE VERSION
       389/tcp open  ldap    OpenLDAP 2.2.X - 2.4.X
       ```
 
-      The output tells you:
+      输出告诉你：
 
-      - **Port 389** is open
-      - **Service** is identified as `ldap`
-      - **Version** shows it is OpenLDAP (not Active Directory, 389DS, etc.)
+      - **389 端口**开放
+      - **服务**被识别为 `ldap`
+      - **版本**显示为 OpenLDAP（不是 Active Directory、389DS 等）
 
-      ### Going Deeper with NSE Scripts
+      ### 借助 NSE 脚本深入探查
 
-      The `ldap-rootdse` script queries the **Root DSE** (DSA-Specific Entry),
-      which is a special LDAP entry that describes the server's capabilities:
+      `ldap-rootdse` 脚本查询 **Root DSE**（DSA 专用条目），这是一个描述服务器能力的特殊 LDAP 条目：
 
       ```bash
       nmap -p 389 --script ldap-rootdse <target>
       ```
 
-      This can reveal:
+      这可以揭示：
 
-      - **namingContexts** -- the base DNs the server holds
-      - **supportedLDAPVersion** -- LDAP protocol versions (usually 3)
-      - **supportedSASLMechanisms** -- authentication methods available
-      - **subschemaSubentry** -- location of the schema definition
-      - **vendorName / vendorVersion** -- exact software details
+      - **namingContexts**——服务器持有的基础 DN
+      - **supportedLDAPVersion**——LDAP 协议版本（通常为 3）
+      - **supportedSASLMechanisms**——可用的认证方法
+      - **subschemaSubentry**——模式定义的位置
+      - **vendorName / vendorVersion**——确切的软件细节
 
-      ### Why Root DSE Matters
+      ### 为何 Root DSE 重要
 
-      The Root DSE is almost always accessible without authentication because
-      it provides the information needed to begin an LDAP session. This is by
-      design in the LDAP specification (RFC 4512).
+      Root DSE 几乎总是无需认证即可访问，因为它提供了开始 LDAP 会话所需的信息。这在 LDAP 规范（RFC 4512）中是有意设计的。
 
-      This means even if anonymous binds are restricted, you can often still
-      query the Root DSE to identify:
+      这意味着即使匿名绑定被限制，你通常仍可查询 Root DSE 以识别：
 
-      1. The LDAP implementation in use
-      2. The domain structure (from namingContexts)
-      3. Supported authentication mechanisms
+      1. 正在使用的 LDAP 实现
+      2. 域结构（来自 namingContexts）
+      3. 支持的认证机制
 
-      ### Multiple Detection Methods
+      ### 多种检测方法
 
-      Consider combining approaches for thorough detection:
+      考虑组合多种方式，以实现全面检测：
 
-      - **Port scan**: Confirms the port is open
-      - **Version detection**: Identifies the software
-      - **NSE scripts**: Extracts configuration details
-      - **Banner grabbing**: Some LDAP servers include version in responses
+      - **端口扫描**：确认端口开放
+      - **版本检测**：识别软件
+      - **NSE 脚本**：提取配置细节
+      - **Banner 抓取**：部分 LDAP 服务器会在响应中包含版本
 
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本靶场的分步工作流程
 
-      Follow this systematic approach to detect the LDAP service:
+      按这套系统化方法检测 LDAP 服务：
 
-      ### Step 1: Verify Network Connectivity
+      ### 第 1 步：核实网络连通性
 
-      Before scanning, confirm you can reach the target:
+      扫描之前，确认你能到达目标：
 
       ```bash
       ping -c 3 <target>
       ```
 
-      If ping is blocked (ICMP filtered), try:
+      如果 ping 被阻止（ICMP 被过滤），尝试：
 
       ```bash
       nmap -Pn -p 389 <target>
       ```
 
-      The `-Pn` flag skips host discovery and scans even if ping fails.
+      `-Pn` 参数会跳过主机发现，即使 ping 失败也继续扫描。
 
-      ### Step 2: Quick Port Scan
+      ### 第 2 步：快速端口扫描
 
-      Check if port 389 is open:
+      检查 389 端口是否开放：
 
       ```bash
       nmap -p 389 <target>
       ```
 
-      You should see `389/tcp open ldap` if the service is running.
+      如果服务正在运行，你应看到 `389/tcp open ldap`。
 
-      ### Step 3: Service Version Detection
+      ### 第 3 步：服务版本检测
 
-      Identify the exact LDAP implementation:
+      识别确切的 LDAP 实现：
 
       ```bash
       nmap -p 389 -sV <target>
       ```
 
-      Look for the `VERSION` column to show `OpenLDAP` and a version range.
+      查看 `VERSION` 列是否显示 `OpenLDAP` 及版本范围。
 
-      ### Step 4: Run LDAP NSE Scripts
+      ### 第 4 步：运行 LDAP NSE 脚本
 
-      Get detailed server information:
+      获取详细的服务器信息：
 
       ```bash
       nmap -p 389 --script ldap-rootdse <target>
       ```
 
-      Review the output for namingContexts, supported versions, and
-      SASL mechanisms.
+      查看输出中的 namingContexts、支持的版本与 SASL 机制。
 
-      ### Step 5: Comprehensive Detection Scan
+      ### 第 5 步：全面检测扫描
 
-      Combine version detection with default scripts:
+      将版本检测与默认脚本结合：
 
       ```bash
       nmap -p 389 -sV -sC <target>
       ```
 
-      This runs both version probes and all default scripts for LDAP.
+      这会同时运行版本探测与 LDAP 的所有默认脚本。
 
-      ### Step 6: Retrieve the Flag
+      ### 第 6 步：获取 Flag
 
-      Once you have confirmed the LDAP service is detected and identified,
-      look for the flag. The flag file is located on the target system.
-      Consider how you might read files through LDAP or check if the flag
-      is embedded in the directory data itself.
+      确认 LDAP 服务已被检测并识别后，寻找 Flag。Flag 文件位于目标系统上。思考如何通过 LDAP 读取文件，或检查 Flag 是否就嵌在目录数据之中。
 
       ```bash
       # Check if you can read files through LDAP queries
@@ -265,15 +240,15 @@ hints:
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands for LDAP Service Detection
+      ## LDAP 服务检测的精确命令
 
-      ### Primary Detection Command
+      ### 主检测命令
 
       ```bash
       nmap -p 389 -sV <target>
       ```
 
-      Expected output:
+      预期输出：
 
       ```
       Starting Nmap ...
@@ -287,80 +262,77 @@ hints:
       Nmap done: 1 IP address (1 host up) scanned in X.XX seconds
       ```
 
-      ### Extended Detection with Scripts
+      ### 结合脚本的扩展检测
 
       ```bash
       nmap -p 389 -sV --script ldap-rootdse <target>
       ```
 
-      ### Broad LDAP Port Scan (All Common LDAP Ports)
+      ### 广泛的 LDAP 端口扫描（所有常见 LDAP 端口）
 
       ```bash
       nmap -p 389,636,3268,3269 -sV <target>
       ```
 
-      ### Install Required Tools
+      ### 安装所需工具
 
       ```bash
       sudo apt update && sudo apt install -y nmap ldap-utils
       ```
 
-      ### Verify with ldapsearch
+      ### 用 ldapsearch 核实
 
-      After nmap confirms the service, verify with ldapsearch:
+      nmap 确认服务后，用 ldapsearch 核实：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base "objectClass=*" +
       ```
 
-      This queries the Root DSE and returns operational attributes.
+      这会查询 Root DSE 并返回操作属性。
 
-      ### Reading the Flag
+      ### 读取 Flag
 
-      The flag is stored at `/tmp/flag.txt` on the target. Use ldapsearch
-      to explore the directory -- the flag may also be embedded in an LDAP
-      entry:
+      Flag 存储在目标的 `/tmp/flag.txt`。使用 ldapsearch 探查目录——Flag 也可能嵌在某个 LDAP 条目中：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" "(objectClass=*)"
       ```
 
-      Look through the results for the flag value, or check the description
-      fields of entries in the directory.
+      查看结果中的 Flag 值，或检查目录中条目的 description 字段。
 
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整解法演练
 
-      ### Step 1: Install Tools
+      ### 第 1 步：安装工具
 
       ```bash
       sudo apt update && sudo apt install -y nmap ldap-utils
       ```
 
-      ### Step 2: Detect the LDAP Service
+      ### 第 2 步：检测 LDAP 服务
 
       ```bash
       nmap -p 389 -sV <target>
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       PORT    STATE SERVICE VERSION
       389/tcp open  ldap    OpenLDAP 2.2.X - 2.4.X
       ```
 
-      This confirms LDAP (OpenLDAP) is running on port 389.
+      这确认了 LDAP（OpenLDAP）正在 389 端口上运行。
 
-      ### Step 3: Gather Detailed Information with NSE Scripts
+      ### 第 3 步：用 NSE 脚本收集详细信息
 
       ```bash
       nmap -p 389 -sV --script ldap-rootdse <target>
       ```
 
-      **Expected output includes:**
+      **预期输出包括：**
 
       ```
       | ldap-rootdse:
@@ -372,52 +344,48 @@ hints:
       |_        ...
       ```
 
-      ### Step 4: Verify with ldapsearch
+      ### 第 4 步：用 ldapsearch 核实
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base "+" "*"
       ```
 
-      This confirms anonymous access and retrieves Root DSE data.
+      这确认匿名访问可用，并获取 Root DSE 数据。
 
-      ### Step 5: Retrieve the Flag
+      ### 第 5 步：获取 Flag
 
-      Search the directory for the flag:
+      在目录中搜索 Flag：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" "(objectClass=*)"
       ```
 
-      Browse through the output for the flag. You can also try looking for
-      entries with description attributes:
+      浏览输出以寻找 Flag。你也可以尝试查找带有 description 属性的条目：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "dc=financecorp,dc=local" \
         "(description=*)" description
       ```
 
-      The flag format is `OCR{...}` -- look for it in the LDAP entries
-      or check if it is accessible through the directory data.
+      Flag 格式为 `OCR{...}`——在 LDAP 条目中寻找它，或检查它是否可通过目录数据访问。
 
-      ### Summary of Key Findings
+      ### 关键发现汇总
 
-      | Check              | Result                     |
+      | 检查项              | 结果                     |
       |--------------------|----------------------------|
-      | Port 389           | Open                       |
-      | Service            | OpenLDAP                   |
-      | LDAP Version       | 3                          |
-      | Anonymous Access   | Allowed                    |
-      | Base DN            | dc=financecorp,dc=local    |
+      | 389 端口           | 开放                       |
+      | 服务            | OpenLDAP                   |
+      | LDAP 版本       | 3                          |
+      | 匿名访问   | 允许                    |
+      | 基础 DN            | dc=financecorp,dc=local    |
 
-      ### Penetration Testing Report Note
+      ### 渗透测试报告备注
 
-      Document your finding as:
+      将你的发现记录为：
 
-      > **Finding**: LDAP service detected on port 389 running OpenLDAP.
-      > Anonymous access is permitted, allowing unauthenticated enumeration
-      > of directory contents. **Risk**: Medium-High. **Recommendation**:
-      > Disable anonymous binds and restrict LDAP access to authenticated
-      > clients only.
+      > **发现**：在 389 端口检测到运行 OpenLDAP 的 LDAP 服务。
+      > 允许匿名访问，可在未认证的情况下枚举目录内容。**风险**：中高。**建议**：
+      > 禁用匿名绑定，并仅将 LDAP 访问限制给已认证客户端。
 
 workbook: "wiki/range/winpt/CH07_LDAP_Enumeration/01_LDAP_Service_Detection/"
 
