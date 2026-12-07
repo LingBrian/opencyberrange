@@ -23,66 +23,66 @@ flag: "OCR{smb_null_3num}"
 
 hints:
   - text: |
-      **Share enumeration via null sessions** leverages unauthenticated RPC connections to discover network shares without credentials. This provides the same information as smbclient but through a different authentication mechanism.
+      **通过空会话枚举共享**利用未认证的 RPC 连接，在无需凭据的情况下发现网络共享。它提供与 smbclient 相同的信息，但通过不同的身份验证机制。
 
-      **Why enumerate shares via null sessions:**
-      - **Alternative access method**: Works when guest access is disabled
-      - **API-level enumeration**: Uses Windows RPC APIs
-      - **Additional information**: May reveal hidden or administrative shares
-      - **Enumeration depth**: Can gather share permissions and details
-      - **Attack planning**: Identifies targets for further exploitation
+      **为何通过空会话枚举共享：**
+      - **替代访问方式**：在访客访问被禁用时仍然有效
+      - **API 级枚举**：使用 Windows RPC API
+      - **额外信息**：可能揭示隐藏或管理共享
+      - **枚举深度**：可收集共享权限和详细信息
+      - **攻击规划**：识别进一步利用的目标
 
-      Null session share enumeration often succeeds even when anonymous SMB access fails.
+      即使匿名 SMB 访问失败，空会话共享枚举也常常成功。
     unlock_after_minutes: 0
 
   - text: |
-      **rpcclient share enumeration commands** provide detailed share information:
+      **rpcclient 共享枚举命令**提供详细的共享信息：
 
-      **Primary command:**
-      - `netshareenum`: List all network shares
-      - `netshareenumall`: Extended share enumeration
-      - `netsharegetinfo sharename`: Details about specific share
+      **主要命令：**
+      - `netshareenum`：列出所有网络共享
+      - `netshareenumall`：扩展共享枚举
+      - `netsharegetinfo sharename`：特定共享的详细信息
 
-      **Information revealed:**
-      - Share names
-      - Share types (Disk, IPC, Print)
-      - Share comments/descriptions
-      - Share paths (sometimes)
-      - Access permissions (in some cases)
+      **揭示的信息：**
+      - 共享名称
+      - 共享类型（Disk、IPC、Print）
+      - 共享注释/描述
+      - 共享路径（有时）
+      - 访问权限（某些情况下）
 
-      **Comparison with smbclient:**
-      - `smbclient -L` uses SMB protocol
-      - `rpcclient netshareenum` uses RPC API
-      - Both may show different results
-      - Both useful for comprehensive enumeration
+      **与 smbclient 的比较：**
+      - `smbclient -L` 使用 SMB 协议
+      - `rpcclient netshareenum` 使用 RPC API
+      - 两者可能显示不同结果
+      - 两者都对全面枚举有用
 
-      Using both methods ensures complete share discovery.
+      结合使用两种方法可确保完整发现共享。
     unlock_after_minutes: 5
 
   - text: |
-      **Share enumeration workflow** using null sessions:
+      **共享枚举流程**（使用空会话）：
 
-      1. **Establish null session**: `rpcclient -U "" -N target`
-      2. **Enumerate shares**: `netshareenum` or `netshareenumall`
-      3. **Document findings**: Record all share names and types
-      4. **Compare results**: Cross-reference with smbclient results
-      5. **Identify targets**: Note interesting share names
-      6. **Test access**: Attempt to connect to discovered shares
+      1. **建立空会话**：`rpcclient -U "" -N target`
+      2. **枚举共享**：`netshareenum` 或 `netshareenumall`
+      3. **记录发现**：记录所有共享名称和类型
+      4. **比较结果**：与 smbclient 的结果交叉对照
+      5. **识别目标**：记下值得关注的共享名称
+      6. **测试访问**：尝试连接发现的共享
 
-      **What to look for:**
-      - Non-standard share names
-      - Shares with descriptive comments
-      - Potential sensitive data (backup, finance, HR, etc.)
-      - Shares not visible via anonymous access
-      - Administrative shares (may indicate high privileges)
+      **需要留意：**
+      - 非标准共享名称
+      - 带有描述性注释的共享
+      - 可能敏感的数据（backup、finance、HR 等）
+      - 通过匿名访问不可见的共享
+      - 管理共享（可能表明高权限）
 
-      Systematic documentation ensures no potential attack vector is missed.
+      系统化的记录可确保不遗漏任何潜在攻击向量。
     unlock_after_minutes: 10
 
   - text: |
-      **rpcclient share enumeration syntax:**
+      **rpcclient 共享枚举语法：**
 
-      **Interactive mode:**
+      **交互模式：**
       ```bash
       rpcclient -U "" -N <target>
       rpcclient $> netshareenum
@@ -90,58 +90,58 @@ hints:
       rpcclient $> exit
       ```
 
-      **Non-interactive mode:**
+      **非交互模式：**
       ```bash
       rpcclient -U "" -N <target> -c 'netshareenum'
       ```
 
-      **Get detailed share information:**
+      **获取详细共享信息：**
       ```bash
       rpcclient -U "" -N <target> -c 'netsharegetinfo Public'
       ```
 
-      **Multiple commands:**
+      **多个命令：**
       ```bash
       rpcclient -U "" -N <target> -c 'netshareenum;srvinfo'
       ```
 
-      **Alternative using enum4linux:**
+      **使用 enum4linux 的替代方式：**
       ```bash
       enum4linux -S <target>
       ```
 
-      The `-S` flag in enum4linux specifically enumerates shares using null sessions.
+      enum4linux 中的 `-S` 参数专门使用空会话枚举共享。
     unlock_after_minutes: 15
 
   - text: |
-      To enumerate shares on FinanceCorp via null session:
+      要通过空会话枚举 FinanceCorp 上的共享：
 
       ```bash
       rpcclient -U "" -N <target>
       rpcclient $> netshareenum
       ```
 
-      This command:
-      - Uses established null session
-      - Queries RPC interface for share list
-      - Returns all enumerable shares
-      - Provides share types and comments
+      此命令会：
+      - 使用已建立的空会话
+      - 查询 RPC 接口以获取共享列表
+      - 返回所有可枚举的共享
+      - 提供共享类型和注释
 
-      **Quick non-interactive version:**
+      **快速非交互版本：**
       ```bash
       rpcclient -U "" -N <target> -c 'netshareenum'
       ```
 
-      **Using enum4linux for automated enumeration:**
+      **使用 enum4linux 进行自动化枚举：**
       ```bash
       enum4linux -S <target>
       ```
 
-      enum4linux automates null session enumeration and formats output clearly.
+      enum4linux 可自动化空会话枚举，并以清晰格式输出结果。
     unlock_after_minutes: 20
 
   - text: |
-      Successful null session share enumeration output:
+      空会话共享枚举成功时的输出：
 
       ```bash
       rpcclient $> netshareenum
@@ -159,13 +159,13 @@ hints:
       	password:
       ```
 
-      **Analyzing the results:**
-      - **netname**: Share name
-      - **remark**: Description/comment
-      - **path**: Physical file system path (valuable info!)
-      - **password**: Share-level password (usually empty)
+      **分析结果：**
+      - **netname**：共享名称
+      - **remark**：描述/注释
+      - **path**：物理文件系统路径（很有价值的信息！）
+      - **password**：共享级密码（通常为空）
 
-      **Using enum4linux output:**
+      **使用 enum4linux 输出：**
       ```bash
       $ enum4linux -S <target_ip>
 
@@ -180,14 +180,14 @@ hints:
       ADMIN$          Disk      Remote Admin
       ```
 
-      **What to document:**
-      1. All discovered share names
-      2. Share types and comments
-      3. Physical paths (security risk!)
-      4. Shares not visible via smbclient
-      5. Potential access targets
+      **需要记录的内容：**
+      1. 所有发现的共享名称
+      2. 共享类型和注释
+      3. 物理路径（安全风险！）
+      4. 通过 smbclient 不可见的共享
+      5. 潜在的访问目标
 
-      The flag is related to successful share enumeration via null session. Look for the flag in the command output or share comments.
+      Flag 与通过空会话成功枚举共享相关。请在命令输出或共享注释中寻找 Flag。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH02_SMB_Reconnaissance/06_Null_Session_Share_Enumeration/"
 

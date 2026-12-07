@@ -23,82 +23,82 @@ flag: "OCR{smb_null_c0nn3ct}"
 
 hints:
   - text: |
-      **Null sessions** are unauthenticated connections to Windows SMB services using empty credentials. Unlike anonymous access (which uses guest account), null sessions exploit the IPC$ share to access system information.
+      **空会话**是使用空凭据对 Windows SMB 服务进行的未认证连接。与匿名访问（使用访客账户）不同，空会话利用 IPC$ 共享来获取系统信息。
 
-      **What makes null sessions dangerous:**
-      - **User enumeration**: List all user accounts
-      - **Group enumeration**: Identify security groups
-      - **Share enumeration**: Discover network shares
-      - **System information**: Gather OS and domain details
-      - **Password policy**: Learn password complexity requirements
-      - **Privilege escalation aid**: Information for targeted attacks
+      **空会话为何危险：**
+      - **用户枚举**：列出所有用户账户
+      - **组枚举**：识别安全组
+      - **共享枚举**：发现网络共享
+      - **系统信息**：收集操作系统和域详细信息
+      - **密码策略**：了解密码复杂度要求
+      - **权限提升辅助**：为定向攻击提供信息
 
-      Null sessions were common in older Windows versions but remain a vulnerability in misconfigured systems.
+      空会话在较旧的 Windows 版本中很常见，但在配置错误的系统中仍是一个漏洞。
     unlock_after_minutes: 0
 
   - text: |
-      **Null session vs anonymous access** are different authentication mechanisms:
+      **空会话与匿名访问**是不同的身份验证机制：
 
-      **Anonymous access:**
-      - Uses guest account or anonymous user
-      - Typically provides file share access
-      - Permission-based restrictions apply
-      - Common for public shares
+      **匿名访问：**
+      - 使用访客账户或匿名用户
+      - 通常提供文件共享访问
+      - 适用基于权限的限制
+      - 公共共享的常见配置
 
-      **Null session:**
-      - No credentials provided (empty username/password)
-      - Connects via IPC$ (Inter-Process Communication) share
-      - Bypasses normal authentication for enumeration
-      - Exploits legacy Windows trust mechanisms
+      **空会话：**
+      - 不提供任何凭据（空用户名/空密码）
+      - 通过 IPC$（进程间通信）共享连接
+      - 绕过常规身份验证进行枚举
+      - 利用旧版 Windows 信任机制
 
-      **Historical context:**
-      - Pre-Windows 2000: Null sessions widely permitted
-      - Windows 2000+: Restricted by default (RestrictAnonymous)
-      - Modern Windows: Generally disabled
-      - Still found in misconfigured environments
+      **历史背景：**
+      - Windows 2000 之前：空会话被广泛允许
+      - Windows 2000 及以后：默认受限（RestrictAnonymous）
+      - 现代 Windows：通常已禁用
+      - 在配置错误的环境中仍可见到
 
-      Testing for null sessions is standard in Windows penetration testing.
+      测试空会话是 Windows 渗透测试中的标准步骤。
     unlock_after_minutes: 5
 
   - text: |
-      **Null session enumeration techniques** use the IPC$ share:
+      **空会话枚举技术**利用 IPC$ 共享：
 
-      **IPC$ (Inter-Process Communication) share:**
-      - Special administrative share
-      - Used for remote procedure calls (RPC)
-      - Can be accessed with null credentials
-      - Provides API for system enumeration
+      **IPC$（进程间通信）共享：**
+      - 特殊的管理共享
+      - 用于远程过程调用（RPC）
+      - 可用空凭据访问
+      - 为系统枚举提供 API
 
-      **What can be enumerated:**
-      - User accounts and SIDs
-      - Group memberships
-      - Share information
-      - Password policies
-      - Domain information
-      - Trust relationships
+      **可枚举的内容：**
+      - 用户账户和 SID
+      - 组成员关系
+      - 共享信息
+      - 密码策略
+      - 域信息
+      - 信任关系
 
-      **Tools for null session enumeration:**
-      - `enum4linux`: Comprehensive SMB enumeration
-      - `rpcclient`: Interactive RPC client
-      - `smbclient`: Connect to IPC$ share
-      - `nullinux`: Automated null session enumeration
+      **空会话枚举工具：**
+      - `enum4linux`：全面的 SMB 枚举
+      - `rpcclient`：交互式 RPC 客户端
+      - `smbclient`：连接 IPC$ 共享
+      - `nullinux`：自动化空会话枚举
 
-      rpcclient is the most versatile tool for null session operations.
+      rpcclient 是空会话操作中最通用的工具。
     unlock_after_minutes: 10
 
   - text: |
-      **rpcclient null session syntax:**
+      **rpcclient 空会话语法：**
 
       ```bash
       rpcclient -U "" -N target
       ```
 
-      **Key flags:**
-      - `-U ""`: Empty username (null session)
-      - `-N`: No password
-      - `-c 'command'`: Execute command and exit
+      **关键参数：**
+      - `-U ""`：空用户名（空会话）
+      - `-N`：不使用密码
+      - `-c 'command'`：执行命令后退出
 
-      **Common rpcclient commands:**
+      **常用 rpcclient 命令：**
       ```bash
       enumdomusers        # List domain users
       enumdomgroups       # List domain groups
@@ -108,7 +108,7 @@ hints:
       getdompwinfo        # Password policy
       ```
 
-      **Interactive session example:**
+      **交互式会话示例：**
       ```bash
       rpcclient -U "" -N <target_ip>
       rpcclient $> enumdomusers
@@ -116,52 +116,52 @@ hints:
       rpcclient $> exit
       ```
 
-      **Non-interactive example:**
+      **非交互式示例：**
       ```bash
       rpcclient -U "" -N target -c 'enumdomusers'
       ```
     unlock_after_minutes: 15
 
   - text: |
-      To test null session connectivity to FinanceCorp's SMB service:
+      要测试到 FinanceCorp SMB 服务的空会话连通性：
 
       ```bash
       rpcclient -U "" -N <target>
       ```
 
-      This command:
-      - Attempts null session connection
-      - Uses empty username (`-U ""`)
-      - No password required (`-N`)
-      - Opens interactive RPC session if successful
+      此命令会：
+      - 尝试空会话连接
+      - 使用空用户名（`-U ""`）
+      - 不需要密码（`-N`）
+      - 成功时打开交互式 RPC 会话
 
-      **If null session works, you'll see:**
+      **如果空会话可用，你将看到：**
       ```
       rpcclient $>
       ```
 
-      **If null session fails:**
+      **如果空会话失败：**
       ```
       Cannot connect to server. Error was NT_STATUS_ACCESS_DENIED
       ```
 
-      **Alternative test using smbclient:**
+      **使用 smbclient 的替代测试：**
       ```bash
       smbclient //<target>/IPC$ -N -U ""
       ```
 
-      This tests null session access to the IPC$ share specifically.
+      这会专门测试对 IPC$ 共享的空会话访问。
     unlock_after_minutes: 20
 
   - text: |
-      Successful null session connection output:
+      空会话连接成功时的输出：
 
       ```bash
       $ rpcclient -U "" -N <target_ip>
       rpcclient $>
       ```
 
-      Once connected, test enumeration capabilities:
+      连接后，测试枚举能力：
 
       ```bash
       rpcclient $> srvinfo
@@ -179,20 +179,20 @@ hints:
       Total Aliases:	0
       ```
 
-      **What to test:**
-      1. **Connection success**: Can you establish null session?
-      2. **Server info**: `srvinfo` command
-      3. **Domain info**: `querydominfo` command
-      4. **User enum**: `enumdomusers` command
-      5. **Share enum**: `netshareenum` command
+      **需要测试：**
+      1. **连接是否成功**：能否建立空会话？
+      2. **服务器信息**：`srvinfo` 命令
+      3. **域信息**：`querydominfo` 命令
+      4. **用户枚举**：`enumdomusers` 命令
+      5. **共享枚举**：`netshareenum` 命令
 
-      **Documentation checklist:**
-      - Null session successful (yes/no)
-      - Available enumeration commands
-      - Gathered system information
-      - Enumeration restrictions (if any)
+      **记录清单：**
+      - 空会话是否成功（是/否）
+      - 可用的枚举命令
+      - 收集到的系统信息
+      - 枚举限制（如有）
 
-      The flag may be displayed upon successful connection or accessible through enumeration commands. Try various rpcclient commands to discover the flag.
+      Flag 可能在连接成功时显示，或可通过枚举命令获取。请尝试各种 rpcclient 命令来发现 Flag。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH02_SMB_Reconnaissance/05_Null_Session_Connection/"
 

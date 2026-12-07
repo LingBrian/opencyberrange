@@ -25,105 +25,105 @@ flag: "OCR{smb_sh4r3_l1st}"
 
 hints:
   - text: |
-      **Share enumeration** is the process of listing all available SMB shares on a Windows system. Shares represent network-accessible directories that can contain files, folders, and sensitive information.
+      **共享枚举**是列出 Windows 系统上所有可用 SMB 共享的过程。共享代表可通过网络访问的目录，其中可能包含文件、文件夹和敏感信息。
 
-      **Why share enumeration matters:**
-      - **Attack surface mapping**: Identifies all potential entry points
-      - **Information disclosure**: Reveals what data is network-accessible
-      - **Misconfiguration detection**: Finds improperly secured shares
-      - **Target selection**: Helps prioritize which shares to investigate
-      - **Access planning**: Determines what requires authentication
+      **共享枚举为何重要：**
+      - **攻击面测绘**：识别所有潜在入口点
+      - **信息泄露**：揭示哪些数据可通过网络访问
+      - **配置错误检测**：发现未妥善保护的共享
+      - **目标选择**：帮助确定优先调查哪些共享
+      - **访问规划**：判断哪些操作需要身份验证
 
-      Comprehensive share enumeration is essential before attempting to access specific shares.
+      在尝试访问特定共享之前，全面的共享枚举必不可少。
     unlock_after_minutes: 0
 
   - text: |
-      **Windows share types** have different purposes and security implications:
+      **Windows 共享类型**各有不同用途与安全影响：
 
-      **Default administrative shares:**
-      - `ADMIN$`: Remote administration (requires admin privileges)
-      - `C$`, `D$`: Drive shares (requires admin privileges)
-      - `IPC$`: Inter-Process Communication (used for enumeration)
-      - `PRINT$`: Printer drivers
+      **默认管理共享：**
+      - `ADMIN$`：远程管理（需要管理员权限）
+      - `C$`、`D$`：驱动器共享（需要管理员权限）
+      - `IPC$`：进程间通信（用于枚举）
+      - `PRINT$`：打印机驱动程序
 
-      **User-created shares:**
-      - Custom names (e.g., "Public", "Shared", "Files")
-      - May have weak or no access controls
-      - Often contain business data
-      - Primary targets for enumeration
+      **用户创建的共享：**
+      - 自定义名称（例如 "Public"、"Shared"、"Files"）
+      - 可能访问控制薄弱或完全没有
+      - 通常包含业务数据
+      - 枚举的主要目标
 
-      Administrative shares are typically restricted, while user-created shares may be misconfigured.
+      管理共享通常受限制，而用户创建的共享可能配置错误。
     unlock_after_minutes: 5
 
   - text: |
-      **Share listing techniques** vary based on access level and tools:
+      **共享列举技术**因访问级别与工具而异：
 
-      **Using smbclient:**
-      - `-L` flag lists all shares
-      - Works with anonymous or authenticated access
-      - Shows share names, types, and comments
-      - Standard enumeration method
+      **使用 smbclient：**
+      - `-L` 参数列出所有共享
+      - 适用于匿名或已认证访问
+      - 显示共享名称、类型和注释
+      - 标准枚举方法
 
-      **Using enum4linux:**
-      - Comprehensive SMB enumeration tool
-      - Automated share, user, and group enumeration
-      - Useful for gathering multiple types of information
+      **使用 enum4linux：**
+      - 全面的 SMB 枚举工具
+      - 自动化共享、用户和组枚举
+      - 适合收集多种类型的信息
 
-      **Using nmap NSE scripts:**
-      - `smb-enum-shares`: Automated share enumeration
-      - Can test share access permissions
-      - Part of comprehensive nmap scans
+      **使用 nmap NSE 脚本：**
+      - `smb-enum-shares`：自动化共享枚举
+      - 可测试共享访问权限
+      - 属于全面 nmap 扫描的一部分
 
-      smbclient is the simplest and most direct method for share listing.
+      smbclient 是列举共享最简单、最直接的方法。
     unlock_after_minutes: 10
 
   - text: |
-      **smbclient share listing syntax:**
+      **smbclient 共享列举语法：**
 
       ```bash
       smbclient -L //target [options]
       ```
 
-      **Key flags for enumeration:**
-      - `-L host`: List shares on the specified host
-      - `-N`: No password (anonymous access)
-      - `-U username`: Specify username for authentication
-      - `-W workgroup`: Specify workgroup/domain
+      **枚举的关键参数：**
+      - `-L host`：列出指定主机上的共享
+      - `-N`：不使用密码（匿名访问）
+      - `-U username`：指定用于身份验证的用户名
+      - `-W workgroup`：指定工作组/域
 
-      **Examples:**
+      **示例：**
       ```bash
       smbclient -L //192.168.1.10 -N              # Anonymous listing
       smbclient -L //server -U administrator      # Authenticated listing
       smbclient -L //target -N -W WORKGROUP       # Specify workgroup
       ```
 
-      The `-L` flag is specifically designed for share enumeration.
+      `-L` 参数专为共享枚举设计。
     unlock_after_minutes: 15
 
   - text: |
-      To enumerate shares on FinanceCorp's SMB server:
+      要枚举 FinanceCorp 的 SMB 服务器上的共享：
 
       ```bash
       smbclient -L //<target> -N
       ```
 
-      This command:
-      - Lists all available SMB shares
-      - Attempts anonymous connection (`-N`)
-      - Returns share names, types, and descriptions
-      - Reveals the attack surface
+      此命令会：
+      - 列出所有可用的 SMB 共享
+      - 尝试匿名连接（`-N`）
+      - 返回共享名称、类型和描述
+      - 揭示攻击面
 
-      **What you'll discover:**
-      - Administrative shares (ADMIN$, C$, IPC$)
-      - User-created shares
-      - Share descriptions/comments
-      - Which shares are visible anonymously
+      **你会发现：**
+      - 管理共享（ADMIN$、C$、IPC$）
+      - 用户创建的共享
+      - 共享描述/注释
+      - 哪些共享对匿名用户可见
 
-      If successful, you'll see a formatted table of all shares accessible to anonymous users.
+      如果成功，你将看到一张列出所有匿名用户可访问共享的格式化表格。
     unlock_after_minutes: 20
 
   - text: |
-      smbclient share listing output format:
+      smbclient 共享列举的输出格式：
 
       ```
       Sharename       Type      Comment
@@ -135,23 +135,23 @@ hints:
       SharedDocs      Disk      Shared Documents
       ```
 
-      **Analyzing the output:**
-      - **Sharename**: The share's network name
-      - **Type**: Share type (Disk, IPC, Printer)
-      - **Comment**: Administrator-provided description
+      **分析输出：**
+      - **Sharename**：共享的网络名称
+      - **Type**：共享类型（Disk、IPC、Printer）
+      - **Comment**：管理员提供的描述
 
-      **What to document:**
-      1. All share names (especially non-default shares)
-      2. Shares with interesting comments
-      3. User-created shares (potential targets)
-      4. Total number of accessible shares
+      **需要记录的内容：**
+      1. 所有共享名称（尤其是非默认共享）
+      2. 注释值得关注的共享
+      3. 用户创建的共享（潜在目标）
+      4. 可访问共享的总数
 
-      **Next steps:**
-      - Test access to each user-created share
-      - Document share permissions
-      - Look for sensitive naming (backup, admin, finance, etc.)
+      **后续步骤：**
+      - 测试对每个用户创建共享的访问
+      - 记录共享权限
+      - 留意敏感命名（backup、admin、finance 等）
 
-      The flag is related to successfully enumerating the shares. Look carefully at the share listing output.
+      Flag 与成功枚举共享有关。请仔细查看共享列举的输出。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH02_SMB_Reconnaissance/02_Share_Listing/"
 

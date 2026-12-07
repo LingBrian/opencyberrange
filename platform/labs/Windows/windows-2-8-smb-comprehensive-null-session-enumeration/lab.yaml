@@ -23,109 +23,109 @@ flag: "OCR{smb_c0mpl3t3_null}"
 
 hints:
   - text: |
-      **Comprehensive null session enumeration** combines all SMB enumeration techniques into a single, thorough assessment. This provides a complete picture of what information is exposed without authentication.
+      **全面空会话枚举**将所有 SMB 枚举技术整合为一次彻底的评估。它完整呈现了在未认证情况下暴露了哪些信息。
 
-      **What comprehensive enumeration includes:**
-      1. **Connection testing**: Verify null session access
-      2. **Share enumeration**: Identify all network shares
-      3. **User enumeration**: List all user accounts
-      4. **Group enumeration**: Discover security groups
-      5. **System information**: OS version, domain name, policies
-      6. **Password policies**: Complexity requirements, lockout settings
+      **全面枚举包含：**
+      1. **连接测试**：验证空会话访问
+      2. **共享枚举**：识别所有网络共享
+      3. **用户枚举**：列出所有用户账户
+      4. **组枚举**：发现安全组
+      5. **系统信息**：操作系统版本、域名、策略
+      6. **密码策略**：复杂度要求、锁定设置
 
-      This complete assessment reveals the full scope of information disclosure vulnerability.
+      这次完整评估揭示了信息泄露漏洞的全部范围。
     unlock_after_minutes: 0
 
   - text: |
-      **enum4linux** is the standard tool for automated comprehensive SMB enumeration. It combines all enumeration techniques into a single scan.
+      **enum4linux** 是自动化全面 SMB 枚举的标准工具。它将所有枚举技术整合到一次扫描中。
 
-      **enum4linux capabilities:**
-      - User and group enumeration
-      - Share enumeration
-      - Password policy extraction
-      - OS information gathering
-      - Domain/workgroup detection
-      - RID cycling for hidden accounts
-      - Multiple output formats
+      **enum4linux 能力：**
+      - 用户和组枚举
+      - 共享枚举
+      - 密码策略提取
+      - 操作系统信息收集
+      - 域/工作组检测
+      - RID 循环以发现隐藏账户
+      - 多种输出格式
 
-      **Key flags:**
-      - `-U`: User enumeration
-      - `-S`: Share enumeration
-      - `-G`: Group enumeration
-      - `-P`: Password policy
-      - `-a`: All enumeration (comprehensive)
-      - `-v`: Verbose output
+      **关键参数：**
+      - `-U`：用户枚举
+      - `-S`：共享枚举
+      - `-G`：组枚举
+      - `-P`：密码策略
+      - `-a`：全部枚举（全面）
+      - `-v`：详细输出
 
-      **Example comprehensive scan:**
+      **全面扫描示例：**
       ```bash
       enum4linux -a target
       ```
 
-      This single command performs all null session enumeration automatically.
+      这一条命令会自动执行所有空会话枚举。
     unlock_after_minutes: 5
 
   - text: |
-      **Manual comprehensive enumeration** using rpcclient provides more control and deeper understanding:
+      **手动全面枚举**使用 rpcclient，可提供更多控制与更深理解：
 
-      **Essential rpcclient commands for comprehensive enumeration:**
+      **用于全面枚举的核心 rpcclient 命令：**
 
-      **1. Server information:**
+      **1. 服务器信息：**
       ```bash
       srvinfo             # Server details
       querydominfo        # Domain information
       ```
 
-      **2. User enumeration:**
+      **2. 用户枚举：**
       ```bash
       enumdomusers        # List all users
       queryuser RID       # User details
       ```
 
-      **3. Group enumeration:**
+      **3. 组枚举：**
       ```bash
       enumdomgroups       # List groups
       querygroupmem RID   # Group members
       ```
 
-      **4. Share enumeration:**
+      **4. 共享枚举：**
       ```bash
       netshareenum        # List shares
       netshareenumall     # Extended share info
       ```
 
-      **5. Password policy:**
+      **5. 密码策略：**
       ```bash
       getdompwinfo        # Password requirements
       ```
 
-      **Workflow:**
-      1. Connect: `rpcclient -U "" -N target`
-      2. Run each command systematically
-      3. Document all findings
-      4. Cross-reference information
+      **流程：**
+      1. 连接：`rpcclient -U "" -N target`
+      2. 系统地运行每条命令
+      3. 记录所有发现
+      4. 交叉对照信息
     unlock_after_minutes: 10
 
   - text: |
-      **Comprehensive enumeration syntax:**
+      **全面枚举语法：**
 
-      **Using enum4linux (automated):**
+      **使用 enum4linux（自动化）：**
       ```bash
       enum4linux -a <target>
       ```
 
-      **Using enum4linux with specific options:**
+      **使用 enum4linux 并指定选项：**
       ```bash
       enum4linux -U -S -G -P <target>     # Specific categories
       enum4linux -a -v <target>           # All + verbose
       enum4linux -a <target> > output.txt # Save to file
       ```
 
-      **Using rpcclient (manual):**
+      **使用 rpcclient（手动）：**
       ```bash
       rpcclient -U "" -N <target> -c 'srvinfo;querydominfo;enumdomusers;enumdomgroups;netshareenum;getdompwinfo'
       ```
 
-      **Interactive comprehensive session:**
+      **交互式全面会话：**
       ```bash
       rpcclient -U "" -N <target>
       rpcclient $> srvinfo
@@ -137,7 +137,7 @@ hints:
       rpcclient $> exit
       ```
 
-      **Alternative tools:**
+      **替代工具：**
       ```bash
       smbclient -L //<target> -N          # Basic share listing
       crackmapexec smb <target>           # Modern enumeration tool
@@ -145,21 +145,21 @@ hints:
     unlock_after_minutes: 15
 
   - text: |
-      To perform comprehensive null session enumeration on FinanceCorp:
+      要对 FinanceCorp 执行全面的空会话枚举：
 
-      **Option 1: Automated with enum4linux (recommended for beginners)**
+      **方案 1：使用 enum4linux 自动化（推荐初学者）**
       ```bash
       enum4linux -a <target>
       ```
 
-      This single command:
-      - Tests null session connectivity
-      - Enumerates users, groups, shares
-      - Gathers OS and domain information
-      - Extracts password policies
-      - Formats output clearly
+      这一条命令会：
+      - 测试空会话连通性
+      - 枚举用户、组、共享
+      - 收集操作系统和域信息
+      - 提取密码策略
+      - 清晰格式化输出
 
-      **Option 2: Manual with rpcclient (thorough control)**
+      **方案 2：使用 rpcclient 手动（彻底控制）**
       ```bash
       rpcclient -U "" -N <target>
       rpcclient $> srvinfo
@@ -170,7 +170,7 @@ hints:
       rpcclient $> getdompwinfo
       ```
 
-      **Option 3: Combined approach**
+      **方案 3：组合方式**
       ```bash
       # Quick automated scan
       enum4linux -a <target> > enum_output.txt
@@ -179,11 +179,11 @@ hints:
       rpcclient -U "" -N <target> -c 'queryuser 0x1f4'
       ```
 
-      Choose based on time available. For comprehensive assessment, enum4linux -a is most efficient.
+      根据可用时间选择。对于全面评估，enum4linux -a 最高效。
     unlock_after_minutes: 20
 
   - text: |
-      Comprehensive null session enumeration output example:
+      全面空会话枚举的输出示例：
 
       ```bash
       $ enum4linux -a <target_ip>
@@ -233,17 +233,17 @@ hints:
       [+] Password complexity: Disabled
       ```
 
-      **What to document in your report:**
-      1. **Null session status**: Successful/failed
-      2. **Server information**: OS, domain, workgroup
-      3. **User accounts**: Complete list with RIDs
-      4. **Groups**: Security groups and members
-      5. **Shares**: All accessible shares
-      6. **Password policy**: Requirements and restrictions
-      7. **Security impact**: Risk assessment
-      8. **Remediation**: Recommendations to fix
+      **报告中需要记录的内容：**
+      1. **空会话状态**：成功/失败
+      2. **服务器信息**：操作系统、域、工作组
+      3. **用户账户**：含 RID 的完整列表
+      4. **组**：安全组及其成员
+      5. **共享**：所有可访问的共享
+      6. **密码策略**：要求与限制
+      7. **安全影响**：风险评估
+      8. **修复建议**：修复措施建议
 
-      The flag is related to completing comprehensive enumeration. Look for it in the enum4linux output or through specific rpcclient commands.
+      Flag 与完成全面枚举有关。请在 enum4linux 输出中或通过特定的 rpcclient 命令寻找它。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH02_SMB_Reconnaissance/08_Comprehensive_Null_Session_Enumeration/"
 

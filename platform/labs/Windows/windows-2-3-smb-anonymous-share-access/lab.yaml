@@ -23,77 +23,77 @@ flag: "OCR{smb_4n0n_sh4r3}"
 
 hints:
   - text: |
-      **Anonymous SMB access** allows users to connect to SMB shares without providing credentials. This is a common misconfiguration that can lead to serious information disclosure.
+      **匿名 SMB 访问**允许用户在不提供凭据的情况下连接 SMB 共享。这是常见的配置错误，可能导致严重的信息泄露。
 
-      **Security implications of anonymous access:**
-      - **Data exposure**: Sensitive files accessible to anyone
-      - **Reconnaissance aid**: Attackers can browse directory structures
-      - **Compliance violations**: May violate data protection regulations
-      - **Lateral movement**: Can reveal paths to other systems
-      - **Credential harvesting**: May contain passwords or keys
+      **匿名访问的安全影响：**
+      - **数据暴露**：任何人都能访问敏感文件
+      - **侦察助力**：攻击者可浏览目录结构
+      - **合规违规**：可能违反数据保护法规
+      - **横向移动**：可暴露通往其他系统的路径
+      - **凭据收集**：可能包含密码或密钥
 
-      Testing for anonymous access is a critical step in SMB security assessment.
+      测试匿名访问是 SMB 安全评估中的关键步骤。
     unlock_after_minutes: 0
 
   - text: |
-      **Accessing SMB shares** with smbclient provides an interactive session similar to FTP:
+      **访问 SMB 共享**时，smbclient 提供类似 FTP 的交互式会话：
 
-      **smbclient interactive mode:**
-      - `ls`: List files and directories
-      - `cd`: Change directory
-      - `get`: Download files
-      - `put`: Upload files
-      - `mget`: Download multiple files
-      - `help`: Show available commands
-      - `exit`: Close connection
+      **smbclient 交互模式：**
+      - `ls`：列出文件和目录
+      - `cd`：切换目录
+      - `get`：下载文件
+      - `put`：上传文件
+      - `mget`：下载多个文件
+      - `help`：显示可用命令
+      - `exit`：关闭连接
 
-      Once connected to a share, you can browse its contents and interact with files just like a local filesystem.
+      连接到共享后，你可以像浏览本地文件系统一样浏览其内容并操作文件。
     unlock_after_minutes: 5
 
   - text: |
-      **Share access patterns** determine what operations are possible:
+      **共享访问模式**决定可以执行哪些操作：
 
-      **Read-only access:**
-      - Can list files and directories
-      - Can download files
-      - Cannot upload or modify
-      - Common for public shares
+      **只读访问：**
+      - 可以列出文件和目录
+      - 可以下载文件
+      - 不能上传或修改
+      - 公共共享的常见配置
 
-      **Read-write access:**
-      - Full file operations
-      - Can upload malicious files
-      - Can modify existing files
-      - High security risk
+      **读写访问：**
+      - 完整的文件操作
+      - 可以上传恶意文件
+      - 可以修改现有文件
+      - 高风险安全问题
 
-      **No access:**
-      - Connection denied
-      - Share exists but is secured
-      - Requires valid credentials
+      **无访问权限：**
+      - 连接被拒绝
+      - 共享存在但受保护
+      - 需要有效凭据
 
-      Anonymous shares typically provide read-only access to avoid complete compromise.
+      匿名共享通常只提供只读访问，以避免完全失陷。
     unlock_after_minutes: 10
 
   - text: |
-      **smbclient share access syntax:**
+      **smbclient 共享访问语法：**
 
       ```bash
       smbclient //server/sharename [options]
       ```
 
-      **Connecting to shares:**
+      **连接共享：**
       ```bash
       smbclient //target/Public -N              # Anonymous access
       smbclient //target/sharename -U user      # Authenticated access
       smbclient //target/share -N -c 'ls'       # Run command and exit
       ```
 
-      **Useful flags:**
-      - `-N`: No password (anonymous)
-      - `-c 'command'`: Execute command and exit
-      - `-U username`: Specify username
-      - `-p port`: Specify port
+      **常用参数：**
+      - `-N`：不使用密码（匿名）
+      - `-c 'command'`：执行命令后退出
+      - `-U username`：指定用户名
+      - `-p port`：指定端口
 
-      **Interactive session example:**
+      **交互式会话示例：**
       ```bash
       smbclient //target/Public -N
       smb: \> ls
@@ -103,34 +103,34 @@ hints:
     unlock_after_minutes: 15
 
   - text: |
-      To access anonymous shares on FinanceCorp's server:
+      要访问 FinanceCorp 服务器上的匿名共享：
 
       ```bash
       smbclient //<target>/Public -N
       ```
 
-      This command:
-      - Connects to the "Public" share (or whatever share was discovered)
-      - Uses `-N` for anonymous access
-      - Opens an interactive session
-      - Allows file browsing and download
+      此命令会：
+      - 连接到 "Public" 共享（或已发现的任何共享）
+      - 使用 `-N` 进行匿名访问
+      - 打开交互式会话
+      - 允许浏览和下载文件
 
-      **Once connected, enumerate contents:**
+      **连接后，枚举内容：**
       ```bash
       smb: \> ls
       smb: \> dir
       ```
 
-      **Alternative non-interactive approach:**
+      **替代的非交互方式：**
       ```bash
       smbclient //<target>/Public -N -c 'ls'
       ```
 
-      This executes the `ls` command and exits immediately, useful for quick enumeration.
+      这会执行 `ls` 命令后立即退出，适合快速枚举。
     unlock_after_minutes: 20
 
   - text: |
-      Anonymous share access successful output:
+      匿名共享访问成功时的输出：
 
       ```
       smb: \> ls
@@ -143,26 +143,26 @@ hints:
                       51200 blocks of size 1024. 25600 blocks available
       ```
 
-      **Understanding the output:**
-      - **D**: Directory
-      - **A**: Archive (regular file)
-      - File sizes shown in bytes
-      - Timestamps show last modification
+      **理解输出：**
+      - **D**：目录
+      - **A**：归档（普通文件）
+      - 文件大小以字节显示
+      - 时间戳显示最后修改时间
 
-      **What to document:**
-      - All accessible shares
-      - Directory structure
-      - File names and types
-      - Potentially sensitive files (config, credentials, etc.)
+      **需要记录的内容：**
+      - 所有可访问的共享
+      - 目录结构
+      - 文件名与类型
+      - 可能敏感的文件（config、credentials 等）
 
-      **Commands to try:**
+      **可尝试的命令：**
       ```bash
       smb: \> ls
       smb: \> cd documents
       smb: \> get readme.txt
       ```
 
-      The flag may be in a file within the anonymous share. Look for text files or documents containing the flag format OCR{...}.
+      Flag 可能位于匿名共享中的某个文件里。寻找包含 OCR{...} 格式 Flag 的文本文件或文档。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH02_SMB_Reconnaissance/03_Anonymous_Share_Access/"
 

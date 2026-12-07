@@ -22,78 +22,78 @@ flag: "OCR{smb_mult1_4uth}"
 
 hints:
   - text: |
-      **Multiple credential testing** systematically tests many username/password combinations to identify weak authentication. This is more thorough than single tests and reveals password patterns.
+      **多凭据测试**系统地测试大量用户名/密码组合，以找出弱身份验证。它比单次测试更彻底，并能揭示密码模式。
 
-      **Why test multiple credentials:**
-      - **Password patterns**: Identify common weak passwords
-      - **Multiple accounts**: Different accounts may have different password strength
-      - **Service accounts**: Often have weak or default passwords
-      - **User behavior**: Common patterns across users
-      - **Coverage**: More attempts increase success probability
+      **为何测试多个凭据：**
+      - **密码模式**：识别常见的弱密码
+      - **多个账户**：不同账户的密码强度可能不同
+      - **服务账户**：往往使用弱密码或默认密码
+      - **用户行为**：用户之间存在常见模式
+      - **覆盖范围**：更多尝试提高成功概率
 
-      **Approaches to multiple testing:**
-      - **Manual iteration**: Test each combination by hand
-      - **Bash loops**: Automate testing with simple scripts
-      - **Password spraying**: Test one password against many users
-      - **Credential stuffing**: Test many passwords against one user
+      **多凭据测试的方式：**
+      - **手动迭代**：逐个手动测试组合
+      - **Bash 循环**：用简单脚本自动化测试
+      - **密码喷洒**：用一个密码测试多个用户
+      - **撞库**：用多个密码测试一个用户
 
-      Systematic testing is more efficient than random attempts.
+      系统化测试比随机尝试更高效。
     unlock_after_minutes: 0
 
   - text: |
-      **Password lists** are curated collections of common passwords:
+      **密码列表**是常见密码的精选集合：
 
-      **Common password categories:**
-      - **Default credentials**: Vendor defaults (admin/admin)
-      - **Common passwords**: password, 123456, qwerty
-      - **Seasonal passwords**: Summer2024!, Winter2025!
-      - **Company-related**: CompanyName123, Finance2024
-      - **Simple variations**: P@ssw0rd, Pa$$word, Password1
+      **常见密码类别：**
+      - **默认凭据**：厂商默认值（admin/admin）
+      - **常见密码**：password、123456、qwerty
+      - **季节性密码**：Summer2024!、Winter2025!
+      - **公司相关**：CompanyName123、Finance2024
+      - **简单变体**：P@ssw0rd、Pa$$word、Password1
 
-      **Popular password lists:**
-      - **rockyou.txt**: 14 million passwords from breach
-      - **SecLists**: Curated lists for pentesting
-      - **Common-passwords.txt**: Most frequent passwords
-      - **Custom lists**: Tailored to target organization
+      **常用密码列表：**
+      - **rockyou.txt**：来自泄露事件的 1400 万个密码
+      - **SecLists**：面向渗透测试的精选列表
+      - **Common-passwords.txt**：最常见的密码
+      - **自定义列表**：针对目标组织定制
 
-      **Username lists:**
-      - From previous enumeration (enumdomusers)
-      - Common usernames (admin, administrator, root)
-      - Guessed based on naming conventions
+      **用户名列表：**
+      - 来自此前的枚举（enumdomusers）
+      - 常见用户名（admin、administrator、root）
+      - 基于命名约定猜测
 
-      Smaller, targeted lists are more effective than massive wordlists for initial testing.
+      对于初始测试，更小、更有针对性的列表比庞大的字典更有效。
     unlock_after_minutes: 5
 
   - text: |
-      **Systematic credential testing strategies:**
+      **系统化凭据测试策略：**
 
-      **Strategy 1: Horizontal password spraying**
-      - One password against all users
-      - Avoids account lockout (testing many accounts once)
-      - Example: Test "Password123" against all enumerated users
+      **策略 1：横向密码喷洒**
+      - 用一个密码测试所有用户
+      - 避免账户锁定（每个账户只测一次）
+      - 示例：用 "Password123" 测试所有已枚举用户
 
-      **Strategy 2: Vertical brute force**
-      - Many passwords against one user
-      - Risk of account lockout
-      - Example: Test 100 passwords against administrator
+      **策略 2：纵向暴力破解**
+      - 用一个用户测试多个密码
+      - 存在账户锁定风险
+      - 示例：用 100 个密码测试 administrator
 
-      **Strategy 3: Credential pairing**
-      - Username = password combinations
-      - Test admin/admin, john/john, etc.
-      - Often successful on lazy configurations
+      **策略 3：凭据配对**
+      - 用户名 = 密码的组合
+      - 测试 admin/admin、john/john 等
+      - 在疏于管理的配置上常常成功
 
-      **Best practice approach:**
-      1. Start with credential pairing (user=pass)
-      2. Test common weak passwords across all users
-      3. Avoid account lockout (check policy first)
-      4. Document all successful authentications
-      5. Stop when valid credentials found
+      **最佳实践方式：**
+      1. 从凭据配对开始（用户=密码）
+      2. 在所有用户上测试常见弱密码
+      3. 避免账户锁定（先检查策略）
+      4. 记录所有成功的身份验证
+      5. 找到有效凭据后停止
 
-      Password spraying is safer as it distributes attempts across accounts.
+      密码喷洒更安全，因为它将尝试分散到多个账户。
     unlock_after_minutes: 10
 
   - text: |
-      **Bash loop for multiple credential testing:**
+      **用于多凭据测试的 Bash 循环：**
 
       ```bash
       # Test multiple passwords against one user
@@ -103,7 +103,7 @@ hints:
       done
       ```
 
-      **Test multiple users with same password:**
+      **用相同密码测试多个用户：**
       ```bash
       # Password spraying
       for user in administrator admin guest backup; do
@@ -112,7 +112,7 @@ hints:
       done
       ```
 
-      **Using wordlists:**
+      **使用字典：**
       ```bash
       # Test passwords from file
       while read pass; do
@@ -120,20 +120,20 @@ hints:
       done < passwords.txt
       ```
 
-      **Cleaner output:**
+      **更清晰的输出：**
       ```bash
       for pass in password admin 123456; do
         smbclient //<target>/IPC$ -U "admin%$pass" -c 'exit' 2>&1 | grep -q "smb:" && echo "[+] Valid: admin/$pass"
       done
       ```
 
-      These simple loops automate manual testing without complex tools.
+      这些简单的循环无需复杂工具即可自动化手动测试。
     unlock_after_minutes: 15
 
   - text: |
-      To test multiple credentials against FinanceCorp's SMB service:
+      要对 FinanceCorp 的 SMB 服务测试多个凭据：
 
-      **Create a simple password list:**
+      **创建一个简单的密码列表：**
       ```bash
       cat > passwords.txt <<EOF
       admin
@@ -144,7 +144,7 @@ hints:
       EOF
       ```
 
-      **Test passwords against administrator account:**
+      **用密码测试 administrator 账户：**
       ```bash
       for pass in $(cat passwords.txt); do
         echo "Testing: administrator / $pass"
@@ -152,25 +152,25 @@ hints:
       done
       ```
 
-      **Quick inline test:**
+      **快速内联测试：**
       ```bash
       for pass in password admin Password123; do
         smbclient //<target>/IPC$ -U "admin%$pass" -c 'exit' 2>&1
       done
       ```
 
-      **Test credential pairs:**
+      **测试凭据配对：**
       ```bash
       for user in admin administrator guest backup; do
         smbclient //<target>/IPC$ -U "$user%$user" -c 'exit' 2>&1 | grep -v "LOGON_FAILURE"
       done
       ```
 
-      Look for responses that don't contain `NT_STATUS_LOGON_FAILURE` - these indicate successful authentication.
+      寻找不包含 `NT_STATUS_LOGON_FAILURE` 的响应——这些表明身份验证成功。
     unlock_after_minutes: 20
 
   - text: |
-      Multiple credential testing output:
+      多凭据测试的输出：
 
       ```bash
       $ for pass in wrongpass admin password Password123; do
@@ -191,9 +191,9 @@ hints:
       session setup failed: NT_STATUS_LOGON_FAILURE
       ```
 
-      The lack of error on the "password" test indicates success!
+      "password" 这项测试没有报错，表明成功！
 
-      **Cleaner output with filtering:**
+      **带过滤的更清晰输出：**
       ```bash
       $ for pass in admin password Password123; do
           smbclient //<target>/IPC$ -U "administrator%$pass" -c 'exit' 2>&1 | grep -q "NT_STATUS_LOGON_FAILURE" || echo "[+] Valid: administrator / $pass"
@@ -202,20 +202,20 @@ hints:
       [+] Valid: administrator / password
       ```
 
-      **What to document:**
-      1. All tested username/password combinations
-      2. Successful authentications
-      3. Error patterns (different failures for invalid user vs invalid password)
-      4. Time taken (indicates password policy complexity)
-      5. Account lockout triggers (if any)
+      **需要记录的内容：**
+      1. 所有测试过的用户名/密码组合
+      2. 成功的身份验证
+      3. 错误模式（无效用户与无效密码的失败方式不同）
+      4. 耗时（反映密码策略复杂度）
+      5. 账户锁定触发情况（如有）
 
-      **Next steps:**
-      - Use valid credentials to access shares
-      - Enumerate files with authenticated access
-      - Document privilege level of compromised accounts
-      - Test lateral movement opportunities
+      **后续步骤：**
+      - 使用有效凭据访问共享
+      - 以已认证身份枚举文件
+      - 记录被攻陷账户的权限级别
+      - 测试横向移动机会
 
-      The flag is accessible through successful authentication with multiple credential testing. Keep testing common passwords until you find valid credentials.
+      Flag 可通过多凭据测试成功认证获取。请持续测试常见密码，直到找到有效凭据。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH03_SMB_Credential_Attacks/02_Multiple_Credential_Testing/"
 

@@ -22,85 +22,85 @@ flag: "OCR{smb_m4nu4l_4uth}"
 
 hints:
   - text: |
-      **Credential testing** is the process of attempting to authenticate with username/password combinations to gain access to protected resources. This is one of the most fundamental attack techniques in penetration testing.
+      **凭据测试**是尝试用用户名/密码组合进行身份验证以获取受保护资源访问权限的过程。这是渗透测试中最基本的攻击技术之一。
 
-      **Why credential testing matters:**
-      - **Weak passwords**: Most common security vulnerability
-      - **Default credentials**: Many systems use vendor defaults
-      - **Password reuse**: Users often reuse passwords across systems
-      - **Easy access**: Successful authentication provides legitimate access
-      - **No exploits needed**: Bypasses patches and security controls
+      **凭据测试为何重要：**
+      - **弱密码**：最常见的安全漏洞
+      - **默认凭据**：许多系统使用厂商默认值
+      - **密码复用**：用户常在多个系统重复使用密码
+      - **易于访问**：成功的身份验证提供合法访问
+      - **无需漏洞利用**：绕过补丁和安全控制
 
-      Manual credential testing helps understand authentication mechanisms before automation.
+      手动凭据测试有助于在自动化之前理解身份验证机制。
     unlock_after_minutes: 0
 
   - text: |
-      **SMB authentication** uses Windows credentials to control access to shares and resources:
+      **SMB 身份验证**使用 Windows 凭据来控制对共享和资源的访问：
 
-      **Authentication methods:**
-      - **LM (Lan Manager)**: Legacy, extremely weak (deprecated)
-      - **NTLMv1**: Older protocol, still insecure
-      - **NTLMv2**: Current standard for non-domain authentication
-      - **Kerberos**: Domain authentication (most secure)
+      **身份验证方法：**
+      - **LM（Lan Manager）**：旧式，极弱（已弃用）
+      - **NTLMv1**：较旧的协议，仍不安全
+      - **NTLMv2**：非域身份验证的当前标准
+      - **Kerberos**：域身份验证（最安全）
 
-      **How SMB authentication works:**
-      1. Client requests access to share
-      2. Server requests credentials
-      3. Client provides username/password
-      4. Server validates against local SAM or domain controller
-      5. Access granted or denied based on permissions
+      **SMB 身份验证如何工作：**
+      1. 客户端请求访问共享
+      2. 服务器请求凭据
+      3. 客户端提供用户名/密码
+      4. 服务器对照本地 SAM 或域控制器验证
+      5. 根据权限授予或拒绝访问
 
-      **Common weak credentials:**
-      - Username = Password (e.g., admin/admin)
-      - Default credentials (administrator/password)
-      - Simple passwords (password, 123456, company name)
-      - Variations of username (john/john123)
+      **常见弱凭据：**
+      - 用户名 = 密码（例如 admin/admin）
+      - 默认凭据（administrator/password）
+      - 简单密码（password、123456、公司名称）
+      - 用户名的变体（john/john123）
 
-      Testing common weak credentials is standard practice in security assessments.
+      测试常见弱凭据是安全评估中的标准做法。
     unlock_after_minutes: 5
 
   - text: |
-      **Manual credential testing workflow** helps understand authentication before automation:
+      **手动凭据测试流程**有助于在自动化之前理解身份验证：
 
-      **Step-by-step approach:**
-      1. **Identify target**: Service requiring authentication
-      2. **Select username**: From enumeration or guessing
-      3. **Choose password**: Common weak passwords
-      4. **Test authentication**: Attempt to connect
-      5. **Analyze response**: Success or failure
-      6. **Document results**: Note valid credentials
+      **分步方法：**
+      1. **识别目标**：需要身份验证的服务
+      2. **选择用户名**：来自枚举或猜测
+      3. **选择密码**：常见的弱密码
+      4. **测试身份验证**：尝试连接
+      5. **分析响应**：成功或失败
+      6. **记录结果**：记下有效凭据
 
-      **Common test credentials for Windows:**
+      **Windows 常用测试凭据：**
       - `administrator:password`
       - `admin:admin`
       - `administrator:admin`
       - `guest:guest`
-      - Company name or variations
-      - Seasonal passwords (Spring2024!, Winter2024!)
+      - 公司名称或其变体
+      - 季节性密码（Spring2024!、Winter2024!）
 
-      **What to observe:**
-      - Authentication success/failure messages
-      - Account lockout behavior
-      - Password policy enforcement
-      - Response time differences
+      **需要观察：**
+      - 身份验证成功/失败消息
+      - 账户锁定行为
+      - 密码策略执行情况
+      - 响应时间差异
 
-      Manual testing builds understanding before automated brute force attacks.
+      手动测试可在自动化暴力破解攻击之前建立理解。
     unlock_after_minutes: 10
 
   - text: |
-      **smbclient authentication syntax:**
+      **smbclient 身份验证语法：**
 
       ```bash
       smbclient //target/share -U username
       ```
 
-      When prompted, enter the password. Alternatively, provide password directly:
+      出现提示时输入密码。或者直接提供密码：
 
       ```bash
       smbclient //target/share -U username%password
       ```
 
-      **Testing credentials:**
+      **测试凭据：**
       ```bash
       # Test with username and password prompt
       smbclient //<target>/share -U administrator
@@ -112,29 +112,29 @@ hints:
       smbclient //<target>/IPC$ -U username%password
       ```
 
-      **Reading the response:**
-      - **Success**: `smb: \>` prompt appears
-      - **Failure**: `NT_STATUS_LOGON_FAILURE` or similar error
-      - **Account locked**: `NT_STATUS_ACCOUNT_LOCKED_OUT`
-      - **Invalid user**: `NT_STATUS_NO_SUCH_USER`
+      **解读响应：**
+      - **成功**：出现 `smb: \>` 提示符
+      - **失败**：`NT_STATUS_LOGON_FAILURE` 或类似错误
+      - **账户被锁定**：`NT_STATUS_ACCOUNT_LOCKED_OUT`
+      - **用户无效**：`NT_STATUS_NO_SUCH_USER`
 
-      The IPC$ share is ideal for testing credentials since it exists on all Windows systems.
+      IPC$ 共享非常适合测试凭据，因为它存在于所有 Windows 系统上。
     unlock_after_minutes: 15
 
   - text: |
-      To manually test credentials against FinanceCorp's SMB service:
+      要对 FinanceCorp 的 SMB 服务手动测试凭据：
 
       ```bash
       smbclient //<target>/IPC$ -U administrator%password
       ```
 
-      This command:
-      - Targets the IPC$ share (always present)
-      - Uses username `administrator`
-      - Tests password `password`
-      - Returns success or failure
+      此命令会：
+      - 以 IPC$ 共享为目标（始终存在）
+      - 使用用户名 `administrator`
+      - 测试密码 `password`
+      - 返回成功或失败
 
-      **Common passwords to test:**
+      **可测试的常见密码：**
       ```bash
       smbclient //<target>/IPC$ -U administrator%admin
       smbclient //<target>/IPC$ -U administrator%password
@@ -143,22 +143,22 @@ hints:
       smbclient //<target>/IPC$ -U guest%guest
       ```
 
-      **Interactive approach (more secure):**
+      **交互式方式（更安全）：**
       ```bash
       smbclient //<target>/IPC$ -U administrator
       Password: [type password, not visible in history]
       ```
 
-      **Testing against actual shares:**
+      **对实际共享进行测试：**
       ```bash
       smbclient //<target>/Public -U username%password
       ```
 
-      If credentials are valid, you'll get the `smb: \>` prompt.
+      如果凭据有效，你将看到 `smb: \>` 提示符。
     unlock_after_minutes: 20
 
   - text: |
-      Successful manual credential test output:
+      手动凭据测试成功时的输出：
 
       ```bash
       $ smbclient //<target_ip>/IPC$ -U administrator%password
@@ -166,39 +166,39 @@ hints:
       smb: \>
       ```
 
-      This indicates successful authentication. You can now execute commands:
+      这表明身份验证成功。你现在可以执行命令：
 
       ```bash
       smb: \> ls
       smb: \> exit
       ```
 
-      **Failed authentication output:**
+      **身份验证失败的输出：**
       ```bash
       $ smbclient //<target_ip>/IPC$ -U administrator%wrongpass
       session setup failed: NT_STATUS_LOGON_FAILURE
       ```
 
-      **Different error messages:**
-      - `NT_STATUS_LOGON_FAILURE`: Invalid credentials
-      - `NT_STATUS_ACCOUNT_LOCKED_OUT`: Account locked from too many attempts
-      - `NT_STATUS_ACCOUNT_DISABLED`: Account is disabled
-      - `NT_STATUS_PASSWORD_EXPIRED`: Password needs changing
-      - `NT_STATUS_NO_SUCH_USER`: Username doesn't exist
+      **不同的错误消息：**
+      - `NT_STATUS_LOGON_FAILURE`：凭据无效
+      - `NT_STATUS_ACCOUNT_LOCKED_OUT`：因尝试次数过多导致账户被锁定
+      - `NT_STATUS_ACCOUNT_DISABLED`：账户已被禁用
+      - `NT_STATUS_PASSWORD_EXPIRED`：密码需要更改
+      - `NT_STATUS_NO_SUCH_USER`：用户名不存在
 
-      **What to document:**
-      - Valid username/password combinations
-      - Error messages for different accounts
-      - Account lockout behavior
-      - Password policy indicators
+      **需要记录的内容：**
+      - 有效的用户名/密码组合
+      - 不同账户的错误消息
+      - 账户锁定行为
+      - 密码策略相关线索
 
-      **Next steps after successful authentication:**
-      - List accessible shares: `smbclient -L //<target> -U user%pass`
-      - Access protected shares
-      - Document privilege level
-      - Test file access permissions
+      **身份验证成功后的后续步骤：**
+      - 列出可访问的共享：`smbclient -L //<target> -U user%pass`
+      - 访问受保护的共享
+      - 记录权限级别
+      - 测试文件访问权限
 
-      The flag may be accessible through successfully authenticated access. Try common weak credentials like admin/admin, administrator/password, or similar combinations.
+      Flag 可能通过成功认证的访问获取。请尝试常见弱凭据，如 admin/admin、administrator/password 或类似组合。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH03_SMB_Credential_Attacks/01_Manual_Credential_Test/"
 

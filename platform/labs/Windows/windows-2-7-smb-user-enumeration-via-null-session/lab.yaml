@@ -23,84 +23,84 @@ flag: "OCR{smb_us3r_3num}"
 
 hints:
   - text: |
-      **User enumeration via null sessions** is one of the most dangerous capabilities of SMB misconfigurations. It allows attackers to obtain a complete list of user accounts without authentication.
+      **通过空会话枚举用户**是 SMB 配置错误中最危险的能力之一。它使攻击者无需身份验证即可获得完整的用户账户列表。
 
-      **Why user enumeration is critical:**
-      - **Credential attacks**: Valid usernames for password spraying
-      - **Brute force**: Targets for authentication attacks
-      - **Social engineering**: Real employee names for phishing
-      - **Privilege mapping**: Identify administrative accounts
-      - **Account validation**: Test username guesses
-      - **Pattern analysis**: Understand naming conventions
+      **用户枚举为何关键：**
+      - **凭据攻击**：为密码喷洒提供有效用户名
+      - **暴力破解**：为身份验证攻击提供目标
+      - **社会工程**：为钓鱼提供真实员工姓名
+      - **权限映射**：识别管理账户
+      - **账户验证**：检验用户名猜测
+      - **模式分析**：了解命名约定
 
-      A complete user list dramatically reduces the difficulty of gaining unauthorized access.
+      完整的用户列表会大幅降低获取未授权访问的难度。
     unlock_after_minutes: 0
 
   - text: |
-      **rpcclient user enumeration commands** provide detailed account information:
+      **rpcclient 用户枚举命令**提供详细的账户信息：
 
-      **Primary commands:**
-      - `enumdomusers`: List all domain users
-      - `queryuser RID`: Get details about specific user
-      - `enumdomgroups`: List domain groups
-      - `querygroupmem RID`: List group members
-      - `lookupnames username`: Get user SID from name
+      **主要命令：**
+      - `enumdomusers`：列出所有域用户
+      - `queryuser RID`：获取特定用户的详细信息
+      - `enumdomgroups`：列出域组
+      - `querygroupmem RID`：列出组成员
+      - `lookupnames username`：根据名称获取用户 SID
 
-      **Information revealed:**
-      - Usernames (primary target)
-      - User RIDs (Relative Identifiers)
-      - Account descriptions
-      - Group memberships
-      - Account status (active/disabled)
-      - Password policies (in some cases)
+      **揭示的信息：**
+      - 用户名（主要目标）
+      - 用户 RID（相对标识符）
+      - 账户描述
+      - 组成员关系
+      - 账户状态（启用/禁用）
+      - 密码策略（某些情况下）
 
-      **Why RIDs matter:**
-      - RID 500: Built-in Administrator
-      - RID 501: Guest account
-      - RID 1000+: Regular user accounts
-      - Low RIDs often indicate privileged accounts
+      **RID 为何重要：**
+      - RID 500：内置 Administrator
+      - RID 501：访客账户
+      - RID 1000+：普通用户账户
+      - 较低的 RID 通常表明特权账户
 
-      This information enables targeted credential attacks.
+      这些信息使定向凭据攻击成为可能。
     unlock_after_minutes: 5
 
   - text: |
-      **User enumeration techniques** go beyond basic username listing:
+      **用户枚举技术**不止于基本的用户名列举：
 
-      **Basic enumeration workflow:**
-      1. List all users: `enumdomusers`
-      2. Extract usernames from output
-      3. Query individual user details: `queryuser RID`
-      4. List groups: `enumdomgroups`
-      5. Identify group members: `querygroupmem`
+      **基本枚举流程：**
+      1. 列出所有用户：`enumdomusers`
+      2. 从输出中提取用户名
+      3. 查询单个用户详情：`queryuser RID`
+      4. 列出组：`enumdomgroups`
+      5. 识别组成员：`querygroupmem`
 
-      **Advanced enumeration:**
-      - Cross-reference users with groups
-      - Identify administrative accounts
-      - Find service accounts
-      - Detect disabled/locked accounts
-      - Analyze naming patterns
+      **进阶枚举：**
+      - 将用户与组交叉对照
+      - 识别管理账户
+      - 查找服务账户
+      - 检测已禁用/已锁定账户
+      - 分析命名模式
 
-      **Using enum4linux for automation:**
+      **使用 enum4linux 自动化：**
       ```bash
       enum4linux -U <target>     # Users only
       enum4linux -G <target>     # Groups only
       enum4linux -a <target>     # All enumeration
       ```
 
-      enum4linux automates the entire enumeration workflow.
+      enum4linux 可自动化整个枚举流程。
     unlock_after_minutes: 10
 
   - text: |
-      **rpcclient user enumeration syntax:**
+      **rpcclient 用户枚举语法：**
 
-      **Basic user enumeration:**
+      **基本用户枚举：**
       ```bash
       rpcclient -U "" -N <target>
       rpcclient $> enumdomusers
       rpcclient $> exit
       ```
 
-      **Get specific user details:**
+      **获取特定用户详情：**
       ```bash
       rpcclient -U "" -N <target>
       rpcclient $> enumdomusers
@@ -108,17 +108,17 @@ hints:
       rpcclient $> exit
       ```
 
-      **Non-interactive user enumeration:**
+      **非交互式用户枚举：**
       ```bash
       rpcclient -U "" -N <target> -c 'enumdomusers'
       ```
 
-      **Enumerate users and groups:**
+      **枚举用户和组：**
       ```bash
       rpcclient -U "" -N <target> -c 'enumdomusers;enumdomgroups'
       ```
 
-      **Using enum4linux:**
+      **使用 enum4linux：**
       ```bash
       enum4linux -U <target>              # Users only
       enum4linux -a <target>              # Complete enumeration
@@ -127,39 +127,39 @@ hints:
     unlock_after_minutes: 15
 
   - text: |
-      To enumerate users on FinanceCorp via null session:
+      要通过空会话枚举 FinanceCorp 上的用户：
 
       ```bash
       rpcclient -U "" -N <target>
       rpcclient $> enumdomusers
       ```
 
-      This command:
-      - Queries SAM database via RPC
-      - Returns all enumerable user accounts
-      - Provides usernames and RIDs
-      - Works without authentication
+      此命令会：
+      - 通过 RPC 查询 SAM 数据库
+      - 返回所有可枚举的用户账户
+      - 提供用户名和 RID
+      - 无需身份验证即可工作
 
-      **Quick non-interactive version:**
+      **快速非交互版本：**
       ```bash
       rpcclient -U "" -N <target> -c 'enumdomusers'
       ```
 
-      **Comprehensive enumeration with enum4linux:**
+      **使用 enum4linux 进行综合枚举：**
       ```bash
       enum4linux -U <target>
       ```
 
-      **For complete domain information:**
+      **获取完整域信息：**
       ```bash
       enum4linux -a <target>
       ```
 
-      The `-a` flag performs complete enumeration including users, groups, shares, and policies.
+      `-a` 参数执行完整枚举，包括用户、组、共享和策略。
     unlock_after_minutes: 20
 
   - text: |
-      Successful user enumeration output:
+      用户枚举成功时的输出：
 
       ```bash
       rpcclient $> enumdomusers
@@ -172,14 +172,14 @@ hints:
       user:[service_account] rid:[0x3ec]
       ```
 
-      **Analyzing the output:**
-      - **user:[name]**: Username (primary target for attacks)
-      - **rid:[hex]**: Relative Identifier (account ID)
-      - **0x1f4 (500)**: Administrator account
-      - **0x1f5 (501)**: Guest account
-      - **0x3e8+ (1000+)**: Regular user accounts
+      **分析输出：**
+      - **user:[name]**：用户名（攻击的主要目标）
+      - **rid:[hex]**：相对标识符（账户 ID）
+      - **0x1f4 (500)**：Administrator 账户
+      - **0x1f5 (501)**：访客账户
+      - **0x3e8+ (1000+)**：普通用户账户
 
-      **Using enum4linux output:**
+      **使用 enum4linux 输出：**
       ```bash
       $ enum4linux -U <target_ip>
 
@@ -191,20 +191,20 @@ hints:
       index: 0x3 RID: 0x3e9 acb: 0x00000010 Account: sarah.chen	Name: Sarah Chen	Desc: System Administrator
       ```
 
-      **What to document:**
-      1. Complete username list
-      2. Usernames with RID 500-510 (built-in accounts)
-      3. Service accounts (service_, svc_, etc.)
-      4. Administrative usernames (admin, administrator variants)
-      5. Naming patterns (first.last, firstinitial+lastname)
+      **需要记录的内容：**
+      1. 完整的用户名列表
+      2. RID 为 500–510 的用户名（内置账户）
+      3. 服务账户（service_、svc_ 等）
+      4. 管理类用户名（admin、administrator 变体）
+      5. 命名模式（first.last、首字母+姓氏）
 
-      **Next steps after enumeration:**
-      - Create username list for password spraying
-      - Identify high-value targets (admins)
-      - Test common passwords against discovered users
-      - Use usernames for targeted social engineering
+      **枚举后的后续步骤：**
+      - 为密码喷洒创建用户名列表
+      - 识别高价值目标（管理员）
+      - 用常见密码测试已发现的用户
+      - 将用户名用于定向社会工程
 
-      The flag is related to successful user enumeration. Look for the flag in the enumdomusers output or user descriptions.
+      Flag 与成功枚举用户相关。请在 enumdomusers 输出或用户描述中寻找 Flag。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH02_SMB_Reconnaissance/07_User_Enumeration_via_Null_Session/"
 
