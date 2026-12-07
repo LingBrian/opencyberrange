@@ -11,18 +11,14 @@ objectives:
   - Capture the flag
 
 scenario: |
-  You're a junior analyst at MediCare Regional Hospital's Security Operations Center (SOC).
-  Marcus Thompson, the CISO, has asked you to investigate some unusual firewall logs from
-  last night. The hospital's perimeter firewall recorded several connection attempts that
-  may indicate reconnaissance activity.
+  你是 MediCare Regional Hospital 安全运营中心（SOC）的初级分析师。CISO Marcus Thompson 要
+  你调查昨晚一些异常的防火墙日志。医院边界防火墙记录到若干连接尝试，可能表明存在侦察活动。
 
-  Port scanning is often the first step in a cyber attack. Attackers scan networks to
-  identify open ports and running services before attempting exploitation. As a defender,
-  recognizing these patterns is critical to early threat detection.
+  端口扫描往往是网络攻击的第一步。攻击者在尝试利用漏洞之前会扫描网络，以识别开放的端口和正
+  在运行的服务。作为防御方，识别这些模式对尽早发现威胁至关重要。
 
-  Your objective: Analyze the firewall logs at 10.10.{user_id}.10 to identify the port
-  scanning activity. Determine the attacker's source IP address and document the scan pattern.
-
+  你的目标：分析 10.10.{user_id}.10 上的防火墙日志，识别端口扫描活动。确定攻击者的源 IP 地
+  址，并记录扫描模式。
 flag: "OCR{p0rt_sc4n_d3t3ct3d}"
 
 hints:

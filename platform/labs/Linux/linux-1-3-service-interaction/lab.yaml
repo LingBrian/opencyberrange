@@ -11,18 +11,13 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your TechStart penetration test has revealed that some services don't expose all
-  information through port scans alone. Sarah Chen wants you to demonstrate
-  thorough enumeration techniques that go beyond basic scanning.
+  你的 TechStart 渗透测试已经表明，有些服务并不会仅通过端口扫描就暴露全部信息。Sarah Chen
+  希望你展示一些超越基础扫描的、更为彻底的枚举技巧，以证明你能够系统化地收集目标信息。
 
-  Port scanners like nmap provide excellent initial reconnaissance, but they have
-  limitations. Some services only reveal detailed information after authentication,
-  during the connection handshake, or through interactive sessions. Complete
-  enumeration requires actually connecting to services.
+  像 nmap 这样的端口扫描器能提供出色的初步侦察结果，但它们也存在自身的局限。有些服务只有在完成认证之后、在连接握手的过程之中，或者通过交互式会话，才会透露详细的信息。因此，
+  完整的枚举要求你真正去连接这些服务，而不能只停留在扫描端口的层面。
 
-  Your objective: Connect directly to TechStart's services to gather information
-  that isn't visible in port scans. Use appropriate client tools to interact with
-  services and retrieve complete banner and configuration details.
+  你的目标：直接连接 TechStart 的服务，收集那些在端口扫描中看不到的信息。请使用合适的客户端工具与服务进行交互，获取完整的横幅信息与配置细节。
 
 flag: "OCR{ftp_1nt3r4ct}"
 

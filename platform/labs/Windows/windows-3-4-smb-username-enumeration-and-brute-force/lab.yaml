@@ -9,18 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your assessment of FinanceCorp's SMB authentication has revealed both enumeration 
-  opportunities and credential testing vectors. James Mitchell wants a comprehensive 
-  demonstration of how username enumeration combined with brute force attacks could 
-  compromise their systems.
-  
-  The combination of username enumeration and brute forcing represents a complete 
-  credential attack chain. FinanceCorp needs to understand how these techniques work 
-  together to assess their authentication security.
-  
-  Your objective: Enumerate valid usernames on FinanceCorp's system, then perform 
-  automated brute force attacks against discovered accounts. Document the complete 
-  attack chain and demonstrate the security impact.
+  你对 FinanceCorp SMB 认证情况的评估，同时揭示出可枚举的用户名与可测试的凭据这两条途径。
+  James Mitchell 希望完整演示：把用户名枚举与暴力破解结合起来，究竟如何一步步攻陷其系统。
+
+  用户名枚举与暴力破解组合在一起，就构成了一条完整的凭据攻击链。FinanceCorp
+  需要理解这两类技术如何协同发挥作用，才能准确评估自身的认证安全水平。
+  整条链路的输出都应留存，才能说明攻击确实可行。
+
+  你的目标：先在 FinanceCorp 的系统上枚举出有效用户名，再对发现的账户执行自动化暴力破解。
+  记录整条攻击链的每一步，并说明它带来的实际安全影响。
 
 flag: "OCR{smb_3num_brut3}"
 

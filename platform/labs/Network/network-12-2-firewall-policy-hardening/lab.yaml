@@ -19,34 +19,28 @@ objectives:
   - Capture the flag
 
 scenario: |
-  Two weeks after you locked down the Meridian Health Partners firewall to block
-  unauthorized traffic from Apex Digital Solutions, the situation has escalated.
-  James Whitfield (Network Security Lead) called an emergency meeting this morning.
+  在你锁定 Meridian Health Partners 防火墙、阻断来自 Apex Digital Solutions 的未授权流量两
+  周之后，事态升级了。James Whitfield（网络安全负责人）今天上午召开了紧急会议。
 
-  "Good work blocking the Apex traffic last time. But here is the problem: we
-  only blocked their dev server. If another contractor, a visitor on guest Wi-Fi,
-  or a compromised internal host starts sending the same kind of traffic, we have
-  no protection. We wrote rules targeting one IP address. That is reactive, not
-  proactive."
+  “上次阻断 Apex 流量干得不错。但问题在于：我们只挡住了他们的开发服务器。如果另一个承包
+  商、连上访客 Wi-Fi 的访客，或者一台被入侵的内部主机开始发送同类的流量，我们没有任何防
+  护。我们写的规则只针对一个 IP 地址。那是被动反应，不是主动防御。”
 
-  "I need you back on the firewall. This time, I want a proper security policy:
+  “我需要你回到防火墙上。这一次，我要的是一套真正的安全策略：
 
-  Phase 1: Block the Apex dev server specifically. Same as before, but I want
-  you to use source-based rules so you understand how they work.
+  阶段 1：专门阻断 Apex 开发服务器。和之前一样，但我要你使用基于源的规则，以便理解它们的工
+  作原理。
 
-  Phase 2: Build a general default-deny policy. Only HTTP and HTTPS should be
-  allowed through the firewall from ANY source. Everything else gets dropped.
-  No exceptions.
+  阶段 2：建立通用的默认拒绝策略。只有 HTTP 和 HTTPS 可以从任意来源通过防火墙。其他一切都
+  被丢弃。没有例外。
 
-  One more thing: pay close attention to the ORDER of your rules. I have seen
-  junior admins write a perfect set of rules and then wonder why traffic still
-  gets through because they put a broad allow above their blocks. First match
-  wins. If you get the order wrong, the monitor will show it."
+  还有一件事：密切注意规则的顺序。我见过初级管理员写出了一套完美的规则，然后纳闷为什么流量
+  还是能通过——因为他们把范围过宽的允许规则放在了阻断规则上面。首条匹配生效。顺序搞错，监视
+  器会显示出来。”
 
-  Credentials for the firewall:
-  Username: analyst
-  Password: M3r1d14n_Fw#
-
+  防火墙凭据：
+  用户名：analyst
+  密码：M3r1d14n_Fw#
 credentials:
   - role: "analyst"
     username: "analyst"

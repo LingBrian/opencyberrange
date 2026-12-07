@@ -10,17 +10,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  During your penetration test for FinanceCorp, your reconnaissance has identified SMB 
-  services running on their Windows server. James Mitchell wants to understand what 
-  information is exposed through SMB and whether the service is properly secured.
-  
-  SMB (Server Message Block) is commonly used for file sharing in Windows environments, 
-  but misconfigurations can expose sensitive information or allow unauthorized access. 
-  FinanceCorp is particularly concerned about information disclosure through SMB.
-  
-  Your objective: Test connectivity to FinanceCorp's SMB service and determine if 
-  anonymous access is permitted. This initial connection test will guide your subsequent 
-  enumeration activities.
+  在针对 FinanceCorp 的渗透测试中，你的侦察已发现其 Windows 服务器上运行 SMB 服务。James
+  Mitchell 想了解通过 SMB 暴露了哪些信息，以及该服务是否得到了妥善加固。
+
+  SMB（Server Message Block）在 Windows 环境中常用于文件共享，
+  但配置不当可能泄露敏感信息或允许未授权访问。FinanceCorp 尤其担心通过 SMB
+  造成的信息泄露。
+
+  你的目标：测试与 FinanceCorp SMB 服务的连通性，并判断是否允许匿名访问。
+  这次初始连接测试将指导你后续的枚举活动。
 
 
 flag: "OCR{smb_c0nn3ct}"

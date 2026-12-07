@@ -10,17 +10,12 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You've been hired by TechStart Inc, a rapidly growing SaaS startup that runs their
-  entire infrastructure on Linux. Sarah Chen, their CTO, is concerned about remote
-  access security as they prepare for SOC 2 compliance. SSH is the primary method
-  for remote administration of their production servers.
+  TechStart Inc 是一家快速成长的 SaaS 初创公司，其全部基础设施都运行在 Linux 上。公司的 CTO Sarah Chen 正在为 SOC 2
+  合规做准备，对远程访问安全十分担忧。SSH 是他们生产服务器远程管理的主要方式。
 
-  SSH (Secure Shell) is the standard protocol for secure remote access to Linux systems.
-  Misconfigured or outdated SSH services can provide attackers with unauthorized access
-  to critical infrastructure.
+  SSH（Secure Shell）是安全远程访问 Linux 系统的标准协议。配置错误或版本过旧的 SSH 服务，可能让攻击者未经授权地访问关键基础设施。
 
-  Your objective: Detect SSH services on TechStart's Linux servers. Identify the SSH
-  version and configuration to assess potential security risks.
+  你的目标：探测 TechStart 的 Linux 服务器上的 SSH 服务，识别 SSH 版本与配置，以评估潜在的安全风险。
 
 flag: "OCR{ssh_d3t3ct3d}"
 

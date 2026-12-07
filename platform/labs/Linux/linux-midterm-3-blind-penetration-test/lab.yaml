@@ -21,23 +21,16 @@ objectives:
   - 取得第三个评估标记并拼出完整 Flag
 
 scenario: |
-  Apex Meridian Group is a mid-size management consulting firm headquartered in
-  Charlotte, North Carolina. They are preparing for a federal contract bid and
-  require an independent security assessment of their infrastructure before
-  submission. Your firm has been engaged for a black-box penetration test.
+  Apex Meridian Group 是一家总部位于美国北卡罗来纳州夏洛特的中型管理咨询公司。他们正在准备一次联邦合同的投标，需要在提交之前对其基础设施进行一次独立的安全评估
+  。你的公司受聘进行一次黑盒渗透测试。
 
-  Your point of contact is Daniel Reeves (Director of IT): "We have a public-facing
-  web server that hosts our corporate site and a document download portal. Behind
-  that sits our backend application server that handles internal processing. The
-  backend should only be reachable by our operations team - not from the outside."
+  你的联系人是 Daniel Reeves（IT 总监）：“我们有一台面向公众的 Web
+  服务器，托管着我们的企业网站和一个文档下载门户。在其之后是我们的后端应用服务器，负责处理内部业务。后端应当只能由我们的运维团队访问，不能从外部直接访问。”
 
-  This is a blind assessment. You will receive no step-by-step instructions. Apply
-  everything you have learned about reconnaissance, web exploitation, lateral
-  movement, and privilege escalation. Three assessment markers are distributed
-  across the infrastructure. Retrieve all three and assemble the flag to
-  demonstrate full compromise.
+  这是一次盲测评估。你不会得到任何分步的操作说明，也不会有人告诉你下一步该怎么走，一切都靠你自己判断。请运用你所学到的关于侦察、Web
+  利用、横向移动和权限提升的一切知识。三个评估标记分布在整个基础设施之中。请务必取出全部三个并拼出 Flag，以证明实现了对目标的完全攻陷。
 
-  No hints are available for the first 30 minutes. This is a test.
+  前 30 分钟内没有任何提示可用。这是一次正式的测验，请独立完成全部评估并提交结果。
 
 credentials: []
 

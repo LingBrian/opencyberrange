@@ -18,34 +18,29 @@ objectives:
   - Assemble the composite flag from evidence tokens embedded across PCAP traffic
 
 scenario: |
-  Horizon Aerospace, a defense contractor specializing in next-generation avionics,
-  detected anomalous activity on their internal network during a routine SOC review.
-  Alerts from multiple sources - the network IDS, the SSH authentication service, and
-  the Apache web server - all point to a coordinated intrusion that occurred between
-  14:20 and 14:25 UTC on 2024-09-12.
+  国防承包商 Horizon Aerospace 专注于下一代航空电子设备，在一次例行的 SOC 复查中发现其内部
+  网络存在异常活动。来自多个来源的告警——网络 IDS、SSH 身份验证服务以及 Apache Web 服务器——
+  都指向一起协同入侵，该入侵发生在 2024-09-12 的 14:20 至 14:25 UTC 之间。
 
-  The incident response team has collected three evidence artifacts from the affected
-  segment and placed them on a secure analysis workstation for your investigation:
+  事件响应团队已从受影响网段收集了三件证据材料，并将它们放置在一台安全的分析工作站上供你调
+  查：
 
-    1. capture.pcap - network traffic from the suspicious window
-    2. auth.log - SSH authentication log from the web server (10.30.1.50)
-    3. access.log - Apache access log from the same web server
+    1. capture.pcap - 可疑时间窗口内的网络流量
+    2. auth.log - Web 服务器（10.30.1.50）的 SSH 身份验证日志
+    3. access.log - 同一台 Web 服务器的 Apache 访问日志
 
-  Your task is to correlate these sources, reconstruct the attack timeline, and
-  extract the three IOC markers hidden in the network traffic. The attacker's IP,
-  the compromised account, and the exfiltrated filename are all critical evidence,
-  but the flag itself is assembled from the three tokens found in the PCAP.
+  你的任务是关联这些来源，还原攻击时间线，并提取隐藏在网络流量中的三个 IOC 标记。攻击者的
+  IP、被入侵的账户以及被外传的文件名都是关键证据，但 Flag 本身由 PCAP 中找到的三个令牌拼装
+  而成。
 
-  Chief Security Officer Rajan Mehta needs your report: "We need the full picture -
-  how they got in, what account they used, and what they took. Correlate everything.
-  The board meets tomorrow."
+  首席安全官 Rajan Mehta 需要你的报告：“我们需要全貌——他们怎么进来的、用了什么账户、拿走了
+  什么。把所有线索关联起来。董事会明天开会。”
 
-  Evidence is at /home/analyst/evidence/. Tools are ready on the workstation.
+  证据位于 /home/analyst/evidence/。工作站上工具已就绪。
 
-  **Credentials**
+  **凭据**
 
-  - Analysis Workstation SSH: `analyst` / `H0r1z0n_S0C#`
-
+  - 分析工作站 SSH：`analyst` / `H0r1z0n_S0C#`
 credentials:
   - username: "analyst"
     password: "H0r1z0n_S0C#"

@@ -12,24 +12,21 @@ objectives:
   - Capture the flag
 
 scenario: |
-  You're a junior analyst at MediCare Regional Hospital's Security Operations Center (SOC).
-  Marcus Thompson, the CISO, has noticed unusual network behavior from a workstation in the
-  Radiology department. The workstation is generating an abnormally high volume of DNS queries,
-  and the EDR (Endpoint Detection and Response) system has flagged potential malware activity.
+  你是 MediCare Regional Hospital 安全运营中心（SOC）的初级分析师。CISO Marcus Thompson 注
+  意到放射科的一台工作站出现了异常的网络行为。这台工作站正在产生异常大量的 DNS 查询，
+  EDR（端点检测与响应）系统也已标记出潜在的恶意软件活动。
 
-  DNS (Domain Name System) is commonly abused by attackers for command-and-control (C2)
-  communication and data exfiltration. Malware often uses DNS queries to:
-  - Communicate with attacker-controlled servers
-  - Exfiltrate data encoded in subdomain names
-  - Bypass traditional firewall rules (DNS is rarely blocked)
-  - Establish persistence and receive commands
+  DNS（域名系统）常被攻击者滥用于命令与控制（C2）通信和数据外传。恶意软件经常利用 DNS 查询
+  来：
+  - 与攻击者控制的服务器通信
+  - 将被编码进子域名的数据外传
+  - 绕过传统防火墙规则（DNS 很少被阻断）
+  - 建立持久化并接收命令
 
-  As a defender, recognizing malicious DNS patterns is critical for detecting compromised systems.
+  作为防御方，识别恶意的 DNS 模式对于发现已被入侵的系统至关重要。
 
-  Your objective: Analyze the DNS query logs at 10.10.{user_id}.10 to identify suspicious
-  domain lookups. Determine what malware domain the infected workstation is communicating with
-  and document the pattern of the C2 communication.
-
+  你的目标：分析 10.10.{user_id}.10 上的 DNS 查询日志，识别可疑的域名查询。确定受感染工作
+  站正在与哪个恶意软件域名通信，并记录 C2 通信的模式。
 flag: "OCR{dns_3xf1ltr4t10n}"
 
 hints:

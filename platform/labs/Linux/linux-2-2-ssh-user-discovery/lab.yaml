@@ -11,35 +11,29 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your FinanceCorp penetration test continues with deeper investigation of user
-  accounts. James Mitchell wants you to demonstrate the risks of weak user account
-  security and information accessible to authenticated users.
+  你的 FinanceCorp 渗透测试继续进行，将更深入地调查用户账户。James Mitchell 希望你能演示弱用户账户安全所带来的风险，以及已认证用户能够访问哪些信息。
 
-  When you successfully authenticate via SSH, you're placed in a specific user
-  context with access to that user's files, configurations, and permissions. User
-  home directories often contain:
-  - Configuration files (.bashrc, .bash_profile, .ssh/config)
-  - SSH keys (.ssh/id_rsa, .ssh/id_rsa.pub)
-  - History files (.bash_history, .mysql_history)
-  - Personal files and documents
-  - Application credentials and tokens
-  - Notes and temporary files
+  当你通过 SSH 成功认证后，你会被置于一个特定的用户上下文中，可以访问该用户的文件、配置和权限。用户的主目录中常常包含：
+  - 配置文件（.bashrc、.bash_profile、.ssh/config）
+  - SSH 密钥（.ssh/id_rsa、.ssh/id_rsa.pub）
+  - 历史文件（.bash_history、.mysql_history）
+  - 个人文件与文档
+  - 应用凭据与令牌
+  - 笔记与临时文件
 
-  Sometimes users store sensitive information in their home directories, including:
-  - Passwords in notes or scripts
-  - SSH keys for other systems
-  - Database credentials
-  - API keys and tokens
-  - Internal documentation
-  - Backup files with sensitive data
+  有时用户会在主目录中存放敏感信息，包括：
+  - 笔记或脚本中的密码
+  - 用于其他系统的 SSH 密钥
+  - 数据库凭据
+  - API 密钥与令牌
+  - 内部文档
+  - 含有敏感数据的备份文件
 
-  Your objective: Authenticate to FinanceCorp's SSH server and enumerate the user
-  account. Investigate user-specific information, home directory contents, and any
-  files that reveal additional intelligence about the system or user.
+  你的目标：认证到 FinanceCorp 的 SSH 服务器并枚举该用户账户。调查用户专属信息、主目录内容，以及任何能揭示该系统的更多情报或用户信息的文件。
 
-  **Test Credentials:**
-  - Username: `jmitchell`
-  - Password: `Finance2024#`
+  **测试凭据：**
+  - 用户名：`jmitchell`
+  - 密码：`Finance2024#`
 
 flag: "OCR{us3r_d1sc0v3ry}"
 

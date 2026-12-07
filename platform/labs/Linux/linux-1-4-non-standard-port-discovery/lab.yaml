@@ -11,21 +11,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your TechStart penetration test has revealed an interesting security configuration.
-  Sarah Chen informs you that some administrators configure services on non-standard
-  ports as a "security through obscurity" measure.
+  你的 TechStart 渗透测试发现了一处颇有意思的安全配置。Sarah Chen 告诉你，一些管理员会把服务配置在非标准端口上，以此作为一种“通过隐匿实现安全”的措施。
 
-  While changing default ports doesn't provide real security, it's a common practice.
-  Services like SSH (normally port 22) might run on port 2222, 22222, or any other
-  port. Web servers (normally 80/443) might use ports 8080, 8443, or custom ports.
+  虽然修改默认端口并不能带来真正的安全，但这样做在实践中相当常见。像 SSH（通常运行在 22 端口）这样的服务，可能被配置在 2222、22222 或任何其他端口上。Web
+  服务器（通常运行在 80/443 端口）则可能改用 8080、8443 或其他自定义端口。
 
-  This configuration can hide services from basic scans that only check default ports.
-  Comprehensive enumeration requires scanning broader port ranges to discover all
-  services, regardless of their configured port numbers.
+  这种配置可以让服务躲过那些只检查默认端口的基础扫描。因此，完整的枚举需要你扫描更大的端口范围，才能发现所有服务，无论它们被配置在哪个端口号上。
 
-  Your objective: Discover all services on TechStart's Linux server, including
-  those running on non-standard ports. Use appropriate scanning techniques to
-  ensure no services are missed.
+  你的目标：找出 TechStart 的 Linux 服务器上的所有服务，包括那些运行在非标准端口上的服务。请使用合适的扫描技巧，确保没有任何一个服务被遗漏。
 
 flag: "OCR{n0n_st4nd4rd}"
 

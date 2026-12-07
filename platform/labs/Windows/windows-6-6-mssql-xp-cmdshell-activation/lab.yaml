@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your database access testing for FinanceCorp has revealed SQL query execution 
-  capabilities. James Mitchell is particularly concerned about command execution 
-  through the database, as this could provide system-level access.
-  
-  The xp_cmdshell stored procedure allows SQL Server to execute operating system 
-  commands, which is a significant security risk if enabled. FinanceCorp needs to 
-  understand if this functionality is available and could be exploited.
-  
-  Your objective: Test for xp_cmdshell functionality on FinanceCorp's MS-SQL server. 
-  If available, enable and use it to demonstrate command execution capabilities and 
-  assess the security risk.
+  你对 FinanceCorp 的数据库访问测试已显示出 SQL 查询执行能力。James Mitchell
+  尤其担心通过数据库执行命令，因为这可能带来系统级访问。
+
+  xp_cmdshell 存储过程允许 SQL Server 执行操作系统命令，若被启用则是重大安全风险。
+  FinanceCorp 需要了解该功能是否可用、是否可能被利用。
+
+  你的目标：测试 FinanceCorp MS-SQL 服务器上的 xp_cmdshell 功能。若可用，
+  则启用并使用它来演示命令执行能力，评估其安全风险。
 
 flag: "OCR{mssql_xp_cmdsh3ll}"
 

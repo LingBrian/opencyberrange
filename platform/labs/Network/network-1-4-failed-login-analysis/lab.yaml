@@ -11,20 +11,15 @@ objectives:
   - Capture the flag
 
 scenario: |
-  You're a junior analyst at MediCare Regional Hospital's Security Operations Center (SOC).
-  Marcus Thompson, the CISO, has received automated alerts about an unusual number of failed
-  SSH login attempts on one of the hospital's critical servers. SSH is commonly used by
-  administrators and IT staff to remotely manage servers, making it a frequent target for
-  attackers.
+  你是 MediCare Regional Hospital 安全运营中心（SOC）的初级分析师。CISO Marcus Thompson 收
+  到自动告警：医院一台关键服务器上出现了异常数量的 SSH 登录失败尝试。SSH 常被管理员和 IT
+  人员用于远程管理服务器，因此也成为攻击者的常见目标。
 
-  Brute-force attacks attempt to gain unauthorized access by systematically trying many
-  username/password combinations. These attacks leave distinct patterns in authentication
-  logs that security professionals can identify and block.
+  暴力破解攻击通过系统性地尝试大量用户名/密码组合来获取未授权访问。这类攻击会在身份验证日
+  志中留下明显的模式，安全专业人员可以识别并加以阻断。
 
-  Your objective: Analyze the SSH authentication logs at 10.10.{user_id}.10 to identify
-  the brute-force attack. Determine the attacker's source IP address, the number of failed
-  attempts, and document the attack pattern.
-
+  你的目标：分析 10.10.{user_id}.10 上的 SSH 身份验证日志，识别这起暴力破解攻击。确定攻击
+  者的源 IP 地址、失败尝试的次数，并记录攻击模式。
 flag: "OCR{brut3_f0rc3_d3t3ct3d}"
 
 hints:

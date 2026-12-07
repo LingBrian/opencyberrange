@@ -18,25 +18,19 @@ objectives:
   - 展示从初始访问到目标达成的完整凭据接力链
 
 scenario: |
-  Blackrock Dynamics, a defense contractor in Arlington, Virginia, hired your
-  team at Vanguard Offensive Security for an internal penetration test. Phase 1
-  is complete - your team recovered SSH credentials for a low-privilege operator
-  account on one of their internal Linux servers.
+  Blackrock Dynamics 是位于美国弗吉尼亚州阿灵顿的一家国防承包商，他们聘请你的团队 Vanguard Offensive Security
+  进行内部渗透测试。第一阶段已经完成——你的团队找回了一台内部 Linux 服务器上低权限操作员账户的 SSH 凭据。
 
-  Your objective for Phase 2 is to demonstrate the impact of poor credential
-  hygiene and insecure file permissions. Starting from the operator account, find
-  a path to the devops account and recover the assessment flag.
+  你在第二阶段的目标是演示糟糕的凭据管理习惯和不安全的文件权限会造成什么影响。从操作员账户出发，找到通往 devops 账户的路径，并找回评估 Flag。
 
-  Marcus Webb (Infrastructure Lead) noted during the scoping call: "We had a
-  backup script running under cron that copies sensitive files around. I disabled
-  it, but I'm not sure the old copies were cleaned up. The dev team also keeps
-  password files in odd places - I've told them to stop, but you know how it is."
+  Marcus Webb（基础设施负责人）在范围界定电话中指出：“我们有一个在 cron
+  下运行的备份脚本，会在各处复制敏感文件。我已经把它禁用了，但不确定旧的副本有没有清理掉。开发团队还喜欢把密码文件放在奇怪的地方——我让他们别再这样，但你也知道，事情就是这样。”
 
-  Standard rules of engagement apply. Document the full credential chain.
+  适用标准交战规则。记录完整的凭据链。
 
-  **Credentials**
+  **凭据**
 
-  - Target SSH: `operator` / `Bl4ckr0ck_0ps#`
+  - 目标 SSH：`operator` / `Bl4ckr0ck_0ps#`
 
 credentials:
   - username: "operator"

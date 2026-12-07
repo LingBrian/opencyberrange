@@ -16,29 +16,17 @@ objectives:
   - 按取得顺序将三个令牌组成 OCR{token1_token2_token3} 格式，并在 180 分钟内提交
 
 scenario: |
-  Kestrel Architecture Studio is a twelve-person architecture firm in
-  Portland, Oregon. Their in-house IT generalist resigned in early 2025
-  and the firm has been running on managed services since. Kestrel
-  retained your firm to identify any exposed systems still reachable
-  from outside the studio network.
+  Kestrel Architecture Studio 是位于美国俄勒冈州波特兰的一家十二人建筑事务所。他们内部的 IT 通才于 2025
+  年初辞职，此后事务所一直依靠托管服务运转。Kestrel 委托你的公司识别仍有任何仍可从工作室网络外部访问的暴露系统。
 
-  The mock final is your live-fire review. The skills are the same
-  three you practiced in the Atlas Distribution lab and will use again
-  on the Pinecrest final exam. The order in which the three tokens
-  drop is different, the company is different, the file server
-  contents are different, and the web application is different.
-  No workbook, no hints. 180 minutes. Submit all three flags to pass.
+  模拟期末是你的实弹复习。所用技能与你在 Atlas Distribution 靶场中练习过、并将在 Pinecrest
+  期末考试中再次使用的三项技能相同。三个令牌掉落的顺序不同、公司不同、文件服务器内容不同、Web 应用也不同。没有工作簿，没有提示。180 分钟。提交全部三个 Flag
+  才能通过。
 
-  Briefing from Margo Whittaker, managing partner: "When our IT person
-  left, two servers in the studio closet were never decommissioned.
-  One looks like a file server with project archives. The other is an
-  old project tracking tool the team used before we moved to Newforma.
-  We need to know what is exposed, what data is at risk, and whether
-  anyone could log in to either system from outside our network."
+  来自管理合伙人 Margo Whittaker 的简报：“我们的 IT 人员离开后，工作室机柜里的两台服务器一直没有退役。一台看起来像存放项目档案的文件服务器。另一台是团队在我
+  们改用 Newforma 之前用过的旧项目跟踪工具。我们需要知道暴露了什么、哪些数据面临风险，以及是否有人能从我们的网络外部登录这两台系统中的任何一台。”
 
-  Three tokens are planted across the engagement. Assemble them in
-  order into the OCR{token1_token2_token3} format and submit a single
-  flag. No instructor guidance during the exam window.
+  整个任务中植入了三个令牌。按顺序把它们拼成 OCR{token1_token2_token3} 的格式，并提交一个 Flag。考试窗口期间没有讲师指导。
 
 credentials: []
 

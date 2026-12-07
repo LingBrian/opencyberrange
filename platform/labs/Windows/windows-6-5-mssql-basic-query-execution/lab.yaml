@@ -9,18 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your authentication testing against FinanceCorp's MS-SQL server has been successful. 
-  James Mitchell wants to understand the full security impact of database access by 
-  seeing what an attacker could do with compromised credentials.
-  
-  Database access provides the ability to query sensitive information, which is one 
-  of the most significant security risks. FinanceCorp needs to see concrete evidence 
-  of how MS-SQL misconfigurations or weak credentials could lead to unauthorized 
-  data access.
-  
-  Your objective: Successfully authenticate to FinanceCorp's MS-SQL server and 
-  demonstrate query execution capabilities. Execute SQL queries to show the security 
-  impact of compromised database access.
+  你对 FinanceCorp MS-SQL 服务器的认证测试已经成功。James Mitchell
+  想通过观察攻击者在拿到被攻陷的凭据后能做什么，来了解数据库访问带来的完整安全影响。
+
+  数据库访问意味着可以查询敏感信息，这是最为重大的安全风险之一。FinanceCorp
+  需要看到具体证据，说明 MS-SQL 配置错误或弱凭据如何导致未授权数据访问。
+  查询结果应截图或抄录留存，作为数据暴露的证据。
+
+  你的目标：成功认证到 FinanceCorp 的 MS-SQL 服务器，并演示查询执行能力。执行 SQL 查询，
+  以展示数据库访问被攻陷后造成的安全影响。
 
 flag: "OCR{mssql_qu3ry}"
 

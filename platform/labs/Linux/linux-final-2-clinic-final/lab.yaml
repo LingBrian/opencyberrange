@@ -16,26 +16,15 @@ objectives:
   - 按 OCR{token1_token2_token3} 拼成 Flag，并在 120 分钟内提交
 
 scenario: |
-  Pinecrest Family Practice is a six-provider primary care clinic in
-  Charlotte, North Carolina. Three months ago they parted ways with
-  their outsourced IT contractor and have been running on minimal
-  support since. Pinecrest has retained your firm to identify any
-  exposed systems still reachable from outside the clinic network.
+  Pinecrest Family Practice 是位于美国北卡罗来纳州夏洛特的一家拥有六名医生的初级保健诊所。三个月前，他们与外包 IT
+  承包商终止了合作，此后一直靠最低限度的支持维持运转。Pinecrest 委托你的公司识别仍有任何仍可从诊所网络外部访问的暴露系统。
 
-  The flag from this challenge is the code to access the Canvas
-  quiz. Enter the flag here and then use the flag to enter the quiz.
+  本挑战的 Flag 就是进入 Canvas 测验的代码。先在此提交 Flag，再用该 Flag 进入测验。
 
-  Briefing from the practice manager, Renee Patel: "After our IT vendor
-  left, we found two servers in the network closet that nobody at our
-  clinic remembers signing off on. One looks like a file server. The
-  other appears to host an old internal scheduling tool the staff used
-  before we switched to MyChart. We need to know what is exposed,
-  what data is at risk, and whether anyone could log in to either system
-  from outside our network."
+  来自诊所经理 Renee Patel 的简报：“我们的 IT 供应商离开后，我们在网络机柜里发现了两台服务器，诊所里没人记得批准过它们。一台看起来像文件服务器。另一台似乎运行着
+  员工在我们切换到 MyChart 之前用过的一个旧内部排班工具。我们需要知道暴露了什么、哪些数据面临风险，以及是否有人能从我们的网络外部登录这两台系统中的任何一台。”
 
-  Three tokens are planted across the engagement. Assemble them in order
-  into the OCR{token1_token2_token3} format and submit a single flag.
-  No hints, no walkthrough, no instructor guidance during the exam.
+  整个任务中植入了三个令牌。按顺序把它们拼成 OCR{token1_token2_token3} 的格式，并提交一个 Flag。考试期间没有提示、没有通关指南，也没有讲师指导。
 
 credentials: []
 

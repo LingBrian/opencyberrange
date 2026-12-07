@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your anonymous LDAP bind testing for FinanceCorp has been successful. James Mitchell 
-  wants to understand the domain structure by enumerating the base Distinguished Name 
-  (DN) and root DSE information.
-  
-  Base DN enumeration provides critical information about Active Directory structure, 
-  which is essential for understanding the domain organization. FinanceCorp needs to 
-  know if this information is exposed through LDAP.
-  
-  Your objective: Enumerate the base DN and root DSE information from FinanceCorp's 
-  Active Directory. Document the domain structure and naming context to understand 
-  the directory organization.
+  你对 FinanceCorp 的匿名 LDAP 绑定测试已成功。James Mitchell
+  想通过枚举基准可分辨名称（DN）与根 DSE 信息来了解域结构。
+
+  基准 DN 枚举提供有关 Active Directory 结构的关键信息，对理解域的组成必不可少。
+  FinanceCorp 需要知道这些信息是否通过 LDAP 暴露。
+
+  你的目标：从 FinanceCorp 的 Active Directory 枚举基准 DN 与根 DSE 信息。
+  记录域结构与命名上下文，以了解目录的组织方式。
 
 flag: "OCR{ldap_b4s3_dn}"
 

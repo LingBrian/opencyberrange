@@ -19,28 +19,19 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Sentinel Defense Corp, a boutique cybersecurity consulting firm based in Arlington,
-  Virginia, has detected anomalous network traffic on their DMZ segment. The Network
-  Operations Center flagged repeated connections from an unidentified source targeting
-  multiple hosts in the 10.100.x.0/24 range. Initial triage suggests automated
-  reconnaissance and exploitation attempts.
+  Sentinel Defense Corp 是位于美国弗吉尼亚州阿灵顿的一家精品网络安全咨询公司，他们在其 DMZ
+  网段检测到了异常网络流量。网络运营中心标记出来自一个不明来源的重复连接，目标是 10.100.x.0/24 范围内的多台主机。初步研判显示为自动化侦察和利用尝试。
 
-  You're a junior SOC analyst pulling the night shift. Your supervisor, Marcus Chen
-  (Senior Threat Hunter), left you a voicemail before signing off: "We've got active
-  probing hitting the DMZ. The IDS sensor is online but we never deployed custom
-  detection rules - it's running blind. I need you to analyze the traffic, write
-  Suricata rules that catch the specific attack signatures, and pull the IOCs from
-  the captured payloads. Also check the web portal - I think the attacker got some
-  hits there. Extract everything you can. I'll review your findings in the morning."
+  你是上夜班的初级 SOC 分析师。你的主管 Marcus Chen（高级威胁狩猎员）在下班前给你留了一条语音留言：“我们这边有主动探测在打 DMZ。IDS
+  传感器是在线的，但我们从未部署过自定义检测规则——它是在盲跑。我需要你分析流量，编写能捕获特定攻击特征的 Suricata 规则，并从捕获的载荷中提取 IOC。另外也检查一下
+  Web 门户——我想攻击者在那里也打中了一些。尽可能把一切提取出来。我早上会审阅你的发现。”
 
-  Your toolkit: SSH access to the IDS sensor (Suricata + tcpdump) and the corporate
-  web portal. The attack is ongoing - new malicious requests arrive every few seconds.
-  The clock is ticking.
+  你的工具包：对 IDS 传感器（Suricata + tcpdump）和企业 Web 门户的 SSH 访问权限。攻击仍在进行——每隔几秒就有新的恶意请求到来。时间在流逝。
 
-  **Credentials**
+  **凭据**
 
-  - IDS Sensor SSH: `analyst` / `S3nt1n3l_S0C#`
-  - Web Server SSH: `webadmin` / `Dmz_Adm1n_2024#`
+  - IDS 传感器 SSH：`analyst` / `S3nt1n3l_S0C#`
+  - Web 服务器 SSH：`webadmin` / `Dmz_Adm1n_2024#`
 
 credentials:
   - username: "analyst"

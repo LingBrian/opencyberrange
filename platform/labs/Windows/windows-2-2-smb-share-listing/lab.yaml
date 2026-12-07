@@ -10,17 +10,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your connection test to FinanceCorp's SMB service was successful. James Mitchell 
-  wants to know what shares are available and whether any sensitive information might 
-  be exposed through improperly configured shares.
-  
-  SMB shares can contain sensitive business data, configuration files, or other 
-  information that should not be publicly accessible. Identifying all available shares 
-  is a critical step in assessing SMB security.
-  
-  Your objective: Enumerate all SMB shares available on FinanceCorp's server. Document 
-  each share you discover, as this information will help identify potential information 
-  disclosure risks.
+  你对 FinanceCorp SMB 服务的连接测试已经成功。James Mitchell 想知道有哪些共享可供使用，
+  以及是否有敏感信息因共享配置不当而暴露。
+
+  SMB 共享中可能存放着敏感业务数据、配置文件，或者其他本不应被公开访问的信息。
+  识别出所有可用共享，是评估 SMB 安全性的关键一步。共享清单应包含访问权限，
+  便于判断信息暴露范围。
+
+  你的目标：枚举 FinanceCorp 服务器上所有可用的 SMB 共享。请记录你发现的每一个共享，
+  这些信息将帮助识别潜在的信息泄露风险。
 
 
 flag: "OCR{smb_sh4r3_l1st}"

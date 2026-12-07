@@ -11,23 +11,20 @@ objectives:
   - Understand why HTTPS is critical for sensitive data
 
 scenario: |
-  You're a junior security analyst at MediCare Regional Hospital's Security Operations Center (SOC).
-  Marcus Thompson, the CISO, has escalated a concerning incident to you. During a routine
-  network security audit, the team captured traffic from the legacy medical records system.
+  你是 MediCare Regional Hospital 安全运营中心（SOC）的初级安全分析师。CISO Marcus
+  Thompson 向你升级了一起令人担忧的事件。在一次例行的网络安全审计中，团队抓取了旧版病历系
+  统的流量。
 
-  The medical records application was supposed to be decommissioned last year, but a department
-  is still using it. Marcus suspects it's transmitting login credentials in cleartext over HTTP
-  instead of encrypted HTTPS.
+  这套病历应用本应在去年下线，但某个部门仍在使用。Marcus 怀疑它以明文形式通过 HTTP 传输登
+  录凭据，而不是使用加密的 HTTPS。
 
-  Your mission: Download the packet capture file and analyze it in Wireshark to determine if
-  credentials are being transmitted without encryption. If you find cleartext credentials,
-  document them as evidence for the security incident report.
+  你的任务：下载数据包抓取文件，并在 Wireshark 中分析，判断凭据是否在未加密的情况下被传
+  输。如果你发现明文凭据，请将其记录为安全事件报告的证据。
 
-  The packet capture is available at: http://10.10.{user_id}.10/capture.pcap
+  数据包抓取文件位于：http://10.10.{user_id}.10/capture.pcap
 
-  This lab demonstrates why HTTPS (not HTTP) must be used for all authentication systems.
-  Unencrypted credentials can be captured by anyone on the network path.
-
+  本靶场说明了为什么所有身份验证系统都必须使用 HTTPS（而非 HTTP）。未加密的凭据可能被网络
+  路径上的任何人捕获。
 flag: "OCR{http_cr3d3nt14ls}"
 
 hints:

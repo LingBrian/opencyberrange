@@ -11,19 +11,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your Linux enumeration of TechStart's infrastructure continues. Sarah Chen has
-  informed you that their Linux servers typically run multiple services for different
-  administrative and business functions.
+  你对 TechStart 基础设施的 Linux 枚举工作仍在继续。Sarah Chen 已经告知你，他们的 Linux
+  服务器通常会运行多个服务，分别用于不同的管理用途与业务功能。
 
-  In real-world environments, servers rarely run just one service. Web servers may also
-  run SSH for administration, file servers may expose multiple protocols, and database
-  servers may have management interfaces. Comprehensive enumeration is critical to
-  understanding the full attack surface.
+  在真实环境里，服务器很少只运行一个服务。一台对外提供 Web 服务的服务器往往还会运行
+  SSH，以便管理员进行远程维护；一台文件服务器可能同时对外提供多种文件共享协议；而一台数据库服务器则可能带有单独的管理接口。正因为如此，全面的服务枚举对于理解完整的攻击面至关重
+  要。
 
-  Your objective: Perform multi-port scanning to identify all services running on
-  TechStart's Linux server. Then interact with each discovered service to gather
-  complete information. The flag is split across multiple services - you'll need
-  to enumerate them all to find it.
+  你的目标：执行多端口扫描，找出 TechStart 的 Linux 服务器上正在运行的所有服务，然后逐一与每一个发现的服务进行交互，收集完整的信息。Flag
+  被拆分到多个服务之中——你需要把它们全部枚举出来，才能找到这个 Flag。
 
 flag: "OCR{mult1_s3rv1c3}"
 

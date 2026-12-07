@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're completing the LDAP enumeration phase of your FinanceCorp penetration test. 
-  James Mitchell has requested a comprehensive enumeration report that demonstrates 
-  all information that can be gathered through LDAP access.
-  
-  This final LDAP enumeration exercise will combine all techniques: base DN discovery, 
-  user enumeration, and group enumeration. FinanceCorp needs this complete picture to 
-  understand the full scope of their Active Directory information disclosure.
-  
-  Your objective: Perform comprehensive enumeration of FinanceCorp's Active Directory 
-  through LDAP. Document all discovered users, groups, organizational units, and 
-  domain structure. This comprehensive report will conclude your LDAP assessment.
+  你正在完成 FinanceCorp 渗透测试的 LDAP 枚举阶段。James Mitchell 要求一份综合枚举报告，
+  展示通过 LDAP 访问能收集到的全部信息。
+
+  这次 LDAP 枚举结业练习将综合所有技术：基准 DN 发现、用户枚举与组枚举。FinanceCorp
+  需要这份完整图景，以了解其 Active Directory 信息泄露的全貌。
+
+  你的目标：通过 LDAP 对 FinanceCorp 的 Active Directory 执行全面枚举。
+  记录所有发现的用户、组、组织单位与域结构。这份综合报告将结束你的 LDAP 评估。
 
 flag: "OCR{ldap_c0mpl3t3_3num}"
 

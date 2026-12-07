@@ -10,17 +10,16 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Continuing your penetration test for FinanceCorp, your initial port scan revealed 
-  that the Windows server is running multiple services. James Mitchell wants a 
-  comprehensive inventory of all exposed services to understand the full attack surface.
-  
-  FinanceCorp's infrastructure appears to be more complex than initially thought. 
-  Multiple services on a single host increase the potential attack surface and require 
-  careful assessment of each service.
-  
-  Your objective: Perform a comprehensive port scan to identify all open ports and 
-  services on the Windows server. Document each service you discover, as this 
-  information will be critical for the next phases of your assessment.
+  你在 FinanceCorp 的渗透测试仍在继续。初次端口扫描显示，这台 Windows
+  服务器上运行着多个服务。James Mitchell 希望获得一份所有暴露服务的完整清单，
+  以了解整个攻击面。
+
+  FinanceCorp 的基础设施看起来比最初设想的更为复杂。单台主机上运行多个服务，
+  会扩大潜在攻击面，也需要对每项服务逐一仔细评估。扫描结果应整理成服务清单，标明端口、
+  服务与状态。
+
+  你的目标：执行一次全面的端口扫描，识别该 Windows 服务器上所有开放的端口与服务。
+  请记录你发现的每一项服务，这些信息对后续评估阶段至关重要。
 
 
 flag: "OCR{mult1pl3_p0rts}"

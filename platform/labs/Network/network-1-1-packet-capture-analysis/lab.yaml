@@ -18,28 +18,23 @@ objectives:
   - Capture the flag
 
 scenario: |
-  Avalon Biotech, a pharmaceutical research company in San Diego, California, has
-  flagged suspicious network activity on their internal network. Their SIEM
-  triggered alerts for unusual outbound connections from a workstation in the R&D
-  department (10.20.1.105) to multiple external IP addresses over the past 48 hours.
+  位于加利福尼亚州圣迭戈的制药研究公司 Avalon Biotech 发现其内部网络存在可疑活动。过去
+  48 小时内，该公司的 SIEM 触发告警：研发部门的一台工作站（10.20.1.105）向多个外部 IP 地址
+  发起了异常的出站连接。
 
-  The incident response team captured a 5-minute segment of the workstation's
-  network traffic before the employee (Mark Sullivan, Research Associate) was
-  informed. The capture has been placed on an analysis workstation for your review.
+  在告知该员工（研究助理 Mark Sullivan）之前，事件响应团队截取了这台工作站 5 分钟的网络流
+  量。抓包文件已放置在分析工作站上，供你审查。
 
-  Dr. Priya Sharma (CISO) needs your analysis ASAP: "We need to know exactly what
-  happened. What data was accessed? What credentials were used? How was the data
-  moved out? If Mark is exfiltrating our proprietary drug trial data, we need
-  evidence for legal. Pull everything you can from that capture."
+  Priya Sharma 博士（CISO）急需你的分析结论：“我们必须确切知道发生了什么。哪些数据被访问
+  了？使用了什么凭据？数据是怎么被外传的？如果 Mark 正在窃取我们的专有药物试验数据，我们需
+  要可供法律使用的证据。把抓包里能挖出的东西全部挖出来。”
 
-  The evidence capture is at /home/analyst/evidence/capture.pcap. Three indicators
-  of compromise have been flagged by automated tools - extract each IOC marker to
-  complete the analysis.
+  证据抓包位于 /home/analyst/evidence/capture.pcap。自动化工具已标记出三个入侵指
+  标（IOC）——请逐个提取 IOC 标记，以完成本次分析。
 
-  **Credentials**
+  **凭据**
 
-  - Analysis Workstation SSH: `analyst` / `Av4l0n_S0C#`
-
+  - 分析工作站 SSH：`analyst` / `Av4l0n_S0C#`
 credentials:
   - username: "analyst"
     password: "Av4l0n_S0C#"

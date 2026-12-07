@@ -4,27 +4,21 @@ description: |
   Learn how attackers abuse DNS to bypass security controls and steal sensitive data.
 
 scenario: |
-  Marcus Thompson, MediCare Health Systems' Security Analyst, is investigating
-  a concerning alert from the network monitoring system. The IDS flagged an
-  unusual spike in DNS query volume from a single workstation in the billing
-  department. The queries are all valid DNS requests, so they passed through
-  the firewall without issue, but the sheer volume is suspicious.
+  Marcus Thompson 是 MediCare Health Systems 的安全分析师，他正在调查网络监控系统发出的一
+  条令人担忧的告警。IDS 标记出计费部门一台工作站的 DNS 查询量出现异常激增。这些查询都是合
+  法的 DNS 请求，因此顺利通过了防火墙，但其数量之大令人怀疑。
 
-  Marcus suspects DNS tunneling - a technique where attackers encode data into
-  DNS queries to exfiltrate information while evading detection. The workstation
-  in question has access to the patient database, making this a potential HIPAA
-  breach if patient data was stolen.
+  Marcus 怀疑这是 DNS 隧道——攻击者将数据编码进 DNS 查询，在窃取信息的同时规避检测的一种技
+  术。涉事工作站可以访问患者数据库，如果患者数据被盗，这可能构成 HIPAA 违规泄露。
 
-  Your task is to analyze the DNS traffic capture and determine if data
-  exfiltration occurred. If so, identify what was stolen and recover the
-  evidence of the attack.
+  你的任务是分析 DNS 流量抓包，判断是否发生了数据外传。如果确实发生了，请查明被窃取的内
+  容，并还原攻击的证据。
 
-  **Analyst Workstation Credentials:**
-  - Host: 10.10.{user_id}.10
-  - Username: analyst
-  - Password: MediCare2024#
-  - PCAP Location: /home/analyst/captures/dns-tunnel.pcap
-
+  **分析工作站凭据：**
+  - 主机：10.10.{user_id}.10
+  - 用户名：analyst
+  - 密码：MediCare2024#
+  - PCAP 位置：/home/analyst/captures/dns-tunnel.pcap
 objectives:
   - SSH into network analyst workstation
   - Analyze DNS traffic capture using Wireshark or tshark

@@ -4,26 +4,22 @@ description: |
   Learn how session hijacking works and why HTTPS is critical.
 
 scenario: |
-  You're a network security analyst at MediCare Regional Hospital's Security Operations Center.
-  Marcus Thompson, the CISO, has escalated a potential session hijacking incident to your team.
-  A patient reported seeing their medical records being accessed from an unfamiliar location,
-  suggesting someone may have stolen and reused a valid session cookie to impersonate them.
+  你是 MediCare Regional Hospital 安全运营中心的网络安全分析师。CISO Marcus Thompson 已将
+  一起潜在的会话劫持事件升级给你们团队。一名患者报告称看到自己的病历从一个陌生位置被访问，
+  这暗示有人可能窃取并重用了有效的会话 cookie 来冒充该患者。
 
-  A junior analyst captured network traffic from the patient portal server during the incident,
-  but they need your expertise to analyze it. The PCAP file contains several hours of network
-  traffic, and you need to identify how the attacker gained unauthorized access.
+  一名初级分析师在事件期间抓取了患者门户服务器的网络流量，但他们需要你的专业能力来分析。
+  PCAP 文件包含数小时的网络流量，你需要查明攻击者是如何获得未授权访问的。
 
-  Your task: SSH into the network analyst workstation and analyze the packet capture file
-  directly on the server using command-line tools like tshark. Identify the session hijacking
-  attack by finding the stolen session cookie and determining how the attacker used it to gain
-  unauthorized access.
+  你的任务：SSH 登录网络分析师工作站，直接在服务器上使用 tshark 等命令行工具分析数据包抓取
+  文件。通过找出被盗的会话 cookie 并确定攻击者如何利用它获得未授权访问，识别这起会话劫持攻
+  击。
 
-  **Analyst Workstation Credentials:**
-  - Host: 10.10.{user_id}.10
-  - Username: analyst
-  - Password: MediCare2024#
-  - PCAP Location: /home/analyst/captures/session-hijack.pcap
-
+  **分析工作站凭据：**
+  - 主机：10.10.{user_id}.10
+  - 用户名：analyst
+  - 密码：MediCare2024#
+  - PCAP 位置：/home/analyst/captures/session-hijack.pcap
 objectives:
   - SSH into network analyst workstation
   - Analyze packet capture files directly on the server using tshark

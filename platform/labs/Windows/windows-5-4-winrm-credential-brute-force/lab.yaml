@@ -9,18 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your credential testing against FinanceCorp's WinRM service has revealed potential 
-  authentication weaknesses. James Mitchell wants to understand if automated brute 
-  force attacks could compromise WinRM access, as this represents a significant 
-  security risk.
-  
-  Brute force attacks systematically test many password combinations to discover weak 
-  credentials. FinanceCorp needs to know if their password policies are sufficient 
-  to resist such attacks on WinRM services.
-  
-  Your objective: Perform automated brute force attacks against FinanceCorp's WinRM 
-  service. Test password strength and identify if weak passwords can be discovered 
-  through systematic credential testing.
+  你对 FinanceCorp WinRM 服务的凭据测试已经暴露出潜在的认证弱点。James Mitchell
+  想了解自动化暴力破解是否可能攻陷 WinRM 访问，因为这代表着相当严重的安全风险。
+
+  暴力破解会系统性地尝试大量口令组合，以发现其中的弱凭据。FinanceCorp 需要知道，
+  其口令策略是否足以抵御针对 WinRM 服务的此类攻击。测试结果与耗时都应记录，
+  作为口令强度的判断依据。
+
+  你的目标：对 FinanceCorp 的 WinRM 服务执行自动化暴力破解。检验口令强度，
+  并判断是否能通过系统性的凭据测试发现弱口令。
 
 flag: "OCR{w1nrm_brut3}"
 

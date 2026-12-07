@@ -18,26 +18,19 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Meridian Data Corp, a data analytics firm in Portland, Oregon, contracted your
-  team at Vanguard Offensive Security for an internal penetration test. Phase 1
-  of the engagement (initial access) is complete - your team obtained SSH
-  credentials for a low-privilege developer account on one of their build servers
-  through a phishing exercise.
+  Meridian Data Corp 是位于美国俄勒冈州波特兰的一家数据分析公司，他们委托你的团队 Vanguard Offensive Security
+  进行内部渗透测试。任务的第一阶段（初始访问）已经完成——你的团队通过一次钓鱼演练，取得了一台构建服务器上低权限开发者账户的 SSH 凭据。
 
-  Your task for Phase 2 is privilege escalation. The credentials you have belong to
-  the "developer" account, which has standard user permissions. Your objective is to
-  escalate to root and recover the system flag stored in /root/.
+  你在第二阶段的任务是权限提升。你手中的凭据属于“developer”账户，拥有标准用户权限。你的目标是提升到 root，并找回存储在 /root/ 中的系统 Flag。
 
-  Riley Park (IT Security Manager) mentioned during the scoping call: "Our dev team
-  has been installing various tools on these servers. I'm fairly sure the permissions
-  are fine, but honestly nobody has audited them in months. If you find a way to
-  root, document the exact misconfiguration so we can remediate."
+  Riley Park（IT 安全经理）在范围界定电话中提到：“我们的开发团队一直在这些服务器上安装各种工具。我很确定权限没问题，但说实话，已经好几个月没人审计过了。如果你找到提
+  升到 root 的方法，请把具体的配置错误记录下来，好让我们修复。”
 
-  Standard rules of engagement apply. Document your escalation path.
+  适用标准交战规则。记录你的提升路径。
 
-  **Credentials**
+  **凭据**
 
-  - Target SSH: `developer` / `M3r1d1an_D3v#`
+  - 目标 SSH：`developer` / `M3r1d1an_D3v#`
 
 credentials:
   - username: "developer"

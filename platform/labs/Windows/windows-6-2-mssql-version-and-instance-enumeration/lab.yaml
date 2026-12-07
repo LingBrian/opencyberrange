@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your detection of FinanceCorp's MS-SQL server has confirmed its presence. James 
-  Mitchell wants detailed information about the SQL Server version and instances, as 
-  different versions have different security characteristics and known vulnerabilities.
-  
-  MS-SQL version enumeration helps identify potential security issues and 
-  misconfigurations. FinanceCorp needs to understand if their database server is 
-  using secure versions and configurations.
-  
-  Your objective: Enumerate the MS-SQL version and all instances on FinanceCorp's 
-  database server. Document version information and instance details for security 
-  assessment.
+  你对 FinanceCorp MS-SQL 服务器的探测已经确认其存在。James Mitchell 想要有关 SQL Server
+  版本与实例的详细信息，因为不同版本在安全特性与已知漏洞上各不相同。
+
+  MS-SQL 版本枚举有助于识别潜在的安全问题与配置错误。FinanceCorp 需要了解，
+  其数据库服务器是否使用了安全的版本与配置。
+
+  你的目标：枚举 FinanceCorp 数据库服务器上的 MS-SQL 版本与所有实例。
+  请记录版本信息与实例细节，以供安全评估使用。
 
 flag: "OCR{mssql_v3rs10n}"
 

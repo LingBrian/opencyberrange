@@ -10,19 +10,16 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're completing the reconnaissance phase of your penetration test for FinanceCorp. 
-  James Mitchell has requested a comprehensive enumeration report that combines all 
-  the techniques you've been using: port scanning, service version detection, and OS 
-  fingerprinting.
-  
-  This final enumeration exercise will demonstrate your ability to systematically assess 
-  a Windows server's attack surface. FinanceCorp needs this information to understand 
-  their security posture and prioritize remediation efforts.
-  
-  Your objective: Perform a complete enumeration assessment, combining all techniques 
-  to identify ports, services, versions, and operating system information. Document 
-  your findings systematically. This comprehensive report will form the foundation for 
-  the next phase of your engagement, where you'll begin testing individual services.
+  你正在完成针对 FinanceCorp 渗透测试的侦察阶段。James Mitchell 要求提交一份综合枚举报告，
+  把你这段时间用到的所有技术整合起来：端口扫描、服务版本探测与操作系统指纹识别。
+
+  这次结业枚举练习将检验你系统性评估一台 Windows 服务器攻击面的能力。FinanceCorp
+  需要这些结论来了解自身当前的安全状况，并据此安排修复工作的先后顺序。
+  报告中应给出每项服务的实际输出，而不是只写结论，这样客户才能据以决策。
+
+  你的目标：执行一次完整的枚举评估，综合运用上述所有技术，识别开放的端口、运行的服务、
+  服务版本与操作系统信息。请系统性地记录你的发现。这份综合报告将成为下一阶段工作的基础，
+  届时你将开始逐项测试各个服务。
 
 
 flag: "OCR{c0mpr3h3ns1v3_3num}"

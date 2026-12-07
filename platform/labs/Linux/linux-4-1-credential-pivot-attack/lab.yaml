@@ -18,25 +18,17 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Crestline Financial Services, a regional investment firm based in Charlotte,
-  North Carolina, engaged your team at Apex Red Team for an internal network
-  penetration test. Phase 1 is complete - your team gained initial access to the
-  company's front-end web server through a vulnerability in their customer portal.
+  Crestline Financial Services 是位于美国北卡罗来纳州夏洛特的一家区域性投资公司，他们聘请你的团队 Apex Red Team
+  进行内部网络渗透测试。第一阶段已经完成——你的团队利用其客户门户中的一处漏洞，取得了对公司前端 Web 服务器的初始访问权限。
 
-  You now have SSH access to the web server as the "webdev" service account. Your
-  objective for Phase 2 is lateral movement: find a way to reach other systems on
-  the internal network. Crestline's IT manager, Nathan Cole, mentioned during the
-  scoping call that the web application connects to an internal database server
-  that "only the app can reach." He's confident the database credentials are
-  properly secured.
+  你现在以“webdev”服务账户的身份拥有对 Web 服务器的 SSH 访问权限。你在第二阶段的目标是横向移动：找到一条通往内部网络上其他系统的路径。Crestline 的
+  IT 经理 Nathan Cole 在范围界定电话中提到，该 Web 应用连接着一台内部数据库服务器，而“只有应用能访问它”。他确信数据库凭据已被妥善保护。
 
-  Prove him wrong. Find the database credentials, pivot to the internal server,
-  and extract the assessment marker to demonstrate the risk. Document the full
-  attack chain for the final report.
+  证明他错了。找到数据库凭据，横向移动到内部服务器，并提取评估标记以演示风险。为最终报告记录完整的攻击链。
 
-  **Credentials**
+  **凭据**
 
-  - Web Server SSH: `webdev` / `Cr3st_W3b_2024#`
+  - Web 服务器 SSH：`webdev` / `Cr3st_W3b_2024#`
 
 credentials:
   - username: "webdev"

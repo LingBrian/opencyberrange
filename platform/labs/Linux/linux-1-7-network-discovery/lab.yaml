@@ -18,19 +18,13 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Orion TechWorks, a small IT managed services provider in Boise, Idaho, has
-  hired your firm to perform an external network assessment of one of their
-  servers. The engagement is limited to a single host on their DMZ.
+  Orion TechWorks 是位于美国爱达荷州博伊西的一家小型 IT 托管服务商，他们聘请你的公司对其中的一台服务器进行外部网络评估。本次工作仅限于他们 DMZ
+  中的单台主机。
 
-  Your point of contact, Jake Morrison (Network Administrator), provided the
-  IP address and a simple directive: "We want to know exactly what's exposed.
-  Scan it, identify every service, and tell us what an attacker could learn from
-  each one. We think we've only got SSH and a web server running, but honestly,
-  I haven't audited the box in a while."
+  你的联系人 Jake Morrison（网络管理员）提供了 IP 地址，并给出了一项简单的要求：“我们想知道到底暴露了什么。扫描它，识别出每一个服务，然后告诉我们攻击者能从每个
+  服务中学到什么。我们以为只运行了 SSH 和一个 Web 服务器，但说实话，这台机器我已经很久没有审计过了。”
 
-  This is your first engagement of the semester. Start with a comprehensive
-  port scan and work through each discovered service systematically. Three
-  security tokens have been placed across the services for you to find.
+  这是你本学期的第一个任务。请先从一次全面的端口扫描开始，然后系统地逐个处理每一个发现的服务，不要跳过任何一项。服务中一共放入了三个安全令牌，等你去找出来。
 
 credentials: []
 

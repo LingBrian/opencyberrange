@@ -9,18 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your user enumeration of FinanceCorp's Active Directory has revealed numerous user 
-  accounts. James Mitchell wants to understand the group structure and memberships, 
-  as this information helps identify high-privilege accounts and potential attack 
-  paths.
-  
-  Group enumeration provides insight into privilege structure and helps identify 
-  accounts with elevated permissions. FinanceCorp needs to know if this information 
-  is exposed through LDAP.
-  
-  Your objective: Enumerate groups and group memberships on FinanceCorp's Active 
-  Directory. Document group structures and identify high-privilege groups and their 
-  members.
+  你对 FinanceCorp Active Directory 的用户枚举已经发现了大量用户账户。James Mitchell
+  想了解组结构与成员关系，因为这些信息有助于识别高权限账户与潜在攻击路径。
+
+  组枚举能够揭示权限结构，并帮助识别拥有提升权限的账户。FinanceCorp 需要知道，
+  这些信息是否通过 LDAP 对外暴露。
+
+  你的目标：枚举 FinanceCorp Active Directory 上的组与组成员关系。请记录组结构，
+  并识别出高权限组及其成员。
 
 flag: "OCR{ldap_gr0up_3num}"
 

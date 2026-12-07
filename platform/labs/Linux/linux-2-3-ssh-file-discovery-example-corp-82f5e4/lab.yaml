@@ -10,9 +10,8 @@ objectives:
 - 查看主目录之外的目录
 - 识别可读的敏感文件
 - 获取 Flag
-scenario: Your assessment of Example Corp continues with file system exploration.
-  After gaining SSH access, enumerate the host beyond the home directory and recover
-  the secret left behind in a web backup file.
+scenario: |
+  你对 Example Corp 的评估继续进行，进入文件系统探索阶段。取得 SSH 访问权限后，请枚举主目录之外的主机内容，并找回遗留在某个 Web 备份文件中的秘密。
 flag: OCR{8ef7afc1e000}
 credentials:
 - username: webadmin

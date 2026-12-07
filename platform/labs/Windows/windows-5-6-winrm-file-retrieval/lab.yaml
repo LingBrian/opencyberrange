@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're completing the WinRM assessment phase of your FinanceCorp penetration test. 
-  James Mitchell has requested a demonstration of file retrieval capabilities through 
-  WinRM to understand the full security impact.
-  
-  File retrieval through WinRM demonstrates information disclosure risks and shows 
-  how compromised WinRM access could lead to data exfiltration. FinanceCorp needs to 
-  see concrete evidence of these risks.
-  
-  Your objective: Successfully access FinanceCorp's systems via WinRM and retrieve 
-  files to demonstrate information disclosure risks. Document the security impact of 
-  compromised WinRM access.
+  你正在完成 FinanceCorp 渗透测试的 WinRM 评估阶段。James Mitchell 要求演示通过 WinRM
+  取回文件的能力，以了解完整的安全影响。
+
+  通过 WinRM 取回文件说明了信息泄露风险，也展示了 WinRM 访问被攻陷后如何导致数据外泄。
+  FinanceCorp 需要看到这些风险的具体证据。
+
+  你的目标：通过 WinRM 成功访问 FinanceCorp 的系统并取回文件，以证明信息泄露风险。记录
+  WinRM 访问被攻陷带来的安全影响。
 
 flag: "OCR{w1nrm_f1l3_r3tr13v3}"
 

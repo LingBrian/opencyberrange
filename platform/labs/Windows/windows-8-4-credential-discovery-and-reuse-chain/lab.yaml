@@ -9,17 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your credential reuse testing for FinanceCorp has demonstrated significant lateral 
-  movement capabilities. James Mitchell wants to see the complete attack chain: from 
-  initial enumeration through credential discovery to multi-service reuse.
-  
-  The credential discovery and reuse chain demonstrates how enumeration leads to 
-  credential discovery, which then enables lateral movement. FinanceCorp needs to 
-  understand this complete attack path to prioritize remediation efforts.
-  
-  Your objective: Execute the complete credential discovery and reuse chain against 
-  FinanceCorp's infrastructure. From enumeration to credential discovery to multi-service 
-  reuse, demonstrate the full attack path and security impact.
+  你对 FinanceCorp 的凭据复用测试已经展示出相当可观的横向移动能力。James Mitchell
+  希望看到一条完整攻击链：从最初枚举，经凭据发现，直到在多个服务上复用凭据。
+
+  凭据发现与复用链说明了枚举如何导向凭据发现，而凭据发现又如何进一步支撑横向移动。
+  FinanceCorp 需要理解这条完整的攻击路径，才能据此排定修复工作的优先级。
+  链条上的每一步都需要留存输出，才能证明攻击路径真实可行。
+
+  你的目标：对 FinanceCorp 的基础设施执行完整的凭据发现与复用链。从枚举、
+  凭据发现到多服务复用，一步步展示完整攻击路径及其造成的安全影响。
 
 flag: "OCR{cr3d_ch41n}"
 

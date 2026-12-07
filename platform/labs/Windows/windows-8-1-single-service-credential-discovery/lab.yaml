@@ -9,18 +9,16 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your penetration test for FinanceCorp has successfully discovered credentials through 
-  various enumeration and brute force techniques. James Mitchell is particularly 
-  concerned about credential reuse, as compromised credentials on one service might 
-  provide access to additional systems.
-  
-  Credential reuse is a common security issue where the same username/password 
-  combinations are used across multiple services. FinanceCorp needs to understand if 
-  their authentication practices allow lateral movement through credential reuse.
-  
-  Your objective: Test discovered credentials against the same service type on 
-  FinanceCorp's infrastructure. Document successful authentications to demonstrate 
-  the scope of credential reuse risks.
+  你针对 FinanceCorp 的渗透测试已经通过各种枚举与暴力破解技术成功发现了凭据。James
+  Mitchell 尤其担心凭据复用问题，因为在一个服务上被攻陷的凭据，
+  可能为攻击者打开通往其他系统的入口。
+
+  凭据复用是一种常见的安全问题，即同一组用户名/口令组合在多个服务上重复使用。FinanceCorp
+  需要了解，其认证实践是否会让攻击者借凭据复用实现横向移动。
+  每一组凭据的测试结果都应记录在案，便于后续复用测试。
+
+  你的目标：把发现的凭据用于测试 FinanceCorp 基础设施上同类型的其他服务。
+  请记录成功的认证结果，以展示凭据复用风险的实际范围。
 
 flag: "OCR{cr3d_r3us3_s4m3}"
 

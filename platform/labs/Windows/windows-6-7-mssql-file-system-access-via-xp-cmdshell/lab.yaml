@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're completing the MS-SQL assessment phase of your FinanceCorp penetration test. 
-  Your testing has confirmed xp_cmdshell functionality. James Mitchell has requested 
-  a demonstration of file system access to understand the full security impact.
-  
-  File system access through xp_cmdshell demonstrates how database compromise can lead 
-  to system-level access. FinanceCorp needs to see concrete evidence of these risks 
-  to prioritize remediation efforts.
-  
-  Your objective: Use xp_cmdshell on FinanceCorp's MS-SQL server to access the file 
-  system and retrieve files. Demonstrate how database access can be escalated to 
-  system-level access through misconfigurations.
+  你正在完成 FinanceCorp 渗透测试的 MS-SQL 评估阶段。你的测试已确认 xp_cmdshell 功能可用。
+  James Mitchell 要求演示文件系统访问，以了解完整的安全影响。
+
+  通过 xp_cmdshell 访问文件系统说明数据库被攻陷后如何升级为系统级访问。FinanceCorp
+  需要看到这些风险的具体证据，以便排定修复优先级。
+
+  你的目标：在 FinanceCorp 的 MS-SQL 服务器上使用 xp_cmdshell 访问文件系统并取回文件。
+  展示数据库访问如何通过配置错误升级为系统级访问。
 
 flag: "OCR{mssql_f1l3_4cc3ss}"
 

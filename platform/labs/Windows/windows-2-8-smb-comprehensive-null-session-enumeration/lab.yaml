@@ -9,19 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're completing the SMB enumeration phase of your FinanceCorp penetration test. 
-  James Mitchell has requested a comprehensive enumeration report that demonstrates 
-  all information that can be gathered through null session connections.
-  
-  This final SMB enumeration exercise will combine all techniques you've learned: 
-  share enumeration, user enumeration, and system information gathering. FinanceCorp 
-  needs this complete picture to understand the full scope of their SMB security 
-  posture.
-  
-  Your objective: Perform comprehensive enumeration of FinanceCorp's SMB service 
-  using null sessions. Document all discovered shares, users, groups, and system 
-  information. This comprehensive report will conclude your SMB assessment and 
-  inform the next phase of your engagement.
+  你正在完成 FinanceCorp 渗透测试中的 SMB 枚举阶段。James Mitchell
+  要求提交一份综合枚举报告，展示通过空会话连接究竟能收集到哪些信息。
+
+  这次 SMB 枚举结业练习将综合你已掌握的全部技术：共享枚举、用户枚举与系统信息收集。
+  FinanceCorp 需要这份完整图景，才能了解其 SMB 安全状况的全貌。这些结果需要逐项留存，
+  作为评估报告不可缺少的附件。
+
+  你的目标：借助空会话对 FinanceCorp 的 SMB 服务执行一次全面枚举。请记录所有发现的共享、
+  用户、组与系统信息。这份综合报告将为你此阶段的 SMB 评估收尾，并为下一阶段工作提供依据。
 
 flag: "OCR{smb_c0mpl3t3_null}"
 

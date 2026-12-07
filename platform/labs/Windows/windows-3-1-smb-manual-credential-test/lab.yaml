@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Continuing your penetration test for FinanceCorp, your SMB enumeration has revealed 
-  that some shares require authentication. James Mitchell wants to understand if weak 
-  credentials could provide unauthorized access to protected resources.
-  
-  Credential testing is a critical component of penetration testing, as weak passwords 
-  are one of the most common security vulnerabilities. FinanceCorp needs to assess 
-  whether their authentication mechanisms are properly secured.
-  
-  Your objective: Test credential authentication against FinanceCorp's SMB service. 
-  Start with manual testing of common username/password combinations to identify if 
-  weak credentials are in use.
+  针对 FinanceCorp 的渗透测试继续进行。你的 SMB 枚举显示，部分共享需要身份验证才能访问。
+  James Mitchell 想知道，弱凭据是否会让攻击者未授权访问这些受保护的资源。
+
+  凭据测试是渗透测试中关键的组成部分，因为弱口令始终是最常见的安全漏洞之一。FinanceCorp
+  需要评估自身的认证机制是否得到了妥善加固。手动测试的每一组凭据与结果都应记录在案。
+
+  你的目标：针对 FinanceCorp 的 SMB 服务测试凭据认证。
+  先以手动方式测试常见的用户名/口令组合，判断系统中是否仍在使用弱凭据。
 
 flag: "OCR{smb_m4nu4l_4uth}"
 

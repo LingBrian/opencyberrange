@@ -11,62 +11,57 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your FinanceCorp penetration test reaches the privilege escalation phase. James
-  Mitchell wants you to demonstrate how standard user accounts can escalate to
-  administrative privileges.
+  你的 FinanceCorp 渗透测试进入权限提升阶段。James Mitchell 希望你能演示普通用户账户如何提升到管理权限。
 
-  Privilege escalation is the process of gaining higher privileges than initially
-  granted. In Linux systems, this typically means:
-  - User → Root (full administrative access)
-  - Limited sudo → Full sudo
-  - Restricted shell → Unrestricted shell
-  - Standard user → Service account
+  权限提升是指获得比最初授予更高的权限。在 Linux 系统中，这通常意味着：
+  - 用户 → root（完整的管理访问权限）
+  - 有限的 sudo → 完整的 sudo
+  - 受限 shell → 不受限的 shell
+  - 标准用户 → 服务账户
 
-  Common privilege escalation vectors:
-  - **sudo misconfiguration**: Overly permissive sudo rules
-  - **SUID binaries**: Programs that run with elevated privileges
-  - **Kernel exploits**: Operating system vulnerabilities
-  - **Cron jobs**: Scheduled tasks with weak permissions
-  - **Writable files**: Critical files with improper permissions
-  - **Password reuse**: Same password for multiple accounts
+  常见的权限提升途径：
+  - **sudo 配置错误**：过于宽松的 sudo 规则
+  - **SUID 二进制文件**：以提升后的权限运行的程序
+  - **内核漏洞**：操作系统漏洞
+  - **Cron 任务**：权限薄弱的计划任务
+  - **可写文件**：权限不当的关键文件
+  - **密码重用**：多个账户使用同一密码
 
-  The sudo system allows controlled privilege elevation:
-  - Users can run specific commands as root
-  - Configured in /etc/sudoers
-  - Can require password or be passwordless
-  - Different rules for different users/groups
+  sudo 机制允许受控的权限提升：
+  - 用户可以以 root 身份运行特定命令
+  - 在 /etc/sudoers 中配置
+  - 可以要求密码，也可以免密码
+  - 针对不同用户/组有不同规则
 
-  Common sudo configurations and risks:
+  常见的 sudo 配置及其风险：
 
-  **Full sudo access (DANGEROUS):**
+  **完整的 sudo 访问权限（危险）：**
   ```
   user ALL=(ALL:ALL) ALL
   ```
-  - Can run any command as any user
-  - Direct path to root
+  - 可以以任何用户身份运行任何命令
+  - 直达 root 的路径
 
-  **Specific commands (depends on command):**
+  **特定命令（取决于命令本身）：**
   ```
   user ALL=(root) NOPASSWD: /usr/bin/vim
   ```
-  - Can run vim as root without password
-  - vim can spawn shell: `:!sh` = root shell
-  - GTFOBins database documents exploitation
+  - 可以免密码以 root 身份运行 vim
+  - vim 可以启动 shell：`:!sh` = root shell
+  - GTFOBins 数据库记录了其利用方法
 
-  **Groups with sudo:**
+  **带有 sudo 的组：**
   ```
   %sudo ALL=(ALL:ALL) ALL
   ```
-  - Any user in sudo group has full access
-  - Check: `groups` command
+  - sudo 组中的任何用户都拥有完整访问权限
+  - 检查方法：`groups` 命令
 
-  Your objective: Authenticate to FinanceCorp's SSH server, check the user's sudo
-  privileges, and identify privilege escalation opportunities. Use sudo permissions
-  to access restricted information.
+  你的目标：认证到 FinanceCorp 的 SSH 服务器，检查该用户的 sudo 权限，并找出权限提升的机会。利用 sudo 权限访问受限信息。
 
-  **Test Credentials:**
-  - Username: `backup`
-  - Password: `Backup2024#`
+  **测试凭据：**
+  - 用户名：`backup`
+  - 密码：`Backup2024#`
 
 flag: "OCR{sud0_3sc}"
 

@@ -19,17 +19,13 @@ objectives:
   - 将所有 Flag 片段拼成最终 Flag
 
 scenario: |
-  Titan Global Industries has contracted your red team for a black box assessment
-  of their internal infrastructure. You have been given no documentation, no
-  architecture diagrams, and no credentials. Four servers are in scope.
+  Titan Global Industries 已经委托你的红队对其内部基础设施进行一次黑盒评估。你没有拿到任何文档、任何架构图，也没有拿到任何凭据。范围内一共有四台服务器。
 
-  Your objective is simple: find all flags.
+  你的目标很简单：找出所有的 Flag。
 
-  Each server contains one flag fragment. Assemble them in order to form the
-  complete flag. This is a true black box engagement - reconnaissance is your
-  first and most important step.
+  每台服务器包含一个 Flag 片段。请按顺序把它们拼合起来，构成完整的 Flag。这是一次真正的黑盒任务——侦察是你的第一步，也是最重要的一步。
 
-  Good luck.
+  祝你好运。
 
 credentials: []
 

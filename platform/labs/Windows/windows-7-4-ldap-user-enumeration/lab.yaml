@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your enumeration of FinanceCorp's Active Directory structure has provided base DN 
-  information. James Mitchell is particularly concerned about user enumeration, as this 
-  can aid credential attacks and social engineering attempts.
-  
-  User enumeration through LDAP provides attackers with a list of valid usernames, 
-  which is the first step in many credential-based attacks. FinanceCorp needs to 
-  understand the scope of this information disclosure.
-  
-  Your objective: Enumerate user accounts on FinanceCorp's Active Directory using 
-  anonymous LDAP access. Document all discovered usernames, as this information will 
-  be valuable for subsequent credential testing phases.
+  你对 FinanceCorp Active Directory 结构的枚举已提供基准 DN 信息。James Mitchell
+  尤其担心用户枚举，因为它会助长凭据攻击与社会工程尝试。
+
+  通过 LDAP 进行用户枚举，能为攻击者提供有效用户名列表，这是许多基于凭据的攻击的第一步。
+  FinanceCorp 需要了解这次信息泄露的范围。
+
+  你的目标：使用匿名 LDAP 访问枚举 FinanceCorp Active Directory 上的用户账户。
+  记录所有发现的用户名，这些信息对后续的凭据测试阶段很有价值。
 
 flag: "OCR{ldap_us3r_3num}"
 

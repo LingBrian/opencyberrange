@@ -4,35 +4,28 @@ description: |
   Learn to identify attack stages, extract indicators of compromise, and reconstruct attack timelines.
 
 scenario: |
-  Marcus Thompson, MediCare Health Systems' Security Analyst, has been called in to
-  investigate a major security incident. The Security Operations Center detected
-  suspicious outbound traffic from the patient records department late Friday evening.
+  Marcus Thompson 是 MediCare Health Systems 的安全分析师，他被召来调查一起重大的安全事
+  件。安全运营中心在周五傍晚较晚的时段检测到患者病历部门发出的可疑出站流量。
 
-  Initial triage revealed that multiple systems in the patient records network were
-  compromised, and there are strong indicators that sensitive patient data may have
-  been exfiltrated. The Chief Information Security Officer has activated the incident
-  response team and needs a complete analysis of the attack.
+  初步的分诊排查显示，患者病历网络中的多台系统已经遭到入侵，并且存在强烈的迹象表明敏感的患
+  者数据可能已经被外传。首席信息安全官已经启动事件响应团队，要求给出对此次攻击的完整分析。
 
-  Marcus has captured network traffic from the affected subnet covering a 5-hour
-  window that includes the entire attack. Your task is to analyze this traffic and
-  reconstruct the complete attack chain from initial compromise through data
-  exfiltration.
+  Marcus 抓取了受影响子网内、覆盖 5 小时时间窗口的网络流量，该窗口包含了整起攻击的全过程。
+  你的任务是分析这些流量，并还原从最初的入侵一直到数据外传的完整攻击链。
 
-  You need to:
-  - Identify all stages of the attack (initial access, C2, lateral movement, exfiltration)
-  - Create a detailed timeline of attack activities
-  - Extract all indicators of compromise (IPs, domains, file hashes, etc.)
-  - Map the attack to the MITRE ATT&CK framework
-  - Document evidence for the incident response team
+  你需要完成以下工作：
+  - 识别攻击的每一个阶段（初始访问、C2 通信、横向移动、数据外传）
+  - 编制一份攻击活动的详细时间线
+  - 提取全部入侵指标（IP 地址、域名、文件哈希等）
+  - 将本次攻击映射到 MITRE ATT&CK 框架
+  - 为事件响应团队整理并记录证据
 
-  This is a sophisticated targeted attack on a healthcare organization. The attackers
-  knew exactly what they were after - patient records are valuable on the dark web.
-  MediCare needs your expertise to understand what happened and prevent future attacks.
+  这是一起针对医疗机构的复杂定向攻击。攻击者清楚自己究竟在找什么——患者病历在暗网上很有价
+  值。MediCare 需要你的专业能力来弄明白究竟发生了什么，并防止未来再次遭受攻击。
 
-  **Credentials**
+  **凭据**
 
-  - Analyst Workstation SSH: `analyst` / `MediCare2024#`
-
+  - 分析工作站 SSH：`analyst` / `MediCare2024#`
 flag: "OCR{full_4tt4ck_ch41n_m4pp3d}"
 
 hints:

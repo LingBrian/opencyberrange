@@ -12,24 +12,20 @@ objectives:
   - Capture the flag
 
 scenario: |
-  You're a network security analyst at MediCare Regional Hospital's Security Operations Center.
-  Marcus Thompson, the CISO, has escalated a potential data breach to your team. Last night,
-  the IDS flagged unusual file transfer activity from the medical records server.
+  你是 MediCare Regional Hospital 安全运营中心的网络安全分析师。CISO Marcus Thompson 已将
+  一起潜在的数据泄露升级给你们团队。昨晚，IDS 标记出病历服务器上的异常文件传输活动。
 
-  A junior analyst captured network traffic during the incident, but they need your expertise
-  to analyze it. The PCAP file contains several hours of network traffic, and you need to
-  identify what was accessed and by whom.
+  一名初级分析师在事件期间抓取了网络流量，但他们需要你的专业能力来分析。PCAP 文件包含数小
+  时的网络流量，你需要查明访问了什么内容、由谁访问。
 
-  Your task: SSH into the network analyst workstation, retrieve the packet capture file,
-  and analyze it using Wireshark. Determine what credentials were used to access the FTP
-  server and document your findings.
+  你的任务：SSH 登录网络分析师工作站，取出数据包抓取文件，并使用 Wireshark 进行分析。确定
+  访问 FTP 服务器时使用了哪些凭据，并记录你的发现。
 
-  **Analyst Workstation Credentials:**
-  - Host: 10.10.{user_id}.10
-  - Username: analyst
-  - Password: MediCare2024#
-  - PCAP Location: /home/analyst/captures/medical-records-ftp.pcap
-
+  **分析工作站凭据：**
+  - 主机：10.10.{user_id}.10
+  - 用户名：analyst
+  - 密码：MediCare2024#
+  - PCAP 位置：/home/analyst/captures/medical-records-ftp.pcap
 flag: "OCR{ftp_us3r_p4ssw0rd_l34k}"
 
 hints:

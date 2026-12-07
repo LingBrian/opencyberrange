@@ -11,48 +11,42 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your FinanceCorp penetration test continues with command history analysis. James
-  Mitchell wants you to demonstrate the security risks of sensitive information
-  in command history files.
+  你的 FinanceCorp 渗透测试继续进行，进入命令历史分析阶段。James Mitchell 希望你能演示命令历史文件中敏感信息所带来的安全风险。
 
-  Linux systems maintain a history of commands executed by each user. This history
-  is invaluable for penetration testing because users often:
-  - Type passwords directly in commands
-  - Connect to other systems revealing network topology
-  - Execute administrative commands showing privilege levels
-  - Access databases with embedded credentials
-  - Run scripts that reveal application structure
+  Linux 系统会为每个用户保留其执行过的命令历史。这份历史对渗透测试极具价值，因为用户常常：
+  - 直接在命令中输入密码
+  - 连接其他系统，从而暴露网络拓扑
+  - 执行管理命令，显示权限级别
+  - 访问内嵌了凭据的数据库
+  - 运行揭示应用结构的脚本
 
-  Command history files:
-  - **~/.bash_history**: Bash command history
-  - **~/.mysql_history**: MySQL client history
-  - **~/.psql_history**: PostgreSQL client history
-  - **~/.python_history**: Python REPL history
-  - **~/.ssh/config**: SSH client configuration (not history but related)
+  命令历史文件：
+  - **~/.bash_history**：Bash 命令历史
+  - **~/.mysql_history**：MySQL 客户端历史
+  - **~/.psql_history**：PostgreSQL 客户端历史
+  - **~/.python_history**：Python REPL 历史
+  - **~/.ssh/config**：SSH 客户端配置（虽不是历史，但与之相关）
 
-  Common sensitive information in history:
-  - Passwords in command-line arguments
-  - Database connection strings
-  - SSH connections to internal systems
-  - wget/curl commands with API keys
-  - echo commands revealing secrets
-  - git commands with repository URLs
+  历史中的常见敏感信息：
+  - 命令行参数中的密码
+  - 数据库连接字符串
+  - 连接内部系统的 SSH 会话
+  - 带 API 密钥的 wget/curl 命令
+  - 泄露秘密的 echo 命令
+  - 带仓库 URL 的 git 命令
 
-  Security implications:
-  - History files are world-readable by default (for that user)
-  - Commands persist after logout
-  - Password reuse can be identified
-  - Network topology revealed through SSH history
-  - Administrative procedures documented
+  安全影响：
+  - 历史文件默认全局可读（对该用户而言）
+  - 注销后命令仍然保留
+  - 可据此识别密码重用
+  - 通过 SSH 历史暴露网络拓扑
+  - 管理流程被记录下来
 
-  Your objective: Authenticate to FinanceCorp's SSH server and analyze the user's
-  command history. Look for sensitive information such as passwords, internal
-  system addresses, database credentials, and administrative commands that reveal
-  privilege levels and attack opportunities.
+  你的目标：认证到 FinanceCorp 的 SSH 服务器，分析该用户的命令历史。寻找密码、内部系统地址、数据库凭据等信息，以及揭示权限级别和攻击机会的管理命令。
 
-  **Test Credentials:**
-  - Username: `developer`
-  - Password: `DevAccess2024#`
+  **测试凭据：**
+  - 用户名：`developer`
+  - 密码：`DevAccess2024#`
 
 flag: "OCR{h1st0ry_l34k}"
 

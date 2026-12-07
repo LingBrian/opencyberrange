@@ -18,22 +18,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Ironforge Systems, a managed hosting provider in Denver, has a server that
-  recently underwent a system backup. The backup process, configured by a
-  former sysadmin, copies sensitive files to a world-readable directory.
+  Ironforge Systems 是位于丹佛的一家托管服务商，其一台服务器最近进行过系统备份。这套由前任系统管理员配置的备份流程，会把敏感文件复制到一个全局可读的目录中。
 
-  You've been given low-privilege SSH access as the "technician" account
-  during an internal security assessment. Your objective is to find exposed
-  password hashes, crack them, and demonstrate the risk of privilege
-  escalation through password reuse.
+  在一次内部安全评估中，你获得了“technician”账户的低权限 SSH 访问权限。你的目标是找出暴露的密码哈希，破解它们，并演示通过密码重用进行权限提升的风险。
 
-  Rachel Kim (Security Manager) is watching: "Our sysadmin left last month.
-  I know his backup scripts were sloppy, but I want to see exactly how bad
-  it is. Show me the worst case."
+  Rachel Kim（安全经理）正在关注：“我们的系统管理员上个月离职了。我知道他的备份脚本很马虎，但我想看看究竟有多糟。把最坏的情况展示给我看。”
 
-  **Credentials**
+  **凭据**
 
-  - Target SSH: `technician` / `Ir0nf0rg3_T3ch#`
+  - 目标 SSH：`technician` / `Ir0nf0rg3_T3ch#`
 
 credentials:
   - username: "technician"

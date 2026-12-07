@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your enumeration of FinanceCorp's MS-SQL server has provided version and instance 
-  information. James Mitchell wants to test authentication security by attempting 
-  connections with known credentials.
-  
-  Testing MS-SQL authentication helps identify if weak credentials or misconfigurations 
-  allow unauthorized database access. FinanceCorp needs to understand if their 
-  authentication mechanisms are properly secured.
-  
-  Your objective: Test MS-SQL authentication against FinanceCorp's database server 
-  using known credentials. Attempt manual connections to assess whether access 
-  controls are functioning correctly.
+  你对 FinanceCorp MS-SQL 服务器的枚举已经提供了版本与实例信息。James Mitchell
+  想通过使用已知凭据尝试连接，来测试这套认证机制的安全性。
+
+  测试 MS-SQL 认证有助于判断弱凭据或配置错误是否会导致对数据库的未授权访问。FinanceCorp
+  需要了解，其认证机制是否得到了妥善加固。认证结果应逐次记录，作为访问控制是否生效的依据。
+
+  你的目标：使用已知凭据针对 FinanceCorp 的数据库服务器测试 MS-SQL 认证。
+  尝试手动建立连接，以评估访问控制是否正常生效。
 
 flag: "OCR{mssql_m4nu4l_4uth}"
 

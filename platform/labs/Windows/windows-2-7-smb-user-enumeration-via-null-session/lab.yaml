@@ -9,17 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your null session enumeration of FinanceCorp's SMB service has revealed significant 
-  information disclosure. James Mitchell is particularly concerned about user 
-  enumeration, as this can aid credential attacks and social engineering attempts.
-  
-  User enumeration through null sessions provides attackers with a list of valid 
-  usernames, which is the first step in many credential-based attacks. FinanceCorp 
-  needs to understand the scope of this information disclosure.
-  
-  Your objective: Enumerate user accounts on FinanceCorp's system using null session 
-  connections. Document all discovered usernames, as this information will be valuable 
-  for subsequent credential testing phases of your assessment.
+  你对 FinanceCorp SMB 服务所做的空会话枚举，已经暴露出相当严重的信息泄露问题。James
+  Mitchell 尤其担心其中的用户枚举，因为它会为凭据攻击与社会工程尝试提供便利。
+
+  通过空会话进行用户枚举，等于把一份有效用户名清单交到攻击者手里，
+  而这正是许多基于凭据的攻击迈出的第一步。FinanceCorp
+  需要弄清这次信息泄露究竟波及多大范围。枚举到的用户名清单需要核对去重后再提供给客户。
+
+  你的目标：利用空会话连接枚举 FinanceCorp 系统上的用户账户。请记录所有发现的用户名，
+  这些信息对你评估中后续的凭据测试阶段很有价值。
 
 flag: "OCR{smb_us3r_3num}"
 

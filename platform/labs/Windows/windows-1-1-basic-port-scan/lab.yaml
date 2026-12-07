@@ -10,18 +10,17 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're conducting an external penetration test for FinanceCorp, a mid-sized financial 
-  services company. Your initial network scan has identified a Windows server on their 
-  perimeter network. FinanceCorp's security team, led by Director of Security James 
-  Mitchell, wants to understand what services are exposed and assess the security 
-  posture of their Windows infrastructure.
-  
-  Your objective: Perform initial reconnaissance on the Windows server to identify 
-  open ports and services. Start with a basic port scan to map the attack surface. 
-  This foundational reconnaissance will guide your subsequent assessment activities.
-  
-  Note: This is the first phase of your FinanceCorp engagement. Information gathered 
-  here will be crucial for identifying potential entry points and attack vectors.
+  你正在为 FinanceCorp 进行外部渗透测试，这是一家中型金融服务公司。
+  初次网络扫描已经在他们的边界网络中发现一台 Windows 服务器。FinanceCorp
+  的安全团队由安全总监 James Mitchell 领导，他们想知道对外暴露了哪些服务，并评估其
+  Windows 基础设施的安全状况。
+
+  你的目标：对该 Windows 服务器执行初步侦察，识别开放的端口与服务。先做一次基础端口扫描，
+  把攻击面绘制出来。这一步基础侦察将指导你后续的评估工作。扫描输出应完整保留，
+  作为后续阶段对比的基线。
+
+  注意：这是你承接 FinanceCorp 项目的第一个阶段。此处收集到的信息，
+  对于识别潜在入口与攻击路径都至关重要。
 
 flag: "OCR{b4s1c_p0rt_sc4n}"
 

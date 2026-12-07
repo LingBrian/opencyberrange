@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your penetration test for FinanceCorp has identified a Microsoft SQL Server database 
-  on their network. James Mitchell is particularly concerned about database security, 
-  as databases often contain sensitive financial and customer information.
-  
-  MS-SQL servers are high-value targets for attackers, as they can provide access to 
-  sensitive data and potentially allow command execution on the underlying system. 
-  FinanceCorp wants to understand if their database server is properly secured.
-  
-  Your objective: Identify and assess FinanceCorp's MS-SQL database server. Begin by 
-  detecting the service on the network and gathering initial information about 
-  availability and configuration.
+  你针对 FinanceCorp 的渗透测试已经在其网络中发现一台 Microsoft SQL Server 数据库。James
+  Mitchell 尤其担心数据库安全，因为数据库里通常存放着敏感的财务与客户信息。
+
+  MS-SQL 服务器是攻击者眼中的高价值目标，因为它们既能提供对敏感数据的访问，
+  还可能在底层系统上执行命令。FinanceCorp 想了解，其数据库服务器是否得到了妥善的加固。
+
+  你的目标：识别并评估 FinanceCorp 的 MS-SQL 数据库服务器。先在网络中探测该服务，
+  并收集有关其当前的可用性与配置的初步信息。
 
 flag: "OCR{mssql_d3t3ct}"
 

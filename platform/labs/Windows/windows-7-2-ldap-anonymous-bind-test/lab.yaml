@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your detection of FinanceCorp's LDAP services has confirmed their presence. James 
-  Mitchell wants to test if anonymous LDAP access is permitted, as this could expose 
-  significant information about their Active Directory structure.
-  
-  Anonymous LDAP bind allows connection to directory services without authentication, 
-  potentially enabling enumeration of users, groups, and domain structure. FinanceCorp 
-  needs to understand if their LDAP configuration allows such access.
-  
-  Your objective: Test anonymous LDAP bind access to FinanceCorp's Active Directory. 
-  If anonymous access is permitted, this will open enumeration vectors for your 
-  assessment.
+  你对 FinanceCorp LDAP 服务的探测已确认其存在。James Mitchell 想测试是否允许匿名 LDAP
+  访问，因为这会泄露有关其 Active Directory 结构的大量信息。
+
+  匿名 LDAP 绑定允许在未认证的情况下连接目录服务，可能使攻击者枚举用户、组与域结构。
+  FinanceCorp 需要了解其 LDAP 配置是否允许此类访问。
+
+  你的目标：测试对 FinanceCorp Active Directory 的匿名 LDAP 绑定访问。若允许匿名访问，
+  这将为你的评估打开多个枚举途径。
 
 flag: "OCR{ldap_4n0n_b1nd}"
 

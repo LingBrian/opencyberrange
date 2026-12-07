@@ -11,25 +11,19 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your TechStart penetration test requires deeper enumeration than basic version
-  detection provides. Sarah Chen wants comprehensive intelligence on SSH
-  configurations, including supported authentication methods, host keys, and
-  security settings.
+  你的 TechStart 渗透测试需要比基础版本探测更深入的枚举。Sarah Chen 想要关于 SSH 配置的全面情报，包括支持哪些认证方式、主机密钥以及各项安全设置。
 
-  The Nmap Scripting Engine (NSE) provides hundreds of specialized scripts for
-  detailed service enumeration. These scripts can extract configuration details,
-  test for vulnerabilities, and gather information that basic scans miss.
+  Nmap 脚本引擎（NSE）提供了数百个专用脚本，可用于详细的服务枚举。这些脚本能够提取配置细节、测试是否存在漏洞，并收集那些基础扫描所遗漏的信息，从而显著加深你对目标服务的了
+  解，覆盖了大量常见的服务与协议。
 
-  For SSH services specifically, NSE scripts can reveal:
-  - Supported authentication methods (password, public key, keyboard-interactive)
-  - SSH host keys and algorithms
-  - Encryption ciphers and protocols
-  - Server configuration details
-  - Potential vulnerabilities
+  具体到 SSH 服务，NSE 脚本可以揭示以下内容：
+  - 支持的认证方式（密码、公钥、键盘交互）
+  - SSH 主机密钥与所使用的算法
+  - 加密算法与协议
+  - 服务器的配置细节
+  - 可能存在的漏洞
 
-  Your objective: Use nmap NSE scripts to perform deep enumeration of TechStart's
-  SSH service. Gather comprehensive configuration details that inform attack planning
-  and vulnerability assessment.
+  你的目标：使用 nmap NSE 脚本对 TechStart 的 SSH 服务进行深度枚举。请收集全面的配置细节，为后续的攻击规划和漏洞评估提供可靠的依据。
 
 flag: "OCR{nse_scr1pt}"
 

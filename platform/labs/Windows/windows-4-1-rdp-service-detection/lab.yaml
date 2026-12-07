@@ -9,18 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your penetration test for FinanceCorp has identified Remote Desktop Protocol (RDP) 
-  services running on their Windows infrastructure. James Mitchell is particularly 
-  concerned about RDP security, as remote access services are common attack vectors 
-  and can provide direct system access if compromised.
-  
-  RDP allows remote access to Windows systems, making it a high-value target for 
-  attackers. FinanceCorp wants to understand if their RDP services are properly 
-  secured and whether unauthorized access is possible.
-  
-  Your objective: Identify and assess FinanceCorp's RDP services. Begin by detecting 
-  RDP on the network and gathering initial information about the service 
-  configuration and version.
+  你针对 FinanceCorp 的渗透测试已发现其 Windows 基础设施上运行远程桌面协议（RDP）服务。
+  James Mitchell 尤其担心 RDP 安全，因为远程访问服务是常见攻击路径，
+  一旦被攻陷即可直接访问系统。
+
+  RDP 允许远程访问 Windows 系统，因此是攻击者眼中的高价值目标。FinanceCorp 想了解其 RDP
+  服务是否得到了妥善加固，以及是否存在未授权访问的可能。
+
+  你的目标：识别并评估 FinanceCorp 的 RDP 服务。先在网络中探测 RDP，
+  并收集有关该服务配置与版本的初步信息。
 
 flag: "OCR{rdp_d3t3ct}"
 

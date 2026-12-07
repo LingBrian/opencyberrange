@@ -19,25 +19,17 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  CryptoVault Solutions is a cybersecurity consulting firm based in Austin, Texas.
-  A senior consultant, Marcus Webb, departed the company abruptly two weeks ago.
-  His laptop has been reimaged, but his encrypted backups remain on the shared
-  analyst workstation.
+  CryptoVault Solutions 是位于美国得克萨斯州奥斯汀的一家网络安全咨询公司。一位高级顾问 Marcus Webb
+  在两周前突然离职。他的笔记本电脑已经重新装过镜像，但他的加密备份仍然留在共享的分析师工作站上。
 
-  Your manager, Diana Reeves (Director of Operations), explains: "Marcus was
-  working on a sensitive internal audit before he left. The audit report is in
-  one of his encrypted backup files, but we can't access it. Our company has a
-  standard recovery procedure for encrypted data. The passphrase format is
-  documented in our internal policy. I need you to follow the recovery process,
-  decrypt the correct file, and retrieve the audit report."
+  你的经理 Diana Reeves（运营总监）解释说：“Marcus 在离职前正在做一项敏感的内部审计。审计报告就在他的某个加密备份文件里，但我们无法访问它。我们公司对加密数据
+  有一套标准的恢复流程。口令的构造格式记载在我们的内部政策中。我需要你严格按照恢复流程操作，解密正确的那个文件，并取回这份审计报告。”
 
-  Diana provides SSH credentials for the analyst workstation. She reminds you
-  that company policy dictates the passphrase construction method. You should
-  not need to brute force anything. "Everything you need is on that workstation."
+  Diana 提供了分析师工作站的 SSH 凭据。她提醒你，公司政策规定了口令的构造方式。你不需要暴力破解任何东西。“你需要的一切都已经放在那台工作站上了。”
 
-  **Credentials**
+  **凭据**
 
-  - Analyst Workstation SSH: `analyst` / `CV_4n4lyst_2024#`
+  - 分析师工作站 SSH：`analyst` / `CV_4n4lyst_2024#`
 
 credentials:
   - username: "analyst"

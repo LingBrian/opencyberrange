@@ -9,17 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your cross-service credential testing for FinanceCorp has revealed that credentials 
-  work across multiple services. James Mitchell wants a comprehensive assessment of 
-  credential reuse across all services to understand the full lateral movement risk.
-  
-  Multi-service credential reuse demonstrates how a single compromised credential can 
-  provide access to multiple services, significantly expanding an attacker's access. 
-  FinanceCorp needs to see the complete picture of credential reuse risks.
-  
-  Your objective: Test discovered credentials against multiple FinanceCorp services 
-  (SMB, RDP, WinRM). Document all successful authentications to demonstrate the 
-  comprehensive scope of credential reuse vulnerabilities.
+  你对 FinanceCorp 的跨服务凭据测试已经显示，同一组凭据可以在多个服务上使用。James
+  Mitchell 希望对所有服务的凭据复用情况做一次全面评估，以了解完整的横向移动风险。
+
+  多服务凭据复用说明，单条被攻陷的凭据就能打开多个服务的入口，
+  从而显著扩大攻击者可以触及的范围。FinanceCorp 需要看到凭据复用风险的完整图景。
+  所有测试结果应汇总成一张凭据与服务对应关系的清单。
+
+  你的目标：把发现的凭据用于测试 FinanceCorp 的多个服务（SMB、RDP、WinRM）。
+  请记录所有成功的认证，以展示凭据复用漏洞的综合影响范围。
 
 flag: "OCR{cr3d_r3us3_mult1}"
 

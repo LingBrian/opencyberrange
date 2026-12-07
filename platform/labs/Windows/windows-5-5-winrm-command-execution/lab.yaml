@@ -9,18 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your authentication testing against FinanceCorp's WinRM service has been successful. 
-  James Mitchell wants to understand the full security impact of WinRM access by 
-  seeing what an attacker could do with compromised credentials.
-  
-  WinRM provides remote command execution capabilities, which is one of the most 
-  significant security risks. FinanceCorp needs to see concrete evidence of how 
-  WinRM misconfigurations or weak credentials could lead to unauthorized command 
-  execution.
-  
-  Your objective: Successfully authenticate to FinanceCorp's WinRM service and 
-  demonstrate command execution capabilities. Execute commands to show the security 
-  impact of compromised WinRM access.
+  你针对 FinanceCorp WinRM 服务的认证测试已经成功。James Mitchell
+  想通过观察攻击者在拿到被攻陷的凭据后能做什么，来了解 WinRM 访问带来的完整安全影响。
+
+  WinRM 提供远程命令执行能力，这是最为重大的安全风险之一。FinanceCorp 需要看到具体证据，
+  说明 WinRM 配置错误或弱凭据如何导致未授权的命令执行。执行的命令与返回结果都应记录，
+  作为访问权限的证据。
+
+  你的目标：成功认证到 FinanceCorp 的 WinRM 服务，并演示命令执行能力。执行命令，以展示
+  WinRM 访问被攻陷后造成的安全影响。
 
 flag: "OCR{w1nrm_cmd_3x3c}"
 

@@ -19,27 +19,18 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Meridian Financial Group, a mid-size investment advisory firm headquartered in
-  Raleigh, North Carolina, has engaged your team at Ironwood Security Consulting
-  for a data protection assessment. The engagement was triggered by an internal
-  audit that flagged "potential data exposure", but the scope and severity are
-  unknown.
+  Meridian Financial Group 是一家总部位于美国北卡罗来纳州罗利的中型投资顾问公司，他们聘请你的团队 Ironwood Security
+  Consulting 进行一次数据保护评估。此次委托源于一次内部审计，该审计标记了“潜在的数据暴露”，但具体的范围与严重程度尚不清楚。
 
-  Your point of contact, James Park (IT Director), explains: "We migrated our
-  internal systems last quarter and stood up a new employee intranet. The
-  development team assures me everything is locked down, but our compliance
-  officer noticed some anomalies in the access logs. I need your team to
-  investigate the intranet and our backend database to determine if any
-  sensitive data was exposed during the migration."
+  你的联系人 James Park（IT 总监）解释说：“我们上个季度迁移了内部系统，并搭建了一个新的员工内网。开发团队向我保证一切都已锁定，但我们的合规官注意到访问日志中出现了
+  一些异常。我需要你的团队调查这个内网以及我们的后端数据库，判断在迁移过程中是否有任何敏感数据被暴露。”
 
-  James shares that the intranet runs on one server and the company database
-  runs on a separate host. He believes the database is only accessible to
-  authenticated application users. Your task is to assess both systems,
-  identify any data protection failures, and document your findings.
+  James 还提到，内网运行在一台服务器上，而公司数据库则运行在另一台主机上。他相信数据库只有通过认证的应用用户才能访问。你的任务是评估这两个系统，找出任何数据保护方面的失败之
+  处，并记录你的发现。
 
-  **Credentials**
+  **凭据**
 
-  - Database Access: `meridian_app` / `M3r1d14n_App_2024#`
+  - 数据库访问：`meridian_app` / `M3r1d14n_App_2024#`
 
 credentials:
   - username: "meridian_app"

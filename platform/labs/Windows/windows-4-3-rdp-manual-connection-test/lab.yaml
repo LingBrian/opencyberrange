@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your enumeration of FinanceCorp's RDP services has provided version and capability 
-  information. James Mitchell wants to test authentication security by attempting 
-  connections with known credentials.
-  
-  Testing RDP authentication helps identify if weak credentials or misconfigurations 
-  allow unauthorized access. FinanceCorp needs to understand if their authentication 
-  mechanisms are properly secured.
-  
-  Your objective: Test RDP authentication against FinanceCorp's systems using known 
-  credentials. Attempt manual connections to assess whether authentication controls 
-  are functioning correctly.
+  你对 FinanceCorp RDP 服务的枚举已经提供了版本与功能方面的信息。James Mitchell
+  想通过使用已知凭据尝试连接，来测试这套认证机制的安全性。
+
+  测试 RDP 认证有助于判断弱凭据或配置错误是否会导致未授权访问。FinanceCorp 需要了解，
+  其认证机制是否得到了妥善加固。连接尝试的结果应逐次记录，便于判断控制是否生效。
+
+  你的目标：使用已知凭据针对 FinanceCorp 的系统测试 RDP 认证。尝试手动建立连接，
+  以评估认证控制是否正常生效。
 
 flag: "OCR{rdp_m4nu4l_c0nn3ct}"
 

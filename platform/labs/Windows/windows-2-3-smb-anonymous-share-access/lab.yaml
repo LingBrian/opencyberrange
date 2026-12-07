@@ -9,17 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your enumeration of FinanceCorp's SMB shares has revealed several available shares. 
-  James Mitchell is concerned that some shares might be accessible without authentication, 
-  which could expose sensitive information.
-  
-  Anonymous SMB access is a significant security risk, as it allows unauthorized users 
-  to view or download files without proper authentication. FinanceCorp needs to 
-  understand if any of their shares are misconfigured in this way.
-  
-  Your objective: Test anonymous access to FinanceCorp's SMB shares. If anonymous 
-  access is permitted, enumerate the files and directories within accessible shares 
-  to assess the scope of potential information disclosure.
+  你对 FinanceCorp SMB 共享的枚举已经发现了若干可用共享。James Mitchell
+  担心其中一些共享可能无需身份验证即可访问，从而泄露敏感信息。
+
+  匿名 SMB 访问是重大的安全风险，
+  因为它允许未授权用户在缺乏正当认证的情况下查看甚至下载文件。FinanceCorp 需要弄清，
+  是否有共享存在此类配置错误。匿名访问的范围需要逐项核实并记录，避免夸大结论。
+
+  你的目标：测试对 FinanceCorp SMB 共享的匿名访问。如果允许匿名访问，
+  则继续枚举可访问共享中的文件与目录，以评估潜在信息泄露波及的范围。
 
 flag: "OCR{smb_4n0n_sh4r3}"
 

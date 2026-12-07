@@ -9,17 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your credential testing for FinanceCorp has revealed successful authentications on 
-  SMB services. James Mitchell wants to understand if these same credentials work on 
-  other services, as this represents a significant lateral movement risk.
-  
-  Cross-service credential reuse allows attackers to expand their access from one 
-  service to another using the same credentials. FinanceCorp needs to see concrete 
-  evidence of how credential reuse enables lateral movement.
-  
-  Your objective: Test SMB credentials discovered during your assessment against 
-  FinanceCorp's RDP services. Document successful cross-service authentications to 
-  demonstrate lateral movement capabilities.
+  你对 FinanceCorp 的凭据测试已经在 SMB 服务上取得了成功的认证。James Mitchell
+  想知道这些相同的凭据是否也能用于其他服务，因为这代表着相当严重的横向移动风险。
+
+  跨服务凭据复用使攻击者能够用同一组凭据，把访问范围从一个服务扩展到另一个服务。
+  FinanceCorp 需要看到凭据复用如何促成横向移动的具体证据。跨服务的测试结果应逐项记录，
+  以说明复用的实际范围。
+
+  你的目标：把评估中发现的 SMB 凭据用于测试 FinanceCorp 的 RDP 服务。
+  请记录成功的跨服务认证，以展示横向移动能力。
 
 flag: "OCR{cr3d_r3us3_cr0ss}"
 

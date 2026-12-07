@@ -9,20 +9,17 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're completing the final phase of your penetration test for FinanceCorp. James 
-  Mitchell has requested a comprehensive demonstration that combines all techniques 
-  you've learned: reconnaissance, enumeration, credential attacks, lateral movement, 
-  and exploitation.
-  
-  This final exercise will demonstrate the complete attack chain from initial network 
-  discovery through service enumeration, credential discovery, lateral movement, and 
-  final system compromise. FinanceCorp needs to see the full attack path to understand 
-  the security risks and prioritize remediation efforts.
-  
-  Your objective: Execute a complete Windows penetration test against FinanceCorp's 
-  infrastructure. From initial reconnaissance to final system access, demonstrate the 
-  full attack chain and document all findings. This comprehensive report will conclude 
-  your engagement and provide FinanceCorp with actionable security recommendations.
+  你正在完成针对 FinanceCorp 渗透测试的最后阶段。James Mitchell 要求做一次综合演示，
+  把你在整个项目中掌握的技术全部结合起来：侦察、枚举、凭据攻击、横向移动与漏洞利用。
+
+  这次结业练习将呈现一条完整攻击链：从最初的网络发现，到服务枚举、凭据发现、横向移动，
+  直至最终拿下系统。FinanceCorp 需要看到完整的攻击路径，
+  才能理解自身的安全风险并排定修复优先级。整个攻击过程需要有完整的输出记录，
+  才能作为最终报告的依据。
+
+  你的目标：对 FinanceCorp 的基础设施执行一次完整的 Windows 渗透测试。
+  从初始侦察一直到取得最终的系统访问，展示整条攻击链并记录所有发现。
+  这份综合报告将为你此次项目画上句号，并为 FinanceCorp 提供可据以行动的安全建议。
 
 flag: "OCR{c0mpl3t3_w1nd0ws_p3nt3st}"
 

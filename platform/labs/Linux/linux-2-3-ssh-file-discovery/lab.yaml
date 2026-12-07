@@ -11,41 +11,35 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your FinanceCorp penetration test continues with file system exploration. James
-  Mitchell wants you to demonstrate the risks of improper file permissions and
-  sensitive data exposure across the file system.
+  你的 FinanceCorp 渗透测试继续进行，进入文件系统探索阶段。James Mitchell 希望你能演示不当的文件权限以及整个文件系统中的敏感数据暴露会带来多大的风险。
 
-  After gaining SSH access, comprehensive file system enumeration is critical.
-  While user home directories contain personal information, system-wide directories
-  often reveal more sensitive data:
-  - Configuration files in /etc/
-  - Application data in /var/
-  - Temporary files in /tmp/
-  - Web server files in /var/www/
-  - Log files in /var/log/
-  - Backup files scattered throughout the system
+  在取得 SSH 访问权限之后，全面的文件系统枚举至关重要。用户的主目录中存放的是个人信息，而系统级的目录往往暴露更敏感的数据：
+  - /etc/ 目录中的配置文件
+  - /var/ 目录中的应用数据
+  - /tmp/ 目录中的临时文件
+  - /var/www/ 目录中的 Web 服务器文件
+  - /var/log/ 目录中的日志文件
+  - 散布于整个系统各处的备份文件
 
-  Improper file permissions allow authenticated users to access sensitive data:
-  - Database configuration files with credentials
-  - Web application configuration with API keys
-  - Backup files with sensitive information
-  - Scripts containing hard-coded passwords
-  - Documentation with system architecture
+  不当的文件权限会让已认证的用户能够访问敏感数据：
+  - 带有凭据的数据库配置文件
+  - 带有 API 密钥的 Web 应用配置
+  - 含有敏感信息的备份文件
+  - 硬编码了密码的脚本文件
+  - 描述系统架构的文档
 
-  Common file discovery techniques:
-  - Recursive directory listing
-  - Find command for pattern matching
-  - Grep for content searching
-  - Checking world-readable files
-  - Exploring temporary and backup locations
+  常见的文件发现技巧：
+  - 递归地列举目录
+  - 使用 find 命令进行模式匹配
+  - 使用 grep 搜索文件内容
+  - 检查全局可读的文件
+  - 探索临时目录与备份位置
 
-  Your objective: Explore the FinanceCorp server file system, search for accessible
-  files containing sensitive information, and identify configuration or backup files
-  that reveal additional intelligence.
+  你的目标：探索 FinanceCorp 服务器的文件系统，搜索那些可访问且含有敏感信息的文件，并找出能够揭示更多情报的配置或备份文件。
 
-  **Test Credentials:**
-  - Username: `webadmin`
-  - Password: `WebServer2024#`
+  **测试凭据：**
+  - 用户名：`webadmin`
+  - 密码：`WebServer2024#`
 
 flag: "OCR{f1l3_d1sc0v3ry}"
 

@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your initial credential testing against FinanceCorp's SMB service has provided 
-  valuable insights. James Mitchell wants a more comprehensive assessment of their 
-  password security, testing multiple common password combinations.
-  
-  Testing multiple credentials helps identify patterns in password policies and 
-  common weak passwords. This information is crucial for understanding FinanceCorp's 
-  overall authentication security posture.
-  
-  Your objective: Systematically test multiple username/password combinations against 
-  FinanceCorp's SMB service. Document successful authentications and identify any 
-  patterns in weak credentials.
+  你对 FinanceCorp SMB 服务的初次凭据测试已经提供了有价值的线索。James Mitchell
+  希望对他们的口令安全性做更全面的评估，测试多组常见的口令组合。
+
+  测试多组凭据有助于发现口令策略中的规律，以及企业里常见的弱口令。这些信息对于理解
+  FinanceCorp 整体的认证安全状况至关重要。每次测试使用的凭据与返回结果都应记录在案。
+
+  你的目标：系统性地针对 FinanceCorp 的 SMB 服务测试多组用户名/口令组合。
+  请记录成功的认证，并找出弱凭据中存在的规律。
 
 flag: "OCR{smb_mult1_4uth}"
 

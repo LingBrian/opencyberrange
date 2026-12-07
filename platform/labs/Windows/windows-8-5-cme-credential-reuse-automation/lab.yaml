@@ -12,18 +12,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your manual credential reuse testing for FinanceCorp has revealed extensive lateral 
-  movement opportunities. James Mitchell wants to understand how attackers use 
-  automation tools like CrackMapExec to efficiently test credentials across large 
-  infrastructures.
-  
-  CrackMapExec (CME) automates credential testing across multiple protocols and targets, 
-  making it a powerful tool for lateral movement. FinanceCorp needs to understand how 
-  automation amplifies credential reuse risks.
-  
-  Your objective: Use CrackMapExec to automate credential testing across FinanceCorp's 
-  infrastructure. Test credentials across multiple protocols (SMB, RDP, WinRM) and 
-  multiple targets to demonstrate efficient lateral movement techniques.
+  你对 FinanceCorp 的手动凭据复用测试已暴露出大量横向移动机会。James Mitchell
+  想了解攻击者如何使用 CrackMapExec 这类自动化工具，在大规模基础设施上高效测试凭据。
+
+  CrackMapExec（CME）可跨多种协议与多个目标自动执行凭据测试，是横向移动的利器。
+  FinanceCorp 需要了解自动化如何放大凭据复用风险。
+
+  你的目标：使用 CrackMapExec 在 FinanceCorp 的基础设施上自动化执行凭据测试。
+  跨多种协议（SMB、RDP、WinRM）与多个目标测试凭据，以展示高效的横向移动技术。
 
 
 flag: "OCR{cme_smb_cr3d3nt14l_t3st}"

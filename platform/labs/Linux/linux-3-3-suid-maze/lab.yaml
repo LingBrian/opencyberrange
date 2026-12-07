@@ -18,28 +18,20 @@ objectives:
   - 用两个令牌拼出完整 Flag
 
 scenario: |
-  Cobalt Systems, a defense contractor headquartered in Arlington, Virginia, has
-  engaged your red team for an internal security assessment. Phase 1 concluded with
-  your team obtaining SSH credentials for the "analyst" account on one of their
-  monitoring servers through a successful social engineering campaign.
+  Cobalt Systems 是一家总部位于美国弗吉尼亚州阿灵顿的国防承包商，他们聘请你的红队进行内部安全评估。第一阶段以你的团队通过一次成功的社工活动取得监控服务器上“ana
+  lyst”账户的 SSH 凭据而告终。
 
-  Phase 2 focuses on privilege escalation. The analyst account has standard user
-  permissions, but Cobalt's IT department has installed several tools with elevated
-  permissions across the server. Your objective is to determine which - if any - of
-  these tools can be leveraged to escalate to root and recover the system flag.
+  第二阶段聚焦于权限提升。analyst 账户拥有标准的用户权限，但 Cobalt 的 IT
+  部门在服务器上安装了若干带有提升权限的工具。你的目标是确定其中哪些工具（如果有的话）可以被利用来提升到 root，并找回系统 Flag。
 
-  Marcus Webb (Senior Security Engineer) noted during the kickoff call: "We've got
-  five binaries running with SUID on that box. Three are standard system utilities,
-  and two are custom tools our ops team deployed. I'm confident they're all locked
-  down, but prove me wrong if you can."
+  Marcus Webb（高级安全工程师）在启动电话中指出：“那台机器上运行着五个带 SUID
+  的二进制文件。其中三个是标准系统工具，另外两个是我们运维团队部署的自定义工具。我相信它们都已被锁定，但如果你能证明我错了，就尽管证明吧。”
 
-  A clue file in the analyst home directory contains the first half of the flag.
-  The second half requires root-level access. Assemble both tokens to complete the
-  exercise.
+  analyst 主目录中的一个线索文件包含 Flag 的前半部分。后半部分则需要 root 级别的访问权限。请把两个令牌拼合起来，完成本练习。
 
-  **Credentials**
+  **凭据**
 
-  - Target SSH: `analyst` / `C0b4lt_4n4lyst#`
+  - 目标 SSH：`analyst` / `C0b4lt_4n4lyst#`
 
 credentials:
   - username: "analyst"

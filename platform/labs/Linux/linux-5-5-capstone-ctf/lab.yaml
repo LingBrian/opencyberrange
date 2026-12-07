@@ -19,20 +19,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Zenith Global Corp is a multinational logistics company headquartered in
-  Chicago. They've engaged your elite red team for a full-scope penetration
-  test as part of their annual security program. This is the capstone
-  assessment - everything you've learned this semester comes together here.
+  Zenith Global Corp 是一家总部位于芝加哥的跨国物流公司。作为其年度安全计划的一部分，他们聘请你的精英红队进行一次全范围的渗透测试。这是压轴评估——你本学期学到
+  的一切都将在这一关汇聚到一起。
 
-  Briefing from Diane Holloway (CISO): "We have three tiers of infrastructure.
-  The web frontend handles customer tracking and order management. Behind that,
-  our application server runs the business logic. And at the core, our database
-  server holds everything - customer data, financial records, shipping manifests.
-  I want you to demonstrate whether an external attacker can reach our data.
-  Our architecture team says it's impossible without insider access."
+  来自 Diane Holloway（CISO）的简报：“我们有三层基础设施。Web
+  前端负责客户跟踪与订单管理。在其之后是我们的应用服务器，负责运行业务逻辑。而在最核心的位置，我们的数据库服务器承载着一切——客户数据、财务记录、货运清单。我要你演示外部攻击者究
+  竟能否触及我们的数据。我们的架构团队说，没有内部人员的访问权限，这是不可能做到的。”
 
-  Prove them wrong. Three flags are planted across all three tiers. This is your
-  final exam - no hints for the first 30 minutes. Good luck.
+  证明他们错了。三个 Flag 被分别植入到全部三层之中。这是你的期末考试——前 30 分钟内不会提供任何提示。本次评估不会提供提示，请依靠自己所学完成。祝你好运。
 
 credentials: []
 

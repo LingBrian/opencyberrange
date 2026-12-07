@@ -10,17 +10,16 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your assessment of FinanceCorp's Windows infrastructure is progressing well. James 
-  Mitchell has requested information about the operating system version, as this 
-  affects patch management and security configuration requirements.
-  
-  Operating system detection helps identify potential vulnerabilities, misconfigurations, 
-  and security issues specific to certain Windows versions. This information is 
-  essential for a comprehensive security assessment.
-  
-  Your objective: Use OS detection techniques to identify the exact Windows operating 
-  system version and build running on FinanceCorp's server. This information will 
-  complete your initial reconnaissance phase and inform your next assessment activities.
+  你对 FinanceCorp Windows 基础设施的评估进展顺利。James Mitchell
+  要求提供操作系统版本方面的信息，因为这直接影响补丁管理与安全配置要求。
+
+  操作系统探测有助于识别与特定 Windows 版本相关的潜在漏洞、配置错误与安全问题。
+  这些信息对完成一次全面的安全评估必不可少。版本判定应以实际指纹输出为准，
+  避免影响后续补丁评估。
+
+  你的目标：运用操作系统探测技术，识别 FinanceCorp 服务器上运行的 Windows
+  操作系统的确切版本与内部版本号。这些信息将为你初步侦察阶段收尾，
+  并为接下来的评估活动提供依据。
 
 
 flag: "OCR{0s_d3t3ct10n}"

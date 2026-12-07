@@ -9,16 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your detection of FinanceCorp's WinRM services has confirmed their presence. James 
-  Mitchell wants detailed information about the WinRM version and configuration, as 
-  misconfigurations can expose systems to unauthorized access.
-  
-  WinRM configuration enumeration helps identify authentication methods, supported 
-  protocols, and potential security issues. FinanceCorp needs to understand if their 
-  WinRM implementation is using secure configurations.
-  
-  Your objective: Enumerate the WinRM version, authentication methods, and configuration 
-  on FinanceCorp's systems. Document all security-relevant configuration details.
+  你对 FinanceCorp WinRM 服务的探测已经确认其存在。James Mitchell 想要有关 WinRM
+  版本与配置的详细信息，因为配置错误可能使系统暴露在未授权访问之下。
+
+  WinRM 配置枚举有助于识别认证方式、支持的协议以及潜在的安全问题。FinanceCorp 需要了解，
+  其 WinRM 实现是否采用了安全的配置。配置细节需要逐项核对，并记录默认值与实际值。
+
+  你的目标：枚举 FinanceCorp 各系统上的 WinRM 版本、认证方式与配置。
+  请记录所有与安全相关的配置细节。
 
 flag: "OCR{w1nrm_3num}"
 

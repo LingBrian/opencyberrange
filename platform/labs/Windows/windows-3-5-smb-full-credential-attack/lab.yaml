@@ -9,19 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're completing the SMB credential testing phase of your FinanceCorp penetration 
-  test. James Mitchell has requested a comprehensive demonstration of the complete 
-  attack chain: from initial enumeration through credential discovery to successful 
-  authentication.
-  
-  This final SMB credential exercise will combine all techniques: enumeration, 
-  username discovery, password brute forcing, and successful authentication. 
-  FinanceCorp needs to see the full attack chain to understand the security risks 
-  and prioritize remediation efforts.
-  
-  Your objective: Execute the complete SMB credential attack chain against FinanceCorp's 
-  infrastructure. From enumeration to successful authentication, demonstrate how an 
-  attacker could gain unauthorized access through weak credentials.
+  你正在完成 FinanceCorp 渗透测试中的 SMB 凭据测试阶段。James Mitchell
+  要求完整演示整条攻击链：从最初的枚举开始，经凭据发现，直到最终成功认证。
+
+  这次 SMB 凭据结业练习将综合运用所有技术：服务枚举、用户名发现、口令暴力破解与成功认证。
+  FinanceCorp 需要看到这条完整攻击链，才能理解自身面临的安全风险并合理安排修复优先级。
+  这条完整链路的每一步都需要有实际的命令输出作为佐证，才能说明风险确实存在。
+
+  你的目标：针对 FinanceCorp 的基础设施执行完整的 SMB 凭据攻击链。从枚举一直到成功认证，
+  逐步展示攻击者如何借助弱凭据获得未授权访问。
 
 flag: "OCR{smb_full_4tt4ck}"
 

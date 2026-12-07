@@ -9,18 +9,16 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your penetration test for FinanceCorp has identified Lightweight Directory Access 
-  Protocol (LDAP) services, indicating Active Directory infrastructure. James Mitchell 
-  is particularly concerned about LDAP security, as it contains critical information 
-  about users, groups, and domain structure.
-  
-  LDAP provides access to Active Directory information, making it a valuable target 
-  for attackers seeking to understand domain structure and identify potential targets. 
-  FinanceCorp wants to understand if their LDAP services are properly secured.
-  
-  Your objective: Identify and assess FinanceCorp's LDAP services. Begin by detecting 
-  LDAP on the network and gathering initial information about service availability 
-  and configuration.
+  你针对 FinanceCorp 的渗透测试已发现轻量目录访问协议（LDAP）服务，表明存在 Active
+  Directory 基础设施。James Mitchell 尤其担心 LDAP 安全，因为它包含有关用户、
+  组与域结构的关键信息。
+
+  LDAP 提供对 Active Directory 信息的访问，对于想了解域结构、
+  寻找潜在目标的攻击者而言是很有价值的目标。FinanceCorp 想了解其 LDAP
+  服务是否得到了妥善加固。
+
+  你的目标：识别并评估 FinanceCorp 的 LDAP 服务。先在网络中探测 LDAP，
+  并收集有关服务可用性与配置的初步信息。
 
 flag: "OCR{ldap_d3t3ct}"
 

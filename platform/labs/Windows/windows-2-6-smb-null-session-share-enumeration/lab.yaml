@@ -9,17 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your null session connection to FinanceCorp's SMB service was successful. James 
-  Mitchell wants to understand what information can be enumerated through null 
-  sessions, as this represents a significant security risk.
-  
-  Null session enumeration can reveal shares, system information, and other details 
-  that should not be accessible without proper authentication. This information can 
-  be used to plan further attacks or identify additional attack surfaces.
-  
-  Your objective: Enumerate all available SMB shares using null session connections. 
-  Compare your findings with previous enumeration results to identify any additional 
-  information exposed through null sessions.
+  你对 FinanceCorp SMB 服务的空会话连接已经成功建立。James Mitchell
+  想了解通过空会话究竟能枚举出哪些信息，因为这本身就代表着一种重大的安全风险。
+
+  空会话枚举可能泄露共享列表、系统信息，以及其他本不应在缺乏正当认证的情况下被访问的细节。
+  这些信息既可用于规划进一步攻击，也可用于识别此前未知的攻击面。
+  两次枚举的差异需要逐条说明，才能体现空会话的风险。
+
+  你的目标：使用空会话连接枚举 FinanceCorp 服务器上所有可用的 SMB 共享。
+  将本次结果与此前的枚举结果逐项对比，找出空会话额外暴露出来的信息。
 
 flag: "OCR{smb_null_3num}"
 

@@ -12,24 +12,21 @@ objectives:
   - Capture the flag
 
 scenario: |
-  You're investigating a potential data breach at MediCare Regional Hospital. The Data Loss
-  Prevention (DLP) system flagged an outbound email containing suspicious keywords related
-  to patient data. However, the email was sent before the DLP could block it.
+  你正在调查 MediCare Regional Hospital 的一起潜在数据泄露。数据防泄漏（DLP）系统标记了一
+  封外发邮件，其中包含与患者数据相关的可疑关键词。然而，这封邮件在 DLP 能够阻断它之前就已
+  经发送出去了。
 
-  Marcus Thompson needs you to analyze the network capture to determine exactly what was
-  sent. The hospital's email server was still using unencrypted SMTP (port 25) for internal
-  communications, which means the entire email conversation was captured in cleartext.
+  Marcus Thompson 需要你分析网络抓包，查明究竟发送了什么内容。医院的邮件服务器当时仍使用未
+  加密的 SMTP（端口 25）进行内部通信，这意味着整个邮件会话都以明文被抓取下来。
 
-  Your task: Retrieve the packet capture from the analyst workstation, identify the suspicious
-  email, and extract its contents. The email may contain patient information, credentials,
-  or other sensitive data that shouldn't have left the network.
+  你的任务：从分析师工作站取回数据包抓取文件，找出那封可疑邮件，并提取其内容。该邮件可能包
+  含患者信息、凭据或其他本不应离开网络的敏感数据。
 
-  **Analyst Workstation Credentials:**
-  - Host: 10.10.{user_id}.10
-  - Username: analyst
-  - Password: MediCare2024#
-  - PCAP Location: /home/analyst/captures/email-exfiltration.pcap
-
+  **分析工作站凭据：**
+  - 主机：10.10.{user_id}.10
+  - 用户名：analyst
+  - 密码：MediCare2024#
+  - PCAP 位置：/home/analyst/captures/email-exfiltration.pcap
 flag: "OCR{smtp_d4t4_3xf1ltr4t10n}"
 
 hints:

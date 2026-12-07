@@ -19,22 +19,16 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Nexus Dynamics is a growing SaaS company based in Atlanta, Georgia. They've
-  hired your firm for a full-scope penetration test before their Series B
-  funding round. The board wants assurance that their infrastructure is secure.
+  Nexus Dynamics 是一家总部位于美国佐治亚州亚特兰大的成长型 SaaS 公司。在 B
+  轮融资之前，他们聘请你的公司进行一次全范围的渗透测试。董事会希望得到保证，确认其基础设施是安全的。
 
-  Your point of contact is Andrea Walsh (VP of Security): "We have a perimeter
-  web server that runs our marketing site and customer API. Behind that is our
-  core application server that handles the heavy lifting. The web server is
-  the only thing exposed to the internet - the core server should be completely
-  unreachable from outside."
+  你的联系人是 Andrea Walsh（安全副总裁）：“我们有一台边界 Web 服务器，运行着我们的营销网站和客户
+  API。在其之后是我们的核心应用服务器，承担着繁重的处理工作。Web 服务器是唯一暴露在互联网上的东西——核心服务器应当完全无法从外部触及。”
 
-  This is your midterm assessment. You'll need to combine skills from multiple
-  weeks: enumeration, web exploitation, credential hunting, lateral movement,
-  and privilege escalation. Three assessment markers are distributed across
-  the infrastructure. Retrieve all three to demonstrate full compromise.
+  这是你的期中评估。你需要综合运用多个星期所学到的技能：枚举、Web 利用、凭据搜寻、横向移动以及权限提升。三个评估标记分布在整个基础设施之中。请务必取出全部三个，以证明实现了对
+  目标的完全攻陷。
 
-  No hints are available for the first 20 minutes. This is a test.
+  前 20 分钟内没有任何提示可用。这是一次正式的测验，请独立完成全部评估工作。
 
 credentials: []
 

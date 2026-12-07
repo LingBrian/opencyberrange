@@ -9,17 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're completing the RDP assessment phase of your FinanceCorp penetration test. 
-  James Mitchell has requested a demonstration of successful RDP access to understand 
-  the full security impact of RDP vulnerabilities.
-  
-  Successful RDP access provides direct system access, which is one of the most 
-  significant security risks. FinanceCorp needs to see concrete evidence of how 
-  RDP misconfigurations or weak credentials could lead to unauthorized system access.
-  
-  Your objective: Successfully connect to FinanceCorp's systems via RDP using 
-  discovered credentials. Access the remote session and demonstrate the security 
-  impact by retrieving sensitive information or system access.
+  你正在完成 FinanceCorp 渗透测试中的 RDP 评估阶段。James Mitchell 要求演示一次成功的 RDP
+  访问，以了解 RDP 漏洞带来的完整安全影响。
+
+  成功通过 RDP 登录意味着可以直接访问系统，这是最为重大的安全风险之一。FinanceCorp
+  需要看到具体证据，说明 RDP 配置错误或弱凭据如何导致未授权的系统访问。
+  会话中的关键信息应留存为证据，供报告引用。
+
+  你的目标：使用发现的凭据通过 RDP 成功连接到 FinanceCorp 的系统。进入远程会话，
+  并通过读取敏感信息或取得系统访问来展示其安全影响。
 
 flag: "OCR{rdp_s3ss10n_4cc3ss}"
 

@@ -19,29 +19,18 @@ objectives:
   - 按 OCR{token1_token2_token3} 格式将三个令牌拼成最终 Flag，并在 180 分钟内提交
 
 scenario: |
-  Atlas Distribution is a mid-size logistics company with twelve regional branches.
-  Three years ago, Atlas acquired a smaller competitor and inherited the Corpus
-  Christi branch office. The branch was supposed to be folded into corporate IT
-  but never was. The only branch IT admin left in 2025 and was never replaced.
-  Headquarters now wants a pentest to quantify the residual risk before they
-  decommission the site.
+  Atlas Distribution 是一家拥有十二个区域分支机构的中型物流公司。三年前，Atlas 收购了一家规模较小的竞争对手，并接手了其 Corpus Christi
+  分支机构。该分支原本应并入公司 IT 体系，但一直没能实现。唯一的驻场 IT 管理员于 2025
+  年离职，此后无人接替。总部现在希望做一次渗透测试，在退役该站点之前量化其残余风险。
 
-  Atlas Distribution is your final exam practice. If you can clear this lab
-  without assistance from the workbook then you are ready for the final exam.
-  The final exam exercise will be closed book/notes.
+  Atlas Distribution 是你的期末考试练习。如果你能在不借助工作簿的情况下通关本靶场，就说明你已为期末考试做好准备。期末考试练习将采用闭卷形式。
 
-  Briefing from Karen Vogel, Director of Corporate Security: "The Corpus Christi
-  branch ran on its own for years. We do not have an inventory of what is on
-  that subnet, what services are exposed, or who has credentials. Two systems
-  are reachable from the corporate VPN: a Linux file server that the branch
-  used for shared documents, and an internal portal that the branch IT admin
-  built to manage tickets. Find what is exposed, demonstrate access, and
-  document anything that would let an outsider reach our data."
+  来自 Karen Vogel（企业安全总监）的简报：“Corpus Christi 分支独立运营了多年。我们既没有该子网的资产清单，也不知道暴露了哪些服务、谁持有凭据。从企业
+  VPN 可以访问两台系统：一台是分支用于共享文档的 Linux 文件服务器，另一台是分支 IT
+  管理员搭建用于管理工单的内部门户。找出暴露了什么，演示访问过程，并记录任何能让外部人员触及我们数据的内容。”
 
-  Three tokens are planted across the engagement; one in recon, one in SMB,
-  one in the web portal. Assemble them in order into the format
-  OCR{token1_token2_token3} and submit the full flag. The assembled flag
-  also serves as your engagement code for the actual final exam.
+  整个任务中植入了三个令牌：一个在侦察环节，一个在 SMB，一个在 Web 门户。按顺序把它们拼成 OCR{token1_token2_token3} 的格式，并提交完整的
+  Flag。拼出的 Flag 也将作为你参加真正期末考试的参与代码。
 
 credentials: []
 

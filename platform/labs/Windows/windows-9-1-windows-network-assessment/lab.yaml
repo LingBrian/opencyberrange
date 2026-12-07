@@ -9,18 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  You're entering the final phase of your penetration test for FinanceCorp. James 
-  Mitchell has requested a comprehensive network assessment that combines all the 
-  techniques you've learned throughout the engagement.
-  
-  This comprehensive assessment will demonstrate your ability to systematically assess 
-  a Windows network environment, from initial reconnaissance through service 
-  enumeration to credential discovery. FinanceCorp needs this complete picture to 
-  understand their overall security posture.
-  
-  Your objective: Perform a complete enumeration of FinanceCorp's Windows network. 
-  Combine all reconnaissance and enumeration techniques to create a comprehensive 
-  network assessment report.
+  你即将进入针对 FinanceCorp 渗透测试的最后阶段。James Mitchell 要求提交一份综合网络评估，
+  把你在整个项目中用到的各种技术融会贯通。
+
+  这次综合评估将检验你系统性评估 Windows 网络环境的能力：从最初侦察、服务枚举，
+  直到发现凭据。FinanceCorp 需要这份完整图景，以了解自身整体的安全状况。
+  评估结论需要覆盖每一台主机，并附上支撑判断的原始输出。
+
+  你的目标：对 FinanceCorp 的 Windows 网络执行一次完整枚举。综合运用所有侦察与枚举技术，
+  形成一份综合性的网络评估报告。
 
 flag: "OCR{n3tw0rk_3num}"
 

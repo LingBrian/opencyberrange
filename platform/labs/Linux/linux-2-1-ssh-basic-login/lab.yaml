@@ -11,30 +11,23 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your FinanceCorp penetration test has identified SSH services running on Linux
-  servers. James Mitchell has provided test credentials for authentication testing,
-  as weak password policies are a concern for the organization.
+  你的 FinanceCorp 渗透测试已经识别出 Linux 服务器上运行的 SSH 服务。James Mitchell
+  提供了用于认证测试的测试凭据，因为弱密码策略是该组织的一大隐患。
 
-  SSH (Secure Shell) is the primary method for remote Linux administration. While
-  the protocol itself is secure, weak passwords, default credentials, or poor
-  configuration can lead to unauthorized access.
+  SSH（Secure Shell）是 Linux 远程管理的主要方式。协议本身是安全的，但弱密码、默认凭据或糟糕的配置都可能导致未经授权的访问。
 
-  When a user successfully authenticates to an SSH server, they typically see:
-  - **Pre-login banner**: Before authentication (warnings, legal notices)
-  - **MOTD (Message of the Day)**: After successful authentication
-  - **Shell prompt**: Interactive command line
+  当用户成功认证到 SSH 服务器时，通常会有：
+  - **登录前横幅**：认证之前（警告、法律声明）
+  - **MOTD（Message of the Day，每日消息）**：认证成功之后
+  - **Shell 提示符**：交互式命令行
 
-  The MOTD often contains system information, administrative messages, or custom
-  welcome text. Sometimes, administrators inadvertently include sensitive
-  information in MOTD messages.
+  MOTD 中常常包含系统信息、管理消息或自定义的欢迎文字。有时管理员会不经意地在 MOTD 消息中写入敏感信息。
 
-  Your objective: Use the provided credentials to authenticate to FinanceCorp's
-  SSH server. Read the complete MOTD and any post-login messages to gather
-  information about the system.
+  你的目标：使用提供的凭据认证到 FinanceCorp 的 SSH 服务器，阅读完整的 MOTD 以及任何登录后的消息，收集关于该系统的信息。
 
-  **Test Credentials:**
-  - Username: `financecorp`
-  - Password: `Welcome2024#`
+  **测试凭据：**
+  - 用户名：`financecorp`
+  - 密码：`Welcome2024#`
 
 flag: "OCR{m0td_1nf0}"
 

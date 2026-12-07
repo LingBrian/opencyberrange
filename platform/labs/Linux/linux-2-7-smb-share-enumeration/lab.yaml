@@ -18,18 +18,13 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Blackwell & Associates is a mid-size law firm in Richmond, Virginia. They
-  recently migrated their internal file server to a new Linux-based system
-  running Samba. The IT contractor who set it up assured the managing partner
-  that "everything is properly locked down."
+  Blackwell & Associates 是位于美国弗吉尼亚州里士满的一家中型律师事务所。他们最近把内部的文件服务器迁移到了运行 Samba 的新 Linux
+  系统上。负责搭建这套系统的 IT 承包商向管理合伙人保证说“一切都已妥善锁定”。
 
-  Your firm has been hired to verify that claim. The scope covers the file
-  server and all exposed SMB shares. The managing partner, Victoria Blackwell,
-  wants to know: "Can someone from outside our network access our case files?
-  Our client confidentiality is everything."
+  你的公司受聘来验证这一说法。评估范围涵盖该文件服务器以及所有对外暴露的 SMB 共享。管理合伙人 Victoria Blackwell
+  想知道：“外部网络的人能够访问我们的案件文件吗？客户的保密性对我们来说就是一切。”
 
-  Two assessment tokens have been placed in the shares - one on a public share
-  and one on a restricted share. Enumerate and retrieve both.
+  共享中一共放入了两个评估令牌——一个在公开共享中，另一个在受限共享中。请枚举并取得这两个令牌。
 
 credentials:
   - username: "hr_svc"

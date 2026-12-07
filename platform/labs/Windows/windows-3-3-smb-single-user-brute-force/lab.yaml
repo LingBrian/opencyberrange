@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your credential testing for FinanceCorp has identified several valid usernames. 
-  James Mitchell wants to understand if automated brute force attacks could compromise 
-  accounts, as this represents a significant security risk.
-  
-  Brute force attacks test password strength by systematically attempting many 
-  password combinations. FinanceCorp needs to know if their password policies are 
-  sufficient to resist such attacks.
-  
-  Your objective: Perform automated brute force attacks against FinanceCorp's SMB 
-  service using known usernames. Test password strength and identify if weak 
-  passwords can be discovered through brute forcing.
+  你对 FinanceCorp 的凭据测试已经识别出若干有效用户名。James Mitchell
+  想了解自动化暴力破解是否可能攻陷这些账户，因为这代表着相当严重的安全风险。
+
+  暴力破解通过系统性地尝试大量口令组合来检验口令强度。FinanceCorp 需要知道，
+  其口令策略是否足以抵御此类攻击。破解过程应保留尝试次数与耗时，作为口令强度的证据。
+
+  你的目标：使用已知用户名对 FinanceCorp 的 SMB 服务执行自动化暴力破解。检验口令强度，
+  并判断是否能通过暴力破解发现弱口令。
 
 flag: "OCR{smb_s1ngl3_brut3}"
 

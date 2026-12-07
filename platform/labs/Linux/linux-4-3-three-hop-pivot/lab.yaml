@@ -20,23 +20,17 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Meridian Trust Bank, a mid-size commercial bank headquartered in Denver, has
-  engaged your red team for an internal network penetration test. Phase 1 is
-  complete - your team obtained SSH credentials for a teller workstation through
-  a social engineering engagement:
+  Meridian Trust Bank 是一家总部位于丹佛的中型商业银行，他们聘请你的红队进行内部网络渗透测试。第一阶段已经完成——你的团队通过一次社工活动，取得了一台出纳工作
+  站的 SSH 凭据：
 
-    Username: teller
-    Password: M3r1d14n_T3ll3r#
+    用户名：teller
+    密码：M3r1d14n_T3ll3r#
 
-  Your team lead, Sarah Chen, briefs you: "We have a foothold on one of their
-  teller machines. Meridian's CISO insists their internal segmentation prevents
-  lateral movement - the teller systems can't reach anything sensitive. I need
-  you to prove otherwise. Work your way from the teller box to their app server,
-  then from there to the core banking API. Each hop should get you closer to
-  their crown jewels. Document everything for the report."
+  你的团队负责人 Sarah Chen 向你做简报：“我们在他们的一台出纳机上已经有了立足点。Meridian 的 CISO
+  坚称，他们的内部分段能够阻止横向移动——出纳系统碰不到任何敏感资源。我需要你证明事实并非如此。从出纳机一路打到他们的应用服务器，再从那里打到核心银行
+  API。每一跳都应该让你更接近他们的核心资产。请为报告把整个过程详细记录下来。”
 
-  Three assessment tokens have been placed across the environment. Collect all
-  three to assemble the flag and demonstrate the full lateral-movement chain.
+  环境中一共放入了三个评估令牌。请收集全部三个，拼出 Flag，并演示完整的横向移动链，说明每一跳所利用的具体弱点。
 
 credentials:
   - username: "teller"

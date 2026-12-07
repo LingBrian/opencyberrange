@@ -19,30 +19,24 @@ objectives:
   - Capture the flag
 
 scenario: |
-  Meridian Health Partners, a healthcare consulting firm in Dallas, hired Apex
-  Digital Solutions to develop a patient intake web application. As part of the
-  contract, Apex was given a development server on Meridian's network segment so
-  their developers could test against the internal web server.
+  位于达拉斯的医疗咨询公司 Meridian Health Partners 聘请了 Apex Digital Solutions 开发一套
+  患者接诊 Web 应用。作为合同的一部分，Apex 获得了 Meridian 网段上的一台开发服务器，以便其
+  开发人员对内网 Web 服务器进行测试。
 
-  Last Friday, your SOC team flagged unusual traffic originating from Apex's
-  development server. The alerts show port scans, database connection attempts,
-  and what appears to be reverse shell callbacks. This could be a compromised
-  developer workstation, a rogue employee at Apex, or just sloppy development
-  tooling sending traffic it should not be sending.
+  上周五，你的 SOC 团队标记出来自 Apex 开发服务器的异常流量。告警显示端口扫描、数据库连接
+  尝试，以及看起来像反向 shell 回连的行为。这可能是一台被入侵的开发人员工作站、Apex 内部一
+  名违规的员工，或者只是草率的开发工具在发送本不该发送的流量。
 
-  Your supervisor, James Whitfield (Network Security Lead), has pulled you in:
+  你的主管 James Whitfield（网络安全负责人）把你叫了过来：
 
-  "We need you on the firewall right now. Apex's dev server is sending traffic
-  we never authorized. HTTP and HTTPS to our web server is fine, that is what
-  the contract covers. Everything else needs to be shut down. I have a live
-  traffic monitor running on the firewall so you can see exactly what is hitting
-  us. Get in there, observe the traffic, and write rules to lock it down. I want
-  to see only HTTP and HTTPS getting through."
+  “我们现在就需要你上防火墙。Apex 的开发服务器正在发送我们从未授权的流量。到我们 Web 服务
+  器的 HTTP 和 HTTPS 没问题，那是合同涵盖的范围。其他一切都需要关掉。我在防火墙上开着实时
+  流量监视器，你可以清楚看到究竟有什么在打我们。进去，观察流量，写上规则把它锁死。我只想让
+  HTTP 和 HTTPS 通过。”
 
-  Credentials for the firewall:
-  Username: analyst
-  Password: M3r1d14n_Fw#
-
+  防火墙凭据：
+  用户名：analyst
+  密码：M3r1d14n_Fw#
 credentials:
   - role: "analyst"
     username: "analyst"

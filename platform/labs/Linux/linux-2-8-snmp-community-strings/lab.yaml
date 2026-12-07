@@ -18,19 +18,13 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Greystone Manufacturing operates a production facility in Pittsburgh,
-  Pennsylvania. Their operational technology (OT) team recently deployed a
-  network monitoring gateway to track equipment status across the factory
-  floor. The gateway runs SNMP for network management.
+  Greystone Manufacturing 在美国宾夕法尼亚州匹兹堡运营一处生产设施。他们的运营技术（OT）团队最近部署了一个网络监控网关，用于跟踪整个厂区的设备状态。该网
+  关运行 SNMP 以进行网络管理。
 
-  Your security assessment covers the gateway's SNMP exposure. Karl Weber
-  (OT Security Lead) is skeptical: "SNMP is just for monitoring, there's
-  nothing sensitive there. We use the standard community string - it's an
-  internal network anyway."
+  你的安全评估涵盖该网关的 SNMP 暴露情况。Karl Weber（OT 安全负责人）对此持怀疑态度：“SNMP
+  只是用来监控的，那里没什么敏感的。我们用的是标准团体字符串——反正这是内部网络。”
 
-  Prove him wrong. The SNMP service may expose more than he thinks. Three
-  assessment tokens have been embedded in the SNMP MIB data. Extract them
-  using SNMP enumeration tools.
+  证明他错了。SNMP 服务可能暴露的东西比他想象的更多。三个评估令牌被嵌入了 SNMP MIB 数据中。使用 SNMP 枚举工具将它们提取出来。
 
 credentials: []
 

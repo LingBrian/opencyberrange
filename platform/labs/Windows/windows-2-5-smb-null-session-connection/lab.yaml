@@ -9,18 +9,15 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your assessment of FinanceCorp's SMB service has revealed anonymous access 
-  capabilities. James Mitchell wants you to test for null session connections, which 
-  can provide additional enumeration opportunities even when anonymous access is 
-  restricted.
-  
-  Null sessions allow connection to SMB services without valid credentials, potentially 
-  enabling enumeration of users, groups, and system information. This is a common 
-  misconfiguration in Windows environments that can significantly aid attackers.
-  
-  Your objective: Test null session connectivity to FinanceCorp's SMB service. If 
-  null sessions are permitted, this will open additional enumeration vectors for 
-  your assessment.
+  你对 FinanceCorp SMB 服务的评估已经发现匿名访问的可能性。James Mitchell
+  希望你进一步测试空会话连接，因为即便匿名访问受到限制，空会话仍可能带来额外的枚举机会。
+
+  空会话允许在没有有效凭据的情况下连接 SMB 服务，进而可能枚举出用户、组与系统信息。这是
+  Windows 环境中常见的配置错误，会显著便利攻击者的行动。
+  测试结论需要有实际的连接输出作为支撑，不能只凭推测。
+
+  你的目标：测试与 FinanceCorp SMB 服务的空会话连通性。如果空会话被允许，
+  你的评估就将获得更多可用的枚举途径。
 
 flag: "OCR{smb_null_c0nn3ct}"
 

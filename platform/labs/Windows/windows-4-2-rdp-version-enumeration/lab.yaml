@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your detection of FinanceCorp's RDP services has confirmed their presence. James 
-  Mitchell wants detailed information about the RDP version and capabilities, as 
-  different versions have different security characteristics and known vulnerabilities.
-  
-  RDP version enumeration helps identify potential security issues and misconfigurations. 
-  FinanceCorp needs to understand if their RDP implementation is using secure 
-  protocols and configurations.
-  
-  Your objective: Enumerate the RDP version and capabilities on FinanceCorp's systems. 
-  Document the protocol version, supported features, and any security-relevant 
-  configuration details.
+  你对 FinanceCorp RDP 服务的探测已经确认其存在。James Mitchell 想要有关 RDP
+  版本与功能的详细信息，因为不同版本在安全特性与已知漏洞上各不相同。
+
+  RDP 版本枚举有助于识别潜在的安全问题与配置错误。FinanceCorp 需要了解，其 RDP
+  实现是否采用了安全的协议与配置。枚举结果应完整记录，供后续认证测试参考。
+
+  你的目标：枚举 FinanceCorp 各系统上的 RDP 版本与功能。请记录协议版本、支持的特性，
+  以及任何与安全相关的配置细节。
 
 flag: "OCR{rdp_v3rs10n}"
 

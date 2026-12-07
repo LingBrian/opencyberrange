@@ -10,17 +10,16 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your reconnaissance of FinanceCorp's Windows server has identified multiple open 
-  services. James Mitchell wants to know the specific versions of each service, as 
-  outdated or vulnerable versions could pose significant security risks.
-  
-  Service version detection is crucial for identifying known vulnerabilities. Different 
-  versions of the same service may have different security postures, and version 
-  information helps prioritize which services need immediate attention.
-  
-  Your objective: Use version detection techniques to identify the exact versions of 
-  all services running on FinanceCorp's Windows server. Document your findings, as 
-  this information will help identify potential vulnerabilities in subsequent phases.
+  你对 FinanceCorp Windows 服务器的侦察已经发现多个对外开放的服务。James Mitchell
+  想知道每一类服务的具体版本，因为过时或存在漏洞的版本可能带来相当严重的安全风险。
+
+  服务版本探测对于识别已知漏洞至关重要。同一服务的不同版本往往有着不同的安全状况，
+  版本信息可以帮助你判断哪些服务需要优先处理。版本信息需要以实际扫描输出为依据，
+  而不能仅凭端口号推断。
+
+  你的目标：运用版本探测技术，识别 FinanceCorp Windows
+  服务器上运行的每一项服务的准确版本。请记录你的发现，
+  这些信息将帮助你在后续阶段定位潜在漏洞。
 
 
 flag: "OCR{v3rs10n_d3t3ct10n}"

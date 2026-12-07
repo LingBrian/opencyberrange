@@ -20,29 +20,20 @@ objectives:
   - 用三个提取到的令牌拼出 Flag
 
 scenario: |
-  Aegis Security Corp, a managed security services provider headquartered in Denver,
-  Colorado, has observed a sustained brute-force attack against their client-facing
-  authentication portal. The Security Operations Center detected a high volume of
-  HTTP POST requests to the login endpoint originating from a single source, with
-  hundreds of different username/password combinations attempted over a short period.
+  Aegis Security Corp 是一家总部位于美国科罗拉多州丹佛的托管安全服务提供商，他们发现其面向客户的身份认证门户遭到持续性的暴力破解攻击。安全运营中心检测到大量发
+  往登录端点的 HTTP POST 请求来自同一来源，在短时间内尝试了数百组不同的用户名/密码组合。
 
-  You're an analyst on the incident response team. Your team lead, Sarah Nguyen
-  (Principal Threat Analyst), sent you this message: "We have an active credential
-  stuffing campaign hitting our auth gateway. The IDS sensor is deployed inline but
-  has no custom rules - it's not catching anything. I need you to write Suricata
-  detection rules for the brute-force POST traffic, find the campaign identifier
-  the attacker is using (they embed tracking tags in their payloads), and check the
-  web portal logs - I suspect the same actor is hitting that too with a custom tool.
-  Pull every IOC you can find. Brief me by end of shift."
+  你是事件响应团队的一名分析师。你的团队负责人 Sarah Nguyen（首席威胁分析师）给你发来这条消息：“我们有一个活跃的撞库活动正在打我们的认证网关。IDS
+  传感器是串接部署的，但没有自定义规则——它什么都没抓到。我需要你为这些暴力破解 POST 流量编写 Suricata
+  检测规则，找出攻击者使用的活动标识（他们把跟踪标签嵌入载荷中），再检查 Web 门户日志——我怀疑同一行为体也在用自定义工具打那里。把你能找到的每个 IOC
+  都提取出来。下班前向我简报。”
 
-  Your toolkit: SSH access to the IDS sensor (Suricata + tcpdump) and the corporate
-  web portal. The brute-force attack is ongoing - new login attempts arrive every
-  few seconds. Work fast.
+  你的工具包：对 IDS 传感器（Suricata + tcpdump）和企业 Web 门户的 SSH 访问权限。暴力破解攻击仍在进行——每隔几秒就有新的登录尝试。动作要快。
 
-  **Credentials**
+  **凭据**
 
-  - IDS Sensor SSH: `analyst` / `A3g1s_S0C_2024#`
-  - Web Server SSH: `webadmin` / `A3g1s_Adm1n#`
+  - IDS 传感器 SSH：`analyst` / `A3g1s_S0C_2024#`
+  - Web 服务器 SSH：`webadmin` / `A3g1s_Adm1n#`
 
 credentials:
   - username: "analyst"

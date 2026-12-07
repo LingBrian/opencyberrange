@@ -9,17 +9,14 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your RDP authentication testing for FinanceCorp has begun. James Mitchell wants to 
-  understand if common or default credentials could provide unauthorized access, as 
-  this is a frequent security issue.
-  
-  Credential guessing tests common username/password combinations that are frequently 
-  used in enterprise environments. FinanceCorp needs to know if their RDP services are 
-  vulnerable to such attacks.
-  
-  Your objective: Test multiple common credential combinations against FinanceCorp's 
-  RDP service. Document any successful authentications and identify patterns in 
-  weak credentials.
+  你针对 FinanceCorp 的 RDP 认证测试已经开始。James Mitchell
+  想知道常见凭据或默认凭据是否可能带来未授权访问，因为这是企业环境中常见的安全问题。
+
+  凭据猜测测试的是企业环境中经常出现的那些用户名/口令组合。FinanceCorp 需要知道，其 RDP
+  服务是否易受此类攻击影响。猜测结果应逐条记录，便于总结弱口令的规律。
+
+  你的目标：针对 FinanceCorp 的 RDP 服务测试多组常见的凭据组合。记录任何成功的认证，
+  并找出弱凭据中存在的规律。
 
 flag: "OCR{rdp_cr3d_gu3ss}"
 

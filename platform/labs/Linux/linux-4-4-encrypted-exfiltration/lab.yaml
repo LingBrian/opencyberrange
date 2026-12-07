@@ -18,23 +18,14 @@ objectives:
   - 将三个令牌拼成最终 Flag
 
 scenario: |
-  Obsidian Analytics, a threat intelligence firm based in Denver, has been
-  compromised. Your red team secured operator-level access on their primary
-  data processing server through a vulnerability chain documented in earlier
-  phases.
+  位于丹佛的威胁情报公司 Obsidian Analytics 已经被攻陷。你的红队通过在前几个阶段中记录的一系列漏洞，取得了其主数据处理服务器上操作员级别的访问权限。
 
-  Now it's time for exfiltration. Your team lead, Maya Chen, wants proof of
-  impact: "We have access on the Obsidian box. I need you to demonstrate that
-  their data protection is insufficient. They've been using encoding, encryption,
-  and obfuscation to conceal sensitive exports - find everything. Show them that
-  security through obscurity doesn't cut it."
+  现在是外传阶段。你的团队负责人 Maya Chen 想要一份清晰的影响证明：“我们在 Obsidian
+  的机器上已经有了访问权限。我需要你演示他们的数据保护并不充分。他们一直使用编码、加密和混淆来隐藏敏感的导出数据——把这一切全部找出来。向他们表明，靠隐匿实现安全是行不通的。”
 
-  Your credentials are operator / 0bs1d14n_0ps# (with sudo access).
+  你的凭据是 operator / 0bs1d14n_0ps#（拥有 sudo 权限）。
 
-  Three assessment markers have been hidden across the server using different
-  concealment techniques: base64 encoding, GPG symmetric encryption, and hex
-  encoding. Find and decode them all to demonstrate comprehensive exfiltration
-  capability.
+  三个评估标记以不同的隐藏手法藏在服务器各处：base64 编码、GPG 对称加密以及十六进制编码。请把它们全部找出并解码，以证明你们具备全面的数据外传与隐藏数据挖掘能力。
 
 credentials:
   - username: "operator"

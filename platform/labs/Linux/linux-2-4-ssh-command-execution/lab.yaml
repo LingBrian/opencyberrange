@@ -11,41 +11,36 @@ objectives:
   - 获取 Flag
 
 scenario: |
-  Your FinanceCorp penetration test continues with active system enumeration through
-  command execution. James Mitchell wants you to demonstrate what information can be
-  gathered through authorized command execution.
+  你的 FinanceCorp 渗透测试继续进行，通过命令执行对系统进行主动枚举。James Mitchell 希望你能演示通过经过授权的命令执行，究竟能够收集到哪些信息。
 
-  After gaining SSH access, executing specific commands reveals system intelligence:
-  - System information (kernel, OS version, architecture)
-  - Running processes and services
-  - Network configuration and connections
-  - User and group information
-  - Installed software and versions
-  - Security configurations
-  - Hidden or system-generated content
+  在取得 SSH 访问权限之后，执行特定的命令可以揭示系统情报：
+  - 系统信息（内核、操作系统版本、系统架构）
+  - 正在运行的进程与服务
+  - 网络配置与当前连接
+  - 用户与组的相关信息
+  - 已安装的软件及其版本
+  - 各项安全配置
+  - 隐藏的或由系统生成的内容
 
-  Some information is only revealed through command execution, not file reading:
-  - Process lists show running services
-  - Network statistics reveal connections
-  - System calls display real-time activity
-  - Environment variables expose configuration
-  - Command substitution reveals dynamic data
+  有些信息只有通过命令执行才能揭示，而无法通过读取文件获得：
+  - 进程列表显示正在运行的服务
+  - 网络统计揭示当前的连接情况
+  - 系统调用显示实时的活动
+  - 环境变量暴露配置信息
+  - 命令替换揭示动态生成的数据
 
-  Certain commands may generate or display information that isn't stored in static
-  files. For example:
-  - `ps` shows current processes
-  - `netstat` displays active connections
-  - `env` shows environment variables
-  - `date` displays current time
-  - Custom scripts generate dynamic output
+  某些命令可能生成或显示那些并未存储在静态文件中的信息。例如：
+  - `ps` 显示当前的进程
+  - `netstat` 显示活动的连接
+  - `env` 显示环境变量
+  - `date` 显示当前的时间
+  - 自定义脚本会生成动态的输出
 
-  Your objective: Authenticate to FinanceCorp's SSH server and execute specific
-  commands to enumerate the system. Some commands may reveal information that isn't
-  available through simple file reading.
+  你的目标：认证到 FinanceCorp 的 SSH 服务器，并执行特定的命令来枚举系统。有些命令可能揭示那些通过简单读取文件无法获得的信息。
 
-  **Test Credentials:**
-  - Username: `sysadmin`
-  - Password: `SysAdmin2024#`
+  **测试凭据：**
+  - 用户名：`sysadmin`
+  - 密码：`SysAdmin2024#`
 
 flag: "OCR{cmd_3x3c}"
 
