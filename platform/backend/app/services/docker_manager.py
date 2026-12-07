@@ -1691,16 +1691,65 @@ fi
                     timeout=60  # 60s is plenty for starting pre-built images
                 )
 
+                # A stop of the previous session can still be tearing the lab
+                # network down while this spawn runs. Compose then fails with
+                # "network ... declared as external, but could not be found",
+                # which used to surface as a bogus "launch failed" right after
+                # stopping a lab. Re-create the network once and retry.
+                combined = (result.stderr or "") + (result.stdout or "")
+                if result.returncode != 0 and "declared as external, but could not be found" in combined:
+                    logger.warning(
+                        f"Lab network {network_name} vanished before compose up "
+                        f"(concurrent stop?) — recreating and retrying once"
+                    )
+                    try:
+                        self.client.networks.get(network_name)
+                    except docker.errors.NotFound:
+                        try:
+                            self.client.networks.create(
+                                network_name,
+                                driver="bridge",
+                                ipam=docker.types.IPAMConfig(
+                                    driver="default",
+                                    pool_configs=[
+                                        docker.types.IPAMPool(
+                                            subnet=subnet,
+                                            gateway=f"10.{second_octet}.{third_octet}.254",
+                                        )
+                                    ],
+                                ),
+                            )
+                            logger.info(f"Re-created network {network_name} with subnet {subnet}")
+                        except Exception as net_err:
+                            logger.error(f"Could not re-create network {network_name}: {net_err}")
+                    result = subprocess.run(
+                        project_args + ["up", "-d", "--no-build"],
+                        cwd=lab_dir,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=60,
+                    )
+
                 if result.returncode != 0:
-                    # Images not pre-built - fall back to build+start (slow path)
-                    logger.warning(f"Pre-built images not found for {lab_slug}, building on-demand (this may be slow)")
+                    # Images not pre-built - fall back to build+start (slow path).
+                    # First-time builds compile the lab image from scratch (apt
+                    # installs included), which routinely takes several minutes on
+                    # a modest host. Keep the budget generous and operator-tunable;
+                    # a tight cap here surfaced as "launch failed" for every lab
+                    # whose image had not been pre-built yet.
+                    build_timeout = int(os.environ.get("LAB_SPAWN_BUILD_TIMEOUT", "600"))
+                    logger.warning(
+                        f"Pre-built images not found for {lab_slug}, building on-demand "
+                        f"(timeout {build_timeout}s; pre-build with scripts/prebuild-labs.sh to make this instant)"
+                    )
                     result = subprocess.run(
                         project_args + ["up", "-d", "--build"],
                         cwd=lab_dir,
                         env=env,
                         capture_output=True,
                         text=True,
-                        timeout=180  # 3 minutes for build+start
+                        timeout=build_timeout
                     )
 
                     if result.returncode != 0:

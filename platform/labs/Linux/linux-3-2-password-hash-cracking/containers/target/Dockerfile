@@ -1,5 +1,5 @@
 FROM kalilinux/kali-rolling
-ARG APT_MIRROR_URL
+ARG APT_MIRROR_URL=http://mirrors.tuna.tsinghua.edu.cn/kali
 # OCR_APT_MIRROR_HOOK: handles sources.list and deb822 .sources before apt update.
 RUN if [ -n "$APT_MIRROR_URL" ]; then find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i "s@http://http.kali.org/kali@${APT_MIRROR_URL}@g;s@https://http.kali.org/kali@${APT_MIRROR_URL}@g" {} +; fi
 

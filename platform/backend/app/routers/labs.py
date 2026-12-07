@@ -132,8 +132,17 @@ async def spawn_lab(
     # Check if user already has an active session
     existing_session = db.query(LabSession).filter(
         LabSession.user_id == current_user.id,
-        LabSession.status.in_(["starting", "running"])
+        LabSession.status.in_(["starting", "running", "stopping"])
     ).first()
+
+    if existing_session and existing_session.status == "stopping":
+        # The previous stop is still tearing containers and the lab network
+        # down. Starting now races with that cleanup and used to fail with
+        # "network ... declared as external" — ask the client to retry instead.
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The previous lab session is still shutting down. Try again in a few seconds."
+        )
 
     if existing_session:
         raise HTTPException(
@@ -149,21 +158,18 @@ async def spawn_lab(
             detail=f"Lab '{lab_slug}' not found"
         )
 
-    # Still preparing? When the installer pre-builds lab images in the
-    # background (so the admin gets in fast), a container lab whose image is not
-    # built yet cannot spawn. Return a clear "preparing" message instead of a
-    # cryptic image-not-found failure. services:{} labs (no image) are never gated.
+    # Still preparing? While the installer pre-builds lab images in the
+    # background (so the admin gets in fast), a lab whose image is not built yet
+    # would have to build on demand — slow but workable. Only refuse when this
+    # exact lab is the one currently building, where two concurrent builds of
+    # the same tag would fight each other; everything else falls through to the
+    # on-demand path instead of locking students out for hours.
     _prog = _prebuild_progress()
     if _prog and not _prog.get("complete", True):
-        try:
-            _comp = yaml.safe_load(lab.compose_file or "") or {}
-        except Exception:
-            _comp = {}
-        if _comp.get("services") and lab_slug not in (_prog.get("done") or []):
+        if (_prog.get("building") or "").strip() == lab_slug:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="This exercise is still being prepared (its environment is "
-                       "building in the background). Try again in a few minutes.")
+                detail="This exercise is being prepared right now. Try again in a few minutes.")
 
     # Shared-VM labs need /dev/kvm on the host; refuse to spawn a lab whose
     # Windows target cannot exist rather than hand out a broken session
