@@ -24,87 +24,82 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding Comprehensive LDAP Enumeration
+      ## 理解全面的 LDAP 枚举
 
-      ### The Complete Enumeration Methodology
+      ### 完整的枚举方法论
 
-      Comprehensive LDAP enumeration combines all the techniques from the
-      previous labs into a systematic, thorough assessment. The goal is to
-      extract **every piece of information** available through LDAP to build
-      a complete picture of the target's directory structure.
+      全面的 LDAP 枚举把前面几个练习中的全部技术整合为一次系统、彻底的评估。目标是提取 LDAP 中可获得的**每一条信息**，从而构建目标目录结构的完整图景。
 
-      ### The LDAP Enumeration Checklist
+      ### LDAP 枚举清单
 
-      A comprehensive LDAP assessment covers these areas:
+      一次全面的 LDAP 评估覆盖以下方面：
 
-      1. **Service Detection** -- Identify LDAP service, version, and ports
-      2. **Authentication Testing** -- Test anonymous and null binds
-      3. **Root DSE Enumeration** -- Extract server metadata and capabilities
-      4. **Base DN Discovery** -- Identify all naming contexts
-      5. **Schema Enumeration** -- Understand object classes and attributes
-      6. **User Enumeration** -- List all user accounts and attributes
-      7. **Group Enumeration** -- Map group structure and memberships
-      8. **OU Enumeration** -- Discover organizational structure
-      9. **Computer Enumeration** -- Find domain-joined machines
-      10. **Full Directory Dump** -- Extract the entire directory tree
+      1. **服务检测** —— 识别 LDAP 服务、版本与端口
+      2. **身份验证测试** —— 测试匿名绑定与空绑定
+      3. **Root DSE 枚举** —— 提取服务器元数据与能力信息
+      4. **Base DN 发现** —— 识别所有命名上下文
+      5. **Schema 枚举** —— 理解对象类与属性
+      6. **用户枚举** —— 列出所有用户账户及其属性
+      7. **组枚举** —— 梳理组结构与成员关系
+      8. **OU 枚举** —— 发现组织结构
+      9. **计算机枚举** —— 查找加入域的计算机
+      10. **完整目录导出** —— 提取整个目录树
 
-      ### Why Comprehensive Enumeration Matters
+      ### 为什么全面枚举很重要
 
-      Each piece of information compounds the value of the others:
+      每一条信息都会提升其他信息的价值：
 
-      - **Users + Groups** = Understanding of privilege hierarchies
-      - **Users + OUs** = Organizational mapping for social engineering
-      - **Groups + Computers** = Network access boundaries
-      - **Schema + All data** = Custom attributes that may contain secrets
+      - **用户 + 组** = 理解权限层级
+      - **用户 + OU** = 为社工建立组织映射
+      - **组 + 计算机** = 网络访问边界
+      - **Schema + 全部数据** = 可能藏有机密的定制属性
 
-      ### Attack Paths from LDAP Data
+      ### 由 LDAP 数据得出的攻击路径
 
-      Comprehensive LDAP enumeration enables:
+      全面的 LDAP 枚举可用于：
 
-      - **Password spraying** with enumerated usernames
-      - **Privilege escalation** by targeting admin group members
-      - **Lateral movement** using computer account information
-      - **Social engineering** with organizational structure knowledge
-      - **Credential discovery** from description fields or custom attributes
+      - 利用枚举出的用户名进行**密码喷洒**
+      - 通过针对管理员组成员实现**权限提升**
+      - 利用计算机账户信息进行**横向移动**
+      - 借助组织结构知识开展**社会工程**
+      - 从 description 字段或定制属性中**发现凭据**
 
-      ### This Lab's Scope
+      ### 本练习的范围
 
-      In this lab, you will combine all techniques to perform a full
-      LDAP enumeration of the FinanceCorp directory. Document everything
-      you find -- users, groups, OUs, schema details, and any sensitive
-      data exposed through the directory.
+      在本练习中，你要综合运用所有技术，对 FinanceCorp 目录执行一次完整的 LDAP 枚举。记录你发现的一切——用户、组、OU、Schema 细节，以及目录中暴露的任何敏感数据。
+
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## Tools Overview for Comprehensive Enumeration
+      ## 全面枚举的工具概览
 
-      ### Primary Tool: ldapsearch
+      ### 主要工具：ldapsearch
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils
       ```
 
-      Key ldapsearch options for comprehensive enumeration:
+      全面枚举时 ldapsearch 的关键选项：
 
-      | Flag     | Purpose                                      |
+      | 选项 | 用途 |
       |----------|----------------------------------------------|
-      | `-x`     | Simple authentication (anonymous bind)       |
-      | `-H`     | LDAP server URI                              |
-      | `-b`     | Base DN for search                           |
-      | `-s`     | Scope: base, one, sub                        |
-      | `-LLL`   | Clean output format                          |
-      | `+`      | Request operational attributes               |
-      | `*`      | Request all user attributes                  |
-      | `-E`     | Search extensions (e.g., paged results)      |
+      | `-x`     | 简单身份验证（匿名绑定）       |
+      | `-H`     | LDAP 服务器 URI                              |
+      | `-b`     | 搜索所用的 Base DN                           |
+      | `-s`     | 范围：base、one、sub                        |
+      | `-LLL`   | 简洁的输出格式                          |
+      | `+`      | 请求操作属性               |
+      | `*`      | 请求所有用户属性                  |
+      | `-E`     | 搜索扩展（例如分页结果）      |
 
-      ### Secondary Tool: nmap NSE Scripts
+      ### 次要工具：nmap NSE 脚本
 
       ```bash
       sudo apt update && sudo apt install -y nmap
       ```
 
-      LDAP-related nmap scripts:
+      与 LDAP 相关的 nmap 脚本：
 
       ```bash
       # List all LDAP scripts
@@ -116,24 +111,24 @@ hints:
       nmap --script ldap-brute        # Credential brute force
       ```
 
-      ### Additional Tools to Consider
+      ### 其他可考虑的工具
 
-      **ldapwhoami** -- Check your bind identity:
+      **ldapwhoami** —— 检查你的绑定身份：
 
       ```bash
       ldapwhoami -x -H ldap://<target>
       ```
 
-      **ldapmodify** -- Attempt to modify entries (write access test):
+      **ldapmodify** —— 尝试修改条目（写入权限测试）：
 
       ```bash
       # Test if anonymous write is possible (usually denied)
       ldapmodify -x -H ldap://<target>
       ```
 
-      ### Comprehensive Query Pattern
+      ### 全面查询模式
 
-      The general pattern for exhaustive enumeration:
+      穷尽式枚举的通用模式：
 
       ```bash
       # Step 1: Root DSE (server info)
@@ -147,18 +142,17 @@ hints:
         -b "dc=financecorp,dc=local" -s sub "(objectClass=*)" "*" "+"
       ```
 
-      The last command requests **all user attributes** (`*`) and **all
-      operational attributes** (`+`) for every entry in the directory.
+      最后一条命令会请求目录中每个条目的**所有用户属性**（`*`）和**所有操作属性**（`+`）。
+
 
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Advanced LDAP Enumeration Techniques
+      ## 高级 LDAP 枚举技术
 
-      ### Schema Enumeration
+      ### Schema 枚举
 
-      The LDAP schema defines what object classes and attributes are
-      available. Querying the schema reveals the directory's structure:
+      LDAP Schema 定义了有哪些对象类和属性可用。查询 Schema 可以揭示目录的结构：
 
       ```bash
       # Find the schema location from Root DSE
@@ -170,15 +164,15 @@ hints:
         objectClasses attributeTypes
       ```
 
-      Schema enumeration reveals:
+      Schema 枚举可揭示：
 
-      - **Custom object classes** that may store sensitive data
-      - **Custom attributes** that might contain credentials or flags
-      - **Auxiliary classes** that add unexpected attributes to entries
+      - **定制对象类**，可能存储敏感数据
+      - **定制属性**，可能包含凭据或 Flag
+      - **辅助类**，会为条目添加意料之外的属性
 
-      ### Organizational Unit (OU) Enumeration
+      ### 组织单元（OU）枚举
 
-      OUs reveal the organizational structure:
+      OU 揭示了组织结构：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -186,18 +180,18 @@ hints:
         "(objectClass=organizationalUnit)" dn ou description
       ```
 
-      Common OU names and their significance:
+      常见的 OU 名称及其含义：
 
-      | OU Name          | Likely Contents                        |
+      | OU 名称          | 可能的内容                        |
       |------------------|----------------------------------------|
-      | Users            | User accounts                          |
-      | Groups           | Group definitions                      |
-      | Computers        | Computer accounts                      |
-      | ServiceAccounts  | Service accounts (high-value targets)  |
-      | Disabled         | Disabled accounts (may still work)     |
-      | Admins           | Administrative accounts                |
+      | Users            | 用户账户                          |
+      | Groups           | 组定义                      |
+      | Computers        | 计算机账户                      |
+      | ServiceAccounts  | 服务账户（高价值目标）  |
+      | Disabled         | 已禁用账户（可能仍然有效）     |
+      | Admins           | 管理账户                |
 
-      ### Enumerating All Object Classes in Use
+      ### 枚举所有在用的对象类
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -206,10 +200,9 @@ hints:
         | grep "objectClass:" | sort | uniq -c | sort -rn
       ```
 
-      This shows you every object class in use and how many entries
-      use each one. This helps identify unusual or custom classes.
+      这会显示当前在用的每一个对象类，以及使用每个类的条目数量。它有助于识别异常或定制的类。
 
-      ### Dumping All Attributes Including Operational
+      ### 导出包括操作属性在内的所有属性
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -217,14 +210,14 @@ hints:
         "(objectClass=*)" "*" "+"
       ```
 
-      The `+` at the end requests operational attributes like:
+      末尾的 `+` 用于请求操作属性，例如：
 
-      - `createTimestamp` -- When the entry was created
-      - `modifyTimestamp` -- When it was last modified
-      - `entryUUID` -- Unique identifier
-      - `structuralObjectClass` -- The structural class of the entry
+      - `createTimestamp` —— 条目创建时间
+      - `modifyTimestamp` —— 条目最后修改时间
+      - `entryUUID` —— 唯一标识符
+      - `structuralObjectClass` —— 条目的结构类
 
-      ### Searching for Sensitive Data
+      ### 搜索敏感数据
 
       ```bash
       # Entries with descriptions (may contain passwords/flags)
@@ -238,12 +231,13 @@ hints:
         "(userPassword=*)" dn cn userPassword
       ```
 
+
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Comprehensive Enumeration Workflow
+      ## 逐步执行全面枚举的工作流
 
-      ### Phase 1: Service and Access Verification
+      ### 阶段 1：服务与访问验证
 
       ```bash
       # Detect LDAP service
@@ -253,7 +247,7 @@ hints:
       ldapsearch -x -H ldap://<target> -b "" -s base
       ```
 
-      ### Phase 2: Root DSE and Base DN
+      ### 阶段 2：Root DSE 与 Base DN
 
       ```bash
       # Full Root DSE dump
@@ -263,9 +257,9 @@ hints:
       ldapsearch -x -H ldap://<target> -b "" -s base -LLL namingContexts
       ```
 
-      Record: namingContexts, supportedLDAPVersion, supportedSASLMechanisms.
+      记录：namingContexts、supportedLDAPVersion、supportedSASLMechanisms。
 
-      ### Phase 3: Schema Enumeration
+      ### 阶段 3：Schema 枚举
 
       ```bash
       # Get schema location
@@ -280,7 +274,7 @@ hints:
         -b "cn=Subschema" -s base attributeTypes
       ```
 
-      ### Phase 4: Directory Structure
+      ### 阶段 4：目录结构
 
       ```bash
       # Top-level entries
@@ -293,7 +287,7 @@ hints:
         "(objectClass=organizationalUnit)" dn ou description
       ```
 
-      ### Phase 5: User Enumeration
+      ### 阶段 5：用户枚举
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -302,7 +296,7 @@ hints:
         cn uid mail description uidNumber gidNumber homeDirectory loginShell
       ```
 
-      ### Phase 6: Group Enumeration
+      ### 阶段 6：组枚举
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -311,7 +305,7 @@ hints:
         cn gidNumber memberUid member description
       ```
 
-      ### Phase 7: Full Directory Dump
+      ### 阶段 7：完整目录导出
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -319,7 +313,7 @@ hints:
         "(objectClass=*)" "*" "+"
       ```
 
-      ### Phase 8: Find the Flag
+      ### 阶段 8：查找 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -327,14 +321,15 @@ hints:
         "(objectClass=*)" | grep -i "OCR{"
       ```
 
+
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands for Comprehensive Enumeration
+      ## 全面枚举的精确命令
 
-      ### Complete Enumeration Script
+      ### 完整的枚举脚本
 
-      Run these commands in sequence for a full assessment:
+      按顺序运行以下命令，即可完成一次完整评估：
 
       ```bash
       # 1. Root DSE
@@ -367,7 +362,7 @@ hints:
         "(objectClass=*)" "*" "+"
       ```
 
-      ### Targeted Searches for Sensitive Data
+      ### 针对敏感数据的有目标搜索
 
       ```bash
       # Entries with descriptions
@@ -391,13 +386,13 @@ hints:
         "(description=*OCR*)" dn description
       ```
 
-      ### nmap Comprehensive Scan
+      ### nmap 全面扫描
 
       ```bash
       nmap -p 389 -sV --script ldap-rootdse,ldap-search <target>
       ```
 
-      ### Save Results to File
+      ### 将结果保存到文件
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -405,37 +400,38 @@ hints:
         "(objectClass=*)" "*" "+" > /tmp/ldap_full_dump.ldif
       ```
 
+
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整的解题过程
 
-      ### Step 1: Install Tools
+      ### 步骤 1：安装工具
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils nmap
       ```
 
-      ### Step 2: Service Detection
+      ### 步骤 2：服务检测
 
       ```bash
       nmap -p 389 -sV <target>
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       PORT    STATE SERVICE VERSION
       389/tcp open  ldap    OpenLDAP 2.2.X - 2.4.X
       ```
 
-      ### Step 3: Root DSE and Base DN
+      ### 步骤 3：Root DSE 与 Base DN
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base "+" "*"
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       dn:
@@ -446,23 +442,23 @@ hints:
       subschemaSubentry: cn=Subschema
       ```
 
-      Base DN: **dc=financecorp,dc=local**
+      Base DN：**dc=financecorp,dc=local**
 
-      ### Step 4: Directory Structure
+      ### 步骤 4：目录结构
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
         -b "dc=financecorp,dc=local" -s one dn
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       dn: ou=Users,dc=financecorp,dc=local
       dn: ou=Groups,dc=financecorp,dc=local
       ```
 
-      ### Step 5: Enumerate Users
+      ### 步骤 5：枚举用户
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -471,9 +467,9 @@ hints:
         cn uid uidNumber description
       ```
 
-      **Expected output shows all users with their details.**
+      **预期输出会列出所有用户及其详细信息。**
 
-      ### Step 6: Enumerate Groups
+      ### 步骤 6：枚举组
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -482,9 +478,9 @@ hints:
         cn gidNumber memberUid member
       ```
 
-      **Expected output shows all groups and their members.**
+      **预期输出会列出所有组及其成员。**
 
-      ### Step 7: Full Directory Dump
+      ### 步骤 7：完整目录导出
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -492,10 +488,9 @@ hints:
         "(objectClass=*)" "*" "+"
       ```
 
-      This dumps absolutely everything in the directory including
-      operational attributes like timestamps.
+      这会把目录中的全部内容都导出，包括时间戳之类的操作属性。
 
-      ### Step 8: Find the Flag
+      ### 步骤 8：查找 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -503,35 +498,25 @@ hints:
         "(objectClass=*)" | grep -i "OCR{"
       ```
 
-      The flag `OCR{...}` will be found in the directory entries.
+      Flag `OCR{...}` 会出现在目录条目中。
 
-      ### Comprehensive Assessment Summary
+      ### 全面评估小结
 
-      | Component          | Finding                           |
+      | 组成部分          | 发现结果                           |
       |--------------------|-----------------------------------|
-      | Service            | OpenLDAP on port 389              |
-      | Anonymous Bind     | Allowed                           |
+      | 服务            | 389 端口上的 OpenLDAP              |
+      | 匿名绑定     | 允许                           |
       | Base DN            | dc=financecorp,dc=local           |
-      | LDAP Version       | 3                                 |
-      | Users Discovered   | Multiple (jmitchell, schen, etc.) |
-      | Groups Discovered  | admins, developers, finance, etc. |
-      | OUs Discovered     | Users, Groups                     |
-      | Sensitive Data     | Descriptions, potential passwords |
+      | LDAP 版本       | 3                                 |
+      | 发现的用户   | 多个（jmitchell、schen 等） |
+      | 发现的组  | admins、developers、finance 等 |
+      | 发现的 OU      | Users、Groups                     |
+      | 敏感数据     | 描述字段、可能的密码 |
 
-      ### Penetration Testing Report Note
+      ### 渗透测试报告备注
 
-      > **Finding**: Comprehensive LDAP enumeration via anonymous bind
-      > exposes the complete directory structure of FinanceCorp's
-      > infrastructure. All users, groups, organizational units, and
-      > their attributes are accessible without authentication. This
-      > includes sensitive information in description fields and full
-      > group membership hierarchies. **Risk**: Critical.
-      > **Recommendation**: (1) Disable anonymous binds via
-      > `olcDisallows: bind_anon`. (2) Implement granular ACLs to
-      > restrict read access to authenticated users only. (3) Remove
-      > sensitive data from LDAP attributes. (4) Enable LDAPS (port 636)
-      > and disable cleartext LDAP (port 389). (5) Implement network
-      > segmentation to restrict LDAP access to authorized subnets.
+      > **发现**：通过匿名绑定进行全面的 LDAP 枚举，会暴露 FinanceCorp 基础设施的完整目录结构。无需任何认证即可访问所有用户、组、组织单元及其属性，其中包括 description 字段里的敏感信息和完整的组成员层级。**风险**：严重。**建议**：（1）通过 `olcDisallows: bind_anon` 禁用匿名绑定。（2）实施细粒度 ACL，仅允许已认证用户读取。（3）从 LDAP 属性中移除敏感数据。（4）启用 LDAPS（636 端口）并禁用明文 LDAP（389 端口）。（5）实施网络分段，把 LDAP 访问限制在授权子网内。
+
 
 workbook: "wiki/range/winpt/CH07_LDAP_Enumeration/06_LDAP_Comprehensive_Enumeration/"
 
