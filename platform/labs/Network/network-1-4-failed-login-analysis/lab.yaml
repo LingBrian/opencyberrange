@@ -24,85 +24,85 @@ flag: "OCR{brut3_f0rc3_d3t3ct3d}"
 
 hints:
   - text: |
-      **Brute-Force Attack Fundamentals** - What defenders need to know:
+      **暴力破解基础** —— 防守方需要了解的内容：
 
-      **Why attackers brute-force SSH:**
-      - Gain unauthorized administrative access to servers
-      - Install malware or backdoors
-      - Steal sensitive data
-      - Use compromised servers for further attacks
-      - Deploy ransomware or cryptominers
+      **攻击者为何要暴力破解 SSH：**
+      - 获取对服务器的未授权管理访问
+      - 安装恶意软件或后门
+      - 窃取敏感数据
+      - 利用被攻陷的服务器发起进一步攻击
+      - 部署勒索软件或挖矿程序
 
-      **Common brute-force patterns defenders see:**
-      - **High volume failures**: Dozens to hundreds of failed login attempts
-      - **Multiple usernames**: Trying common names (admin, root, user, test)
-      - **Single source IP**: All attempts from the same attacker address
-      - **Rapid succession**: Many attempts in short time period
-      - **Dictionary attacks**: Using common password lists
+      **防守方常见的暴力破解模式：**
+      - **大量失败**：从数十到数百次登录失败尝试
+      - **多个用户名**：尝试常见名称（admin、root、user、test）
+      - **单一源 IP**：所有尝试都来自同一攻击者地址
+      - **密集连续**：在短时间内发起大量尝试
+      - **字典攻击**：使用常见密码清单
 
-      **What makes SSH attacks suspicious:**
-      - 10+ failed attempts from the same IP in a short time
-      - Failed logins for non-existent user accounts
-      - Sequential or alphabetical username attempts
-      - Failed logins outside normal business hours
-      - Foreign or unexpected IP addresses
+      **让 SSH 攻击显得可疑的特征：**
+      - 同一 IP 在短时间内有 10+ 次失败尝试
+      - 针对不存在用户账户的失败登录
+      - 按顺序或按字母顺序尝试用户名
+      - 在正常工作时间之外发生的失败登录
+      - 境外或预期之外的 IP 地址
 
-      **How to spot attacks in SSH logs:**
-      - Look for "Failed password" messages
-      - Count failures per source IP address
-      - Check for invalid/unknown usernames
-      - Examine timestamps for rapid attempts
-      - Compare against known legitimate user IPs
+      **如何在 SSH 日志中发现攻击：**
+      - 寻找「Failed password」消息
+      - 按源 IP 地址统计失败次数
+      - 检查无效／未知用户名
+      - 检查时间戳是否显示密集尝试
+      - 与已知的合法用户 IP 对比
 
-      Brute-force attacks create obvious patterns in authentication logs that
-      trained analysts can quickly identify and respond to.
+      暴力破解攻击会在认证日志中留下明显的模式，
+      训练有素的分析师能迅速识别并响应。
     unlock_after_minutes: 0
 
   - text: |
-      **SSH Authentication Log Format** - Understanding auth.log:
+      **SSH 认证日志格式** —— 理解 auth.log：
 
-      **Where SSH logs are stored:**
-      - Linux: `/var/log/auth.log` (Debian/Ubuntu) or `/var/log/secure` (RedHat/CentOS)
-      - Contains authentication attempts, sudo usage, and user sessions
-      - New entries appended in real-time as authentication occurs
+      **SSH 日志的存放位置：**
+      - Linux：`/var/log/auth.log`（Debian/Ubuntu）或 `/var/log/secure`（RedHat/CentOS）
+      - 包含认证尝试、sudo 使用与用户会话
+      - 认证发生时，新条目会实时追加
 
-      **Common log entry types:**
+      **常见的日志条目类型：**
 
-      **Successful login:**
+      **成功登录：**
       ```
       Jan 15 14:23:45 server sshd[12345]: Accepted password for john from 10.50.1.15 port 54321 ssh2
       ```
 
-      **Failed password:**
+      **密码错误：**
       ```
       Jan 15 14:23:50 server sshd[12346]: Failed password for admin from 203.0.113.100 port 45678 ssh2
       ```
 
-      **Invalid user:**
+      **无效用户：**
       ```
       Jan 15 14:23:55 server sshd[12347]: Failed password for invalid user test from 203.0.113.100 port 45679 ssh2
       ```
 
-      **Key components to analyze:**
-      - **Timestamp**: When did the attempt occur?
-      - **Process**: sshd (SSH daemon) with process ID
-      - **Result**: "Accepted" (success) or "Failed" (failure)
-      - **Username**: Which account was targeted?
-      - **Source IP**: Where did the attempt come from?
-      - **Port**: Source port (usually high numbered for clients)
+      **需要分析的关键组成：**
+      - **时间戳**：尝试发生在何时？
+      - **进程**：sshd（SSH 守护进程）及其进程 ID
+      - **结果**：「Accepted」（成功）或「Failed」（失败）
+      - **用户名**：针对的是哪个账户？
+      - **源 IP**：尝试来自何处？
+      - **端口**：源端口（客户端通常为高位端口）
 
-      **Normal vs. Suspicious patterns:**
-      - **Normal**: Occasional typos, 1-2 failures then success, internal IPs
-      - **Suspicious**: Many consecutive failures, invalid usernames, external IPs
+      **正常与可疑的模式：**
+      - **正常**：偶发拼写错误，1-2 次失败后成功，内网 IP
+      - **可疑**：大量连续失败，无效用户名，外部 IP
 
-      Understanding log format is the first step to identifying attacks.
+      理解日志格式是识别攻击的第一步。
     unlock_after_minutes: 5
 
   - text: |
-      **Counting Failed Attempts** - Analyzing logs for attack patterns:
+      **统计失败尝试** —— 分析日志中的攻击模式：
 
-      **Step 1: Access the authentication logs**
-      The SSH auth logs are available via HTTP:
+      **第 1 步：访问认证日志**
+      SSH 认证日志可通过 HTTP 获取：
       ```bash
       # View logs in browser
       http://10.10.{user_id}.10/auth.log
@@ -111,8 +111,8 @@ hints:
       curl http://10.10.{user_id}.10/auth.log > auth.log
       ```
 
-      **Step 2: Identify failed login attempts**
-      Search for failed password entries:
+      **第 2 步：识别失败的登录尝试**
+      搜索密码失败的条目：
       ```bash
       # Show all failed password attempts
       grep "Failed password" auth.log
@@ -121,15 +121,15 @@ hints:
       grep "Failed password" auth.log | wc -l
       ```
 
-      **Step 3: Count failures by source IP**
-      Identify which IPs have the most failures:
+      **第 3 步：按源 IP 统计失败次数**
+      找出失败次数最多的 IP：
       ```bash
       # Extract source IPs from failed attempts and count them
       grep "Failed password" auth.log | awk '{print $11}' | sort | uniq -c | sort -rn
       ```
 
-      **Step 4: Analyze a suspicious IP**
-      Examine all activity from a specific IP:
+      **第 4 步：分析可疑 IP**
+      检查来自某个特定 IP 的全部活动：
       ```bash
       # Show all attempts from an IP
       grep "203.0.113.x" auth.log
@@ -138,118 +138,118 @@ hints:
       grep "203.0.113.x" auth.log | grep "Failed password" | awk '{print $9}' | sort -u | wc -l
       ```
 
-      **Red flags for brute-force:**
-      - 20+ failed attempts from one IP
-      - Multiple invalid/unknown usernames
-      - Attempts using common names (admin, root, user, test, guest)
-      - All failures with no successes
-      - Rapid timestamps (seconds apart)
+      **暴力破解的危险信号：**
+      - 单个 IP 有 20+ 次失败尝试
+      - 多个无效／未知用户名
+      - 使用常见名称尝试（admin、root、user、test、guest）
+      - 全部失败、没有成功
+      - 时间戳密集（相隔数秒）
 
-      The attacker's IP will have significantly more failures than legitimate users.
+      攻击者 IP 的失败次数会明显多于合法用户。
     unlock_after_minutes: 10
 
   - text: |
-      **Identifying Attack Patterns** - Recognizing brute-force behavior:
+      **识别攻击模式** —— 认出暴力破解行为：
 
-      **Brute-force characteristics:**
+      **暴力破解的特征：**
 
-      **1. High failure count:**
-      Attackers try many credentials, creating 50-100+ failures
+      **1. 高失败次数：**
+      攻击者尝试大量凭据，造成 50-100+ 次失败
       ```bash
       # Find IPs with most failures
       grep "Failed password" auth.log | grep -oE "from [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+" | \
         awk '{print $2}' | sort | uniq -c | sort -rn | head
       ```
 
-      **2. Username enumeration:**
-      Attackers try common usernames:
+      **2. 用户名枚举：**
+      攻击者尝试常见用户名：
       ```bash
       # List usernames attempted by suspicious IP
       grep "203.0.113.x" auth.log | grep "Failed password" | \
         grep -oE "for (invalid user )?[a-z]+ " | sort -u
       ```
 
-      **3. Rapid succession:**
-      Many attempts in minutes, not hours/days:
+      **3. 密集连续：**
+      在数分钟内（而非数小时／数天）发起大量尝试：
       ```bash
       # Show timestamps for attacker's attempts
       grep "203.0.113.x" auth.log | grep "Failed password" | awk '{print $1, $2, $3}'
       ```
 
-      **4. Invalid users:**
-      Attempts for accounts that don't exist:
+      **4. 无效用户：**
+      针对不存在的账户发起尝试：
       ```bash
       # Count invalid user attempts
       grep "203.0.113.x" auth.log | grep "invalid user" | wc -l
       ```
 
-      **Comparison with legitimate activity:**
-      - **Hospital staff**: 0-2 failures (typos), then success, internal IPs (10.x.x.x)
-      - **Attacker**: 50+ failures, no successes, external IP, invalid usernames
+      **与合法活动的对比：**
+      - **医院员工**：0-2 次失败（拼写错误），随后成功，内网 IP（10.x.x.x）
+      - **攻击者**：50+ 次失败，没有成功，外部 IP，无效用户名
 
-      **What to document:**
-      - Attacker's source IP address
-      - Total number of failed attempts
-      - Time range of attack
-      - Usernames targeted
-      - Whether any attempts succeeded (hopefully none!)
+      **需要记录的内容：**
+      - 攻击者的源 IP 地址
+      - 失败尝试的总数
+      - 攻击的时间范围
+      - 被针对的用户名
+      - 是否有任何尝试成功（希望没有！）
 
-      The pattern will be unmistakable once you compare legitimate vs. malicious activity.
+      一旦你对比合法活动与恶意活动，模式就会一目了然。
     unlock_after_minutes: 15
 
   - text: |
-      **Solution Approach** for MediCare's SSH brute-force investigation:
+      **解决方案** —— 针对 MediCare 的 SSH 暴力破解调查：
 
-      **Complete analysis workflow:**
+      **完整分析工作流程：**
 
-      **1. Download the authentication logs:**
+      **1. 下载认证日志：**
       ```bash
       curl http://10.10.{user_id}.10/auth.log -o auth.log
       ```
 
-      **2. Find IPs with most failed login attempts:**
+      **2. 找出失败登录尝试最多的 IP：**
       ```bash
       grep "Failed password" auth.log | grep -oE "from [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+" | \
         awk '{print $2}' | sort | uniq -c | sort -rn | head -10
       ```
 
-      Look for an IP with 50+ failed attempts (significantly higher than others).
+      寻找失败尝试达 50+ 次的 IP（明显高于其他）。
 
-      **3. Examine the suspicious IP's activity:**
+      **3. 检查该可疑 IP 的活动：**
       ```bash
       # Replace with the actual attacker IP you found
       grep "ATTACKER_IP" auth.log | grep "Failed password"
       ```
 
-      **4. Count unique usernames tried:**
+      **4. 统计尝试过的唯一用户名：**
       ```bash
       grep "ATTACKER_IP" auth.log | grep "Failed password" | \
         awk '{for(i=1;i<=NF;i++) if($i=="for") print $(i+1), $(i+2)}' | sort -u
       ```
 
-      **5. Verify it's a brute-force attack:**
-      - ✓ High number of failures (50+)
-      - ✓ Multiple different usernames attempted
-      - ✓ All or mostly "Failed password" messages
-      - ✓ Rapid timestamps (minutes, not hours)
-      - ✓ External IP address (not internal hospital network)
+      **5. 确认这是暴力破解攻击：**
+      - ✓ 失败次数多（50+）
+      - ✓ 尝试了多个不同用户名
+      - ✓ 全部或大多为「Failed password」消息
+      - ✓ 时间戳密集（以分钟计，而非小时）
+      - ✓ 外部 IP 地址（不属于医院内网）
 
-      **6. Find the flag:**
-      The flag is embedded in the log file. It appears in:
-      - A comment line related to the attack
-      - Near the attacker's IP address
-      - In an analysis or alert message
+      **6. 找到 Flag：**
+      Flag 嵌入在日志文件中。它出现在：
+      - 与攻击相关的注释行
+      - 攻击者 IP 地址附近
+      - 某条分析或告警消息中
 
-      Look for lines containing "Flag:" or "OCR{" in the log file.
+      在日志文件中寻找包含「Flag:」或「OCR{」的行。
 
-      **Expected findings:**
-      - Attacker IP: One external IP with 50-70 failed attempts
-      - Usernames: Common names like admin, root, user, test, guest, etc.
-      - Time range: Attack occurs over 5-15 minutes
-      - Pattern: Clear brute-force attempt with no successful logins
+      **预期发现：**
+      - 攻击者 IP：一个拥有 50-70 次失败尝试的外部 IP
+      - 用户名：admin、root、user、test、guest 等常见名称
+      - 时间范围：攻击发生在 5-15 分钟内
+      - 模式：清晰的暴力破解尝试，且无任何成功登录
 
-      This is a textbook example of an SSH brute-force attack that should be
-      blocked with fail2ban or similar tools.
+      这是 SSH 暴力破解攻击的教科书案例，应当用
+      fail2ban 或类似工具加以阻断。
     unlock_after_minutes: 20
 workbook: "wiki/range/netfor/CH_NET01_Log_Analysis/04_Failed_Login_Analysis/"
 

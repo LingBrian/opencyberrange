@@ -29,53 +29,53 @@ flag: "OCR{http_cr3d3nt14ls}"
 
 hints:
   - text: |
-      **Why Packet Analysis Matters** - Understanding network security fundamentals:
+      **为什么数据包分析很重要** —— 理解网络安全的基础：
 
-      **What is packet capture (PCAP)?**
-      - Networks transmit data in small chunks called "packets"
-      - Packet captures record all network traffic passing through a point
-      - Analysts use tools like Wireshark to inspect these captures
-      - Unencrypted traffic reveals everything: passwords, emails, files, etc.
+      **什么是数据包捕获（PCAP）？**
+      - 网络以称为「包」的小块传输数据
+      - 数据包捕获会记录经过某个节点的全部网络流量
+      - 分析人员使用 Wireshark 之类的工具检查这些捕获
+      - 未加密的流量会暴露一切：密码、邮件、文件等
 
-      **HTTP vs HTTPS - The critical difference:**
-      - **HTTP** (port 80): Cleartext, anyone can read it
-        - Login credentials: Visible in plain text
-        - Session tokens: Exposed to attackers
-        - Personal data: Readable by anyone sniffing traffic
+      **HTTP 与 HTTPS —— 关键区别：**
+      - **HTTP**（端口 80）：明文，任何人都能读取
+        - 登录凭据：以明文可见
+        - 会话令牌：暴露给攻击者
+        - 个人数据：任何嗅探流量的人都能读取
 
-      - **HTTPS** (port 443): Encrypted with TLS/SSL
-        - Login credentials: Encrypted, unreadable
-        - Session tokens: Protected from interception
-        - Personal data: Secured with strong cryptography
+      - **HTTPS**（端口 443）：使用 TLS/SSL 加密
+        - 登录凭据：已加密，无法读取
+        - 会话令牌：受保护，难以拦截
+        - 个人数据：由强加密保护
 
-      **Why this matters in healthcare:**
-      - HIPAA requires encryption for protected health information (PHI)
-      - Cleartext credentials allow unauthorized access to patient records
-      - Network sniffing is trivial on shared networks (WiFi, hospital LANs)
-      - A single captured password can compromise an entire system
+      **为何这在医疗行业至关重要：**
+      - HIPAA 要求对受保护的健康信息（PHI）加密
+      - 明文凭据会导致对患者记录的未授权访问
+      - 在共享网络（医院 WiFi、局域网）上，网络嗅探轻而易举
+      - 仅仅一个被捕获的密码就能危及整个系统
 
-      **Real-world attack scenario:**
-      1. Attacker connects to hospital guest WiFi
-      2. Runs packet sniffer (tcpdump, Wireshark) in monitor mode
-      3. Captures all traffic on the network segment
-      4. Filters for HTTP POST requests (login attempts)
-      5. Extracts usernames and passwords in cleartext
-      6. Accesses medical records system with stolen credentials
+      **真实世界的攻击场景：**
+      1. 攻击者接入医院访客 WiFi
+      2. 以监听模式运行数据包嗅探器（tcpdump、Wireshark）
+      3. 捕获该网段上的全部流量
+      4. 过滤出 HTTP POST 请求（登录尝试）
+      5. 提取明文的用户名与密码
+      6. 用窃取的凭据访问病历系统
 
-      **Your goal in this lab:**
-      Download the PCAP file and use Wireshark to find the cleartext credentials,
-      demonstrating why HTTP is unacceptable for authentication systems.
+      **你在本关卡中的目标：**
+      下载 PCAP 文件，使用 Wireshark 找出明文凭据，
+      从而说明为何 HTTP 不能用于认证系统。
     unlock_after_minutes: 0
 
   - text: |
-      **Wireshark Basics** - Getting started with packet analysis:
+      **Wireshark 基础** —— 开始进行数据包分析：
 
-      **Installing Wireshark:**
-      - **Linux**: `sudo apt install wireshark` or `sudo yum install wireshark`
-      - **macOS**: Download from wireshark.org or `brew install wireshark`
-      - **Windows**: Download installer from wireshark.org
+      **安装 Wireshark：**
+      - **Linux**：`sudo apt install wireshark` 或 `sudo yum install wireshark`
+      - **macOS**：从 wireshark.org 下载，或 `brew install wireshark`
+      - **Windows**：从 wireshark.org 下载安装程序
 
-      **Opening a PCAP file:**
+      **打开 PCAP 文件：**
       ```bash
       # First, download the capture
       curl http://10.10.{user_id}.10/capture.pcap -o capture.pcap
@@ -84,64 +84,63 @@ hints:
       wireshark capture.pcap
       ```
 
-      **Understanding the Wireshark interface:**
-      - **Packet list** (top): All captured packets with timestamps
-      - **Packet details** (middle): Protocol layers for selected packet
-      - **Packet bytes** (bottom): Raw hexadecimal and ASCII data
+      **了解 Wireshark 界面：**
+      - **数据包列表**（上方）：所有已捕获的数据包及其时间戳
+      - **数据包详情**（中间）：所选数据包的协议分层
+      - **数据包字节**（下方）：原始十六进制与 ASCII 数据
 
-      **Common protocols you'll see:**
-      - **DNS**: Domain name lookups (port 53)
-      - **TCP**: Connection establishment (SYN, ACK packets)
-      - **HTTP**: Unencrypted web traffic (port 80) ← We're looking for this
-      - **TLS**: Encrypted handshakes for HTTPS (port 443)
+      **你会看到的常见协议：**
+      - **DNS**：域名查询（端口 53）
+      - **TCP**：连接建立（SYN、ACK 数据包）
+      - **HTTP**：未加密的 Web 流量（端口 80）← 这就是要找的
+      - **TLS**：HTTPS 的加密握手（端口 443）
 
-      **Display filter basics:**
-      Wireshark's filter bar lets you show only specific traffic:
+      **显示过滤器基础：**
+      Wireshark 的过滤栏可以只显示特定流量：
       ```
       http                    # Show only HTTP traffic
       tcp.port == 80          # Show traffic on port 80
       ip.addr == <target_ip>    # Show traffic to/from specific IP
       ```
 
-      **What makes HTTP traffic suspicious:**
-      - POST requests often contain form data (usernames, passwords)
-      - Unlike HTTPS, HTTP content is completely readable
-      - Look for login-related endpoints like `/login`, `/auth`, `/signin`
+      **什么让 HTTP 流量显得可疑：**
+      - POST 请求常包含表单数据（用户名、密码）
+      - 与 HTTPS 不同，HTTP 内容完全可读
+      - 留意 `/login`、`/auth`、`/signin` 这类与登录相关的端点
 
-      **Next steps:**
-      Download the PCAP and open it in Wireshark. Look at the different
-      protocols captured. Notice how some traffic (HTTPS) is encrypted
-      while other traffic (HTTP) is in cleartext.
+      **后续步骤：**
+      下载 PCAP 并用 Wireshark 打开，查看捕获到的不同协议。
+      注意有些流量（HTTPS）已加密，而另一些流量（HTTP）是明文的。
     unlock_after_minutes: 5
 
   - text: |
-      **Filtering HTTP Traffic** - Finding the relevant packets:
+      **过滤 HTTP 流量** —— 找到相关的数据包：
 
-      **Step 1: Apply HTTP filter**
-      In Wireshark's display filter bar (top of window), type:
+      **第 1 步：应用 HTTP 过滤器**
+      在 Wireshark 的显示过滤栏（窗口顶部）输入：
       ```
       http
       ```
-      Press Enter. This shows only HTTP packets, hiding DNS, TLS, and other protocols.
+      按回车。这样只显示 HTTP 数据包，隐藏 DNS、TLS 及其他协议。
 
-      **What you'll see:**
-      - HTTP requests (client → server): GET, POST, PUT, etc.
-      - HTTP responses (server → client): 200 OK, 404 Not Found, etc.
-      - Cleartext headers and data
+      **你会看到：**
+      - HTTP 请求（客户端 → 服务器）：GET、POST、PUT 等
+      - HTTP 响应（服务器 → 客户端）：200 OK、404 Not Found 等
+      - 明文的报头与数据
 
-      **Step 2: Identify POST requests**
-      POST requests often contain form data like login credentials. Filter further:
+      **第 2 步：识别 POST 请求**
+      POST 请求常包含表单数据，例如登录凭据。进一步过滤：
       ```
       http.request.method == "POST"
       ```
 
-      This shows only HTTP POST requests. Look for:
-      - Request URIs like `/login`, `/auth`, `/api/authenticate`
-      - Form data in the packet details
-      - Usernames and passwords in cleartext
+      这样只显示 HTTP POST 请求。留意：
+      - 类似 `/login`、`/auth`、`/api/authenticate` 的请求 URI
+      - 数据包详情中的表单数据
+      - 明文的用户名与密码
 
-      **Step 3: Examine packet details**
-      Click on a POST request packet. In the middle pane, expand:
+      **第 3 步：检查数据包详情**
+      点击一个 POST 请求数据包。在中间窗格中展开：
       ```
       Hypertext Transfer Protocol
         → Request Method: POST
@@ -151,56 +150,56 @@ hints:
            → password=...
       ```
 
-      **Alternative: Follow HTTP stream**
-      - Right-click any HTTP packet
-      - Select "Follow" → "HTTP Stream"
-      - This shows the entire conversation in a readable format
-      - Look for form data in the POST body
+      **替代方法：跟随 HTTP 流**
+      - 右键点击任意 HTTP 数据包
+      - 选择「Follow」→「HTTP Stream」
+      - 这样会以可读格式显示整个会话
+      - 在 POST 正文中寻找表单数据
 
-      **Common form fields to look for:**
-      - `username=` or `user=` or `email=`
-      - `password=` or `pass=` or `pwd=`
-      - Sometimes base64-encoded (but still not secure)
+      **常见需要留意的表单字段：**
+      - `username=` 或 `user=` 或 `email=`
+      - `password=` 或 `pass=` 或 `pwd=`
+      - 有时是 base64 编码的（但仍然不安全）
 
-      **Pro tip:**
-      You can use this filter to find credentials-related keywords:
+      **专业提示：**
+      你可以用这个过滤器查找与凭据相关的关键词：
       ```
       http contains "password"
       ```
 
-      This highlights any HTTP packets containing the word "password".
+      这会高亮任何包含「password」一词的 HTTP 数据包。
 
-      The flag is hidden in the credentials transmitted via HTTP POST.
+      Flag 隐藏在通过 HTTP POST 传输的凭据中。
     unlock_after_minutes: 10
 
   - text: |
-      **Finding POST Requests with Credentials** - Detailed analysis approach:
+      **找出携带凭据的 POST 请求** —— 详细的分析方法：
 
-      **Method 1: Filter for POST requests**
+      **方法 1：过滤 POST 请求**
       ```
       http.request.method == "POST"
       ```
 
-      Look at each POST request:
-      1. Click on the packet
-      2. Expand "HTML Form URL Encoded" or "Media Type" in packet details
-      3. Read the form fields (username, password, etc.)
+      逐个查看 POST 请求：
+      1. 点击该数据包
+      2. 在数据包详情中展开「HTML Form URL Encoded」或「Media Type」
+      3. 读取表单字段（用户名、密码等）
 
-      **Method 2: Search for keywords**
-      Use Wireshark's search function:
-      - Edit → Find Packet (or Ctrl+F)
-      - Set "Find by" to "String"
-      - Search for: `password`, `username`, `login`, `credentials`
-      - Check "Packet bytes"
+      **方法 2：搜索关键词**
+      使用 Wireshark 的搜索功能：
+      - Edit → Find Packet（或 Ctrl+F）
+      - 将「Find by」设为「String」
+      - 搜索：`password`、`username`、`login`、`credentials`
+      - 勾选「Packet bytes」
 
-      **Method 3: Follow HTTP Stream**
-      The easiest way to see the full login attempt:
-      1. Right-click any HTTP packet
-      2. Follow → HTTP Stream
-      3. Wireshark shows the entire HTTP conversation
-      4. Look for the POST request body with form data
+      **方法 3：跟随 HTTP 流**
+      这是查看完整登录尝试最简便的方式：
+      1. 右键点击任意 HTTP 数据包
+      2. 选择 Follow → HTTP Stream
+      3. Wireshark 会显示整个 HTTP 会话
+      4. 寻找带表单数据的 POST 请求正文
 
-      **Example of what you're looking for:**
+      **你要找的内容示例：**
       ```
       POST /api/login HTTP/1.1
       Host: medical-records.medicare.local
@@ -209,55 +208,55 @@ hints:
       username=dr.smith&password=OCR{...}
       ```
 
-      **Why this is a critical vulnerability:**
-      - Anyone on the network path can see these credentials
-      - WiFi sniffing on the same network captures this traffic
-      - Man-in-the-middle (MITM) attacks can intercept HTTP
-      - Compromised routers/switches can log all HTTP traffic
+      **为何这是严重漏洞：**
+      - 网络路径上的任何人都能看到这些凭据
+      - 在同一网络上进行 WiFi 嗅探就能捕获这些流量
+      - 中间人（MITM）攻击可以拦截 HTTP
+      - 被攻陷的路由器／交换机可记录全部 HTTP 流量
 
-      **Red flags in the capture:**
-      - Protocol: HTTP (not HTTPS)
-      - Port: 80 (not 443)
-      - No TLS handshake before login
-      - Cleartext form data visible in packet details
+      **捕获中的危险信号：**
+      - 协议：HTTP（而非 HTTPS）
+      - 端口：80（而非 443）
+      - 登录前没有 TLS 握手
+      - 数据包详情中可见明文表单数据
 
-      **Defense recommendation:**
-      This medical records system must be:
-      1. Immediately taken offline
-      2. Configured to use HTTPS with valid TLS certificate
-      3. All existing passwords rotated (assume compromised)
-      4. HTTP port 80 disabled entirely
+      **防御建议：**
+      该病历系统必须：
+      1. 立即下线
+      2. 配置为使用 HTTPS 并提供有效的 TLS 证书
+      3. 轮换所有现有密码（假定已泄露）
+      4. 完全禁用 HTTP 端口 80
 
-      Examine the POST request carefully - the flag is in the credentials.
+      仔细检查该 POST 请求——Flag 就在凭据中。
     unlock_after_minutes: 15
 
   - text: |
-      **Solution Walkthrough** - Step-by-step instructions:
+      **解决方案走查** —— 逐步说明：
 
-      **Step 1: Download the packet capture**
+      **第 1 步：下载数据包捕获文件**
       ```bash
       curl http://10.10.{user_id}.10/capture.pcap -o capture.pcap
       ```
 
-      **Step 2: Open in Wireshark**
+      **第 2 步：用 Wireshark 打开**
       ```bash
       wireshark capture.pcap
       # Or on some systems:
       wireshark-gtk capture.pcap
       ```
 
-      **Step 3: Filter for HTTP POST requests**
-      In the display filter bar at the top, enter:
+      **第 3 步：过滤 HTTP POST 请求**
+      在顶部的显示过滤栏中输入：
       ```
       http.request.method == "POST"
       ```
-      Press Enter.
+      按回车。
 
-      **Step 4: Examine the POST request**
-      You should see one or more HTTP POST packets. Click on one.
+      **第 4 步：检查该 POST 请求**
+      你应当看到一个或多个 HTTP POST 数据包。点击其中一个。
 
-      **Step 5: Expand packet details**
-      In the middle pane, expand these sections:
+      **第 5 步：展开数据包详情**
+      在中间窗格中展开以下部分：
       ```
       Hypertext Transfer Protocol
         → POST /login HTTP/1.1
@@ -269,13 +268,13 @@ hints:
             Form item: "password" = "OCR{...}"
       ```
 
-      **Alternative Method: Follow HTTP Stream**
-      1. Right-click on the HTTP POST packet
-      2. Select "Follow" → "HTTP Stream"
-      3. A new window opens showing the full HTTP conversation
-      4. Look for the POST body (usually at the top after headers)
+      **替代方法：跟随 HTTP 流**
+      1. 右键点击该 HTTP POST 数据包
+      2. 选择「Follow」→「HTTP Stream」
+      3. 新窗口会显示完整的 HTTP 会话
+      4. 寻找 POST 正文（通常在报头之后的最上方）
 
-      **What you'll see in the stream:**
+      **你会在流中看到：**
       ```
       POST /api/login HTTP/1.1
       Host: medical.medicare.local
@@ -288,23 +287,23 @@ hints:
       ...
       ```
 
-      **The flag:** `OCR{...}`
+      **Flag：** `OCR{...}`
 
-      **Evidence for the incident report:**
-      - **Vulnerability**: Cleartext HTTP authentication
-      - **Protocol**: HTTP (port 80), no encryption
-      - **Credentials exposed**: Username and password in plaintext
-      - **Risk**: Anyone on network can capture credentials
-      - **Compliance**: HIPAA violation (PHI system requires encryption)
-      - **Remediation**: Migrate to HTTPS immediately, rotate all passwords
+      **事件报告的证据：**
+      - **漏洞**：明文 HTTP 认证
+      - **协议**：HTTP（端口 80），无加密
+      - **暴露的凭据**：明文的用户名与密码
+      - **风险**：网络上的任何人都能捕获凭据
+      - **合规**：违反 HIPAA（PHI 系统要求加密）
+      - **修复**：立即迁移到 HTTPS，轮换所有密码
 
-      **Key lesson:**
-      HTTP transmits everything in cleartext. For authentication, sensitive data,
-      or any system handling PHI/PII, HTTPS is mandatory - not optional.
+      **关键教训：**
+      HTTP 以明文传输一切。对于认证、敏感数据，
+      或任何处理 PHI/PII 的系统，HTTPS 是强制要求——而非可选。
 
-      This is why modern browsers show "Not Secure" warnings for HTTP sites,
-      and why Let's Encrypt provides free TLS certificates. There's no excuse
-      for unencrypted authentication in 2024.
+      这就是现代浏览器对 HTTP 站点显示「Not Secure」警告的原因，
+      也是 Let's Encrypt 提供免费 TLS 证书的原因。在 2024 年，
+      未加密的认证没有任何借口。
     unlock_after_minutes: 20
 workbook: "wiki/range/netfor/CH_NET01_Log_Analysis/02_HTTP_Traffic_Analysis/"
 

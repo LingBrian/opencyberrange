@@ -49,29 +49,29 @@ credentials:
 
 hints:
   - text: |
-      Start by reading the case brief, then examine each evidence file separately.
-      Look at auth.log for failed and successful logins - which IP stands out?
-      Check access.log for unusual requests - what was downloaded?
-      Use tcpdump or tshark to inspect the PCAP for HTTP, FTP, and DNS traffic.
-      Try: tcpdump -r capture.pcap -n | head -50
+      先阅读案件简报，然后分别检查每一个证据文件。
+      查看 auth.log 中的失败与成功登录——哪个 IP 最为突出？
+      检查 access.log 中的异常请求——下载了什么？
+      使用 tcpdump 或 tshark 检查 PCAP 中的 HTTP、FTP 与 DNS 流量。
+      试试：tcpdump -r capture.pcap -n | head -50
     unlock_after_minutes: 15
   - text: |
-      The attacker IP 10.30.1.105 appears across all three evidence sources:
-      - auth.log: brute-force SSH attempts then a successful login as "jenkins"
-      - access.log: POST /upload and GET /downloads/classified_plans.tar.gz
-      - capture.pcap: HTTP POST, FTP session, and DNS exfiltration queries
-      Focus on extracting the token values embedded in the PCAP traffic.
-      Filter: tcpdump -r capture.pcap -A | grep -E "token=|PASS |evil-dns"
+      攻击者 IP 10.30.1.105 在全部三个证据来源中都出现过：
+      - auth.log：SSH 暴力破解尝试，随后以「jenkins」成功登录
+      - access.log：POST /upload 与 GET /downloads/classified_plans.tar.gz
+      - capture.pcap：HTTP POST、FTP 会话与 DNS 外传查询
+      重点是从 PCAP 流量中提取嵌入的 token 值。
+      过滤：tcpdump -r capture.pcap -A | grep -E "token=|PASS |evil-dns"
     unlock_after_minutes: 25
   - text: |
-      Extract the three IOC tokens from the PCAP:
-      1. HTTP POST body has a "token=" parameter - use grep to find it
+      从 PCAP 中提取三个 IOC token：
+      1. HTTP POST 正文中有一个「token=」参数——用 grep 找到它
          tcpdump -r capture.pcap -A | grep -oP "token=\K[a-z0-9_]+"
-      2. FTP PASS command contains the second token
+      2. FTP PASS 命令中包含第二个 token
          tcpdump -r capture.pcap -A port 21 | grep "PASS "
-      3. DNS query to evil-dns.net. Look for the subdomain prefixed with "token_"
+      3. 发往 evil-dns.net 的 DNS 查询。寻找以「token_」为前缀的子域
          tcpdump -r capture.pcap -n port 53 | grep token_
-      Assemble: OCR{token1_token2_token3}
+      拼接：OCR{token1_token2_token3}
     unlock_after_minutes: 35
 
 topology:

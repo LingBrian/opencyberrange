@@ -49,22 +49,22 @@ credentials:
 
 hints:
   - text: |
-      Start by SSHing into the firewall and running the monitor to observe
-      the current traffic. Just like last time, the Apex dev server is sending
-      a mix of legitimate and suspicious traffic.
+      先通过 SSH 登录防火墙并运行监控，观察当前的流量。
+      与上次一样，Apex 开发服务器正在发送
+      合法流量与可疑流量混杂的数据。
 
       ssh analyst@<firewall_ip>
       sudo monitor
     unlock_after_minutes: 0
 
   - text: |
-      Phase 1: Write source-specific rules to block the Apex dev server.
-      First, find the dev server's IP (it is on your subnet at offset .23).
+      阶段 1：编写针对特定来源的规则，以阻断 Apex 开发服务器。
+      首先找出该开发服务器的 IP（它位于你的子网上，偏移量为 .23）。
 
-      Block all traffic from that specific source:
+      阻断来自该特定来源的全部流量：
       sudo iptables -A FORWARD -s <apex_dev_ip> -j DROP
 
-      Or be more surgical and only block specific ports from that source:
+      或者更精细一些，只阻断来自该来源的特定端口：
       sudo iptables -A FORWARD -s <apex_dev_ip> -p tcp --dport 22 -j DROP
       sudo iptables -A FORWARD -s <apex_dev_ip> -p tcp --dport 3306 -j DROP
       sudo iptables -A FORWARD -s <apex_dev_ip> -p tcp --dport 4444 -j DROP
@@ -72,43 +72,43 @@ hints:
     unlock_after_minutes: 8
 
   - text: |
-      Phase 2: Source-specific rules only protect against known threats. Build
-      a general policy that protects the web server regardless of source.
+      阶段 2：针对特定来源的规则只能防御已知威胁。请建立
+      一套通用策略，无论来源为何都能保护 Web 服务器。
 
-      Flush your Phase 1 rules first:
+      先清空你在阶段 1 写的规则：
       sudo iptables -F FORWARD
 
-      Now write a default-deny policy:
+      现在编写默认拒绝策略：
       sudo iptables -A FORWARD -p tcp --dport 80 -j ACCEPT
       sudo iptables -A FORWARD -p tcp --dport 443 -j ACCEPT
       sudo iptables -A FORWARD -j DROP
     unlock_after_minutes: 15
 
   - text: |
-      Common mistake: if you add rules in the wrong order, the policy breaks.
+      常见错误：如果规则添加的顺序不对，策略就会失效。
 
-      Example of WRONG order:
-      sudo iptables -A FORWARD -j DROP          (this matches everything)
-      sudo iptables -A FORWARD -p tcp --dport 80 -j ACCEPT  (never reached)
+      错误顺序的示例：
+      sudo iptables -A FORWARD -j DROP          (这条会匹配一切)
+      sudo iptables -A FORWARD -p tcp --dport 80 -j ACCEPT  (永远不会命中)
 
-      Firewalls evaluate rules top to bottom. The first matching rule wins.
-      If DROP-all is rule 1, your ACCEPT rules on lines 2 and 3 never fire.
+      防火墙自上而下评估规则，第一条匹配的规则生效。
+      如果 DROP-all 是第 1 条规则，你在第 2、3 行的 ACCEPT 规则就永远不会生效。
 
-      Check your rule order:
+      检查你的规则顺序：
       sudo iptables -L FORWARD -n -v --line-numbers
     unlock_after_minutes: 20
 
   - text: |
-      Your final ruleset should look like this (in this exact order):
+      你最终的规则集应当是这样的（顺序完全一致）：
 
-      1. ACCEPT tcp dpt:80    (allow HTTP from any source)
-      2. ACCEPT tcp dpt:443   (allow HTTPS from any source)
-      3. DROP   all           (deny everything else from any source)
+      1. ACCEPT tcp dpt:80    (允许来自任何来源的 HTTP)
+      2. ACCEPT tcp dpt:443   (允许来自任何来源的 HTTPS)
+      3. DROP   all           (拒绝来自任何来源的其余一切)
 
-      Verify with the monitor that only HTTP/HTTPS gets through.
-      Then run: sudo check-rules
+      用监控确认只有 HTTP/HTTPS 能通过。
+      然后运行：sudo check-rules
 
-      The validator checks both your policy AND rule order.
+      校验器会同时检查你的策略与规则顺序。
     unlock_after_minutes: 25
 
 topology:

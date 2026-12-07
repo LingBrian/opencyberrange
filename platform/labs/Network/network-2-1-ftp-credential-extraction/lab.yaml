@@ -30,118 +30,118 @@ flag: "OCR{ftp_us3r_p4ssw0rd_l34k}"
 
 hints:
   - text: |
-      **FTP Protocol Fundamentals** - Understanding the target:
+      **FTP 协议基础** —— 理解目标：
 
-      **What is FTP?**
-      - File Transfer Protocol - transfers files between client and server
-      - Uses TWO connections: Control (port 21) and Data (port 20 or dynamic)
-      - Commands sent in CLEARTEXT (not encrypted)
-      - Credentials transmitted in plain text
+      **什么是 FTP？**
+      - 文件传输协议（File Transfer Protocol）——在客户端与服务器之间传输文件
+      - 使用两条连接：控制连接（端口 21）与数据连接（端口 20 或动态端口）
+      - 命令以明文发送（未加密）
+      - 凭据以纯文本传输
 
-      **Why FTP is a security risk:**
-      - Usernames and passwords visible in packet captures
-      - File contents transferred unencrypted
-      - No modern authentication mechanisms
-      - Anyone monitoring the network can see everything
+      **为何 FTP 存在安全风险：**
+      - 用户名与密码在数据包捕获中可见
+      - 文件内容以未加密方式传输
+      - 没有现代化的认证机制
+      - 任何监控网络的人都能看到一切
 
-      **FTP command structure:**
-      - `USER <username>` - Sends the username
-      - `PASS <password>` - Sends the password
-      - `RETR <filename>` - Downloads a file
-      - `STOR <filename>` - Uploads a file
-      - `LIST` - Lists directory contents
+      **FTP 命令结构：**
+      - `USER <username>` —— 发送用户名
+      - `PASS <password>` —— 发送密码
+      - `RETR <filename>` —— 下载文件
+      - `STOR <filename>` —— 上传文件
+      - `LIST` —— 列出目录内容
 
-      **What defenders look for:**
-      - Failed login attempts (wrong credentials)
-      - Successful authentication (USER/PASS sequence with 230 response)
-      - Files transferred (RETR/STOR commands)
-      - Data transferred on secondary connection
+      **防守方要留意的内容：**
+      - 失败的登录尝试（凭据错误）
+      - 成功的认证（USER/PASS 序列，伴随 230 响应）
+      - 被传输的文件（RETR/STOR 命令）
+      - 在辅助连接上传输的数据
 
-      FTP's lack of encryption makes it ideal for network forensics training.
+      FTP 缺乏加密，这使它非常适合用于网络取证训练。
     unlock_after_minutes: 0
 
   - text: |
-      **Accessing the Analyst Workstation** - Your first steps:
+      **访问分析师工作站** —— 你的第一步：
 
-      **Step 1: SSH to the workstation**
+      **第 1 步：通过 SSH 登录工作站**
       ```bash
       ssh analyst@10.10.{user_id}.10
       Password: MediCare2024#
       ```
 
-      **Step 2: Locate the PCAP file**
+      **第 2 步：定位 PCAP 文件**
       ```bash
       ls -lh /home/analyst/captures/
       ```
 
-      You should see: `medical-records-ftp.pcap`
+      你应当看到：`medical-records-ftp.pcap`
 
-      **Step 3: Download to your Kali machine**
+      **第 3 步：下载到你的 Kali 机器**
       ```bash
       # From your Kali terminal:
       scp analyst@10.10.{user_id}.10:/home/analyst/captures/medical-records-ftp.pcap .
       Password: MediCare2024#
       ```
 
-      **Step 4: Open in Wireshark**
+      **第 4 步：用 Wireshark 打开**
       ```bash
       wireshark medical-records-ftp.pcap
       ```
 
-      **What you'll see:**
-      - Hundreds of packets from several hours of captures
-      - Multiple protocols (HTTP, DNS, SSH, FTP, etc.)
-      - You need to filter for FTP traffic specifically
+      **你会看到：**
+      - 来自数小时捕获的数百个数据包
+      - 多种协议（HTTP、DNS、SSH、FTP 等）
+      - 你需要专门过滤 FTP 流量
 
-      **Pro tip:** The capture spans 2-3 hours of real hospital network traffic.
-      There's a lot of noise - focus on FTP control channel (port 21).
+      **专业提示：** 该捕获覆盖了 2-3 小时的真实医院网络流量。
+      其中噪声很多——请聚焦于 FTP 控制通道（端口 21）。
     unlock_after_minutes: 5
 
   - text: |
-      **Wireshark Filtering for FTP** - Finding the needle in the haystack:
+      **用 Wireshark 过滤 FTP** —— 大海捞针：
 
-      **Basic FTP filter:**
+      **基本 FTP 过滤器：**
       ```
       ftp
       ```
-      This shows all FTP control channel traffic (commands and responses).
+      这会显示全部 FTP 控制通道流量（命令与响应）。
 
-      **Filter for authentication commands:**
+      **过滤认证命令：**
       ```
       ftp.request.command == "USER" || ftp.request.command == "PASS"
       ```
 
-      **Filter for successful logins:**
+      **过滤成功登录：**
       ```
       ftp.response.code == 230
       ```
-      Code 230 means "User logged in, proceed"
+      代码 230 表示「User logged in, proceed」（用户已登录，可继续）
 
-      **Workflow for analysis:**
-      1. Apply filter: `ftp`
-      2. Look for packet sequence: USER → PASS → Response
-      3. Find response code 230 (successful login)
-      4. Examine the USER and PASS commands before that response
-      5. Extract credentials from packet details
+      **分析工作流程：**
+      1. 应用过滤器：`ftp`
+      2. 寻找数据包序列：USER → PASS → 响应
+      3. 找到 230 响应码（成功登录）
+      4. 检查该响应之前的 USER 与 PASS 命令
+      5. 从数据包详情中提取凭据
 
-      **Understanding the timeline:**
-      - The PCAP contains traffic from 14:00 to 17:30 (3.5 hours)
-      - Multiple FTP sessions exist (some failed, some successful)
-      - Failed attempts show response code 530 (Login incorrect)
-      - You're looking for the SUCCESSFUL login
+      **理解时间线：**
+      - PCAP 包含 14:00 至 17:30 的流量（3.5 小时）
+      - 存在多个 FTP 会话（有些失败，有些成功）
+      - 失败尝试显示响应码 530（Login incorrect）
+      - 你要找的是那次成功的登录
 
-      **Packet details to examine:**
-      - Expand "File Transfer Protocol (FTP)" in packet details pane
-      - Look at "Request Command" or "Response Code"
-      - The credentials appear as plain text in the request
+      **需要检查的数据包详情：**
+      - 在数据包详情窗格中展开「File Transfer Protocol (FTP)」
+      - 查看「Request Command」或「Response Code」
+      - 凭据以纯文本形式出现在请求中
 
-      Focus on finding code 230 first, then work backwards to find the credentials.
+      先专注于找到响应码 230，然后向前回溯以找到凭据。
     unlock_after_minutes: 10
 
   - text: |
-      **FTP Session Analysis** - Understanding the attack:
+      **FTP 会话分析** —— 理解这次攻击：
 
-      **Typical FTP login sequence:**
+      **典型的 FTP 登录序列：**
       ```
       Client → Server: USER bob
       Server → Client: 331 Password required for bob
@@ -149,75 +149,75 @@ hints:
       Server → Client: 230 User bob logged in
       ```
 
-      **What to look for in this PCAP:**
+      **在本 PCAP 中要留意的内容：**
 
-      **Failed attempts (distractors):**
-      - Multiple failed login attempts with common usernames
-      - Responses: 530 Login incorrect
-      - Usernames tried: admin, root, ftp, test, backup
+      **失败尝试（干扰项）：**
+      - 多次使用常见用户名进行的失败登录尝试
+      - 响应：530 Login incorrect
+      - 尝试过的用户名：admin、root、ftp、test、backup
 
-      **Successful attempt (your target):**
-      - One successful authentication
-      - Response: 230 User logged in
-      - After login: RETR, LIST, or STOR commands (file operations)
+      **成功尝试（你的目标）：**
+      - 一次成功的认证
+      - 响应：230 User logged in
+      - 登录之后：RETR、LIST 或 STOR 命令（文件操作）
 
-      **Analysis technique:**
-      1. Filter for successful login: `ftp.response.code == 230`
-      2. Note the packet number
-      3. Go to 2-3 packets BEFORE that response
-      4. Find the USER command (username)
-      5. Find the PASS command (password)
+      **分析手法：**
+      1. 过滤成功登录：`ftp.response.code == 230`
+      2. 记下数据包编号
+      3. 跳到该响应之前的 2-3 个数据包
+      4. 找到 USER 命令（用户名）
+      5. 找到 PASS 命令（密码）
 
-      **Follow TCP Stream:**
-      - Right-click on FTP packet → Follow → TCP Stream
-      - Shows entire FTP conversation in readable format
-      - Easier to see USER, PASS, and all commands in sequence
+      **跟随 TCP 流：**
+      - 右键点击 FTP 数据包 → Follow → TCP Stream
+      - 以可读格式显示整个 FTP 会话
+      - 更容易按顺序看到 USER、PASS 与全部命令
 
-      **The flag:**
-      The flag is related to the credentials used in the successful FTP login.
-      Format: OCR{ftp_username_password_pattern}
+      **Flag：**
+      Flag 与成功 FTP 登录所用的凭据相关。
+      格式：OCR{ftp_username_password_pattern}
 
-      Example pattern: If user was "john" and password was "test123", the flag
-      might be related to that combination.
+      示例模式：如果用户是「john」、密码是「test123」，Flag
+      可能与这个组合相关。
     unlock_after_minutes: 15
 
   - text: |
-      **Solution Walkthrough** - Step-by-step analysis:
+      **解决方案走查** —— 逐步分析：
 
-      **1. SSH to the workstation:**
+      **1. 通过 SSH 登录工作站：**
       ```bash
       ssh analyst@10.10.{user_id}.10
       # Password: MediCare2024#
       ```
 
-      **2. Download the PCAP:**
+      **2. 下载 PCAP：**
       ```bash
       scp analyst@10.10.{user_id}.10:/home/analyst/captures/medical-records-ftp.pcap .
       ```
 
-      **3. Open in Wireshark:**
+      **3. 用 Wireshark 打开：**
       ```bash
       wireshark medical-records-ftp.pcap
       ```
 
-      **4. Filter for successful FTP logins:**
+      **4. 过滤成功的 FTP 登录：**
       ```
       ftp.response.code == 230
       ```
 
-      **5. Find the successful login packet:**
-      - Should see one or two packets with "230 User logged in"
-      - Note the packet number (e.g., packet #847)
+      **5. 找到成功登录的数据包：**
+      - 应当能看到一个或两个带有「230 User logged in」的数据包
+      - 记下数据包编号（例如第 847 号数据包）
 
-      **6. Find the credentials (Method 1 - Manual):**
-      - Go to 3-4 packets BEFORE the 230 response
-      - Look for USER command: `USER <username>`
-      - Look for PASS command: `PASS <password>`
+      **6. 找到凭据（方法 1——手工）：**
+      - 跳到 230 响应之前的 3-4 个数据包
+      - 寻找 USER 命令：`USER <username>`
+      - 寻找 PASS 命令：`PASS <password>`
 
-      **7. Find the credentials (Method 2 - TCP Stream):**
-      - Right-click on any FTP packet from that session
-      - Follow → TCP Stream
-      - Scroll through conversation to find:
+      **7. 找到凭据（方法 2——TCP 流）：**
+      - 右键点击该会话中的任意 FTP 数据包
+      - 选择 Follow → TCP Stream
+      - 在会话中滚动查找：
         ```
         USER medrecords
         331 Password required
@@ -225,32 +225,32 @@ hints:
         230 User logged in
         ```
 
-      **8. Extract the flag:**
-      The password field contains the flag: `OCR{...}`
+      **8. 提取 Flag：**
+      密码字段中包含 Flag：`OCR{...}`
 
-      **What the attacker did after login:**
-      - Used `LIST` to see directory contents
-      - Used `RETR patient_records.db` to download sensitive database
-      - Entire file transfer visible in packet capture
+      **攻击者在登录之后做了什么：**
+      - 用 `LIST` 查看目录内容
+      - 用 `RETR patient_records.db` 下载敏感数据库
+      - 整个文件传输过程在数据包捕获中都可见
 
-      This demonstrates why FTP should NEVER be used for sensitive data.
+      这说明为何 FTP 绝不应被用于敏感数据。
     unlock_after_minutes: 20
 
   - text: |
-      **Quick Reference** - Commands and filters:
+      **快速参考** —— 命令与过滤器：
 
-      **SSH Access:**
+      **SSH 访问：**
       ```bash
       ssh analyst@10.10.{user_id}.10
       Password: MediCare2024#
       ```
 
-      **Download PCAP:**
+      **下载 PCAP：**
       ```bash
       scp analyst@10.10.{user_id}.10:/home/analyst/captures/medical-records-ftp.pcap .
       ```
 
-      **Wireshark Display Filters:**
+      **Wireshark 显示过滤器：**
       ```
       # All FTP traffic
       ftp
@@ -265,12 +265,12 @@ hints:
       ftp.request.command == "RETR"
       ```
 
-      **Analysis shortcuts:**
-      - Follow TCP Stream: Right-click packet → Follow → TCP Stream
-      - Find packet: Ctrl+F, filter by string
-      - Go to packet: Ctrl+G, enter packet number
+      **分析捷径：**
+      - 跟随 TCP 流：右键点击数据包 → Follow → TCP Stream
+      - 查找数据包：Ctrl+F，按字符串过滤
+      - 跳转到数据包：Ctrl+G，输入数据包编号
 
-      The flag is the password used in the successful FTP authentication.
+      Flag 就是成功 FTP 认证中所用的密码。
     unlock_after_minutes: 25
 workbook: "wiki/range/netfor/CH_NET02_PCAP_Forensics/01_FTP_Credential_Extraction/"
 

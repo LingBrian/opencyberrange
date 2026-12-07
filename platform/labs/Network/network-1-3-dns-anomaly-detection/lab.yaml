@@ -31,101 +31,101 @@ flag: "OCR{dns_3xf1ltr4t10n}"
 
 hints:
   - text: |
-      **DNS Fundamentals for Security Analysts** - Understanding the protocol:
+      **面向安全分析师的 DNS 基础** —— 理解该协议：
 
-      **What is DNS?**
-      - DNS translates human-readable domain names (google.com) to IP addresses (142.250.80.46)
-      - Every time you visit a website, your computer queries DNS first
-      - DNS operates on UDP port 53 (and TCP for large responses)
-      - Critical internet infrastructure that's essential for network communication
+      **什么是 DNS？**
+      - DNS 将人类可读的域名（google.com）转换为 IP 地址（142.250.80.46）
+      - 每次你访问网站，计算机都会先查询 DNS
+      - DNS 运行在 UDP 端口 53 上（大响应时也用 TCP）
+      - 关键互联网基础设施，是网络通信不可或缺的一环
 
-      **Why attackers abuse DNS:**
-      - **Always allowed**: Firewalls rarely block DNS (would break internet access)
-      - **Blends in**: Legitimate networks generate thousands of DNS queries daily
-      - **Data channel**: Can encode data in subdomain names (data.evil.com)
-      - **Hard to detect**: Automated tools often miss malicious patterns
-      - **No encryption**: Standard DNS is plaintext (easy for attackers to use)
+      **攻击者为何滥用 DNS：**
+      - **总是被放行**：防火墙很少阻断 DNS（那会断掉外网访问）
+      - **易于混入**：合法网络每天产生成千上万次 DNS 查询
+      - **数据通道**：可把数据编码进子域名（data.evil.com）
+      - **难以检测**：自动化工具常常漏掉恶意模式
+      - **没有加密**：标准 DNS 是明文（便于攻击者利用）
 
-      **Common DNS abuse techniques:**
-      1. **C2 Communication**: Malware queries attacker domains for commands
-      2. **Data Exfiltration**: Stolen data encoded in subdomain names
-      3. **Domain Generation Algorithms (DGA)**: Random domains to evade blocking
-      4. **DNS Tunneling**: Entire protocols tunneled through DNS queries
-      5. **Fast Flux**: Rapidly changing IPs to hide C2 servers
+      **常见的 DNS 滥用手法：**
+      1. **C2 通信**：恶意软件查询攻击者域名以获取指令
+      2. **数据外传**：把窃取的数据编码进子域名
+      3. **域名生成算法（DGA）**：用随机域名规避封堵
+      4. **DNS 隧道**：把整个协议通过 DNS 查询隧道化
+      5. **Fast Flux**：快速更换 IP 以隐藏 C2 服务器
 
-      **Normal vs. Suspicious DNS Queries:**
+      **正常与可疑的 DNS 查询：**
 
-      **Normal (legitimate) queries:**
+      **正常（合法）查询：**
       - google.com
       - office365.com
       - microsoft.com
       - s3.amazonaws.com
-      - Known CDNs, cloud services, business applications
+      - 已知的 CDN、云服务与业务应用
 
-      **Suspicious (malicious) patterns:**
-      - Long random subdomains: 7f4e9a2c1b8d.malware.tk
-      - Unusual TLDs: .tk, .xyz, .top, .cc (commonly used by attackers)
-      - High query frequency to same base domain
-      - Encoded data: base64-looking strings in subdomains
-      - Uncommon domains with no legitimate business purpose
+      **可疑（恶意）模式：**
+      - 很长的随机子域：7f4e9a2c1b8d.malware.tk
+      - 异常的顶级域：.tk、.xyz、.top、.cc（攻击者常用的廉价域名）
+      - 对同一基础域的高频查询
+      - 编码数据：子域中形似 base64 的字符串
+      - 没有任何正当业务用途的罕见域名
 
-      DNS logs reveal what systems are communicating with - analyze them carefully!
+      DNS 日志会揭示各系统在与谁通信——仔细分析它们！
     unlock_after_minutes: 0
 
   - text: |
-      **Analyzing DNS Query Logs** - A systematic approach:
+      **分析 DNS 查询日志** —— 系统化的方法：
 
-      **DNS log format basics:**
-      Most DNS logs include:
-      - Timestamp (when the query was made)
-      - Source IP (which workstation/device queried)
-      - Query Type (A, AAAA, TXT, etc.)
-      - Domain Name (what was looked up)
-      - Response (IP address or NXDOMAIN if not found)
+      **DNS 日志格式基础：**
+      大多数 DNS 日志包含：
+      - 时间戳（查询发生的时间）
+      - 源 IP（哪台工作站／设备发起了查询）
+      - 查询类型（A、AAAA、TXT 等）
+      - 域名（查询了什么）
+      - 响应（IP 地址，或未找到时的 NXDOMAIN）
 
-      **Example DNS log entry:**
+      **示例 DNS 日志条目：**
       ```
       2024-01-04 14:23:15 10.50.1.45 A google.com -> 142.250.80.46
       ```
-      This shows:
-      - Time: 14:23:15
-      - Source: 10.50.1.45 (Radiology workstation)
-      - Type: A record (IPv4 address lookup)
-      - Domain: google.com
-      - Result: 142.250.80.46
+      这表示：
+      - 时间：14:23:15
+      - 来源：10.50.1.45（放射科工作站）
+      - 类型：A 记录（IPv4 地址查询）
+      - 域名：google.com
+      - 结果：142.250.80.46
 
-      **Analysis workflow:**
-      1. **Access the DNS logs** - Connect to the DNS log server
-      2. **Identify queried domains** - What domains appear most frequently?
-      3. **Look for patterns** - Random strings? Unusual TLDs? High frequency?
-      4. **Check subdomain structure** - Are subdomains long and random?
-      5. **Correlate timing** - Rapid sequential queries to same domain?
-      6. **Investigate unknown domains** - Not recognized? Could be malicious
+      **分析工作流程：**
+      1. **访问 DNS 日志** —— 连接到 DNS 日志服务器
+      2. **识别被查询的域名** —— 哪些域名出现得最频繁？
+      3. **寻找模式** —— 随机字符串？异常顶级域？高频？
+      4. **检查子域结构** —— 子域是否又长又随机？
+      5. **关联时间** —— 是否在短时间内连续查询同一域名？
+      6. **调查未知域名** —— 不认识的域名？可能是恶意的
 
-      **Red flags in DNS logs:**
-      - Queries to domains you don't recognize
-      - Extremely long subdomain names (40+ characters)
-      - Random-looking strings (a7f9d2e4c1b8...)
-      - Uncommon TLDs (.tk, .xyz, .cc, .info, .top)
-      - High volume of queries to single domain (50+ queries)
-      - Base64-like encoding in subdomains
-      - Queries happening at regular intervals (automated)
+      **DNS 日志中的危险信号：**
+      - 查询你不认识的域名
+      - 极长的子域名（40+ 个字符）
+      - 看起来随机的字符串（a7f9d2e4c1b8...）
+      - 罕用的顶级域（.tk、.xyz、.cc、.info、.top）
+      - 对单一域名的高查询量（50+ 次查询）
+      - 子域中形似 base64 的编码
+      - 以固定间隔发生的查询（自动化）
 
-      **Tools for DNS log analysis:**
-      - `cat` or `less` - View log files
-      - `grep` - Search for specific domains or IPs
-      - `awk` - Extract specific fields (domains, IPs)
-      - `sort` and `uniq` - Find unique values and count occurrences
-      - `wc -l` - Count total queries
+      **DNS 日志分析工具：**
+      - `cat` 或 `less` —— 查看日志文件
+      - `grep` —— 搜索特定域名或 IP
+      - `awk` —— 提取特定字段（域名、IP）
+      - `sort` 与 `uniq` —— 找出唯一值并统计出现次数
+      - `wc -l` —— 统计查询总数
 
-      Malicious DNS queries leave distinct patterns - systematic analysis reveals them.
+      恶意 DNS 查询会留下独特的模式——系统化的分析能让它们现形。
     unlock_after_minutes: 5
 
   - text: |
-      **Finding Malicious Domains** - Practical detection techniques:
+      **找出恶意域名** —— 实用的检测技巧：
 
-      **Step 1: Access the DNS logs**
-      The DNS query logs are available via HTTP:
+      **第 1 步：访问 DNS 日志**
+      DNS 查询日志可通过 HTTP 获取：
       ```bash
       # View logs in browser
       http://10.10.{user_id}.10/dns.log
@@ -134,140 +134,140 @@ hints:
       curl http://10.10.{user_id}.10/dns.log > dns.log
       ```
 
-      **Step 2: Identify most queried domains**
-      Count how many times each domain appears:
+      **第 2 步：找出被查询最多的域名**
+      统计每个域名出现的次数：
       ```bash
       # Extract domains and count occurrences
       cat dns.log | grep -v '^#' | awk '{print $4}' | sort | uniq -c | sort -rn | head -20
       ```
 
-      This shows the top 20 most queried domains. Look for:
-      - Unfamiliar domains with high query counts
-      - Domains that don't match normal business use
-      - Unusual TLDs or suspicious names
+      这会显示查询量最高的 20 个域名。留意：
+      - 查询次数高却陌生的域名
+      - 与正常业务用途不符的域名
+      - 异常的顶级域或可疑名称
 
-      **Step 3: Examine suspicious domains**
-      Look at all queries to a specific domain:
+      **第 3 步：检查可疑域名**
+      查看针对某个特定域名的全部查询：
       ```bash
       # Show all queries to a suspicious domain
       grep "suspicious-domain.com" dns.log
       ```
 
-      **Step 4: Check for data exfiltration patterns**
-      Malware often encodes data in subdomains:
+      **第 4 步：检查数据外传模式**
+      恶意软件常把数据编码进子域：
       ```bash
       # Look for long random subdomains
       grep -E "[a-z0-9]{20,}\." dns.log
       ```
 
-      **Step 5: Identify the infected workstation**
-      Once you find a malicious domain, check which IP is querying it:
+      **第 5 步：识别被感染的工作站**
+      一旦发现恶意域名，就查看哪个 IP 在查询它：
       ```bash
       # Extract source IPs querying the malicious domain
       grep "malicious.domain" dns.log | awk '{print $3}' | sort -u
       ```
 
-      **What to look for:**
-      - One domain with 30-50+ queries (way more than normal)
-      - Subdomains that look like random data or encoded strings
-      - Queries from a single workstation IP
-      - TLDs commonly used by attackers (.tk, .xyz, .top)
+      **要寻找什么：**
+      - 某个域名有 30-50+ 次查询（远超正常水平）
+      - 子域看起来像随机数据或编码字符串
+      - 查询来自单一工作站 IP
+      - 攻击者常用的顶级域（.tk、.xyz、.top）
 
-      The malicious domain will stand out from normal business traffic.
+      恶意域名会从正常业务流量中脱颖而出。
     unlock_after_minutes: 10
 
   - text: |
-      **Malware DNS Patterns** - Specific indicators of compromise:
+      **恶意软件的 DNS 模式** —— 具体的入侵指标：
 
-      **Data Exfiltration via DNS:**
-      Attackers encode stolen data in subdomain names:
+      **通过 DNS 进行数据外传：**
+      攻击者把窃取的数据编码进子域名：
       ```
       Normal query:      www.google.com
       Malicious query:   7a9f2e1c4b8d.c2-server.tk
       Data exfil:        dXNlcjpwYXNzd29yZA.exfil.evil.xyz
       ```
 
-      **Characteristics of C2 DNS queries:**
-      1. **High frequency**: Same base domain queried 50-100+ times
-      2. **Random subdomains**: Long strings of random characters
-      3. **Regular intervals**: Queries every few seconds/minutes (automated)
-      4. **Unusual TLDs**: .tk, .xyz, .top, .cc, .info (free/cheap domains)
-      5. **No business context**: Domain doesn't match hospital operations
-      6. **Unknown domain**: Not in any legitimate service list
+      **C2 DNS 查询的特征：**
+      1. **高频**：同一基础域被查询 50-100+ 次
+      2. **随机子域**：由随机字符组成的长字符串
+      3. **固定间隔**：每隔数秒／数分钟查询一次（自动化）
+      4. **异常顶级域**：.tk、.xyz、.top、.cc、.info（免费／廉价域名）
+      5. **无业务背景**：域名与医院运营毫不相干
+      6. **未知域名**：不在任何合法服务清单中
 
-      **Command-line analysis for this lab:**
+      **针对本关卡的命令行分析：**
 
-      **Find domains with most queries:**
+      **找出查询次数最多的域名：**
       ```bash
       curl -s http://10.10.{user_id}.10/dns.log | \
         grep -v '^#' | awk '{print $4}' | sort | uniq -c | sort -rn | head -10
       ```
 
-      **Look for long random subdomains:**
+      **寻找很长的随机子域：**
       ```bash
       curl -s http://10.10.{user_id}.10/dns.log | \
         grep -v '^#' | awk '{print $4}' | grep -E "^[a-z0-9]{15,}\."
       ```
 
-      **Check unusual TLDs:**
+      **检查异常的顶级域：**
       ```bash
       curl -s http://10.10.{user_id}.10/dns.log | \
         grep -v '^#' | awk '{print $4}' | grep -E "\.(tk|xyz|top|cc|info)$"
       ```
 
-      **Pattern to identify:**
-      - Look for domains with suspicious patterns
-      - The malware domain will have significantly more queries than legitimate domains
-      - Subdomains may contain encoded data or random strings
-      - The flag is hidden in the malicious domain pattern
+      **要识别的模式：**
+      - 寻找具有可疑模式的域名
+      - 恶意软件域名的查询次数会明显多于合法域名
+      - 子域中可能含有编码数据或随机字符串
+      - Flag 隐藏在恶意域名的模式中
 
-      Focus on anomalies - what doesn't fit normal hospital network traffic?
+      聚焦于异常——哪些东西不符合医院网络的正常流量？
     unlock_after_minutes: 15
 
   - text: |
-      **Solution Approach** for MediCare's DNS logs:
+      **解决方案** —— 针对 MediCare 的 DNS 日志：
 
-      **Step-by-step walkthrough:**
+      **逐步走查：**
 
-      **1. Download the DNS logs:**
+      **1. 下载 DNS 日志：**
       ```bash
       curl http://10.10.{user_id}.10/dns.log -o dns.log
       ```
 
-      **2. Find the most frequently queried domains:**
+      **2. 找出被查询最频繁的域名：**
       ```bash
       cat dns.log | grep -v '^#' | awk '{print $4}' | sort | uniq -c | sort -rn | head -15
       ```
 
-      Expected output will show:
-      - 8-12 queries to google.com, microsoft.com (normal)
-      - 40-60 queries to a suspicious domain (ABNORMAL)
+      预期输出会显示：
+      - 对 google.com、microsoft.com 的 8-12 次查询（正常）
+      - 对某个可疑域名的 40-60 次查询（异常）
 
-      **3. Identify the suspicious domain:**
-      Look for a domain with:
-      - Significantly more queries than others (30+ queries)
-      - Unusual TLD (.tk, .xyz, .cc)
-      - Random-looking name or suspicious pattern
-      - Not a recognized legitimate service
+      **3. 识别可疑域名：**
+      寻找具有以下特征的域名：
+      - 查询次数明显多于其他域名（30+ 次）
+      - 罕见的顶级域（.tk、.xyz、.cc）
+      - 看起来随机的名称或可疑模式
+      - 不属于已知的合法服务
 
-      **4. Examine the suspicious domain queries:**
+      **4. 检查该可疑域名的查询：**
       ```bash
       grep "suspicious-domain.tk" dns.log
       ```
 
-      Look for:
-      - Long random subdomains (data exfiltration)
-      - Pattern in the domain name itself
-      - Comments or analysis in the log
+      留意：
+      - 很长的随机子域（数据外传）
+      - 域名本身的模式
+      - 日志中的注释或分析
 
-      **5. Find the flag:**
-      The flag is embedded in the DNS logs. It may be:
-      - In the domain name pattern itself
-      - In a comment/analysis line
-      - Part of the malicious domain structure
-      - In a summary of the malware detection
+      **5. 找到 Flag：**
+      Flag 嵌入在 DNS 日志中。它可能位于：
+      - 域名模式本身中
+      - 某行注释／分析中
+      - 恶意域名结构的一部分中
+      - 恶意软件检测的汇总中
 
-      **Search techniques:**
+      **搜索技巧：**
       ```bash
       # Search for flag directly
       grep "OCR{" dns.log
@@ -279,14 +279,14 @@ hints:
       grep '^#' dns.log
       ```
 
-      **Expected findings:**
-      - Malicious domain: One domain with 40-60 queries
-      - Pattern: Long random subdomains or suspicious base domain
-      - Source: Single infected workstation IP (10.50.x.x)
-      - TLD: Unusual extension like .tk or .xyz
+      **预期发现：**
+      - 恶意域名：一个拥有 40-60 次查询的域名
+      - 模式：很长的随机子域，或可疑的基础域名
+      - 来源：单一被感染工作站的 IP（10.50.x.x）
+      - 顶级域：.tk 或 .xyz 之类的异常后缀
 
-      The flag will be visible once you identify and analyze the malicious DNS traffic.
-      Look carefully at the domain names and log comments!
+      一旦你识别并分析了恶意的 DNS 流量，Flag 就会显现。
+      仔细查看域名与日志注释！
     unlock_after_minutes: 20
 workbook: "wiki/range/netfor/CH_NET01_Log_Analysis/03_DNS_Anomaly_Detection/"
 

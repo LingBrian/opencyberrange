@@ -45,57 +45,56 @@ credentials:
 
 hints:
   - text: |
-      Start by SSHing into the firewall and running the traffic monitor to see
-      what is flowing through the network right now. Look at the traffic and
-      identify which connections are legitimate and which are suspicious.
+      先通过 SSH 登录防火墙并运行流量监控，看看当前
+      网络中有哪些流量在流动。查看这些流量，
+      判断哪些连接是合法的、哪些是可疑的。
 
       ssh analyst@<firewall_ip>
       sudo monitor
     unlock_after_minutes: 0
 
   - text: |
-      The monitor shows traffic from the Apex dev server hitting multiple ports
-      on the web server. Legitimate traffic uses ports 80 (HTTP) and 443 (HTTPS).
-      Everything else (SSH on 22, MySQL on 3306, reverse shells on 4444/8080) is
-      unauthorized.
+      监控显示来自 Apex 开发服务器的流量正在访问 Web 服务器上的
+      多个端口。合法流量使用端口 80（HTTP）与 443（HTTPS）。
+      其余一切（22 上的 SSH、3306 上的 MySQL、4444/8080 上的
+      反向 shell）都是未授权的。
 
-      Check the current firewall rules:
+      检查当前的防火墙规则：
       sudo iptables -L FORWARD -n -v --line-numbers
     unlock_after_minutes: 8
 
   - text: |
-      An iptables rule has these components:
-      - Chain: FORWARD (traffic passing through, not to/from the firewall itself)
-      - Protocol: -p tcp (or udp, icmp)
-      - Destination port: --dport 80
-      - Action: -j ACCEPT or -j DROP
+      一条 iptables 规则由以下部分组成：
+      - 链：FORWARD（穿行而过的流量，而非发往／来自防火墙本身）
+      - 协议：-p tcp（或 udp、icmp）
+      - 目的端口：--dport 80
+      - 动作：-j ACCEPT 或 -j DROP
 
-      To allow HTTP traffic forwarded through the firewall:
+      要允许经防火墙转发的 HTTP 流量：
       sudo iptables -A FORWARD -p tcp --dport 80 -j ACCEPT
     unlock_after_minutes: 12
 
   - text: |
-      You need rules that allow HTTP (80) and HTTPS (443) while dropping
-      everything else. Write your ACCEPT rules first, then a DROP-all rule
-      at the end:
+      你需要规则来放行 HTTP（80）与 HTTPS（443），同时丢弃
+      其余一切。先写 ACCEPT 规则，最后再写一条 DROP-all 规则：
 
       sudo iptables -A FORWARD -p tcp --dport 80 -j ACCEPT
       sudo iptables -A FORWARD -p tcp --dport 443 -j ACCEPT
       sudo iptables -A FORWARD -j DROP
 
-      Run the monitor again to confirm suspicious traffic is now blocked.
+      再次运行监控，确认可疑流量现在已被阻断。
     unlock_after_minutes: 18
 
   - text: |
-      After writing your rules, verify they work:
+      写好规则后，验证它们是否生效：
 
-      1. Run "sudo monitor" and confirm you see ALLOW for ports 80/443
-         and DROP for everything else
-      2. Check rule counters: sudo iptables -L FORWARD -n -v
-         The pkts column shows how many packets each rule has matched
+      1. 运行「sudo monitor」，确认端口 80/443 显示 ALLOW，
+         其余一切显示 DROP
+      2. 检查规则计数器：sudo iptables -L FORWARD -n -v
+         pkts 列显示每条规则匹配了多少个数据包
 
-      When your rules are correct, run: sudo check-rules
-      This validates your firewall configuration and reveals the flag.
+      规则正确后，运行：sudo check-rules
+      它会校验你的防火墙配置并揭示 Flag。
     unlock_after_minutes: 22
 
 topology:
