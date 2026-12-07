@@ -21,152 +21,152 @@ flag: "OCR{ssh_d3t3ct3d}"
 
 hints:
   - text: |
-      **SSH (Secure Shell)** is the primary protocol for secure remote access to Linux/Unix systems. It provides encrypted communication and authentication for system administration.
+      **SSH（Secure Shell）** 是安全远程访问 Linux/Unix 系统的主要协议。它为系统管理提供加密通信与身份认证。
 
-      **Why SSH matters in security assessments:**
-      - **Remote access**: Primary entry point for Linux servers
-      - **Administrative access**: Full system control if compromised
-      - **Common target**: Always running on production servers
-      - **Version vulnerabilities**: Older versions have known exploits
-      - **Configuration issues**: Weak ciphers, root login enabled
+      **SSH 在安全评估中的重要性：**
+      - **远程访问**：Linux 服务器的主要入口
+      - **管理访问**：一旦失陷即可完全控制系统
+      - **常见目标**：生产服务器上始终在运行
+      - **版本漏洞**：旧版本存在已知漏洞利用
+      - **配置问题**：弱加密套件、允许 root 登录
 
-      **SSH characteristics:**
-      - Default port: TCP 22
-      - Alternative ports: Sometimes configured on non-standard ports
-      - Encryption: Various cipher suites (some weak)
-      - Authentication: Password, public key, or both
+      **SSH 的特征：**
+      - 默认端口：TCP 22
+      - 替代端口：有时配置在非标准端口上
+      - 加密：多种加密套件（部分较弱）
+      - 认证：密码、公钥，或两者兼用
 
-      Detecting SSH is the foundation of Linux penetration testing.
+      检测 SSH 是 Linux 渗透测试的基础。
     unlock_after_minutes: 0
 
   - text: |
-      **nmap** is the industry-standard tool for network scanning and service detection:
+      **nmap** 是网络扫描与服务检测的行业标准工具：
 
-      **nmap capabilities:**
-      - Port scanning (TCP, UDP, SCTP)
-      - Service version detection
-      - OS fingerprinting
-      - NSE (Nmap Scripting Engine) for advanced enumeration
-      - Output formats (normal, XML, grepable)
+      **nmap 的能力：**
+      - 端口扫描（TCP、UDP、SCTP）
+      - 服务版本检测
+      - 操作系统指纹识别
+      - NSE（Nmap 脚本引擎）用于高级枚举
+      - 输出格式（普通、XML、grepable）
 
-      **Basic nmap scan types:**
-      - `-sS`: SYN scan (stealth, requires root)
-      - `-sT`: TCP connect scan (doesn't require root)
-      - `-sV`: Service version detection
-      - `-O`: OS detection
-      - `-A`: Aggressive scan (OS, version, scripts, traceroute)
+      **基本的 nmap 扫描类型：**
+      - `-sS`：SYN 扫描（隐蔽，需要 root 权限）
+      - `-sT`：TCP connect 扫描（不需要 root 权限）
+      - `-sV`：服务版本检测
+      - `-O`：操作系统检测
+      - `-A`：激进扫描（操作系统、版本、脚本、traceroute）
 
-      **SSH-specific detection:**
-      - Scan port 22 specifically
-      - Use version detection to identify SSH server
-      - Gather banner information
-      - Identify potential vulnerabilities
+      **SSH 专用检测：**
+      - 专门扫描 22 端口
+      - 用版本检测识别 SSH 服务端
+      - 采集 banner 信息
+      - 识别潜在漏洞
 
-      nmap's version detection is essential for identifying SSH services.
+      nmap 的版本检测对识别 SSH 服务至关重要。
     unlock_after_minutes: 5
 
   - text: |
-      **Port scanning workflow** for SSH detection:
+      **SSH 检测的端口扫描流程：**
 
-      **Step 1: Basic port check**
-      - Verify port 22 is open
-      - Fast initial reconnaissance
-      - Confirms SSH presence
+      **第 1 步：基础端口检查**
+      - 确认 22 端口处于开放状态
+      - 快速的初步侦察
+      - 确认 SSH 是否存在
 
-      **Step 2: Service identification**
-      - Version detection confirms it's SSH
-      - Identifies specific SSH implementation (OpenSSH, Dropbear, etc.)
-      - Shows version numbers
+      **第 2 步：服务识别**
+      - 版本检测确认它就是 SSH
+      - 识别具体的 SSH 实现（OpenSSH、Dropbear 等）
+      - 显示版本号
 
-      **Step 3: Banner grabbing**
-      - Retrieves server banner
-      - May reveal OS information
-      - Can show custom messages
+      **第 3 步：Banner 抓取**
+      - 取回服务端 banner
+      - 可能泄露操作系统信息
+      - 可能显示自定义消息
 
-      **What to document:**
-      - Port status (open/closed/filtered)
-      - SSH server type and version
-      - Operating system hints
-      - Banner information
-      - Potential vulnerabilities (old versions)
+      **需要记录的内容：**
+      - 端口状态（开放/关闭/被过滤）
+      - SSH 服务端类型与版本
+      - 操作系统线索
+      - Banner 信息
+      - 潜在漏洞（旧版本）
 
-      Systematic scanning ensures accurate service identification.
+      系统化的扫描能确保准确识别服务。
     unlock_after_minutes: 10
 
   - text: |
-      **nmap SSH detection syntax:**
+      **nmap 的 SSH 检测语法：**
 
-      **Basic port scan:**
+      **基础端口扫描：**
       ```bash
       nmap -p 22 <target>
       ```
 
-      **Service version detection:**
+      **服务版本检测：**
       ```bash
       nmap -p 22 -sV <target>
       ```
 
-      **Detailed SSH enumeration:**
+      **详细的 SSH 枚举：**
       ```bash
       nmap -p 22 -sV -sC <target>
       ```
 
-      **Common flags:**
-      - `-p 22`: Scan SSH port specifically
-      - `-sV`: Detect service version
-      - `-sC`: Run default NSE scripts
-      - `--script ssh*`: Run all SSH-related scripts
-      - `-O`: Attempt OS detection
+      **常用参数：**
+      - `-p 22`：专门扫描 SSH 端口
+      - `-sV`：检测服务版本
+      - `-sC`：运行默认 NSE 脚本
+      - `--script ssh*`：运行所有与 SSH 相关的脚本
+      - `-O`：尝试操作系统检测
 
-      **Example comprehensive scan:**
+      **综合扫描示例：**
       ```bash
       nmap -p 22 -sV --script ssh-hostkey,ssh-auth-methods <target>
       ```
 
-      **Alternative netcat banner grab:**
+      **另一种 netcat banner 抓取：**
       ```bash
       nc <target> 22
       ```
 
-      Service version detection (`-sV`) is critical for identifying SSH.
+      服务版本检测（`-sV`）对识别 SSH 至关重要。
     unlock_after_minutes: 15
 
   - text: |
-      To detect SSH on TechStart's Linux server:
+      在 TechStart 的 Linux 服务器上检测 SSH：
 
-      **Quick detection:**
+      **快速检测：**
       ```bash
       nmap -p 22 <target>
       ```
 
-      **Recommended: Version detection**
+      **推荐：版本检测**
       ```bash
       nmap -p 22 -sV <target>
       ```
 
-      This command:
-      - Scans port 22 specifically
-      - Detects service version
-      - Retrieves SSH banner
-      - Identifies SSH implementation
+      该命令会：
+      - 专门扫描 22 端口
+      - 检测服务版本
+      - 取回 SSH banner
+      - 识别 SSH 实现
 
-      **Expected output format:**
+      **预期输出格式：**
       ```
       PORT   STATE SERVICE VERSION
       22/tcp open  ssh     OpenSSH X.X
       ```
 
-      **What to look for:**
-      - Port state (open = SSH accessible)
-      - Service name (should say "ssh")
-      - Version information (OpenSSH, version number)
-      - Additional banner details
+      **需要关注的内容：**
+      - 端口状态（开放 = SSH 可访问）
+      - 服务名称（应显示 "ssh"）
+      - 版本信息（OpenSSH、版本号）
+      - 额外的 banner 细节
 
-      The `-sV` flag is essential for confirming SSH and retrieving version information.
+      `-sV` 参数对确认 SSH 并取回版本信息至关重要。
     unlock_after_minutes: 20
 
   - text: |
-      Successful SSH detection output:
+      成功的 SSH 检测输出：
 
 
       ```bash
@@ -182,27 +182,27 @@ hints:
       Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
       ```
 
-      **Key information:**
-      - **PORT**: 22/tcp is open
-      - **SERVICE**: Identified as SSH
-      - **VERSION**: OpenSSH 8.2p1 (specific version)
-      - **OS INFO**: Ubuntu Linux
-      - **FLAG**: Embedded in banner (OCR{...})
+      **关键信息：**
+      - **PORT**：22/tcp 处于开放状态
+      - **SERVICE**：识别为 SSH
+      - **VERSION**：OpenSSH 8.2p1（具体版本）
+      - **OS INFO**：操作系统为 Ubuntu Linux
+      - **FLAG**：嵌入在 banner 中（OCR{...}）
 
-      **What to document:**
-      1. SSH service is running (port 22 open)
-      2. SSH server type (OpenSSH)
-      3. Version number (8.2p1)
-      4. Operating system (Ubuntu)
-      5. Potential vulnerabilities (search version in exploit-db)
+      **需要记录的内容：**
+      1. SSH 服务正在运行（22 端口开放）
+      2. SSH 服务端类型（OpenSSH）
+      3. 版本号（8.2p1）
+      4. 操作系统（Ubuntu）
+      5. 潜在漏洞（在 exploit-db 中搜索该版本）
 
-      **Analysis checklist:**
-      - Is the version current or outdated?
-      - Are there known CVEs for this version?
-      - What authentication methods are supported?
-      - Is the banner customized (security through obscurity)?
+      **分析清单：**
+      - 该版本是当前版本还是已过时？
+      - 该版本是否存在已知 CVE？
+      - 支持哪些认证方式？
+      - banner 是否被定制过（以隐蔽求安全）？
 
-      The flag appears in the service banner when using version detection. Look carefully at the VERSION field in nmap output.
+      使用版本检测时，Flag 会出现在服务 banner 中。仔细查看 nmap 输出中的 VERSION 字段。
     unlock_after_minutes: 25
 
 workbook: "wiki/range/linpt/CH_LIN01_Linux_Service_Enumeration/01_SSH_Service_Detection/"

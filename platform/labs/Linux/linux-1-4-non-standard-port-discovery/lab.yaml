@@ -24,206 +24,206 @@ flag: "OCR{n0n_st4nd4rd}"
 
 hints:
   - text: |
-      **Non-Standard Ports** are a common security-through-obscurity measure:
+      **非标准端口** 是常见的一种「以隐蔽求安全」的做法：
 
-      **Why administrators change default ports:**
-      - **Reduce automated attacks**: Bots scan common ports
-      - **Hide from casual scans**: Basic enumeration misses them
-      - **Compliance requirements**: Some policies require non-standard ports
-      - **Multiple instances**: Run same service multiple times
-      - **Organizational policy**: Security procedures mandate it
+      **管理员为什么更改默认端口：**
+      - **减少自动化攻击**：机器人只扫描常见端口
+      - **躲避随手扫描**：基础枚举发现不了它们
+      - **合规要求**：某些策略要求使用非标准端口
+      - **多实例**：同一服务运行多次
+      - **组织策略**：安全规程强制要求
 
-      **Common non-standard port patterns:**
-      - **SSH alternatives**: 2222, 22222, 2022, 2200
-      - **HTTP alternatives**: 8000, 8080, 8888, 3000, 4000
-      - **HTTPS alternatives**: 8443, 4443, 9443
-      - **Database alternatives**: 33060, 54320, 13306
-      - **Custom services**: 10000-65535 range
+      **常见的非标准端口模式：**
+      - **SSH 替代端口**：2222、22222、2022、2200
+      - **HTTP 替代端口**：8000、8080、8888、3000、4000
+      - **HTTPS 替代端口**：8443、4443、9443
+      - **数据库替代端口**：33060、54320、13306
+      - **自定义服务**：10000-65535 范围
 
-      **Why this matters in penetration testing:**
-      - **Incomplete enumeration**: Scanning only default ports misses services
-      - **Hidden attack surface**: Non-standard ports may have same vulnerabilities
-      - **False sense of security**: Admins think obscurity provides protection
-      - **Comprehensive assessment**: Must find ALL services
-      - **Real-world scenario**: Very common in production environments
+      **这在渗透测试中为何重要：**
+      - **枚举不完整**：只扫描默认端口会漏掉服务
+      - **隐藏的攻击面**：非标准端口可能有同样的漏洞
+      - **虚假的安全感**：管理员以为隐蔽就能提供保护
+      - **全面评估**：必须找出所有服务
+      - **真实场景**：在生产环境中非常常见
 
-      **Security through obscurity limitations:**
-      - Doesn't fix vulnerabilities
-      - Easily discovered with proper scanning
-      - Provides no real security
-      - May give false confidence
-      - Still subject to same attacks
+      **以隐蔽求安全的局限：**
+      - 并不能修复漏洞
+      - 用正确的扫描很容易发现
+      - 提供不了真正的安全
+      - 可能带来虚假的信心
+      - 依然会遭受同样的攻击
 
-      **Enumeration strategy:**
-      - Default port scans first (quick reconnaissance)
-      - Expanded port ranges for thorough enumeration
-      - Full port scans when completeness is critical
-      - Service version detection on ALL discovered ports
+      **枚举策略：**
+      - 先做默认端口扫描（快速侦察）
+      - 扩大端口范围做彻底枚举
+      - 完整性优先时做全端口扫描
+      - 对所有发现的端口做服务版本检测
 
-      **Examples of non-standard port discoveries:**
-      - SSH on 2222 instead of 22
-      - Web admin panel on 8443 instead of 443
-      - Database on 33060 instead of 3306
-      - RDP on 3390 instead of 3389
+      **非标准端口发现的示例：**
+      - SSH 在 2222 而不是 22
+      - Web 管理面板在 8443 而不是 443
+      - 数据库在 33060 而不是 3306
+      - RDP 在 3390 而不是 3389
 
-      Comprehensive port scanning is essential to discover all services.
+      全面的端口扫描是发现所有服务的关键。
     unlock_after_minutes: 0
 
   - text: |
-      **nmap port scanning strategies** for comprehensive enumeration:
+      **nmap 端口扫描策略**（用于全面枚举）：
 
-      **Default behavior (most common 1000 ports):**
+      **默认行为（最常见的 1000 个端口）：**
       ```bash
       nmap <target>
       ```
-      - Scans 1000 most common ports
-      - Fast but may miss non-standard ports
-      - Good for initial reconnaissance
+      - 扫描最常见的 1000 个端口
+      - 速度快，但可能漏掉非标准端口
+      - 适合初步侦察
 
-      **Specific port scanning:**
+      **指定端口扫描：**
       ```bash
       nmap -p 22 <target>              # Single port
       nmap -p 21,22,80 <target>        # Multiple specific ports
       nmap -p 1-1000 <target>          # Port range
       ```
 
-      **Comprehensive port ranges:**
+      **全面的端口范围：**
       ```bash
       nmap -p 1-10000 <target>         # First 10,000 ports
       nmap -p 1-65535 <target>         # All TCP ports (slow)
       nmap -p- <target>                # Same as above (shorthand)
       ```
 
-      **Top ports scanning:**
+      **Top 端口扫描：**
       ```bash
       nmap --top-ports 100 <target>    # Top 100 most common
       nmap --top-ports 1000 <target>   # Top 1000 ports
       nmap --top-ports 5000 <target>   # Top 5000 ports
       ```
 
-      **Service-specific ranges:**
+      **按服务分类的端口范围：**
       ```bash
       nmap -p 1-1024 <target>          # Well-known ports
       nmap -p 1024-49151 <target>      # Registered ports
       nmap -p 49152-65535 <target>     # Dynamic/private ports
       ```
 
-      **Optimizing scan speed:**
-      - **-T4**: Faster timing (aggressive)
-      - **--min-rate 1000**: Minimum packets per second
-      - **-F**: Fast scan (100 most common ports only)
+      **优化扫描速度：**
+      - **-T4**：更快的时序（激进）
+      - **--min-rate 1000**：每秒最少数据包数
+      - **-F**：快速扫描（仅 100 个最常见端口）
 
-      **Recommended strategies:**
+      **推荐策略：**
 
-      **Quick scan (default ports):**
+      **快速扫描（默认端口）：**
       ```bash
       nmap <target>
       ```
 
-      **Extended scan (common alternatives):**
+      **扩展扫描（常见替代端口）：**
       ```bash
       nmap -p 1-10000 -T4 <target>
       ```
 
-      **Comprehensive scan (all ports):**
+      **全面扫描（所有端口）：**
       ```bash
       nmap -p- -T4 <target>
       ```
 
-      **With version detection:**
+      **结合版本检测：**
       ```bash
       nmap -p- -sV <target>
       ```
 
-      **Balancing speed vs thoroughness:**
-      - Narrow ranges (1-1024): Fast, may miss services
-      - Medium ranges (1-10000): Balanced, catches most services
-      - Full scans (1-65535): Slow but comprehensive
+      **速度与彻底性的平衡：**
+      - 小范围（1-1024）：快，可能漏掉服务
+      - 中等范围（1-10000）：平衡，能覆盖大多数服务
+      - 全量扫描（1-65535）：慢但全面
 
-      For finding non-standard ports, scan beyond the default 1000 ports.
+      要发现非标准端口，就要扫描默认 1000 个端口之外的范围。
     unlock_after_minutes: 5
 
   - text: |
-      **Identifying services on non-standard ports:**
+      **识别非标准端口上的服务：**
 
-      **Step 1: Expand port range**
-      Start with a full port scan:
+      **第 1 步：扩大端口范围**
+      先做一次全端口扫描：
       ```bash
       nmap -p- <target>
       ```
-      - Scans all 65535 ports
-      - Ensures no services are missed
-      - Required when services may be on high-numbered ports
+      - 扫描全部 65535 个端口
+      - 确保不漏掉任何服务
+      - 当服务可能在高位端口时必须这样做
 
-      **Step 2: Add version detection**
+      **第 2 步：加入版本检测**
       ```bash
       nmap -p- -sV <target>
       ```
-      - Identifies service on discovered ports
-      - Critical for non-standard ports
-      - Reveals what service is actually running
-      - SSH on port 22222 still identifies as SSH
+      - 识别已发现端口上的服务
+      - 对非标准端口至关重要
+      - 揭示实际运行的是什么服务
+      - 22222 端口上的 SSH 仍会被识别为 SSH
 
-      **Step 3: Analyze results**
-      Look for services on unexpected ports:
+      **第 3 步：分析结果**
+      留意出现在意料之外端口上的服务：
       ```
       PORT      STATE SERVICE VERSION
       22222/tcp open  ssh     OpenSSH 8.2p1        <- Non-standard!
       34567/tcp open  http    Apache httpd 2.4.41  <- Non-standard!
       ```
 
-      **Identifying patterns:**
-      - **Similar numbers**: 22 → 2222, 80 → 8080
-      - **Common alternatives**: 8000, 8080, 8888 for HTTP
-      - **Sequential ports**: 22, 2222, 22222
-      - **Round numbers**: 2000, 3000, 4000, 5000
+      **识别规律：**
+      - **相近的数字**：22 → 2222、80 → 8080
+      - **常见替代**：HTTP 用 8000、8080、8888
+      - **连续端口**：22、2222、22222
+      - **整数端口**：2000、3000、4000、5000
 
-      **Why version detection matters:**
-      Without `-sV`:
+      **版本检测为何重要：**
+      没有 `-sV` 时：
       ```
       22222/tcp open  unknown
       ```
-      With `-sV`:
+      有 `-sV` 时：
       ```
       22222/tcp open  ssh     OpenSSH 8.2p1
       ```
-      - Identifies the actual service
-      - Reveals it's SSH despite wrong port
-      - Provides version for vulnerability research
+      - 识别出真正的服务
+      - 揭示它尽管端口不对但确实是 SSH
+      - 提供版本以便做漏洞研究
 
-      **Documentation strategy:**
-      For each non-standard service:
-      - **Port number**: What port is it on?
-      - **Expected port**: Where should this service be?
-      - **Service type**: SSH, HTTP, etc.
-      - **Version**: Specific software version
-      - **Why non-standard**: Security policy, multiple instances, etc.
+      **记录策略：**
+      对每个非标准服务记录：
+      - **端口号**：它监听在哪个端口？
+      - **预期端口**：这个服务本应在哪个端口？
+      - **服务类型**：SSH、HTTP 等
+      - **版本**：具体软件版本
+      - **为何非标准**：安全策略、多实例等
 
-      **Red flags to note:**
-      - Services on unusual ports (possible backdoors)
-      - Multiple instances of same service
-      - Old versions on hidden ports (security debt)
-      - Administrative services on non-standard ports
+      **需要留意的危险信号：**
+      - 异常端口上的服务（可能是后门）
+      - 同一服务的多个实例
+      - 隐藏端口上的旧版本（安全欠债）
+      - 非标准端口上的管理服务
 
-      Extended port scanning with version detection reveals hidden services.
+      扩展端口扫描结合版本检测能揭示隐藏的服务。
     unlock_after_minutes: 10
 
   - text: |
-      **Practical port scanning for non-standard services:**
+      **面向非标准服务的实战端口扫描：**
 
-      **Scenario: SSH on non-standard port**
+      **场景：SSH 在非标准端口上**
 
-      **Default scan misses it:**
+      **默认扫描发现不了：**
       ```bash
       $ nmap <target>
 
       PORT   STATE SERVICE
       ```
-      - Only scanned common 1000 ports
-      - Missed SSH on port 22222 and HTTP on port 34567
-      - Incomplete enumeration
+      - 只扫描了常见的 1000 个端口
+      - 漏掉了 22222 端口上的 SSH 和 34567 端口上的 HTTP
+      - 枚举不完整
 
-      **Full scan finds them:**
+      **全端口扫描能发现它们：**
       ```bash
       $ nmap -p- <target>
 
@@ -231,11 +231,11 @@ hints:
       22222/tcp open  unknown
       34567/tcp open  unknown
       ```
-      - Full port range scanned
-      - Discovered ports 22222 and 34567
-      - But service type unknown
+      - 扫描了完整端口范围
+      - 发现了 22222 与 34567 端口
+      - 但服务类型未知
 
-      **Version detection identifies them:**
+      **版本检测能识别它们：**
       ```bash
       $ nmap -p- -sV <target>
 
@@ -243,115 +243,114 @@ hints:
       34567/tcp open  http    Apache httpd 2.4.41
       22222/tcp open  ssh     OpenSSH 8.2p1 Ubuntu
       ```
-      - Services identified
-      - Versions detected
-      - Full service information
+      - 服务被识别出来
+      - 版本被检测到
+      - 完整的服务信息
 
-      **Command progression for TechStart:**
+      **针对 TechStart 的命令递进：**
 
-      **1. Quick check (may miss non-standard):**
+      **1. 快速检查（可能漏掉非标准端口）：**
       ```bash
       nmap <target>
       ```
 
-      **2. Full port scan (recommended):**
+      **2. 全端口扫描（推荐）：**
       ```bash
       nmap -p- <target>
       ```
-      - Finds all open ports regardless of number
-      - Catches high-numbered non-standard ports
-      - Ensures nothing is missed
+      - 找出所有开放端口，不论端口号
+      - 能覆盖高位非标准端口
+      - 确保不漏掉任何东西
 
-      **3. Full scan with version detection:**
+      **3. 带版本检测的全量扫描：**
       ```bash
       nmap -p- -sV <target>
       ```
-      - Identifies services on non-standard ports
-      - Provides version information
-      - Complete enumeration
+      - 识别非标准端口上的服务
+      - 提供版本信息
+      - 完成完整枚举
 
-      **4. Comprehensive scan (if time permits):**
+      **4. 全面扫描（如果时间允许）：**
       ```bash
       nmap -p- -sV <target>
       ```
-      - All 65535 ports
-      - Guarantees nothing is missed
-      - Slow but thorough
+      - 全部 65535 个端口
+      - 保证不漏掉任何东西
+      - 慢但彻底
 
-      **For TechStart assessment:**
-      The target has both HTTP and SSH running on non-standard high-numbered ports.
-      Use a full port scan to discover them.
+      **针对 TechStart 的评估：**
+      目标在非标准的高位端口上同时运行着 HTTP 和 SSH。
+      用全端口扫描来发现它们。
 
-      **Recommended command:**
+      **推荐命令：**
       ```bash
       nmap -p- -sV <target>
       ```
 
-      This finds services on non-standard ports and identifies them properly.
-      After discovering HTTP, visit the web page to gather SSH credentials.
+      这样能发现非标准端口上的服务并正确识别它们。
+      发现 HTTP 之后，访问网页以收集 SSH 凭据。
     unlock_after_minutes: 15
 
   - text: |
-      To discover TechStart's non-standard services:
+      要发现 TechStart 的非标准服务：
 
-      **Recommended command:**
+      **推荐命令：**
       ```bash
       nmap -p- -sV <target>
       ```
 
-      **Why this command:**
-      - **`-p-`**: Scans all 65535 ports (necessary since ports exceed 10000)
-      - **`-sV`**: Identifies service on each discovered port
-      - **Thorough**: Ensures high-numbered ports are not missed
+      **为什么用这条命令：**
+      - **`-p-`**：扫描全部 65535 个端口（端口超过 10000，因此必须这样）
+      - **`-sV`**：识别每个已发现端口上的服务
+      - **彻底**：确保高位端口不被漏掉
 
-      **What to expect:**
-      The scan will take longer than a default scan because it's checking
-      all ports. You'll see:
+      **预期情况：**
+      这次扫描会比默认扫描耗时更久，因为它要检查所有端口。你会看到：
       ```
       PORT      STATE SERVICE VERSION
       34567/tcp open  http    Apache httpd 2.4.41
       22222/tcp open  ssh     OpenSSH X.X
       ```
 
-      **How to complete the lab:**
-      1. Run the full port scan
-      2. Review all discovered ports
-      3. Look for services NOT on their default ports
-      4. HTTP (normally 80) will be on port 34567
-      5. SSH (normally 22) will be on port 22222
-      6. Visit the HTTP server to get SSH credentials
-      7. Connect to SSH using the credentials
+      **如何完成本练习：**
+      1. 运行全端口扫描
+      2. 逐一查看所有发现的端口
+      3. 找出不在默认端口上的服务
+      4. HTTP（通常是 80）会出现在 34567 端口
+      5. SSH（通常是 22）会出现在 22222 端口
+      6. 访问 HTTP 服务器以获取 SSH 凭据
+      7. 用这些凭据连接 SSH
 
-      **Access the web server:**
+      **访问 Web 服务器：**
       ```bash
       curl http://<target>:34567
       ```
-      or open in browser: `http://<target>:34567`
+      或在浏览器中打开：`http://<target>:34567`
 
-      The web page displays SSH credentials needed for access.
+      网页会显示访问所需的 SSH 凭据。
 
-      **Connect to SSH:**
+      **连接 SSH：**
       ```bash
       ssh -p 22222 techstart@<target>
       ```
-      Use the password from the web page.
+      使用网页上的密码。
 
-      **Retrieve the flag:**
+      **取回 Flag：**
       ```bash
       cat flag.txt
       ```
 
-      **Important notes:**
-      - Default nmap scan (no -p flag) will NOT find these services
-      - Must scan full port range
-      - Service version detection (-sV) identifies services
-      - Web server provides credentials needed for SSH access
+      **重要说明：**
+      - 默认 nmap 扫描（不带 -p 参数）不会发现这些服务
+      - 必须扫描完整端口范围
+      - 服务版本检测（-sV）能识别服务
+      - Web 服务器提供 SSH 访问所需的凭据
     unlock_after_minutes: 20
 
   - text: |
-      Successful non-standard port discovery:
+      成功的非标准端口发现：
 
-      **Step 1: Full port scan**
+      **第 1 步：全端口扫描**
       ```bash
       $ nmap -p- -sV <target_ip>
 
@@ -370,50 +369,50 @@ hints:
       Nmap done: 1 IP address (1 host up) scanned in 15.32 seconds
       ```
 
-      **Step 2: Access the web server**
+      **第 2 步：访问 Web 服务器**
       ```bash
       $ curl http://<target_ip>:34567
       ```
-      or visit in browser: `http://<target_ip>:34567`
+      或在浏览器中访问：`http://<target_ip>:34567`
 
-      The web page displays an engineering demo page with SSH credentials:
+      网页显示一个工程演示页面，其中带有 SSH 凭据：
       - SSH Port: 22222
       - Username: techstart
       - Password: TechStart2024#
 
-      **Step 3: Connect to SSH on non-standard port**
+      **第 3 步：连接非标准端口上的 SSH**
       ```bash
       $ ssh -p 22222 techstart@<target_ip>
       techstart@<target_ip>'s password: TechStart2024#
       ```
 
-      **Step 4: Retrieve the flag**
+      **第 4 步：取回 Flag**
       ```bash
       $ cat flag.txt
       OCR{...}
       ```
 
-      **Flag location: File accessible via SSH**
-      - **HTTP Service**: Port 34567 (non-standard, normally port 80)
-      - **SSH Service**: Port 22222 (non-standard, normally port 22)
-      - **Flag**: `OCR{...}`
-      - **Location**: `/home/techstart/flag.txt`
+      **Flag 位置：可通过 SSH 访问的文件**
+      - **HTTP 服务**：34567 端口（非标准，通常是 80 端口）
+      - **SSH 服务**：22222 端口（非标准，通常是 22 端口）
+      - **Flag**：`OCR{...}`
+      - **位置**：`/home/techstart/flag.txt`
 
-      **Analysis:**
+      **分析：**
 
-      **Port 34567 (HTTP):**
-      - NON-STANDARD port for HTTP service
-      - Apache 2.4.41 web server
-      - Normally HTTP runs on port 80
+      **34567 端口（HTTP）：**
+      - HTTP 服务的非标准端口
+      - Apache 2.4.41 Web 服务器
+      - HTTP 通常运行在 80 端口
 
-      **Port 22222 (SSH):**
-      - NON-STANDARD port for SSH
-      - Normally SSH runs on port 22
-      - TechStart configured SSH on alternative port
-      - Service version detection identifies it as SSH
-      - Must connect with `-p 22222` to specify the port
+      **22222 端口（SSH）：**
+      - SSH 的非标准端口
+      - SSH 通常运行在 22 端口
+      - TechStart 把 SSH 配置在了替代端口上
+      - 服务版本检测把它识别为 SSH
+      - 必须用 `-p 22222` 指定端口才能连接
 
-      **Why default scanning failed:**
+      **为什么默认扫描失败：**
       ```bash
       $ nmap <target>
       # Only scans top 1000 common ports
@@ -421,7 +420,7 @@ hints:
       # Would miss both services entirely
       ```
 
-      **Why full port scanning succeeded:**
+      **为什么全端口扫描成功：**
       ```bash
       $ nmap -p- -sV <target>
       # Scans all 65535 ports
@@ -430,42 +429,42 @@ hints:
       # Then connect with ssh -p 22222 to retrieve flag
       ```
 
-      **Critical lessons:**
+      **关键教训：**
 
-      **1. Default scans are insufficient:**
-      - Standard nmap scan checks ~1000 common ports
-      - Misses services on alternative ports
-      - Incomplete enumeration
+      **1. 默认扫描不够用：**
+      - 标准 nmap 扫描只检查约 1000 个常见端口
+      - 会漏掉替代端口上的服务
+      - 枚举不完整
 
-      **2. Full port scans required:**
-      - Non-standard ports can be anywhere (1-65535)
-      - Must scan beyond defaults
-      - `-p-` scans all ports and catches any configuration
+      **2. 需要全端口扫描：**
+      - 非标准端口可能在任意位置（1-65535）
+      - 必须扫描默认范围之外
+      - `-p-` 扫描所有端口，能覆盖任何配置
 
-      **3. Version detection is critical:**
-      - Identifies service type on any port
-      - SSH on port 22222 still identified as SSH
-      - Retrieves service banners with detailed info
+      **3. 版本检测至关重要：**
+      - 能识别任意端口上的服务类型
+      - 22222 端口上的 SSH 仍会被识别为 SSH
+      - 读取带有详细信息的服务 banner
 
-      **4. Security through obscurity fails:**
-      - Changing default port doesn't provide security
-      - Proper enumeration discovers it quickly
-      - Service still has same vulnerabilities
+      **4. 以隐蔽求安全行不通：**
+      - 更改默认端口并不能带来安全
+      - 恰当的枚举能很快发现它
+      - 服务本身依然存在同样的漏洞
 
-      **Real-world applications:**
-      - SSH on 2222, 22222, or other alternative ports (very common)
-      - Web admin panels on 8443, 9443 (common)
-      - Databases on non-standard ports (common)
-      - Custom applications on high-numbered ports
+      **真实世界中的应用：**
+      - SSH 在 2222、22222 或其他替代端口上（非常常见）
+      - Web 管理面板在 8443、9443（常见）
+      - 数据库在非标准端口上（常见）
+      - 自定义应用在高位端口上
 
-      **Professional practice:**
-      - Always scan extended port ranges
-      - Use version detection on all ports
-      - Document non-standard configurations
-      - Consider why services are on alternative ports
-      - Test the same attacks regardless of port number
+      **专业实践：**
+      - 始终扫描扩展端口范围
+      - 对所有端口使用版本检测
+      - 记录非标准配置
+      - 思考服务为何被放在替代端口上
+      - 无论端口号是多少，都要测试同样的攻击
 
-      Scan for non-standard ports, visit the HTTP server on port 34567 to get SSH credentials, then connect to SSH on port 22222 using `ssh -p 22222 techstart@<target>` with the password from the web page, and run `cat flag.txt` to retrieve the flag.
+      扫描非标准端口，访问 34567 端口上的 HTTP 服务器以获取 SSH 凭据，然后用网页上的密码通过 `ssh -p 22222 techstart@<target>` 连接 22222 端口上的 SSH，并运行 `cat flag.txt` 取回 Flag。
     unlock_after_minutes: 25
 
 credentials:

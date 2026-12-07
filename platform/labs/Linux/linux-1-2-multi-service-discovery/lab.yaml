@@ -25,129 +25,129 @@ flag: "OCR{mult1_s3rv1c3}"
 
 hints:
   - text: |
-      **Comprehensive Service Enumeration** is a critical skill in penetration testing:
+      **全面的服务枚举** 是渗透测试中的关键技能：
 
-      **Why multi-service scanning matters:**
-      - **Attack Surface**: Each service is a potential entry point
-      - **Service Relationships**: Services may interact or share credentials
-      - **Information Gathering**: Different services reveal different system details
-      - **Prioritization**: Identifies the weakest link in security
-      - **Complete Picture**: Single-service scans miss critical information
+      **为什么多服务扫描很重要：**
+      - **攻击面**：每个服务都是潜在入口
+      - **服务关联**：服务之间可能相互交互或共用凭据
+      - **信息收集**：不同服务暴露不同的系统细节
+      - **优先级排序**：找出安全上最薄弱的环节
+      - **完整图景**：只扫描单个服务会漏掉关键信息
 
-      **Common service combinations on Linux servers:**
-      - **SSH (22) + Web (80/443)**: Administration + application
-      - **FTP (21) + SSH (22)**: File transfer + management
-      - **Database (3306/5432) + SSH (22)**: Data + administration
+      **Linux 服务器上常见的服务组合：**
+      - **SSH (22) + Web (80/443)**：管理 + 应用
+      - **FTP (21) + SSH (22)**：文件传输 + 管理
+      - **数据库 (3306/5432) + SSH (22)**：数据 + 管理
 
-      **Enumeration strategy:**
-      1. Scan common ports first (21, 22, 80, etc.)
-      2. Use service version detection on all discovered ports
-      3. **Interact with each service** to gather more information
-      4. Document all findings systematically
-      5. Cross-reference information from multiple sources
+      **枚举策略：**
+      1. 先扫描常见端口（21、22、80 等）
+      2. 对所有发现的端口做服务版本检测
+      3. **与每个服务交互** 以收集更多信息
+      4. 系统地记录所有发现
+      5. 交叉比对来自多个来源的信息
 
-      Comprehensive enumeration reveals the complete attack surface.
+      全面的枚举能揭示完整的攻击面。
     unlock_after_minutes: 0
 
   - text: |
-      **nmap multi-port scanning** allows efficient enumeration of multiple services:
+      **nmap 多端口扫描** 可以高效枚举多个服务：
 
-      **Port specification methods:**
-      - `-p 22`: Single port
-      - `-p 21,22,80`: Multiple specific ports (comma-separated)
-      - `-p 1-1000`: Port range
-      - `--top-ports 100`: Most common 100 ports
+      **端口指定方法：**
+      - `-p 22`：单个端口
+      - `-p 21,22,80`：多个指定端口（逗号分隔）
+      - `-p 1-1000`：端口范围
+      - `--top-ports 100`：最常见的 100 个端口
 
-      **Recommended scan for this lab:**
+      **本靶场推荐的扫描：**
       ```bash
       nmap -p 21,22,80 -sV <target>
       ```
-      - Scans three ports: FTP (21), SSH (22), HTTP (80)
-      - Detects service versions on all three
-      - Fast and focused enumeration
+      - 扫描三个端口：FTP (21)、SSH (22)、HTTP (80)
+      - 在三个端口上都做服务版本检测
+      - 快速而聚焦的枚举
 
-      **What to look for:**
-      - Which ports are open?
-      - What services are running?
-      - Are there any that allow anonymous/unauthenticated access?
+      **需要关注的内容：**
+      - 哪些端口是开放的？
+      - 运行着什么服务？
+      - 是否有服务允许匿名/未认证访问？
 
-      After discovering services, you need to **interact** with them to find information.
+      发现服务之后，你需要 **与它们交互** 才能找到信息。
     unlock_after_minutes: 5
 
   - text: |
-      **Interacting with discovered services** reveals more than port scanning alone:
+      **与发现的服务交互** 能比单纯端口扫描获得更多信息：
 
-      **FTP Service (Port 21):**
-      FTP servers often allow anonymous access for public files.
+      **FTP 服务（21 端口）：**
+      FTP 服务器常常允许匿名访问以提供公开文件。
 
-      **How to connect:**
+      **如何连接：**
       ```bash
       ftp <target>
       ```
-      - Username: `anonymous`
-      - Password: (just press Enter, or use any email)
+      - 用户名：`anonymous`
+      - 密码：（直接按回车，或用任意邮箱）
 
-      **FTP commands:**
-      - `ls` - List files/directories
-      - `cd <dir>` - Change directory
-      - `get <file>` - Download a file
-      - `cat <file>` - Some FTP clients support viewing files
-      - `quit` - Exit
+      **FTP 命令：**
+      - `ls` - 列出文件/目录
+      - `cd <dir>` - 切换目录
+      - `get <file>` - 下载文件
+      - `cat <file>` - 部分 FTP 客户端支持查看文件
+      - `quit` - 退出
 
-      **What to look for:**
-      - Public directories (`pub`, `public`, etc.)
-      - README files, text files
-      - Configuration files
-      - Anything with interesting information
+      **需要关注的内容：**
+      - 公开目录（`pub`、`public` 等）
+      - README 文件、文本文件
+      - 配置文件
+      - 任何含有趣信息的文件
 
-      FTP anonymous access is a common information disclosure vector.
+      FTP 匿名访问是常见的信息泄露途径。
     unlock_after_minutes: 10
 
   - text: |
-      **Web Service Enumeration (Port 80):**
+      **Web 服务枚举（80 端口）：**
 
-      After discovering a web server, interact with it to gather information:
+      发现 Web 服务器后，与它交互以收集信息：
 
-      **Using curl:**
+      **使用 curl：**
       ```bash
       curl http://<target>/
       ```
 
-      **Using a browser:**
-      Navigate to `http://<target>/` in your browser
+      **使用浏览器：**
+      在浏览器中访问 `http://<target>/`
 
-      **What to examine:**
-      - Page content and text
-      - **HTML source code** (View Source)
-      - HTML comments (`<!-- comment -->`)
-      - Hidden fields and metadata
-      - Links to other pages
+      **需要检查的内容：**
+      - 页面内容与文字
+      - **HTML 源代码**（查看源代码）
+      - HTML 注释（`<!-- comment -->`）
+      - 隐藏字段与元数据
+      - 指向其他页面的链接
 
-      **View page source:**
-      - Browser: Right-click → "View Page Source"
-      - curl: Already shows raw HTML
-      - Developer tools: F12 → Elements tab
+      **查看页面源代码：**
+      - 浏览器：右键 →「查看页面源代码」
+      - curl：已经显示原始 HTML
+      - 开发者工具：F12 → Elements 标签页
 
-      **Common hiding spots for information:**
-      - HTML comments
-      - Hidden form fields
-      - JavaScript variables
-      - Meta tags
+      **常见的信息藏匿点：**
+      - HTML 注释
+      - 隐藏的表单字段
+      - JavaScript 变量
+      - Meta 标签
       - robots.txt
 
-      Always examine the HTML source, not just the rendered page!
+      一定要检查 HTML 源代码，而不只是渲染后的页面！
     unlock_after_minutes: 15
 
   - text: |
-      **Putting it all together:**
+      **把所有内容串起来：**
 
-      **Step 1: Discover services**
+      **第 1 步：发现服务**
       ```bash
       nmap -p 21,22,80 -sV <target>
       ```
-      You should find: FTP, SSH, and HTTP
+      你应当发现：FTP、SSH 和 HTTP
 
-      **Step 2: Check FTP for anonymous access**
+      **第 2 步：检查 FTP 匿名访问**
       ```bash
       ftp <target>
       # Login as: anonymous
@@ -160,30 +160,30 @@ hints:
       cat readme.txt
       ```
 
-      **Step 3: Examine the web server**
+      **第 3 步：检查 Web 服务器**
       ```bash
       curl http://<target>/
       ```
-      Look at the HTML source carefully, including comments.
+      仔细查看 HTML 源代码，包括其中的注释。
 
-      **Step 4: Combine the information**
-      The flag is split between what you find in:
-      - The FTP server (Part 1)
-      - The web server HTML (Part 2)
+      **第 4 步：合并信息**
+      Flag 被拆分到以下两处：
+      - FTP 服务器（第 1 部分）
+      - Web 服务器的 HTML（第 2 部分）
 
-      Combine both parts to get the complete flag!
+      合并两部分即可得到完整的 Flag！
     unlock_after_minutes: 20
 
   - text: |
-      **Solution walkthrough:**
+      **解题步骤：**
 
-      **1. Scan for services:**
+      **1. 扫描服务：**
       ```bash
       nmap -p 21,22,80 -sV <target>
       ```
-      Result: FTP (21), SSH (22), HTTP (80) are open
+      结果：FTP (21)、SSH (22)、HTTP (80) 处于开放状态
 
-      **2. Connect to FTP anonymously:**
+      **2. 匿名连接 FTP：**
       ```bash
       ftp <target>
       # anonymous login
@@ -192,23 +192,21 @@ hints:
       quit
       cat readme.txt
       ```
-      **Found:** `Flag Part 1: OCR{mult1_`
+      **发现：** `Flag Part 1: OCR{mult1_`
 
-      **3. Check web server source:**
+      **3. 检查 Web 服务器源代码：**
       ```bash
       curl http://<target>/
       ```
-      In the HTML source (look for comments):
-      **Found:** `<!-- Development notes: Flag Part 2: s3rv1c3} -->`
+      在 HTML 源代码中（查找注释）：
+      **发现：** `<!-- Development notes: Flag Part 2: s3rv1c3} -->`
 
-      **4. Combine:**
-      - Part 1 (FTP): `OCR{mult1_`
-      - Part 2 (HTTP): `s3rv1c3}`
-      - **Complete flag:** `OCR{...}`
+      **4. 合并：**
+      - 第 1 部分（FTP）：`OCR{mult1_`
+      - 第 2 部分（HTTP）：`s3rv1c3}`
+      - **完整 Flag：** `OCR{...}`
 
-      **Key lesson:** Real-world enumeration requires interacting with multiple
-      services. Information is often scattered - you must examine ALL discovered
-      services to get the complete picture.
+      **关键经验：** 真实世界的枚举需要与多个服务交互。信息往往是分散的 —— 你必须检查所有发现的服务，才能得到完整的图景。
     unlock_after_minutes: 25
 
 workbook: "wiki/range/linpt/CH_LIN01_Linux_Service_Enumeration/02_Multi_Service_Discovery/"
