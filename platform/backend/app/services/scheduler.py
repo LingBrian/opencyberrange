@@ -5,6 +5,7 @@ Handles periodic cleanup tasks like terminating expired lab sessions
 
 import asyncio
 import logging
+import os
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 from app.database import SessionLocal
@@ -71,8 +72,18 @@ async def cleanup_expired_sessions():
                 if stopped_count > 0:
                     logger.info(f"Cleanup: Stopped {stopped_count} expired lab sessions")
 
-                # --- Cleanup stale 'starting' sessions (stuck > 5 min) ---
-                stale_cutoff = now - timedelta(minutes=5)
+                # --- Cleanup stale 'starting' sessions ---
+                # A cold image cache makes the first spawn of a lab build its
+                # image from scratch; that legitimately takes several minutes.
+                # The old 5-minute cutoff killed such sessions mid-build and
+                # reported "launch failed" to the student. Wait longer than the
+                # spawn build budget (LAB_SPAWN_BUILD_TIMEOUT) before deciding a
+                # session is really stuck.
+                try:
+                    stale_minutes = int(os.environ.get("LAB_STARTING_STALE_MINUTES", "30"))
+                except ValueError:
+                    stale_minutes = 30
+                stale_cutoff = now - timedelta(minutes=stale_minutes)
                 stale_sessions = db.query(LabSession).filter(
                     LabSession.status == "starting",
                     LabSession.started_at < stale_cutoff

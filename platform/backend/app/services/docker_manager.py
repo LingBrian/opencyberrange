@@ -1738,7 +1738,7 @@ fi
                     # a modest host. Keep the budget generous and operator-tunable;
                     # a tight cap here surfaced as "launch failed" for every lab
                     # whose image had not been pre-built yet.
-                    build_timeout = int(os.environ.get("LAB_SPAWN_BUILD_TIMEOUT", "600"))
+                    build_timeout = int(os.environ.get("LAB_SPAWN_BUILD_TIMEOUT", "900"))
                     logger.warning(
                         f"Pre-built images not found for {lab_slug}, building on-demand "
                         f"(timeout {build_timeout}s; pre-build with scripts/prebuild-labs.sh to make this instant)"
