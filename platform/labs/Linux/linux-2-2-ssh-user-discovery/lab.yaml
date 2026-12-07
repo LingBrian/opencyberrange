@@ -39,110 +39,110 @@ flag: "OCR{us3r_d1sc0v3ry}"
 
 hints:
   - text: |
-      **User context and enumeration** after SSH authentication:
+      **用户上下文与枚举**：SSH 认证之后：
 
-      **What is user context:**
-      - Each login session runs with specific user privileges
-      - User ID (UID) and Group ID (GID) define permissions
-      - Home directory provides personal file space
-      - Environment variables configure session
-      - Shell determines command interface
+      **什么是用户上下文：**
+      - 每个登录会话都以特定的用户权限运行
+      - 用户 ID（UID）与组 ID（GID）决定权限
+      - 主目录提供个人文件空间
+      - 环境变量配置会话
+      - Shell 决定命令接口
 
-      **Why user enumeration matters:**
-      - **Privilege level**: Standard user vs administrator
-      - **Group memberships**: Special access or privileges
-      - **Home directory**: Personal files and configurations
-      - **SSH keys**: Access to other systems
-      - **sudo privileges**: Can this user run commands as root?
-      - **History**: What commands has this user run?
+      **为什么用户枚举很重要：**
+      - **权限级别**：普通用户还是管理员
+      - **所属组**：特殊访问权或特权
+      - **主目录**：个人文件与配置
+      - **SSH 密钥**：访问其他系统的能力
+      - **sudo 权限**：该用户能否以 root 身份运行命令？
+      - **历史记录**：该用户运行过哪些命令？
 
-      **Common user information commands:**
+      **常用的用户信息命令：**
 
-      **Current user identity:**
-      - `whoami`: Display current username
-      - `id`: Show UID, GID, and group memberships
-      - `groups`: List all groups for current user
+      **当前用户身份：**
+      - `whoami`：显示当前用户名
+      - `id`：显示 UID、GID 与所属组
+      - `groups`：列出当前用户所属的全部组
 
-      **User information:**
-      - `w`: Who is logged in and what they're doing
-      - `who`: Show logged-in users
-      - `last`: Recent login history
-      - `finger user`: User information (if installed)
+      **用户信息：**
+      - `w`：谁已登录、在做什么
+      - `who`：显示已登录用户
+      - `last`：最近的登录历史
+      - `finger user`：用户信息（若已安装）
 
-      **Home directory location:**
-      - Standard users: `/home/username`
-      - Root user: `/root`
-      - Service accounts: Varies (`/var/lib/service`, etc.)
+      **主目录位置：**
+      - 普通用户：`/home/username`
+      - root 用户：`/root`
+      - 服务账户：各不相同（`/var/lib/service` 等）
 
-      **Important user files:**
+      **重要的用户文件：**
 
-      **Configuration files (hidden, start with .):**
-      - `.bashrc`: Bash shell configuration
-      - `.bash_profile`: Login shell configuration
-      - `.bash_history`: Command history
-      - `.ssh/`: SSH configuration and keys
-      - `.vimrc`: Vim editor configuration
-      - `.gitconfig`: Git configuration
+      **配置文件（隐藏，以 . 开头）：**
+      - `.bashrc`：Bash shell 配置
+      - `.bash_profile`：登录 shell 配置
+      - `.bash_history`：命令历史
+      - `.ssh/`：SSH 配置与密钥
+      - `.vimrc`：Vim 编辑器配置
+      - `.gitconfig`：Git 配置
 
-      **SSH-related files:**
-      - `.ssh/id_rsa`: Private SSH key
-      - `.ssh/id_rsa.pub`: Public SSH key
-      - `.ssh/authorized_keys`: Keys that can log in as this user
-      - `.ssh/known_hosts`: Trusted remote hosts
-      - `.ssh/config`: SSH client configuration
+      **与 SSH 相关的文件：**
+      - `.ssh/id_rsa`：SSH 私钥
+      - `.ssh/id_rsa.pub`：SSH 公钥
+      - `.ssh/authorized_keys`：允许以此用户身份登录的密钥
+      - `.ssh/known_hosts`：可信的远程主机
+      - `.ssh/config`：SSH 客户端配置
 
-      **History files:**
-      - `.bash_history`: Bash commands
-      - `.mysql_history`: MySQL commands (may contain passwords!)
-      - `.psql_history`: PostgreSQL commands
-      - `.python_history`: Python REPL history
+      **历史记录文件：**
+      - `.bash_history`：Bash 命令
+      - `.mysql_history`：MySQL 命令（可能含密码！）
+      - `.psql_history`：PostgreSQL 命令
+      - `.python_history`：Python REPL 历史
 
-      **User enumeration for privilege escalation:**
-      - Check sudo privileges: `sudo -l`
-      - Find SUID binaries: `find / -perm -4000 2>/dev/null`
-      - Check cron jobs: `crontab -l`
-      - Review authorized SSH keys
-      - Examine command history for passwords/secrets
+      **用于权限提升的用户枚举：**
+      - 检查 sudo 权限：`sudo -l`
+      - 查找 SUID 二进制文件：`find / -perm -4000 2>/dev/null`
+      - 检查 cron 任务：`crontab -l`
+      - 查看已授权的 SSH 密钥
+      - 在命令历史中查找密码/机密
 
-      **Information disclosure risks:**
-      - Users store passwords in plain text files
-      - SSH keys allow lateral movement
-      - History reveals network topology
-      - Configuration files expose database connections
-      - Notes contain administrator passwords
+      **信息泄露风险：**
+      - 用户把密码存放在明文文件中
+      - SSH 密钥可实现横向移动
+      - 历史记录暴露网络拓扑
+      - 配置文件暴露数据库连接
+      - 笔记中包含管理员密码
 
-      After SSH authentication, always enumerate the user context and home directory.
+      SSH 认证之后，务必枚举用户上下文与主目录。
     unlock_after_minutes: 0
 
   - text: |
-      **Basic Linux navigation and file listing:**
+      **Linux 基本导航与文件列举：**
 
-      **Determining current location:**
+      **确定当前位置：**
       ```bash
       pwd
       ```
-      - **P**rint **W**orking **D**irectory
-      - Shows your current location in filesystem
-      - After SSH login, typically in user's home directory
+      - **P**rint **W**orking **D**irectory，即打印工作目录
+      - 显示你在文件系统中的当前位置
+      - SSH 登录后，通常位于用户的主目录
 
-      **Listing files:**
+      **列举文件：**
 
-      **Basic listing:**
+      **基本列举：**
       ```bash
       ls
       ```
-      - Lists visible files and directories
-      - Does NOT show hidden files (those starting with .)
+      - 列出可见文件与目录
+      - 不显示隐藏文件（以 . 开头的文件）
 
-      **List all files (including hidden):**
+      **列出全部文件（含隐藏文件）：**
       ```bash
       ls -la
       ```
-      - `-l`: Long format (permissions, owner, size, date)
-      - `-a`: All files (including hidden)
-      - **Critical**: Most user configs are hidden files
+      - `-l`：长格式（权限、所有者、大小、日期）
+      - `-a`：全部文件（含隐藏文件）
+      - **关键**：多数用户配置都是隐藏文件
 
-      **Example output:**
+      **示例输出：**
       ```
       $ ls -la
       total 48
@@ -156,7 +156,7 @@ hints:
       drwxr-xr-x 2 jmitchell jmitchell 4096 Jan  4 10:30 Documents
       ```
 
-      **Reading file permissions:**
+      **解读文件权限：**
       ```
       -rw-r--r--  1 jmitchell jmitchell  220 Dec 15 08:15 .bash_logout
       │││││││││││  │ │         │         │   │           │
@@ -170,7 +170,7 @@ hints:
       │└─ File type (- = file, d = directory, l = link)
       ```
 
-      **Directory navigation:**
+      **目录导航：**
       ```bash
       cd Documents        # Change to Documents directory
       cd ..              # Go up one level
@@ -178,7 +178,7 @@ hints:
       cd /etc            # Go to /etc (absolute path)
       ```
 
-      **Viewing file contents:**
+      **查看文件内容：**
       ```bash
       cat filename       # Display entire file
       head filename      # First 10 lines
@@ -187,79 +187,79 @@ hints:
       more filename      # Page through file
       ```
 
-      **Finding files:**
+      **查找文件：**
       ```bash
       find . -name "*.txt"      # Find all .txt files in current directory
       find ~ -name "flag*"      # Find files starting with "flag" in home
       ```
 
-      **Searching file content:**
+      **搜索文件内容：**
       ```bash
       grep "password" notes.txt    # Search for "password" in file
       grep -r "password" .         # Recursively search all files
       ```
 
-      **Hidden files are critical:**
-      - Configuration files start with `.` (dot)
-      - `ls` alone won't show them
-      - Always use `ls -la` for complete enumeration
-      - `.bash_history`, `.ssh/`, `.bashrc` are treasure troves
+      **隐藏文件至关重要：**
+      - 配置文件以 `.`（点）开头
+      - 只用 `ls` 看不到它们
+      - 始终用 `ls -la` 做完整枚举
+      - `.bash_history`、`.ssh/`、`.bashrc` 是宝库
 
-      **User home directory exploration workflow:**
-      1. `pwd` - Confirm location
-      2. `ls -la` - List all files including hidden
-      3. `cat interesting_file` - Read file contents
-      4. `cd .ssh` - Explore SSH directory
-      5. `cat .bash_history` - Review command history
+      **用户主目录探查流程：**
+      1. `pwd` — 确认位置
+      2. `ls -la` — 列出全部文件（含隐藏文件）
+      3. `cat interesting_file` — 读取文件内容
+      4. `cd .ssh` — 探查 SSH 目录
+      5. `cat .bash_history` — 查看命令历史
 
-      Thorough file system navigation reveals user-specific information and secrets.
+      彻底的文件系统导航能揭示用户特定的信息与机密。
     unlock_after_minutes: 5
 
   - text: |
-      **User information enumeration commands:**
+      **用户信息枚举命令：**
 
-      **Identity and privileges:**
+      **身份与权限：**
 
-      **whoami - Current username:**
+      **whoami — 当前用户名：**
       ```bash
       $ whoami
       jmitchell
       ```
-      - Shows current user
-      - Simple identity check
+      - 显示当前用户
+      - 简单的身份核对
 
-      **id - Detailed user information:**
+      **id — 详细的用户信息：**
       ```bash
       $ id
       uid=1001(jmitchell) gid=1001(jmitchell) groups=1001(jmitchell),27(sudo),1002(finance)
       ```
-      - **UID**: User ID number
-      - **GID**: Primary group ID
-      - **groups**: All group memberships
-      - **sudo group**: User can run sudo commands!
-      - **finance group**: Department-specific group
+      - **UID**：用户 ID 编号
+      - **GID**：主组 ID
+      - **groups**：全部所属组
+      - **sudo 组**：该用户可运行 sudo 命令！
+      - **finance 组**：部门专用组
 
-      **groups - Group memberships:**
+      **groups — 所属组：**
       ```bash
       $ groups
       jmitchell sudo finance
       ```
-      - Lists all groups for current user
-      - Special groups indicate special privileges
+      - 列出当前用户所属的全部组
+      - 特殊组意味着特殊权限
 
-      **sudo -l - Sudo privileges:**
+      **sudo -l — sudo 权限：**
       ```bash
       $ sudo -l
       [sudo] password for jmitchell:
       User jmitchell may run the following commands on fin-prod-web-01:
           (ALL : ALL) ALL
       ```
-      - Shows what commands user can run as root
-      - `(ALL : ALL) ALL` = complete sudo access
-      - Requires user's password
-      - Critical for privilege escalation
+      - 显示该用户能以 root 身份运行哪些命令
+      - `(ALL : ALL) ALL` = 完整的 sudo 权限
+      - 需要输入用户密码
+      - 对权限提升至关重要
 
-      **Environment variables:**
+      **环境变量：**
       ```bash
       $ env
       HOME=/home/jmitchell
@@ -267,86 +267,86 @@ hints:
       PATH=/usr/local/bin:/usr/bin:/bin
       SHELL=/bin/bash
       ```
-      - System configuration variables
-      - HOME points to user's directory
-      - PATH shows command search locations
+      - 系统配置变量
+      - HOME 指向用户目录
+      - PATH 显示命令的搜索路径
 
-      **Practical enumeration workflow:**
+      **实用的枚举流程：**
 
-      **Step 1: After SSH login:**
+      **第 1 步：SSH 登录之后：**
       ```bash
       $ ssh jmitchell@target
       [authentication...]
       jmitchell@server:~$
       ```
 
-      **Step 2: Verify identity:**
+      **第 2 步：核对身份：**
       ```bash
       $ whoami
       jmitchell
       ```
 
-      **Step 3: Check privileges:**
+      **第 3 步：检查权限：**
       ```bash
       $ id
       uid=1001(jmitchell) gid=1001(jmitchell) groups=1001(jmitchell),27(sudo)
       ```
-      → User is in sudo group (significant!)
+      → 该用户在 sudo 组中（意义重大！）
 
-      **Step 4: Confirm location:**
+      **第 4 步：确认位置：**
       ```bash
       $ pwd
       /home/jmitchell
       ```
 
-      **Step 5: List all files:**
+      **第 5 步：列出全部文件：**
       ```bash
       $ ls -la
       [shows all files including hidden]
       ```
 
-      **Step 6: Examine interesting files:**
+      **第 6 步：查看有价值的文件：**
       ```bash
       $ cat notes.txt
       $ cat .bash_history
       $ ls -la .ssh/
       ```
 
-      **What to look for in home directory:**
+      **在主目录中该找什么：**
 
-      **Files with potential secrets:**
+      **可能含有机密的文件：**
       - `notes.txt`, `passwords.txt`, `creds.txt`
       - `backup.sql`, `database_dump.sql`
       - `.env`, `config.php`, `settings.py`
-      - Hidden files: `.secret`, `.password`
+      - 隐藏文件：`.secret`、`.password`
 
-      **SSH keys (.ssh directory):**
-      - `id_rsa` - Private key (access to other systems!)
-      - `id_rsa.pub` - Public key
-      - `authorized_keys` - Who can log in as this user
-      - `config` - SSH configuration
+      **SSH 密钥（.ssh 目录）：**
+      - `id_rsa` — 私钥（可访问其他系统！）
+      - `id_rsa.pub` — 公钥
+      - `authorized_keys` — 谁能以此用户身份登录
+      - `config` — SSH 配置
 
-      **Command history:**
-      - `.bash_history` - All bash commands
-      - May reveal: passwords in commands, internal IPs, database access
+      **命令历史：**
+      - `.bash_history` — 全部 bash 命令
+      - 可能暴露：命令中的密码、内网 IP、数据库访问
 
-      **Configuration files:**
-      - `.bashrc` - May have aliases, paths to sensitive files
-      - `.bash_profile` - Login scripts
-      - `.vimrc` - Editor config (sometimes has embedded secrets)
+      **配置文件：**
+      - `.bashrc` — 可能有别名、敏感文件路径
+      - `.bash_profile` — 登录脚本
+      - `.vimrc` — 编辑器配置（有时内嵌机密）
 
-      **User documents:**
-      - `Documents/` directory
-      - `Downloads/` directory
-      - Any text files with names suggesting content
+      **用户文档：**
+      - `Documents/` 目录
+      - `Downloads/` 目录
+      - 任何名称暗示其内容的文本文件
 
-      User enumeration reveals privilege level, group memberships, and access to sensitive files.
+      用户枚举能揭示权限级别、所属组以及对敏感文件的访问权。
     unlock_after_minutes: 10
 
   - text: |
-      **Investigating user-specific files and directories:**
+      **调查用户特定的文件与目录：**
 
-      **Home directory structure (typical):**
+      **主目录结构（典型）：**
       ```
       /home/jmitchell/
       ├── .bash_history      # Command history
@@ -364,16 +364,16 @@ hints:
       └── user_info.txt      # User information
       ```
 
-      **Prioritized enumeration:**
+      **按优先级枚举：**
 
-      **High value targets (check first):**
+      **高价值目标（优先检查）：**
       1. `notes.txt`, `passwords.txt`, `creds.txt`
       2. `.bash_history`
-      3. `.ssh/id_rsa` (private keys)
-      4. Any files with "config", "password", "credential" in name
-      5. `.env` files (environment variables)
+      3. `.ssh/id_rsa`（私钥）
+      4. 名称含 "config"、"password"、"credential" 的任何文件
+      5. `.env` 文件（环境变量）
 
-      **Reading user notes and text files:**
+      **读取用户笔记与文本文件：**
       ```bash
       $ ls -la
       -rw-r--r-- 1 jmitchell jmitchell  156 Jan  3 16:42 notes.txt
@@ -388,7 +388,7 @@ hints:
       [user-specific information]
       ```
 
-      **Examining SSH directory:**
+      **检查 SSH 目录：**
       ```bash
       $ ls -la .ssh/
       drwx------ 2 jmitchell jmitchell 4096 Dec 20 14:22 .
@@ -400,11 +400,11 @@ hints:
       $ cat id_rsa.pub
       ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAA... jmitchell@fin-prod-web-01
       ```
-      - Private key (`id_rsa`): Could use to SSH to other servers
-      - Public key shows username and hostname
-      - `known_hosts`: Shows other servers this user accesses
+      - 私钥（`id_rsa`）：可用它 SSH 到其他服务器
+      - 公钥显示用户名与主机名
+      - `known_hosts`：显示该用户访问的其他服务器
 
-      **Reviewing command history:**
+      **查看命令历史：**
       ```bash
       $ cat .bash_history
       ls -la
@@ -415,12 +415,12 @@ hints:
       sudo vim /etc/shadow
       cat /etc/passwd
       ```
-      - Reveals user's activities
-      - May show passwords typed in commands
-      - Indicates other systems accessed
-      - Shows privilege escalation attempts
+      - 揭示该用户的活动
+      - 可能显示命令中输入的密码
+      - 表明访问过的其他系统
+      - 显示权限提升尝试
 
-      **Finding files with specific names:**
+      **查找特定名称的文件：**
       ```bash
       $ find ~ -name "*password*"
       /home/jmitchell/.mysql_history
@@ -435,7 +435,7 @@ hints:
       /home/jmitchell/Documents/readme.txt
       ```
 
-      **Searching file contents for keywords:**
+      **按关键词搜索文件内容：**
       ```bash
       $ grep -r "password" ~ 2>/dev/null
       /home/jmitchell/notes.txt:Database password: SecretPass123
@@ -445,7 +445,7 @@ hints:
       /home/jmitchell/user_info.txt:Flag: OCR{...}
       ```
 
-      **Checking for sudo privileges:**
+      **检查 sudo 权限：**
       ```bash
       $ sudo -l
       [sudo] password for jmitchell: Finance2024#
@@ -453,112 +453,112 @@ hints:
       User jmitchell may run the following commands:
           (ALL : ALL) ALL
       ```
-      - Requires user's password
-      - Shows allowed sudo commands
-      - `(ALL : ALL) ALL` = full root access via sudo
+      - 需要输入用户密码
+      - 显示允许的 sudo 命令
+      - `(ALL : ALL) ALL` = 通过 sudo 获得完整 root 权限
 
-      **Common findings in user directories:**
-      - Plain text passwords in notes
-      - Database credentials
-      - SSH keys for lateral movement
-      - Command history revealing internal network
-      - Backup files with sensitive data
-      - Configuration files with API keys
+      **用户目录中的常见发现：**
+      - 笔记中的明文密码
+      - 数据库凭据
+      - 用于横向移动的 SSH 密钥
+      - 暴露内网结构的命令历史
+      - 含敏感数据的备份文件
+      - 含 API 密钥的配置文件
 
-      Thorough user directory enumeration reveals sensitive information and escalation paths.
+      彻底的用户目录枚举能揭示敏感信息与权限提升路径。
     unlock_after_minutes: 15
 
   - text: |
-      To enumerate user-specific information on FinanceCorp's server:
+      要在 FinanceCorp 的服务器上枚举用户特定信息：
 
-      **Step 1: Authenticate with provided credentials:**
+      **第 1 步：用提供的凭据认证：**
       ```bash
       ssh jmitchell@<target>
       ```
-      - Username: `jmitchell`
-      - Password: `Finance2024#`
+      - 用户名：`jmitchell`
+      - 密码：`Finance2024#`
 
-      **Step 2: After successful login, enumerate user context:**
+      **第 2 步：登录成功后，枚举用户上下文：**
 
-      **Confirm identity:**
+      **确认身份：**
       ```bash
       whoami
       ```
 
-      **Check privileges and groups:**
+      **检查权限与所属组：**
       ```bash
       id
       ```
 
-      **Verify location:**
+      **确认位置：**
       ```bash
       pwd
       ```
 
-      **Step 3: List ALL files in home directory:**
+      **第 3 步：列出主目录中的所有文件：**
       ```bash
       ls -la
       ```
-      **IMPORTANT**: Must use `-la` to see hidden files (starting with .)
+      **重要**：必须用 `-la` 才能看到隐藏文件（以 . 开头）
 
-      **Step 4: Investigate interesting files:**
+      **第 4 步：调查有价值的文件：**
 
-      **Read user notes and text files:**
+      **读取用户笔记与文本文件：**
       ```bash
       cat notes.txt
       cat user_info.txt
       ```
 
-      **Check for files with "user", "info", or "flag" in name:**
+      **检查名称含 "user"、"info" 或 "flag" 的文件：**
       ```bash
       ls -la | grep -i user
       ls -la | grep -i info
       ls -la | grep -i flag
       ```
 
-      **Step 5: Search for specific content:**
+      **第 5 步：搜索特定内容：**
       ```bash
       grep -r "flag" ~ 2>/dev/null
       find ~ -name "*flag*" 2>/dev/null
       find ~ -name "*user*" 2>/dev/null
       ```
 
-      **What to look for:**
-      - Text files in home directory
-      - Files with "user", "info", or "flag" in filename
-      - User-specific configuration or notes
-      - The flag in one of these files
+      **该找什么：**
+      - 主目录中的文本文件
+      - 文件名含 "user"、"info" 或 "flag" 的文件
+      - 用户特定的配置或笔记
+      - 这些文件之一中的 Flag
 
-      **Common file locations for this lab:**
+      **本靶场的常见文件位置：**
       - `~/notes.txt`
       - `~/user_info.txt`
       - `~/user_flag.txt`
       - `~/Documents/user_info.txt`
-      - Hidden files: `~/.user_info`
+      - 隐藏文件：`~/.user_info`
 
-      **Reading file contents:**
+      **读取文件内容：**
       ```bash
       cat <filename>
       ```
 
-      **Important notes:**
-      - The flag is in a user-specific file in the home directory
-      - Must be authenticated as jmitchell to access
-      - Use `ls -la` to see all files
-      - Read text files to find the flag
+      **重要说明：**
+      - Flag 位于主目录中的一个用户特定文件里
+      - 必须以 jmitchell 身份认证才能访问
+      - 用 `ls -la` 查看全部文件
+      - 读取文本文件以找到 Flag
 
-      **Expected workflow:**
-      1. SSH in as jmitchell
-      2. Run `ls -la` to see all files
-      3. Identify interesting text files
-      4. `cat` each file to view contents
-      5. Flag will be in one of the user-specific files
+      **预期流程：**
+      1. 以 jmitchell 身份 SSH 登录
+      2. 运行 `ls -la` 查看全部文件
+      3. 找出有价值的文本文件
+      4. 用 `cat` 逐个查看文件内容
+      5. Flag 会在其中一个用户特定文件里
 
-      The flag is located in a user-specific file in jmitchell's home directory.
+      Flag 位于 jmitchell 主目录下的一个用户特定文件中。
     unlock_after_minutes: 20
 
   - text: |
-      Successful SSH authentication and user discovery:
+      SSH 认证成功并完成用户发现：
 
       ```bash
       $ ssh jmitchell@<target_ip>
@@ -637,65 +637,65 @@ hints:
       jmitchell@fin-prod-web-01:~$
       ```
 
-      **Flag location: user_info.txt**
-      - **File**: `/home/jmitchell/user_info.txt`
-      - **Flag**: `OCR{...}`
-      - **Context**: In user information document
+      **Flag 位置：user_info.txt**
+      - **文件**：`/home/jmitchell/user_info.txt`
+      - **Flag**：`OCR{...}`
+      - **上下文**：在用户信息文档中
 
-      **User enumeration findings:**
+      **用户枚举结果：**
 
-      **User identity:**
-      - **Username**: jmitchell
-      - **UID**: 1001
-      - **Full name**: James Mitchell
-      - **Role**: Senior Finance Manager / IT Liaison
+      **用户身份：**
+      - **用户名**：jmitchell
+      - **UID**：1001
+      - **全名**：James Mitchell
+      - **角色**：高级财务经理 / IT 联络人
 
-      **Group memberships:**
-      - **jmitchell** (1001): Primary group
-      - **sudo** (27): **CRITICAL** - User can run commands as root!
-      - **finance** (1002): Department group with sensitive data access
+      **所属组：**
+      - **jmitchell**（1001）：主组
+      - **sudo**（27）：**严重** — 该用户能以 root 身份运行命令！
+      - **finance**（1002）：可访问敏感数据的部门组
 
-      **File system discoveries:**
+      **文件系统发现：**
 
-      **notes.txt (database credentials exposed!):**
-      - Production DB server: 10.10.10.100
-      - Staging: 10.10.10.105
-      - Backup: 10.10.10.110
-      - **Database credentials**: `dbadmin:TempP@ss2024`
-      - Lateral movement opportunities identified
+      **notes.txt（数据库凭据泄露！）：**
+      - 生产数据库服务器：10.10.10.100
+      - 预发环境：10.10.10.105
+      - 备份服务器：10.10.10.110
+      - **数据库凭据**：`dbadmin:TempP@ss2024`
+      - 已识别横向移动机会
 
-      **user_info.txt (comprehensive intelligence):**
-      - Complete user profile
-      - System access details
-      - SSH key location
-      - Lateral movement targets listed
-      - Sudo privileges confirmed
-      - Finance group membership
+      **user_info.txt（完整情报）：**
+      - 完整的用户档案
+      - 系统访问详情
+      - SSH 密钥位置
+      - 列出了横向移动目标
+      - 已确认 sudo 权限
+      - finance 组成员身份
 
-      **Critical security findings:**
+      **严重安全问题：**
 
-      **1. Excessive privileges:**
+      **1. 权限过多：**
       ```bash
       $ id
       groups=1001(jmitchell),27(sudo),1002(finance)
       ```
-      - Member of sudo group
-      - Full administrative access possible
-      - Can escalate to root: `sudo su -`
+      - 属于 sudo 组
+      - 可能拥有完整管理员权限
+      - 可提升为 root：`sudo su -`
 
-      **2. Information disclosure:**
-      - Plain text database credentials in `notes.txt`
-      - Complete network topology in notes
-      - User access map in `user_info.txt`
-      - SSH key locations documented
+      **2. 信息泄露：**
+      - `notes.txt` 中的明文数据库凭据
+      - 笔记中的完整网络拓扑
+      - `user_info.txt` 中的用户访问图谱
+      - 记录在案的 SSH 密钥位置
 
-      **3. Lateral movement paths:**
-      SSH keys provide access to:
-      - fin-db-prod-01 (10.10.10.100) - Database server
-      - fin-backup-01 (10.10.10.110) - Backup server
-      - fin-reporting-01 (10.10.10.120) - Reporting server
+      **3. 横向移动路径：**
+      SSH 密钥可访问：
+      - fin-db-prod-01（10.10.10.100）— 数据库服务器
+      - fin-backup-01（10.10.10.110）— 备份服务器
+      - fin-reporting-01（10.10.10.120）— 报表服务器
 
-      **4. Privilege escalation path:**
+      **4. 权限提升路径：**
       ```bash
       $ sudo -l
       [sudo] password for jmitchell: Finance2024#
@@ -707,25 +707,25 @@ hints:
       [enters password]
       root@fin-prod-web-01:~#
       ```
-      Direct path to root access!
+      直通 root 权限！
 
-      **Real-world attack chain from this information:**
+      **由这些信息还原的真实攻击链：**
 
-      **Step 1: Initial access (completed)**
-      - SSH as jmitchell:Finance2024#
+      **第 1 步：初始访问（已完成）**
+      - 以 jmitchell:Finance2024# 身份 SSH 登录
 
-      **Step 2: Enumeration (completed)**
-      - Found database credentials
-      - Identified lateral movement targets
-      - Discovered sudo access
+      **第 2 步：枚举（已完成）**
+      - 发现数据库凭据
+      - 识别出横向移动目标
+      - 发现 sudo 权限
 
-      **Step 3: Privilege escalation**
+      **第 3 步：权限提升**
       ```bash
       sudo su -
       ```
-      → Root access on current system
+      → 取得当前系统的 root 权限
 
-      **Step 4: Lateral movement**
+      **第 4 步：横向移动**
       ```bash
       # Use SSH key to access database server
       ssh -i ~/.ssh/id_rsa dbadmin@10.10.10.100
@@ -733,63 +733,62 @@ hints:
       # Or use discovered credentials
       mysql -h 10.10.10.100 -u dbadmin -p'TempP@ss2024'
       ```
-      → Access to other systems
+      → 取得对其他系统的访问
 
-      **Step 5: Data exfiltration**
-      - Access financial data via finance group
-      - Database access via lateral movement
-      - Backup system access for complete data
+      **第 5 步：数据外传**
+      - 通过 finance 组访问财务数据
+      - 通过横向移动访问数据库
+      - 访问备份系统以获取完整数据
 
-      **Professional penetration testing report:**
+      **专业渗透测试报告：**
 
-      **FINDING: Excessive User Privileges**
-      - Severity: HIGH
-      - User: jmitchell
-      - Issue: Member of sudo group with full administrative access
-      - Impact: Any compromise of this account = root access
-      - Recommendation: Remove sudo access, use role-based access control
+      **发现：用户权限过多**
+      - 严重程度：高
+      - 用户：jmitchell
+      - 问题：属于 sudo 组，拥有完整管理员权限
+      - 影响：该账户一旦被攻破即等同 root 权限
+      - 建议：移除 sudo 权限，改用基于角色的访问控制
 
-      **FINDING: Credentials in Plain Text**
-      - Severity: CRITICAL
-      - File: /home/jmitchell/notes.txt
-      - Issue: Database credentials stored in plain text
-      - Credentials: dbadmin:TempP@ss2024
-      - Impact: Database compromise, lateral movement
-      - Recommendation: Use credential management system, remove plain text credentials
+      **发现：明文存放凭据**
+      - 严重程度：严重
+      - 文件：/home/jmitchell/notes.txt
+      - 问题：数据库凭据以明文存储
+      - 凭据：dbadmin:TempP@ss2024
+      - 影响：数据库被攻破、横向移动
+      - 建议：使用凭据管理系统，清除明文凭据
 
-      **FINDING: Information Disclosure**
-      - Severity: MEDIUM
-      - File: /home/jmitchell/user_info.txt
-      - Issue: Detailed system access map, network topology
-      - Impact: Assists attacker reconnaissance
-      - Recommendation: Limit information in user files, use centralized documentation
+      **发现：信息泄露**
+      - 严重程度：中
+      - 文件：/home/jmitchell/user_info.txt
+      - 问题：详细的系统访问图谱、网络拓扑
+      - 影响：为攻击者侦察提供便利
+      - 建议：限制用户文件中的信息，改用集中式文档
 
-      **FINDING: SSH Key Lateral Movement**
-      - Severity: HIGH
-      - Keys: /home/jmitchell/.ssh/id_rsa
-      - Access to: fin-db-prod-01, fin-backup-01, fin-reporting-01
-      - Impact: Single compromise = multi-system access
-      - Recommendation: Implement jump hosts, key rotation, MFA
+      **发现：SSH 密钥导致横向移动**
+      - 严重程度：高
+      - 密钥：/home/jmitchell/.ssh/id_rsa
+      - 可访问：fin-db-prod-01、fin-backup-01、fin-reporting-01
+      - 影响：单点被攻破即多系统失守
+      - 建议：部署跳板机、密钥轮换、MFA
 
-      **Defense recommendations:**
-      1. Remove jmitchell from sudo group (principle of least privilege)
-      2. Implement centralized credential management
-      3. Prohibit plain text credential storage
-      4. Rotate database passwords immediately
-      5. Implement SSH certificate authority
-      6. Add MFA for privileged access
-      7. Monitor file access in user home directories
-      8. Implement data loss prevention for sensitive files
+      **防御建议：**
+      1. 将 jmitchell 移出 sudo 组（最小权限原则）
+      2. 实施集中式凭据管理
+      3. 禁止以明文存储凭据
+      4. 立即轮换数据库密码
+      5. 部署 SSH 证书颁发机构
+      6. 为特权访问增加 MFA
+      7. 监控用户主目录中的文件访问
+      8. 对敏感文件实施数据防泄漏
 
-      **Lessons for security:**
-      - User home directories often contain sensitive information
-      - sudo group membership provides privilege escalation
-      - Plain text credentials enable lateral movement
-      - Comprehensive enumeration reveals attack paths
-      - Information disclosure aids attacker planning
+      **安全启示：**
+      - 用户主目录常含敏感信息
+      - sudo 组成员身份带来权限提升
+      - 明文凭据使横向移动成为可能
+      - 全面枚举能揭示攻击路径
+      - 信息泄露有助于攻击者规划
 
-      The flag demonstrates the critical importance of user context enumeration and
-      the security risks of storing sensitive information in user directories.
+      该 Flag 说明了用户上下文枚举的关键重要性，以及把敏感信息存放在用户目录中的安全风险。
     unlock_after_minutes: 25
 
 credentials:
