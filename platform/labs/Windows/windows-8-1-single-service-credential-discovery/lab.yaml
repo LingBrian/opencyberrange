@@ -26,122 +26,116 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding SMB and Credential Discovery
+      ## 理解 SMB 与凭据发现
 
-      **Server Message Block (SMB)** is a network protocol used primarily on Windows
-      networks for sharing files, printers, and other resources. It operates on
-      **port 445** (modern SMB) and is one of the most commonly targeted services
-      in penetration testing.
+      **服务器消息块（SMB）**是一种主要用于 Windows 网络的网络协议，用于共享文件、打印机和其他资源。它运行在 **445 端口**（现代 SMB）上，是渗透测试中最常被针对的服务之一。
 
-      ### Why SMB Matters for Credential Testing
+      ### 为什么 SMB 对凭据测试很重要
 
-      SMB authentication is a critical attack vector because:
-      - It uses username/password authentication that can be tested remotely
-      - Successful authentication reveals **file shares** containing sensitive data
-      - Credentials found on SMB often work on other services (credential reuse)
-      - Misconfigured shares may expose confidential files
+      SMB 身份验证是关键攻击面，因为：
+      - 它使用用户名/密码身份验证，可以远程测试
+      - 成功认证会暴露包含敏感数据的**文件共享**
+      - 在 SMB 上发现的凭据往往也适用于其他服务（凭据复用）
+      - 配置不当的共享可能泄露机密文件
 
-      ### SMB Shares
+      ### SMB 共享
 
-      An SMB server can host multiple **shares** - named directories that clients
-      can connect to. Each share may have different access permissions:
-      - Some shares allow **anonymous/guest** access
-      - Others require **valid credentials**
-      - Default shares like `IPC$` and `C$` have special purposes
+      一台 SMB 服务器可以承载多个**共享**——客户端可连接的命名目录。每个共享可能有不同的访问权限：
+      - 有些共享允许**匿名/来宾**访问
+      - 另一些需要**有效凭据**
+      - 像 `IPC$` 和 `C$` 这样的默认共享有特殊用途
 
-      ### Your Goal
+      ### 你的目标
 
-      In this lab, you need to:
-      1. Discover what SMB shares are available on the target
-      2. Test credentials against the SMB service
-      3. Access the shares to find sensitive data (the flag)
+      在本练习中，你需要：
+      1. 发现目标上有哪些可用的 SMB 共享
+      2. 针对 SMB 服务测试凭据
+      3. 访问共享以找到敏感数据（Flag）
 
-      Think about what tools you would use to interact with SMB services
-      from a Linux attack machine.
+      想一想，从 Linux 攻击机上你会用哪些工具与 SMB 服务交互。
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## Tools for SMB Enumeration and Access
+      ## 用于 SMB 枚举与访问的工具
 
-      ### smbclient - The SMB Swiss Army Knife
+      ### smbclient —— SMB 的瑞士军刀
 
-      `smbclient` is the primary tool for interacting with SMB shares from Linux.
-      It works similarly to an FTP client but for SMB/CIFS shares.
+      `smbclient` 是在 Linux 上访问 SMB 共享的主要工具。它的用法类似 FTP 客户端，只不过面向 SMB/CIFS 共享。
 
-      **Install if needed:**
+      **如需要请安装：**
       ```bash
       sudo apt install smbclient
       ```
 
-      ### Key smbclient Operations
+      ### smbclient 的关键操作
 
-      **List available shares on a host:**
+      **列出主机上可用的共享：**
       ```bash
       smbclient -L //<target> -U <username>
       ```
-      - `-L` = list shares
-      - `-U` = specify username (you will be prompted for password)
+      - `-L` = 列出共享
+      - `-U` = 指定用户名（随后会提示你输入密码）
 
-      **Connect to a specific share:**
+      **连接到指定的共享：**
       ```bash
       smbclient //<target>/<share_name> -U <username>
       ```
 
-      **Anonymous/guest listing (no credentials):**
+      **匿名/来宾列出（不使用凭据）：**
       ```bash
       smbclient -L //<target> -N
       ```
-      - `-N` = no password (null session)
+      - `-N` = 不使用密码（空会话）
 
-      ### Other Useful SMB Tools
+      ### 其他有用的 SMB 工具
 
-      | Tool | Purpose |
+      | 工具 | 用途 |
       |------|---------|
-      | `smbclient` | Interactive SMB client (list shares, download files) |
-      | `smbmap` | Enumerate shares and permissions |
-      | `enum4linux` | Comprehensive SMB/NetBIOS enumeration |
-      | `crackmapexec smb` | Automated credential testing |
-      | `nmap --script smb-*` | NSE scripts for SMB enumeration |
+      | `smbclient` | 交互式 SMB 客户端（列出共享、下载文件） |
+      | `smbmap` | 枚举共享与权限 |
+      | `enum4linux` | 全面的 SMB/NetBIOS 枚举 |
+      | `crackmapexec smb` | 自动化凭据测试 |
+      | `nmap --script smb-*` | 用于 SMB 枚举的 NSE 脚本 |
 
-      ### Inside smbclient
+      ### smbclient 内部命令
 
-      Once connected to a share, you can use FTP-like commands:
-      - `ls` - list files
-      - `cd <dir>` - change directory
-      - `get <file>` - download a file
-      - `more <file>` - view file contents
-      - `exit` - disconnect
+      连接到共享后，你可以使用类似 FTP 的命令：
+      - `ls` - 列出文件
+      - `cd <dir>` - 切换目录
+      - `get <file>` - 下载文件
+      - `more <file>` - 查看文件内容
+      - `exit` - 断开连接
 
-      Start by listing the available shares on the target.
+      先从列出目标上可用的共享开始。
 
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Practical SMB Enumeration Examples
+      ## 实际的 SMB 枚举示例
 
-      ### Step 1: Port Scan to Confirm SMB
+      ### 步骤 1：端口扫描确认 SMB
 
-      First, verify SMB is running on the target:
+      首先确认目标上运行着 SMB：
       ```bash
       nmap -sV -p 445 <target>
       ```
 
-      Expected output:
+      预期输出：
       ```
       PORT    STATE SERVICE     VERSION
       445/tcp open  netbios-ssn Samba smbd 4.x
       ```
 
-      ### Step 2: List Shares with Credentials
+      ### 步骤 2：使用凭据列出共享
 
-      Try listing shares with the discovered credentials:
+      尝试用已发现的凭据列出共享：
       ```bash
       smbclient -L //<target> -U admin
       # Enter password when prompted: password123
       ```
 
-      Example output showing available shares:
+      显示可用共享的示例输出：
       ```
       Sharename       Type      Comment
       ---------       ----      -------
@@ -150,7 +144,7 @@ hints:
       IPC$            IPC       IPC Service
       ```
 
-      ### Step 3: Try Connecting to Each Share
+      ### 步骤 3：尝试连接每个共享
 
       ```bash
       # Connect to the first share
@@ -163,34 +157,32 @@ hints:
       smb: \> ls
       ```
 
-      ### Alternative: Using smbmap
+      ### 备选方案：使用 smbmap
 
       ```bash
       smbmap -H <target> -u admin -p password123
       ```
 
-      This shows all shares and your access level (READ, WRITE) at a glance.
+      这会一眼显示所有共享以及你的访问级别（READ、WRITE）。
 
-      ### Key Insight
+      ### 关键思路
 
-      There are **multiple shares** on this server. You need to check
-      **each share** for interesting files. The flag could be in any of them.
-      Don't stop after checking the first share!
+      这台服务器上有**多个共享**。你需要检查**每个共享**中是否有值得关注的文件。Flag 可能藏在其中任何一个里。不要只检查第一个共享就停下！
 
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Credential Discovery Workflow
+      ## 逐步发现凭据的工作流
 
-      ### Complete Workflow
+      ### 完整工作流
 
-      **Phase 1: Reconnaissance**
+      **阶段 1：侦察**
       ```bash
       # Scan the target to identify open ports
       nmap -sV -p 445 <target>
       ```
 
-      **Phase 2: Anonymous Enumeration**
+      **阶段 2：匿名枚举**
       ```bash
       # Try listing shares without credentials (null session)
       smbclient -L //<target> -N
@@ -198,14 +190,14 @@ hints:
       # This may fail or show limited results without valid credentials
       ```
 
-      **Phase 3: Authenticated Enumeration**
+      **阶段 3：认证枚举**
       ```bash
       # Use the discovered credentials to list all shares
       smbclient -L //<target> -U admin%password123
       ```
-      Note: The `%` syntax allows inline password (`-U user%password`).
+      注意：`%` 语法可以内联密码（`-U user%password`）。
 
-      **Phase 4: Share Access and Exploration**
+      **阶段 4：共享访问与探查**
       ```bash
       # Connect to each share and look for interesting files
       smbclient //<target>/share1 -U admin%password123
@@ -220,7 +212,7 @@ hints:
       smb: \> ls
       ```
 
-      **Phase 5: Flag Retrieval**
+      **阶段 5：获取 Flag**
       ```bash
       # When you find a flag file, download or display it
       smb: \> more flag.txt
@@ -228,38 +220,38 @@ hints:
       smb: \> get flag.txt
       ```
 
-      ### Important Tips
+      ### 重要提示
 
-      - Use `recurse ON` then `ls` to see all files in all subdirectories
-      - The flag file may be in a **subdirectory** within a share
-      - Check **all shares**, not just the first one you find
-      - The credentials `admin:password123` should work on all shares
+      - 先用 `recurse ON` 再执行 `ls`，就能看到所有子目录中的所有文件
+      - Flag 文件可能位于共享内的**子目录**中
+      - 检查**所有共享**，而不只是你找到的第一个
+      - 凭据 `admin:password123` 应该对所有共享都有效
 
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands to Solve This Lab
+      ## 解决本练习的精确命令
 
-      ### 1. Confirm SMB Service
+      ### 1. 确认 SMB 服务
       ```bash
       nmap -sV -p 445 <target>
       ```
 
-      ### 2. List Available Shares
+      ### 2. 列出可用共享
       ```bash
       smbclient -L //<target> -U admin%password123
       ```
 
-      You should see shares named `share1` and `share2`.
+      你应该会看到名为 `share1` 和 `share2` 的共享。
 
-      ### 3. Check share1
+      ### 3. 检查 share1
       ```bash
       smbclient //<target>/share1 -U admin%password123
       smb: \> ls
       smb: \> exit
       ```
 
-      ### 4. Check share2 (Where the Flag Is)
+      ### 4. 检查 share2（Flag 所在）
       ```bash
       smbclient //<target>/share2 -U admin%password123
       smb: \> ls
@@ -267,22 +259,21 @@ hints:
       smb: \> exit
       ```
 
-      ### Alternative: One-Liner with smbclient
+      ### 备选方案：用 smbclient 一行搞定
       ```bash
       smbclient //<target>/share2 -U admin%password123 -c "more flag.txt"
       ```
-      The `-c` flag executes a command and exits.
+      `-c` 选项会执行一条命令后退出。
 
-      ### Alternative: Using smbmap to Find the Flag
+      ### 备选方案：用 smbmap 查找 Flag
       ```bash
       # List all files recursively across all shares
       smbmap -H <target> -u admin -p password123 -R
       ```
 
-      This will show the full directory listing across all shares,
-      making it easy to spot `flag.txt`.
+      这会显示所有共享的完整目录列表，让你很容易发现 `flag.txt`。
 
-      ### Alternative: Download the Flag
+      ### 备选方案：下载 Flag
       ```bash
       smbclient //<target>/share2 -U admin%password123 -c "get flag.txt"
       cat flag.txt
@@ -291,9 +282,9 @@ hints:
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整的解题过程
 
-      ### Full Command Sequence
+      ### 完整命令序列
 
       ```bash
       # Step 1: Verify SMB is running
@@ -325,24 +316,23 @@ hints:
       # Output: OCR{...}
       ```
 
-      ### Summary
+      ### 小结
 
-      | Step | Action | Tool |
+      | 步骤 | 操作 | 工具 |
       |------|--------|------|
-      | 1 | Port scan | `nmap -sV -p 445` |
-      | 2 | List shares | `smbclient -L` |
-      | 3 | Check share1 | `smbclient //<target>/share1` |
-      | 4 | Check share2 | `smbclient //<target>/share2` |
-      | 5 | Read flag | `more flag.txt` |
+      | 1 | 端口扫描 | `nmap -sV -p 445` |
+      | 2 | 列出共享 | `smbclient -L` |
+      | 3 | 检查 share1 | `smbclient //<target>/share1` |
+      | 4 | 检查 share2 | `smbclient //<target>/share2` |
+      | 5 | 读取 Flag | `more flag.txt` |
 
-      ### Key Takeaways
+      ### 关键要点
 
-      - The credentials `admin:password123` provided access to both SMB shares
-      - The flag was located in **share2** at `flag.txt`
-      - In real assessments, credential discovery on one share often leads
-        to accessing additional sensitive data on other shares
-      - Always enumerate **all available shares** - don't stop at the first one
-      - Submit the flag value in the format `OCR{...}`
+      - 凭据 `admin:password123` 让你访问了两个 SMB 共享
+      - Flag 位于 **share2** 中的 `flag.txt`
+      - 在真实评估中，在一个共享上发现凭据，往往能进一步访问其他共享上的敏感数据
+      - 始终枚举**所有可用的共享**——不要停在第一个
+      - 按 `OCR{...}` 格式提交 Flag 值
 
 credentials:
   - username: "admin"
