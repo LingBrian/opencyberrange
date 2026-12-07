@@ -46,93 +46,93 @@ flag: "OCR{cmd_3x3c}"
 
 hints:
   - text: |
-      **Command execution** for system enumeration:
+      **命令执行**用于系统枚举：
 
-      **Why command execution matters:**
-      - **Dynamic information**: Process lists, network connections change over time
-      - **System state**: Current configuration, running services
-      - **Privilege enumeration**: What can this user do?
-      - **Hidden information**: Generated content, computed values
-      - **Security assessment**: Identify weaknesses through system state
+      **为什么命令执行很重要：**
+      - **动态信息**：进程列表、网络连接会随时间变化
+      - **系统状态**：当前配置、正在运行的服务
+      - **权限枚举**：该用户能做什么？
+      - **隐藏信息**：生成的、计算得出的内容
+      - **安全评估**：通过系统状态识别薄弱环节
 
-      **Categories of enumeration commands:**
+      **枚举命令的分类：**
 
-      **1. System information:**
-      - `uname -a`: Complete system information
-      - `hostname`: System hostname
-      - `cat /etc/os-release`: OS version details
-      - `cat /proc/version`: Kernel version
-      - `lsb_release -a`: Distribution information
-      - `arch`: System architecture
+      **1. 系统信息：**
+      - `uname -a`：完整的系统信息
+      - `hostname`：系统主机名
+      - `cat /etc/os-release`：操作系统版本详情
+      - `cat /proc/version`：内核版本
+      - `lsb_release -a`：发行版信息
+      - `arch`：系统架构
 
-      **2. User and privilege information:**
-      - `whoami`: Current username
-      - `id`: User ID and groups
-      - `sudo -l`: Sudo privileges
-      - `groups`: Group memberships
-      - `cat /etc/passwd`: All system users
-      - `cat /etc/group`: All system groups
+      **2. 用户与权限信息：**
+      - `whoami`：当前用户名
+      - `id`：用户 ID 与所属组
+      - `sudo -l`：sudo 权限
+      - `groups`：组成员关系
+      - `cat /etc/passwd`：系统全部用户
+      - `cat /etc/group`：系统全部组
 
-      **3. Process enumeration:**
-      - `ps aux`: All running processes
-      - `ps -ef`: Alternative process listing
-      - `top`: Real-time process monitor
-      - `pstree`: Process tree
-      - `systemctl status`: Service status
+      **3. 进程枚举：**
+      - `ps aux`：所有正在运行的进程
+      - `ps -ef`：另一种进程列表方式
+      - `top`：实时进程监控
+      - `pstree`：进程树
+      - `systemctl status`：服务状态
 
-      **4. Network information:**
-      - `ifconfig`: Network interfaces (deprecated)
-      - `ip addr`: Network interfaces (modern)
-      - `netstat -tulpn`: Listening ports
-      - `ss -tulpn`: Socket statistics (modern)
-      - `route`: Routing table
-      - `arp -a`: ARP table
+      **4. 网络信息：**
+      - `ifconfig`：网络接口（已弃用）
+      - `ip addr`：网络接口（现代方式）
+      - `netstat -tulpn`：监听端口
+      - `ss -tulpn`：套接字统计（现代方式）
+      - `route`：路由表
+      - `arp -a`：ARP 表
 
-      **5. File system and storage:**
-      - `df -h`: Disk space usage
-      - `mount`: Mounted file systems
-      - `lsblk`: Block devices
-      - `findmnt`: Find mounts
+      **5. 文件系统与存储：**
+      - `df -h`：磁盘空间使用情况
+      - `mount`：已挂载的文件系统
+      - `lsblk`：块设备
+      - `findmnt`：查找挂载点
 
-      **6. Environment and variables:**
-      - `env`: Environment variables
-      - `printenv`: Print environment
-      - `echo $PATH`: Specific variable
-      - `set`: All shell variables
+      **6. 环境与变量：**
+      - `env`：环境变量
+      - `printenv`：打印环境变量
+      - `echo $PATH`：查看特定变量
+      - `set`：全部 shell 变量
 
-      **7. Software and packages:**
-      - `dpkg -l`: Installed packages (Debian/Ubuntu)
-      - `rpm -qa`: Installed packages (RHEL/CentOS)
-      - `which <program>`: Locate program
-      - `whereis <program>`: Find program and man pages
+      **7. 软件与软件包：**
+      - `dpkg -l`：已安装的软件包（Debian/Ubuntu）
+      - `rpm -qa`：已安装的软件包（RHEL/CentOS）
+      - `which <program>`：定位程序位置
+      - `whereis <program>`：查找程序与手册页
 
-      **8. Security enumeration:**
-      - `sudo -l`: Sudo permissions
-      - `getcap -r / 2>/dev/null`: Capabilities
-      - `find / -perm -4000 2>/dev/null`: SUID binaries
-      - `cat /etc/sudoers`: Sudoers configuration (if readable)
+      **8. 安全枚举：**
+      - `sudo -l`：sudo 权限
+      - `getcap -r / 2>/dev/null`：能力（capabilities）
+      - `find / -perm -4000 2>/dev/null`：SUID 二进制文件
+      - `cat /etc/sudoers`：sudoers 配置（若可读）
 
-      **Commands with security implications:**
-      - `ps aux | grep root`: Root processes
-      - `netstat -tulpn | grep LISTEN`: Listening services
-      - `crontab -l`: User cron jobs
-      - `cat /etc/crontab`: System cron jobs
-      - `systemctl list-timers`: Systemd timers
+      **具有安全含义的命令：**
+      - `ps aux | grep root`：以 root 运行的进程
+      - `netstat -tulpn | grep LISTEN`：正在监听的服务
+      - `crontab -l`：用户的 cron 任务
+      - `cat /etc/crontab`：系统 cron 任务
+      - `systemctl list-timers`：systemd 定时器
 
-      **Command output analysis:**
-      - Read complete output carefully
-      - Look for unusual services or processes
-      - Note privileged processes accessible to user
-      - Identify network listeners
-      - Check for scheduled tasks
+      **命令输出分析：**
+      - 仔细阅读完整输出
+      - 留意异常的服务或进程
+      - 注意该用户可访问的特权进程
+      - 识别网络监听
+      - 检查计划任务
 
-      Command execution reveals dynamic system state and hidden information.
+      命令执行能揭示动态的系统状态与隐藏信息。
     unlock_after_minutes: 0
 
   - text: |
-      **Basic Linux command execution:**
+      **Linux 基础命令执行：**
 
-      **Running commands in SSH session:**
+      **在 SSH 会话中运行命令：**
       ```bash
       $ ssh user@target
       [authentication]
@@ -140,25 +140,25 @@ hints:
       [output]
       ```
 
-      **System information commands:**
+      **系统信息命令：**
 
-      **uname - System information:**
+      **uname —— 系统信息：**
       ```bash
       $ uname -a
       Linux fin-prod-01 5.4.0-96-generic #108-Ubuntu SMP Mon Jan 17 12:09:42 UTC 2022 x86_64 x86_64 x86_64 GNU/Linux
       ```
-      - Kernel name: Linux
-      - Hostname: fin-prod-01
-      - Kernel version: 5.4.0-96-generic
-      - Architecture: x86_64
+      - 内核名称：Linux
+      - 主机名：fin-prod-01
+      - 内核版本：5.4.0-96-generic
+      - 架构：x86_64
 
-      **hostname - System name:**
+      **hostname —— 系统名称：**
       ```bash
       $ hostname
       fin-prod-01
       ```
 
-      **OS release information:**
+      **操作系统发行版信息：**
       ```bash
       $ cat /etc/os-release
       NAME="Ubuntu"
@@ -168,9 +168,9 @@ hints:
       PRETTY_NAME="Ubuntu 20.04.3 LTS"
       ```
 
-      **Process enumeration:**
+      **进程枚举：**
 
-      **ps aux - All processes:**
+      **ps aux —— 全部进程：**
       ```bash
       $ ps aux
       USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
@@ -178,19 +178,19 @@ hints:
       root       834  0.0  0.2  12344  9876 ?        Ss   Dec15   0:12 /usr/sbin/sshd
       mysql     1234  0.5  5.2 123456 54321 ?        Ssl  Dec15  12:34 /usr/sbin/mysqld
       ```
-      - Shows all running processes
-      - User, CPU, memory, command
-      - Identifies services (sshd, mysql, apache, etc.)
+      - 显示所有正在运行的进程
+      - 包含用户、CPU、内存与命令
+      - 可识别服务（sshd、mysql、apache 等）
 
-      **Filtering process output:**
+      **过滤进程输出：**
       ```bash
       $ ps aux | grep mysql
       mysql     1234  0.5  5.2 123456 54321 ?        Ssl  Dec15  12:34 /usr/sbin/mysqld
       ```
 
-      **Network enumeration:**
+      **网络枚举：**
 
-      **Active network connections:**
+      **活动的网络连接：**
       ```bash
       $ netstat -tulpn
       Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name
@@ -198,11 +198,11 @@ hints:
       tcp        0      0 127.0.0.1:3306          0.0.0.0:*               LISTEN      1234/mysqld
       tcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN      2345/apache2
       ```
-      - Shows listening services
-      - Port numbers and programs
-      - Identifies attack surface
+      - 显示正在监听的服务
+      - 端口号与对应程序
+      - 识别攻击面
 
-      **IP addresses:**
+      **IP 地址：**
       ```bash
       $ ip addr
       1: lo: <LOOPBACK,UP,LOWER_UP>
@@ -210,13 +210,13 @@ hints:
       2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP>
           inet 10.10.10.50/24 brd 10.10.10.255 scope global eth0
       ```
-      - Shows IP configuration
-      - Network interfaces
-      - Subnet information
+      - 显示 IP 配置
+      - 网络接口
+      - 子网信息
 
-      **Environment variables:**
+      **环境变量：**
 
-      **Display all environment variables:**
+      **显示全部环境变量：**
       ```bash
       $ env
       HOME=/home/sysadmin
@@ -226,7 +226,7 @@ hints:
       PWD=/home/sysadmin
       ```
 
-      **Specific variable:**
+      **特定变量：**
       ```bash
       $ echo $HOME
       /home/sysadmin
@@ -235,7 +235,7 @@ hints:
       /usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
       ```
 
-      **Command chaining:**
+      **命令串联：**
       ```bash
       # Run multiple commands sequentially
       $ uname -a; hostname; whoami
@@ -247,7 +247,7 @@ hints:
       $ ps aux | grep mysql
       ```
 
-      **Redirecting output:**
+      **重定向输出：**
       ```bash
       # Save output to file
       $ ps aux > /tmp/processes.txt
@@ -259,70 +259,70 @@ hints:
       $ ps aux | grep root
       ```
 
-      Commands reveal dynamic system information unavailable through static file reading.
+      命令能揭示通过读取静态文件无法获得的动态系统信息。
     unlock_after_minutes: 5
 
   - text: |
-      **Analyzing command output for intelligence:**
+      **分析命令输出以获取情报：**
 
-      **System information analysis:**
+      **系统信息分析：**
 
-      **From `uname -a`:**
+      **从 `uname -a` 中：**
       ```bash
       Linux fin-prod-01 5.4.0-96-generic #108-Ubuntu
       ```
-      - Kernel: 5.4.0-96-generic
-      - Research: `searchsploit linux kernel 5.4`
-      - Potential: Local privilege escalation vulnerabilities
+      - 内核：5.4.0-96-generic
+      - 进一步研究：`searchsploit linux kernel 5.4`
+      - 可能性：本地权限提升漏洞
 
-      **From `ps aux`:**
+      **从 `ps aux` 中：**
       ```bash
       mysql     1234  0.5  5.2 123456 54321 ?  Ssl  /usr/sbin/mysqld
       root      2345  0.0  0.8  23456  8765 ?  Ss   /usr/sbin/apache2
       ```
-      - MySQL running as mysql user (normal)
-      - Apache running as root (POTENTIAL SECURITY ISSUE!)
-      - Services identified for targeted attacks
+      - MySQL 以 mysql 用户运行（正常）
+      - Apache 以 root 运行（潜在安全问题！）
+      - 已识别可用于定向攻击的服务
 
-      **From `netstat -tulpn`:**
+      **从 `netstat -tulpn` 中：**
       ```bash
       tcp  0  0  0.0.0.0:22        0.0.0.0:*  LISTEN  834/sshd
       tcp  0  0  127.0.0.1:3306    0.0.0.0:*  LISTEN  1234/mysqld
       tcp  0  0  0.0.0.0:80        0.0.0.0:*  LISTEN  2345/apache2
       ```
-      - SSH on port 22 (expected)
-      - MySQL on 3306, listening on localhost only (good security)
-      - Apache on port 80 (web server)
-      - Attack surface: SSH, HTTP
+      - SSH 在 22 端口（符合预期）
+      - MySQL 在 3306 端口，仅监听 localhost（安全性良好）
+      - Apache 在 80 端口（Web 服务器）
+      - 攻击面：SSH、HTTP
 
-      **From `sudo -l`:**
+      **从 `sudo -l` 中：**
       ```bash
       User sysadmin may run the following commands on fin-prod-01:
           (ALL : ALL) ALL
       ```
-      - Full sudo access!
-      - Can execute any command as root
-      - Direct privilege escalation path
+      - 拥有完整 sudo 权限！
+      - 能以 root 身份执行任意命令
+      - 直接的权限提升路径
 
-      **or:**
+      **或者：**
       ```bash
       User sysadmin may run the following commands on fin-prod-01:
           (root) NOPASSWD: /usr/bin/vim
       ```
-      - Can run vim as root without password
-      - Privilege escalation via vim: `:!sh`
+      - 能以 root 身份无密码运行 vim
+      - 通过 vim 提权：`:!sh`
 
-      **From environment variables:**
+      **从环境变量中：**
       ```bash
       $ env | grep -i pass
       DB_PASSWORD=SecretP@ss123
       ```
-      - Credentials in environment!
-      - Database access possible
+      - 环境中存在凭据！
+      - 可能可以访问数据库
 
-      **Custom script execution:**
+      **自定义脚本执行：**
 
-      Some systems have custom scripts that reveal information:
+      有些系统带有可泄露信息的自定义脚本：
       ```bash
       $ ls -la /usr/local/bin/
       -rwxr-xr-x 1 root root 1234 Jan 3 system-info
@@ -331,7 +331,7 @@ hints:
       [Custom output with system details]
       ```
 
-      **Checking for custom commands:**
+      **查找自定义命令：**
       ```bash
       $ ls -la /usr/local/bin/
       $ ls -la ~/bin/
@@ -339,21 +339,21 @@ hints:
       $ which backup-status
       ```
 
-      **Reading command help/usage:**
+      **阅读命令的帮助与用法：**
       ```bash
       $ /usr/local/bin/system-info --help
       $ /usr/local/bin/system-info -h
       $ /usr/local/bin/system-info
       ```
 
-      **Common custom script patterns:**
+      **常见的自定义脚本名称模式：**
       - `system-info`, `sys-info`
       - `backup-status`, `backup-check`
       - `health-check`, `status`
       - `version`, `about`
-      - Organization-specific names
+      - 组织特有的名称
 
-      **Finding executables:**
+      **查找可执行文件：**
       ```bash
       # In PATH
       $ which python
@@ -368,14 +368,14 @@ hints:
       $ ls -la ~/bin/
       ```
 
-      **Executing found scripts:**
+      **执行找到的脚本：**
       ```bash
       $ /usr/local/bin/system-info
       $ /opt/custom-app/status.sh
       $ ./script.sh
       ```
 
-      **Environment variable enumeration:**
+      **环境变量枚举：**
       ```bash
       # All variables
       $ env
@@ -392,20 +392,20 @@ hints:
       $ echo $SECRET_KEY
       ```
 
-      Careful command output analysis reveals system configuration and security weaknesses.
+      细致的命令输出分析能揭示系统配置与安全弱点。
     unlock_after_minutes: 10
 
   - text: |
-      **Command execution workflow for enumeration:**
+      **命令执行枚举流程：**
 
-      **Step 1: Basic system information**
+      **第 1 步：基础系统信息**
       ```bash
       $ uname -a
       $ hostname
       $ cat /etc/os-release
       ```
 
-      **Step 2: User privileges**
+      **第 2 步：用户权限**
       ```bash
       $ whoami
       $ id
@@ -413,21 +413,21 @@ hints:
       $ sudo -l
       ```
 
-      **Step 3: Process enumeration**
+      **第 3 步：进程枚举**
       ```bash
       $ ps aux
       $ ps aux | grep root
       $ systemctl status
       ```
 
-      **Step 4: Network configuration**
+      **第 4 步：网络配置**
       ```bash
       $ ip addr
       $ netstat -tulpn
       $ ss -tulpn
       ```
 
-      **Step 5: Environment variables**
+      **第 5 步：环境变量**
       ```bash
       $ env
       $ printenv
@@ -435,7 +435,7 @@ hints:
       $ env | grep -i key
       ```
 
-      **Step 6: File system**
+      **第 6 步：文件系统**
       ```bash
       $ df -h
       $ mount
@@ -443,7 +443,7 @@ hints:
       $ ls -la /usr/local/bin/
       ```
 
-      **Step 7: Custom scripts or commands**
+      **第 7 步：自定义脚本或命令**
       ```bash
       # Check common locations
       $ ls -la /usr/local/bin/
@@ -459,7 +459,7 @@ hints:
       $ ./script.sh
       ```
 
-      **Step 8: Search for specific information**
+      **第 8 步：搜索特定信息**
       ```bash
       # Search for "flag" in command output
       $ env | grep -i flag
@@ -470,9 +470,9 @@ hints:
       $ env | grep -i secret
       ```
 
-      **For FinanceCorp assessment:**
+      **FinanceCorp 评估场景：**
 
-      **After SSH authentication:**
+      **SSH 认证之后：**
       ```bash
       $ ssh sysadmin@<target>
       [authenticate with SysAdmin2024#]
@@ -493,27 +493,27 @@ hints:
       [if custom script exists, execute it]
       ```
 
-      **Important note:**
-      The flag may be revealed through:
-      - Environment variable output (`env`)
-      - Custom script execution
-      - Command-generated content
-      - Dynamic system information
+      **重要说明：**
+      Flag 可能通过以下方式暴露：
+      - 环境变量输出（`env`）
+      - 自定义脚本执行
+      - 命令生成的内容
+      - 动态系统信息
 
-      Commands can reveal information not stored in static files.
+      命令可以揭示未存储在静态文件中的信息。
     unlock_after_minutes: 15
 
   - text: |
-      To enumerate the FinanceCorp system via command execution:
+      通过命令执行枚举 FinanceCorp 系统：
 
-      **Step 1: Authenticate**
+      **第 1 步：认证**
       ```bash
       ssh sysadmin@<target>
       ```
-      - Username: `sysadmin`
-      - Password: `SysAdmin2024#`
+      - 用户名：`sysadmin`
+      - 密码：`SysAdmin2024#`
 
-      **Step 2: Basic enumeration**
+      **第 2 步：基础枚举**
       ```bash
       whoami
       id
@@ -521,32 +521,32 @@ hints:
       uname -a
       ```
 
-      **Step 3: Check environment variables**
+      **第 3 步：检查环境变量**
       ```bash
       env
       ```
-      - Look through all environment variables
-      - Search for sensitive information
-      - Flag may be in environment
+      - 浏览所有环境变量
+      - 搜索敏感信息
+      - Flag 可能就在环境变量中
 
-      **Step 4: Check for custom scripts**
+      **第 4 步：检查自定义脚本**
       ```bash
       ls -la /usr/local/bin/
       ls -la ~/bin/
       ```
 
-      **Step 5: Execute any found scripts**
+      **第 5 步：执行找到的脚本**
       ```bash
       /usr/local/bin/script-name
       ```
 
-      **Step 6: Search command output**
+      **第 6 步：搜索命令输出**
       ```bash
       env | grep -i flag
       env | grep -i ocr
       ```
 
-      **Common commands to try:**
+      **可尝试的常用命令：**
       ```bash
       # Environment variables
       env
@@ -562,21 +562,21 @@ hints:
       ps aux | grep flag
       ```
 
-      **Expected locations:**
-      - Environment variable (most likely)
-      - Custom script output
-      - Generated command output
+      **预期位置：**
+      - 环境变量（最可能）
+      - 自定义脚本输出
+      - 命令生成的内容
 
-      **Tips:**
-      - Read all `env` output carefully
-      - Execute any custom scripts found
-      - The flag is revealed through command execution, not file reading
+      **提示：**
+      - 仔细阅读全部 `env` 输出
+      - 执行找到的任何自定义脚本
+      - Flag 是通过命令执行而非读取文件暴露的
 
-      The flag is accessible through command execution (environment variables or custom scripts).
+      Flag 可通过命令执行（环境变量或自定义脚本）获取。
     unlock_after_minutes: 20
 
   - text: |
-      Successful SSH authentication and command execution:
+      SSH 认证成功并完成命令执行：
 
       ```bash
       $ ssh sysadmin@<target_ip>
@@ -695,86 +695,86 @@ hints:
       sysadmin@fin-admin-01:~$
       ```
 
-      **Flag location: Environment variable**
-      - **Variable name**: `SECURITY_ASSESSMENT_FLAG`
-      - **Flag**: `OCR{...}`
-      - **Access method**: `env` command or `echo $SECURITY_ASSESSMENT_FLAG`
+      **Flag 位置：环境变量**
+      - **变量名**：`SECURITY_ASSESSMENT_FLAG`
+      - **Flag**：`OCR{...}`
+      - **获取方式**：`env` 命令或 `echo $SECURITY_ASSESSMENT_FLAG`
 
-      **Critical findings from command execution:**
+      **通过命令执行获得的关键发现：**
 
-      **1. Environment variables with sensitive information:**
+      **1. 含有敏感信息的环境变量：**
 
-      **Security assessment flag:**
+      **安全评估 Flag：**
       ```bash
       SECURITY_ASSESSMENT_FLAG=OCR{...}
       ```
 
-      **Infrastructure details:**
+      **基础设施细节：**
       ```bash
       DB_BACKUP_SERVER=10.10.10.110
       DB_PRIMARY_HOST=10.10.10.100
       MONITORING_ENDPOINT=https://monitor.financecorp.local
       ```
 
-      **Deployment credentials:**
+      **部署凭据：**
       ```bash
       DEPLOYMENT_KEY=fc_deploy_abc123xyz789
       ```
 
-      **2. User privileges (HIGH):**
+      **2. 用户权限（高）：**
       ```bash
       uid=1003(sysadmin) gid=1003(sysadmin) groups=1003(sysadmin),27(sudo),1004(administrators)
       ```
-      - Member of sudo group
-      - Member of administrators group
-      - Can escalate to root
+      - 属于 sudo 组
+      - 属于 administrators 组
+      - 可提升为 root
 
-      **3. Custom administrative scripts:**
+      **3. 自定义管理脚本：**
 
-      **/usr/local/bin/system-check:**
-      - Reveals complete system health
-      - Service status information
-      - Network configuration
-      - Storage details
-      - Security configuration status
+      **/usr/local/bin/system-check：**
+      - 揭示完整的系统健康状态
+      - 服务状态信息
+      - 网络配置
+      - 存储详情
+      - 安全配置状态
 
-      **Key intelligence gathered:**
-      - SSH server running
-      - Apache web server running
-      - MySQL database at 10.10.10.100
-      - Monitoring agent active
-      - Backup service configured
+      **收集到的关键情报：**
+      - SSH 服务正在运行
+      - Apache Web 服务器正在运行
+      - MySQL 数据库位于 10.10.10.100
+      - 监控代理已启用
+      - 备份服务已配置
 
-      **/usr/local/bin/deployment-info:**
-      - Complete environment architecture
-      - Server inventory with IP addresses
-      - Application configuration details
-      - API endpoints
+      **/usr/local/bin/deployment-info：**
+      - 完整的环境架构
+      - 带 IP 地址的服务器清单
+      - 应用配置详情
+      - API 端点
 
-      **Server inventory discovered:**
-      - fin-web-01 (10.10.10.62): Web Application
-      - fin-db-01 (10.10.10.100): Primary Database
-      - fin-admin-01 (<target_ip>): Administration (current system)
-      - fin-backup-01 (10.10.10.110): Backup Server
+      **发现的服务器清单：**
+      - fin-web-01 (10.10.10.62)：Web 应用
+      - fin-db-01 (10.10.10.100)：主数据库
+      - fin-admin-01 (<target_ip>)：管理服务器（当前系统）
+      - fin-backup-01 (10.10.10.110)：备份服务器
 
-      **4. System information:**
+      **4. 系统信息：**
       ```bash
       Linux fin-admin-01 5.4.0-96-generic
       ```
-      - Kernel: 5.4.0-96-generic
-      - Potential privilege escalation vulnerabilities
+      - 内核：5.4.0-96-generic
+      - 可能存在权限提升漏洞
 
-      **Attack chain possibilities:**
+      **可能的攻击链：**
 
-      **Step 1: Initial access (completed)**
-      - SSH as sysadmin:SysAdmin2024#
+      **第 1 步：初始访问（已完成）**
+      - 以 sysadmin:SysAdmin2024# 身份 SSH 登录
 
-      **Step 2: Environment enumeration (completed)**
-      - Discovered deployment key
-      - Identified network topology
-      - Found database server location
+      **第 2 步：环境枚举（已完成）**
+      - 发现部署密钥
+      - 识别出网络拓扑
+      - 找到数据库服务器位置
 
-      **Step 3: Privilege escalation**
+      **第 3 步：权限提升**
       ```bash
       $ sudo -l
       [sudo] password for sysadmin: SysAdmin2024#
@@ -786,82 +786,80 @@ hints:
       root@fin-admin-01:~#
       ```
 
-      **Step 4: Lateral movement**
-      Using discovered infrastructure:
-      - Database server: 10.10.10.100
-      - Web server: 10.10.10.62
-      - Backup server: 10.10.10.110
-      - Deployment key: fc_deploy_abc123xyz789
+      **第 4 步：横向移动**
+      利用已发现的基础设施：
+      - 数据库服务器：10.10.10.100
+      - Web 服务器：10.10.10.62
+      - 备份服务器：10.10.10.110
+      - 部署密钥：fc_deploy_abc123xyz789
 
-      **Step 5: API exploitation**
+      **第 5 步：API 利用**
       ```bash
       curl -H "Authorization: Bearer fc_deploy_abc123xyz789" \
            https://api.financecorp.local/deploy
       ```
 
-      **Professional penetration testing report:**
+      **专业渗透测试报告：**
 
-      **FINDING: Sensitive Information in Environment Variables**
-      - Severity: MEDIUM
-      - Variables: SECURITY_ASSESSMENT_FLAG, DEPLOYMENT_KEY, DB hosts
-      - Impact: Information disclosure, credential exposure
-      - Recommendation: Minimize sensitive data in environment, use secrets management
+      **发现：环境变量中的敏感信息**
+      - 严重程度：中
+      - 变量：SECURITY_ASSESSMENT_FLAG、DEPLOYMENT_KEY、数据库主机
+      - 影响：信息泄露、凭据暴露
+      - 建议：尽量减少环境变量中的敏感数据，改用密钥管理系统
 
-      **FINDING: Deployment Key Exposure**
-      - Severity: HIGH
-      - Key: fc_deploy_abc123xyz789
-      - Location: Environment variable DEPLOYMENT_KEY
-      - Impact: Unauthorized deployment capabilities
-      - Recommendation: Rotate key immediately, use short-lived tokens
+      **发现：部署密钥泄露**
+      - 严重程度：高
+      - 密钥：fc_deploy_abc123xyz789
+      - 位置：环境变量 DEPLOYMENT_KEY
+      - 影响：可进行未授权的部署
+      - 建议：立即轮换密钥，改用短期令牌
 
-      **FINDING: Infrastructure Mapping via Custom Scripts**
-      - Severity: MEDIUM
-      - Scripts: system-check, deployment-info
-      - Information: Complete network topology, service locations
-      - Impact: Assists attacker reconnaissance and lateral movement
-      - Recommendation: Restrict script access, minimize information disclosure
+      **发现：通过自定义脚本完成基础设施测绘**
+      - 严重程度：中
+      - 脚本：system-check、deployment-info
+      - 信息：完整的网络拓扑、服务位置
+      - 影响：有助于攻击者侦察与横向移动
+      - 建议：限制脚本访问权限，尽量减少信息泄露
 
-      **FINDING: Excessive sudo Privileges**
-      - Severity: HIGH
-      - User: sysadmin
-      - Privileges: (ALL : ALL) ALL
-      - Impact: Direct privilege escalation to root
-      - Recommendation: Implement role-based access control, principle of least privilege
+      **发现：sudo 权限过大**
+      - 严重程度：高
+      - 用户：sysadmin
+      - 权限：(ALL : ALL) ALL
+      - 影响：可直接提升为 root
+      - 建议：实施基于角色的访问控制，遵循最小权限原则
 
-      **Defense recommendations:**
-      1. Remove sensitive information from environment variables
-      2. Implement secrets management system
-      3. Rotate deployment key immediately
-      4. Restrict access to administrative scripts
-      5. Minimize information disclosure in script output
-      6. Review and reduce sudo privileges
-      7. Implement MFA for privileged accounts
-      8. Monitor command execution for suspicious activity
+      **防御建议：**
+      1. 从环境变量中移除敏感信息
+      2. 部署密钥管理系统
+      3. 立即轮换部署密钥
+      4. 限制对管理脚本的访问
+      5. 尽量减少脚本输出中的信息泄露
+      6. 审查并削减 sudo 权限
+      7. 为特权账户启用 MFA
+      8. 监控命令执行中的可疑活动
 
-      **Lessons for security:**
-      - Environment variables often contain sensitive information
-      - Custom scripts can disclose network topology
-      - Command execution reveals dynamic system state
-      - sudo privileges provide direct privilege escalation
-      - Administrative tools should minimize information disclosure
+      **安全经验：**
+      - 环境变量中常含有敏感信息
+      - 自定义脚本可能泄露网络拓扑
+      - 命令执行会揭示动态的系统状态
+      - sudo 权限会直接带来权限提升
+      - 管理工具应尽量减少信息泄露
 
-      **Why environment variables are risky:**
-      - Visible to all processes owned by user
-      - Inherited by child processes
-      - Often logged in various locations
-      - Easy to accidentally expose
-      - Difficult to rotate/revoke
+      **为什么环境变量存在风险：**
+      - 该用户名下的所有进程都可见
+      - 会被子进程继承
+      - 常被记录到各种日志中
+      - 容易意外暴露
+      - 难以轮换与吊销
 
-      **Secure alternatives:**
-      - Use configuration files with proper permissions (600)
-      - Implement secrets management (HashiCorp Vault, AWS Secrets Manager)
-      - Use short-lived, scoped credentials
-      - Environment variables only for non-sensitive config
-      - Regular security audits of environment variables
+      **更安全的替代方案：**
+      - 使用权限设置正确的配置文件（600）
+      - 采用密钥管理系统（HashiCorp Vault、AWS Secrets Manager）
+      - 使用短期、限定范围的凭据
+      - 环境变量只用于非敏感配置
+      - 定期对环境变量做安全审计
 
-      The flag demonstrates that command execution can reveal information stored in
-      environment variables or generated dynamically by system scripts, which isn't
-      accessible through simple file reading.
+      Flag 表明：命令执行可以揭示存储在环境变量中或由系统脚本动态生成的信息，而这些信息无法通过简单地读取文件获得。
     unlock_after_minutes: 25
 
 credentials:

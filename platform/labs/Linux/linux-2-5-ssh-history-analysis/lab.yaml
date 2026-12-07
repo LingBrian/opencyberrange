@@ -52,42 +52,42 @@ flag: "OCR{h1st0ry_l34k}"
 
 hints:
   - text: |
-      **Command history analysis** for security assessment:
+      **命令历史分析**用于安全评估：
 
-      **Why command history matters:**
-      - **Password exposure**: Users type passwords in commands
-      - **Credential discovery**: Database logins, API keys
-      - **Network mapping**: SSH connections show internal infrastructure
-      - **Privilege identification**: sudo commands reveal capabilities
-      - **Application understanding**: Development commands show app structure
-      - **Time-based activity**: When and what users do
+      **为什么命令历史很重要：**
+      - **密码暴露**：用户会在命令中输入密码
+      - **凭据发现**：数据库登录信息、API 密钥
+      - **网络测绘**：SSH 连接显示内部基础设施
+      - **权限识别**：sudo 命令暴露可用的能力
+      - **应用理解**：开发命令反映应用结构
+      - **基于时间的活动**：用户在何时做了什么
 
-      **Command history files:**
+      **命令历史文件：**
 
-      **Bash history (.bash_history):**
-      - Location: `~/.bash_history`
-      - Contains: All bash commands executed by user
-      - Persistence: Saved when shell exits, loaded at startup
-      - Security risk: HIGH - contains everything user typed
+      **Bash 历史（.bash_history）：**
+      - 位置：`~/.bash_history`
+      - 内容：用户执行过的全部 bash 命令
+      - 持久化：shell 退出时保存，启动时加载
+      - 安全风险：高 —— 包含用户输入的一切
 
-      **MySQL history (.mysql_history):**
-      - Location: `~/.mysql_history`
-      - Contains: All MySQL client commands
-      - Risk: SQL queries with credentials, database structure
+      **MySQL 历史（.mysql_history）：**
+      - 位置：`~/.mysql_history`
+      - 内容：全部 MySQL 客户端命令
+      - 风险：含凭据的 SQL 查询、数据库结构
 
-      **PostgreSQL history (.psql_history):**
-      - Location: `~/.psql_history`
-      - Contains: PostgreSQL client commands
-      - Risk: Similar to MySQL history
+      **PostgreSQL 历史（.psql_history）：**
+      - 位置：`~/.psql_history`
+      - 内容：PostgreSQL 客户端命令
+      - 风险：与 MySQL 历史类似
 
-      **Python history (.python_history):**
-      - Location: `~/.python_history`
-      - Contains: Python REPL commands
-      - Risk: API keys, passwords in Python code snippets
+      **Python 历史（.python_history）：**
+      - 位置：`~/.python_history`
+      - 内容：Python REPL 命令
+      - 风险：Python 代码片段中的 API 密钥与密码
 
-      **Common sensitive patterns in history:**
+      **历史记录中常见的敏感模式：**
 
-      **1. Passwords in commands:**
+      **1. 命令中的密码：**
       ```bash
       mysql -u root -p'MySecretP@ss123'
       ssh user@server -p password123
@@ -95,28 +95,28 @@ hints:
       echo 'P@ssw0rd' > credentials.txt
       ```
 
-      **2. Database connections:**
+      **2. 数据库连接：**
       ```bash
       mysql -h 10.10.10.100 -u dbadmin -p'DbP@ss123' financecorp_db
       psql postgresql://user:pass@10.10.10.100:5432/database
       mongosh mongodb://admin:pass@10.10.10.100:27017/db
       ```
 
-      **3. SSH to internal systems:**
+      **3. SSH 连接内部系统：**
       ```bash
       ssh admin@10.10.10.50
       ssh -i ~/.ssh/id_rsa root@10.10.10.60
       scp file.txt user@10.10.10.70:/tmp/
       ```
 
-      **4. API keys and tokens:**
+      **4. API 密钥与令牌：**
       ```bash
       curl -H "Authorization: Bearer sk_live_abc123xyz" api.example.com
       export API_KEY=abc123xyz789
       git clone https://token@github.com/private/repo.git
       ```
 
-      **5. Administrative commands:**
+      **5. 管理类命令：**
       ```bash
       sudo su -
       sudo vim /etc/shadow
@@ -124,47 +124,47 @@ hints:
       sudo systemctl restart apache2
       ```
 
-      **6. File transfers with credentials:**
+      **6. 带凭据的文件传输：**
       ```bash
       wget http://user:pass@internal.site/file.zip
       curl ftp://admin:password@10.10.10.80/backup.sql
       ```
 
-      **7. Environment variable manipulation:**
+      **7. 环境变量操作：**
       ```bash
       export DB_PASSWORD=SecretP@ss
       export SECRET_KEY=abc123
       export DATABASE_URL=postgresql://user:pass@host/db
       ```
 
-      **8. Git operations:**
+      **8. Git 操作：**
       ```bash
       git clone https://username:token@github.com/org/private-repo.git
       git config user.name "John Doe"
       git remote add origin https://token@gitlab.com/project.git
       ```
 
-      **Analyzing history files:**
-      - Read complete file: `cat ~/.bash_history`
-      - Search for passwords: `grep -i pass ~/.bash_history`
-      - Search for SSH: `grep ssh ~/.bash_history`
-      - Search for databases: `grep mysql ~/.bash_history`
-      - Search for sudo: `grep sudo ~/.bash_history`
+      **分析历史文件：**
+      - 读取完整文件：`cat ~/.bash_history`
+      - 搜索密码：`grep -i pass ~/.bash_history`
+      - 搜索 SSH：`grep ssh ~/.bash_history`
+      - 搜索数据库：`grep mysql ~/.bash_history`
+      - 搜索 sudo：`grep sudo ~/.bash_history`
 
-      Command history files are treasure troves of sensitive information.
+      命令历史文件是敏感信息的宝库。
     unlock_after_minutes: 0
 
   - text: |
-      **Accessing and reading bash history:**
+      **访问与读取 bash 历史：**
 
-      **Location:**
+      **位置：**
       ```bash
       ~/.bash_history
       # or
       /home/username/.bash_history
       ```
 
-      **Reading history file:**
+      **读取历史文件：**
       ```bash
       $ cat ~/.bash_history
       ls -la
@@ -174,7 +174,7 @@ hints:
       sudo vim /etc/passwd
       ```
 
-      **Using history command:**
+      **使用 history 命令：**
       ```bash
       $ history
         1  ls -la
@@ -183,13 +183,13 @@ hints:
         4  ssh admin@10.10.10.50
         5  sudo vim /etc/passwd
       ```
-      - Shows numbered list of commands
-      - Same content as ~/.bash_history
-      - Displays current session commands too
+      - 显示带编号的命令列表
+      - 内容与 ~/.bash_history 相同
+      - 也会显示当前会话的命令
 
-      **Searching history:**
+      **搜索历史记录：**
 
-      **Search for specific keywords:**
+      **搜索特定关键字：**
       ```bash
       # Search for passwords
       $ grep -i pass ~/.bash_history
@@ -210,62 +210,62 @@ hints:
       $ grep -i api ~/.bash_history
       ```
 
-      **Using history command with grep:**
+      **将 history 命令与 grep 结合使用：**
       ```bash
       $ history | grep mysql
         3  mysql -u root -p'SecretPassword123'
        45  mysql -h 10.10.10.100 -u dbuser -p'DbPass456'
       ```
 
-      **Common search patterns:**
+      **常用的搜索模式：**
 
-      **Finding credentials:**
+      **查找凭据：**
       ```bash
       grep -E 'password|passwd|pwd|pass|secret|key|token' ~/.bash_history
       ```
 
-      **Finding network connections:**
+      **查找网络连接：**
       ```bash
       grep -E 'ssh|scp|sftp|rsync' ~/.bash_history
       ```
 
-      **Finding database operations:**
+      **查找数据库操作：**
       ```bash
       grep -E 'mysql|psql|mongo|redis|sqlite' ~/.bash_history
       ```
 
-      **Finding API calls:**
+      **查找 API 调用：**
       ```bash
       grep -E 'curl|wget|http|api' ~/.bash_history
       ```
 
-      **Analyzing specific command patterns:**
+      **分析特定的命令模式：**
 
-      **MySQL with password:**
+      **MySQL 带密码：**
       ```bash
       mysql -u root -p'password'
       mysql -h host -u user -ppassword
       ```
-      Pattern: `-p` followed immediately by password
+      模式：`-p` 之后紧跟密码
 
-      **SSH connections:**
+      **SSH 连接：**
       ```bash
       ssh user@10.10.10.50
       ssh -i keyfile user@hostname
       ```
-      Pattern: Shows internal network topology
+      模式：显示内部网络拓扑
 
-      **sudo commands:**
+      **sudo 命令：**
       ```bash
       sudo su -
       sudo -u postgres psql
       sudo vim /etc/shadow
       ```
-      Pattern: Reveals privilege level
+      模式：揭示权限级别
 
-      **Reading other history files:**
+      **读取其他历史文件：**
 
-      **MySQL history:**
+      **MySQL 历史：**
       ```bash
       $ cat ~/.mysql_history
       USE financecorp_db;
@@ -274,7 +274,7 @@ hints:
       CREATE USER 'newuser'@'localhost' IDENTIFIED BY 'P@ssw0rd123';
       ```
 
-      **PostgreSQL history:**
+      **PostgreSQL 历史：**
       ```bash
       $ cat ~/.psql_history
       \c financecorp_db
@@ -282,7 +282,7 @@ hints:
       \password admin
       ```
 
-      **Python history:**
+      **Python 历史：**
       ```bash
       $ cat ~/.python_history
       import requests
@@ -290,23 +290,23 @@ hints:
       requests.get(url, headers={"Authorization": f"Bearer {api_key}"})
       ```
 
-      **History file analysis reveals user activities and sensitive credentials.**
+      **历史文件分析能揭示用户的活动与敏感凭据。**
     unlock_after_minutes: 5
 
   - text: |
-      **Analyzing bash history for security intelligence:**
+      **分析 bash 历史以获取安全情报：**
 
-      **Step-by-step analysis workflow:**
+      **分步分析流程：**
 
-      **Step 1: Read complete history**
+      **第 1 步：读取完整历史**
       ```bash
       $ cat ~/.bash_history
       ```
-      - Review all commands
-      - Note patterns and activities
-      - Identify sensitive operations
+      - 审查所有命令
+      - 留意模式与活动
+      - 识别敏感操作
 
-      **Step 2: Search for credentials**
+      **第 2 步：搜索凭据**
       ```bash
       $ grep -i 'password\|passwd\|pass' ~/.bash_history
       mysql -u admin -p'AdminP@ss123'
@@ -314,12 +314,12 @@ hints:
       export DB_PASSWORD='SecretDB789'
       ```
 
-      **Analysis:**
-      - MySQL credentials: admin:AdminP@ss123
-      - Temporary password: TempP@ss456
-      - Database password: SecretDB789
+      **分析：**
+      - MySQL 凭据：admin:AdminP@ss123
+      - 临时密码：TempP@ss456
+      - 数据库密码：SecretDB789
 
-      **Step 3: Identify network topology**
+      **第 3 步：识别网络拓扑**
       ```bash
       $ grep -E 'ssh|scp' ~/.bash_history
       ssh developer@10.10.10.50
@@ -327,12 +327,12 @@ hints:
       scp backup.sql developer@10.10.10.110:/backups/
       ```
 
-      **Analysis:**
-      - Development server: 10.10.10.50
-      - Database/admin server: 10.10.10.100 (has SSH key access)
-      - Backup server: 10.10.10.110
+      **分析：**
+      - 开发服务器：10.10.10.50
+      - 数据库/管理服务器：10.10.10.100（可用 SSH 密钥访问）
+      - 备份服务器：10.10.10.110
 
-      **Step 4: Check privilege level**
+      **第 4 步：检查权限级别**
       ```bash
       $ grep sudo ~/.bash_history
       sudo su -
@@ -340,88 +340,88 @@ hints:
       sudo -u postgres psql
       ```
 
-      **Analysis:**
-      - User has sudo access
-      - Can become root
-      - Can impersonate postgres user
-      - Can restart services
+      **分析：**
+      - 该用户拥有 sudo 权限
+      - 可成为 root
+      - 可冒充 postgres 用户
+      - 可重启服务
 
-      **Step 5: Identify database access**
+      **第 5 步：识别数据库访问**
       ```bash
       $ grep -E 'mysql|psql' ~/.bash_history
       mysql -h 10.10.10.100 -u webapp -p'W3bAppP@ss'
       psql -h 10.10.10.100 -U admin -d financecorp
       ```
 
-      **Analysis:**
-      - MySQL server: 10.10.10.100
-      - MySQL credentials: webapp:W3bAppP@ss
-      - PostgreSQL server: 10.10.10.100
-      - PostgreSQL user: admin
+      **分析：**
+      - MySQL 服务器：10.10.10.100
+      - MySQL 凭据：webapp:W3bAppP@ss
+      - PostgreSQL 服务器：10.10.10.100
+      - PostgreSQL 用户：admin
 
-      **Step 6: Look for API keys**
+      **第 6 步：查找 API 密钥**
       ```bash
       $ grep -E 'api|token|key' ~/.bash_history
       export API_KEY=fc_api_sk_live_abc123xyz
       curl -H "Authorization: Bearer token_xyz789" api.financecorp.local
       ```
 
-      **Analysis:**
-      - API key: fc_api_sk_live_abc123xyz
-      - Bearer token: token_xyz789
-      - API endpoint: api.financecorp.local
+      **分析：**
+      - API 密钥：fc_api_sk_live_abc123xyz
+      - Bearer 令牌：token_xyz789
+      - API 端点：api.financecorp.local
 
-      **Step 7: Identify file operations**
+      **第 7 步：识别文件操作**
       ```bash
       $ grep -E 'wget|curl|scp' ~/.bash_history
       wget http://internal.financecorp.local/sensitive-data.zip
       curl -u admin:password http://admin-panel.local/api/users
       ```
 
-      **Analysis:**
-      - Internal URLs revealed
-      - Admin panel location
-      - Credentials for admin panel
+      **分析：**
+      - 发现内部 URL
+      - 管理面板位置
+      - 管理面板的凭据
 
-      **Step 8: Check for secrets in commands**
+      **第 8 步：检查命令中的密钥**
       ```bash
       $ grep -E 'echo|export|env' ~/.bash_history | grep -i 'pass\|secret\|key'
       export DATABASE_URL=postgresql://user:pass@localhost/db
       echo 'secret_key_abc123' > /var/www/.env
       ```
 
-      **Common patterns indicating valuable information:**
+      **表明存在有价值信息的常见模式：**
 
-      **Pattern 1: Database commands with embedded passwords**
+      **模式 1：内嵌密码的数据库命令**
       ```
       mysql -u user -p'password' -h host database
       ```
 
-      **Pattern 2: SSH to internal systems**
+      **模式 2：SSH 连接内部系统**
       ```
       ssh user@10.x.x.x
       ```
-      → Maps internal network
+      → 绘制出内部网络
 
-      **Pattern 3: Environment variables with secrets**
+      **模式 3：含密钥的环境变量**
       ```
       export SECRET_KEY=value
       ```
 
-      **Pattern 4: wget/curl with authentication**
+      **模式 4：带认证的 wget/curl**
       ```
       wget http://user:pass@url
       curl -u user:pass http://url
       ```
 
-      **Pattern 5: Git operations with tokens**
+      **模式 5：带令牌的 Git 操作**
       ```
       git clone https://token@github.com/repo.git
       ```
 
-      **Creating intelligence summary:**
+      **编写情报汇总：**
 
-      **From bash history analysis:**
+      **来自 bash 历史分析：**
       ```
       Credentials Found:
       - MySQL: admin:AdminP@ss123 @ 10.10.10.100
@@ -446,20 +446,20 @@ hints:
       4. Sudo to root on current system
       ```
 
-      Systematic bash history analysis reveals complete attack surface and credentials.
+      系统的 bash 历史分析能揭示完整的攻击面与凭据。
     unlock_after_minutes: 10
 
   - text: |
-      **Practical bash history analysis for FinanceCorp:**
+      **针对 FinanceCorp 的实战 bash 历史分析：**
 
-      **Step 1: Authenticate**
+      **第 1 步：认证**
       ```bash
       ssh developer@<target>
       ```
-      - Username: developer
-      - Password: DevAccess2024#
+      - 用户名：developer
+      - 密码：DevAccess2024#
 
-      **Step 2: Locate history file**
+      **第 2 步：定位历史文件**
       ```bash
       $ pwd
       /home/developer
@@ -469,66 +469,66 @@ hints:
       -rw------- 1 developer developer  2345 Jan  3 15:00 .mysql_history
       ```
 
-      **Step 3: Read bash history**
+      **第 3 步：读取 bash 历史**
       ```bash
       $ cat ~/.bash_history
       [all commands displayed]
       ```
 
-      **Step 4: Search for sensitive information**
+      **第 4 步：搜索敏感信息**
 
-      **Search for passwords:**
+      **搜索密码：**
       ```bash
       $ grep -i pass ~/.bash_history
       ```
 
-      **Search for database commands:**
+      **搜索数据库命令：**
       ```bash
       $ grep -E 'mysql|psql' ~/.bash_history
       ```
 
-      **Search for SSH connections:**
+      **搜索 SSH 连接：**
       ```bash
       $ grep ssh ~/.bash_history
       ```
 
-      **Search for API operations:**
+      **搜索 API 操作：**
       ```bash
       $ grep -E 'curl|wget|api' ~/.bash_history
       ```
 
-      **Search for credentials keywords:**
+      **搜索凭据关键字：**
       ```bash
       $ grep -E 'password|secret|key|token|cred' ~/.bash_history
       ```
 
-      **Step 5: Read MySQL history (if exists)**
+      **第 5 步：读取 MySQL 历史（若存在）**
       ```bash
       $ cat ~/.mysql_history
       ```
 
-      **Step 6: Search for flag**
+      **第 6 步：搜索 Flag**
       ```bash
       $ grep -i flag ~/.bash_history
       $ grep -i ocr ~/.bash_history
       ```
 
-      **What to look for:**
-      - Passwords in command-line arguments
-      - Database connection commands
-      - SSH to internal systems
-      - API keys in curl/wget commands
-      - Export commands with secrets
-      - The flag in command history
+      **要寻找什么：**
+      - 命令行参数中的密码
+      - 数据库连接命令
+      - 连接内部系统的 SSH
+      - curl/wget 命令中的 API 密钥
+      - 含密钥的 export 命令
+      - 命令历史中的 Flag
 
-      **Common locations for flag in history:**
-      - In an echo command
-      - As a password argument
-      - In an export statement
-      - In a comment or note command
-      - In a variable assignment
+      **Flag 在历史记录中的常见位置：**
+      - echo 命令中
+      - 作为密码参数
+      - export 语句中
+      - 注释或备注命令中
+      - 变量赋值中
 
-      **Example patterns:**
+      **示例模式：**
       ```bash
       # Flag in echo command
       echo "OCR{...}" > flag.txt
@@ -540,7 +540,7 @@ hints:
       # Assessment flag: OCR{...}
       ```
 
-      **Comprehensive search:**
+      **全面搜索：**
       ```bash
       # Read entire history
       cat ~/.bash_history
@@ -552,36 +552,36 @@ hints:
       grep -i flag ~/.bash_history
       ```
 
-      The flag is somewhere in the developer user's command history.
+      Flag 就在 developer 用户命令历史的某处。
     unlock_after_minutes: 15
 
   - text: |
-      To find sensitive information in command history:
+      要寻找命令历史中的敏感信息：
 
-      **Step 1: Authenticate**
+      **第 1 步：认证**
       ```bash
       ssh developer@<target>
       ```
-      - Username: `developer`
-      - Password: `DevAccess2024#`
+      - 用户名：`developer`
+      - 密码：`DevAccess2024#`
 
-      **Step 2: Read bash history**
+      **第 2 步：读取 bash 历史**
       ```bash
       cat ~/.bash_history
       ```
-      or
+      或者
       ```bash
       history
       ```
 
-      **Step 3: Search for flag**
+      **第 3 步：搜索 Flag**
       ```bash
       grep -i flag ~/.bash_history
       grep -i ocr ~/.bash_history
       grep OCR ~/.bash_history
       ```
 
-      **Step 4: Look for specific patterns**
+      **第 4 步：查找特定模式**
       ```bash
       # Search for common flag locations
       grep -E 'flag|FLAG|OCR' ~/.bash_history
@@ -590,14 +590,14 @@ hints:
       cat ~/.mysql_history 2>/dev/null | grep -i flag
       ```
 
-      **Expected flag locations:**
-      - In an `echo` command
-      - In an `export` variable
-      - In a database command
-      - As a comment in history
-      - In a curl/wget command
+      **预期的 Flag 位置：**
+      - `echo` 命令中
+      - `export` 变量中
+      - 数据库命令中
+      - 历史记录中的注释中
+      - curl/wget 命令中
 
-      **Quick commands to try:**
+      **可尝试的快捷命令：**
       ```bash
       # Read everything
       cat ~/.bash_history
@@ -612,16 +612,16 @@ hints:
       cat ~/.mysql_history
       ```
 
-      **Important:**
-      - Read the complete history file
-      - The flag follows the pattern OCR{...}
-      - It's in a command the developer user executed previously
+      **重要：**
+      - 读取完整的历史文件
+      - Flag 遵循 OCR{...} 的格式
+      - 它在 developer 用户先前执行过的命令中
 
-      The flag is in the developer's command history (.bash_history).
+      Flag 就在 developer 的命令历史（.bash_history）中。
     unlock_after_minutes: 20
 
   - text: |
-      Successful SSH authentication and history analysis:
+      SSH 认证成功并完成历史分析：
 
       ```bash
       $ ssh developer@<target_ip>
@@ -725,72 +725,72 @@ hints:
       developer@fin-dev-01:~$
       ```
 
-      **Flag location: .bash_history file**
-      - **File**: `~/.bash_history`
-      - **Line**: `# Security assessment flag: OCR{...}`
-      - **Flag**: `OCR{...}`
-      - **Found with**: `grep OCR ~/.bash_history`
+      **Flag 位置：.bash_history 文件**
+      - **文件**：`~/.bash_history`
+      - **行**：`# Security assessment flag: OCR{...}`
+      - **Flag**：`OCR{...}`
+      - **找到方式**：`grep OCR ~/.bash_history`
 
-      **Critical security findings from history analysis:**
+      **历史分析中的关键安全发现：**
 
-      **1. Database credentials exposed (CRITICAL):**
+      **1. 数据库凭据暴露（严重）：**
 
-      **MySQL credentials in bash history:**
+      **bash 历史中的 MySQL 凭据：**
       ```bash
       mysql -h 10.10.10.100 -u devuser -p'DevDB_P@ss2024#'
       mysql -h 10.10.10.100 -u root -p'R00t_MySQL_2024#'
       ```
-      - Dev user: devuser:DevDB_P@ss2024#
-      - **ROOT user**: root:R00t_MySQL_2024#
-      - Database server: 10.10.10.100
+      - 开发用户：devuser:DevDB_P@ss2024#
+      - **ROOT 用户**：root:R00t_MySQL_2024#
+      - 数据库服务器：10.10.10.100
 
-      **Exported in environment:**
+      **在环境中导出：**
       ```bash
       export DB_PASSWORD=DevDB_P@ss2024#
       ```
 
-      **In Python history:**
+      **Python 历史中：**
       ```python
       db_password = "DevDB_P@ss2024#"
       ```
 
-      **2. API keys exposed (CRITICAL):**
+      **2. API 密钥暴露（严重）：**
       ```bash
       export API_KEY=fc_dev_api_sk_test_xyz789abc123
       curl -H "Authorization: Bearer fc_dev_api_sk_test_xyz789abc123" ...
       ```
-      - Development API key revealed
-      - Used for API authentication
-      - Visible in multiple commands
+      - 发现开发用 API 密钥
+      - 曾用于 API 认证
+      - 在多个命令中可见
 
-      **3. GitHub token exposed (CRITICAL):**
+      **3. GitHub 令牌暴露（严重）：**
       ```bash
       git clone https://ghp_token_abc123xyz789@github.com/financecorp/internal-tools.git
       ```
-      - GitHub personal access token: ghp_token_abc123xyz789
-      - Access to private repositories
-      - Can clone, push to internal tools repo
+      - GitHub 个人访问令牌：ghp_token_abc123xyz789
+      - 可访问私有仓库
+      - 可克隆、推送到内部工具仓库
 
-      **4. Jenkins credentials (HIGH):**
+      **4. Jenkins 凭据（高）：**
       ```bash
       curl -u devops:D3v0ps_P@ss# http://jenkins.financecorp.local:8080/api/json
       ```
-      - Jenkins user: devops:D3v0ps_P@ss#
-      - Jenkins server: jenkins.financecorp.local:8080
-      - CI/CD system access
+      - Jenkins 用户：devops:D3v0ps_P@ss#
+      - Jenkins 服务器：jenkins.financecorp.local:8080
+      - 可访问 CI/CD 系统
 
-      **5. Redis password (HIGH):**
+      **5. Redis 密码（高）：**
       ```bash
       export REDIS_PASSWORD=R3d1s_P@ss123
       redis-cli -h 10.10.10.102 -a R3d1s_P@ss123
       ```
-      - Redis password: R3d1s_P@ss123
-      - Redis server: 10.10.10.102
-      - Cache/session store access
+      - Redis 密码：R3d1s_P@ss123
+      - Redis 服务器：10.10.10.102
+      - 可访问缓存/会话存储
 
-      **6. Network topology discovered (MEDIUM):**
+      **6. 发现网络拓扑（中）：**
 
-      **From SSH commands:**
+      **来自 SSH 命令：**
       ```
       10.10.10.50  - Development server
       10.10.10.100 - Database server
@@ -799,166 +799,164 @@ hints:
       10.10.10.110 - Backup server
       ```
 
-      **From internal URLs:**
+      **来自内部 URL：**
       ```
       api-dev.financecorp.local - Development API
       jenkins.financecorp.local:8080 - CI/CD
       internal-repo.financecorp.local:8080 - Internal repository
       ```
 
-      **7. Privilege escalation confirmed (HIGH):**
+      **7. 确认权限提升（高）：**
       ```bash
       sudo systemctl restart apache2
       sudo -u www-data cat /var/www/html/.env
       sudo tail -f /var/log/apache2/error.log
       ```
-      - User has sudo privileges
-      - Can run commands as other users
-      - Can access restricted files
+      - 该用户拥有 sudo 权限
+      - 可以其他用户身份执行命令
+      - 可访问受限文件
 
-      **8. Sensitive SQL queries in MySQL history:**
+      **8. MySQL 历史中的敏感 SQL 查询：**
       ```sql
       SELECT username, email, password_hash FROM users WHERE role='admin';
       UPDATE users SET password_hash='$2y$10$abc123...' WHERE username='admin';
       SELECT * FROM financial_transactions ORDER BY created_at DESC LIMIT 100;
       ```
-      - Database structure revealed
-      - Admin users identified
-      - Financial data accessed
+      - 数据库结构暴露
+      - 识别出管理员用户
+      - 访问了财务数据
 
-      **9. Docker access:**
+      **9. Docker 访问：**
       ```bash
       docker ps
       docker exec -it webapp_container /bin/bash
       ```
-      - Docker containers running
-      - Can execute in containers
-      - Potential container escape
+      - Docker 容器正在运行
+      - 可在容器内执行命令
+      - 存在容器逃逸的可能性
 
-      **10. User attempted to cover tracks:**
+      **10. 用户试图清除痕迹：**
       ```bash
       # Note to self: Remove sensitive commands from history before security audit!
       history -c
       # Wait, that didn't work, they can still read .bash_history file
       ```
-      - User aware of security issue
-      - Attempted to clear history (failed)
-      - Didn't remove .bash_history file
+      - 用户已知晓安全问题
+      - 曾试图清除历史记录（失败）
+      - 未删除 .bash_history 文件
 
-      **Complete attack chain from history analysis:**
+      **从历史分析得出的完整攻击链：**
 
-      **Step 1: Database access**
+      **第 1 步：数据库访问**
       ```bash
       mysql -h 10.10.10.100 -u root -p'R00t_MySQL_2024#'
       # ROOT access to all databases
       ```
 
-      **Step 2: API exploitation**
+      **第 2 步：API 利用**
       ```bash
       curl -H "Authorization: Bearer fc_dev_api_sk_test_xyz789abc123" \
            https://api-dev.financecorp.local/admin/users
       ```
 
-      **Step 3: Jenkins takeover**
+      **第 3 步：Jenkins 接管**
       ```bash
       curl -u devops:D3v0ps_P@ss# \
            http://jenkins.financecorp.local:8080/script
       # Execute groovy scripts = RCE
       ```
 
-      **Step 4: Lateral movement**
+      **第 4 步：横向移动**
       ```bash
       ssh -i ~/.ssh/id_rsa admin@10.10.10.100
       ssh staging@10.10.10.105
       ```
 
-      **Step 5: Redis session hijacking**
+      **第 5 步：Redis 会话劫持**
       ```bash
       redis-cli -h 10.10.10.102 -a R3d1s_P@ss123
       KEYS *
       # Access all session data
       ```
 
-      **Professional penetration testing report:**
+      **专业渗透测试报告：**
 
-      **FINDING: Root Database Credentials in Bash History**
-      - Severity: CRITICAL
-      - Credentials: root:R00t_MySQL_2024# @ 10.10.10.100
-      - Impact: Complete database compromise, all data accessible
-      - Recommendation: NEVER use passwords in command line, use .my.cnf, rotate credentials
+      **发现：bash 历史中的 root 数据库凭据**
+      - 严重程度：严重
+      - 凭据：root:R00t_MySQL_2024# @ 10.10.10.100
+      - 影响：可完全控制数据库，访问所有数据
+      - 建议：绝不要在命令行中使用密码，改用 .my.cnf，并轮换凭据
 
-      **FINDING: API Keys in Command History**
-      - Severity: CRITICAL
-      - Key: fc_dev_api_sk_test_xyz789abc123
-      - Impact: Unauthorized API access
-      - Recommendation: Use environment files, secrets management, rotate API key
+      **发现：命令历史中的 API 密钥**
+      - 严重程度：严重
+      - 密钥：fc_dev_api_sk_test_xyz789abc123
+      - 影响：未授权的 API 访问
+      - 建议：使用环境文件与密钥管理系统，并轮换 API 密钥
 
-      **FINDING: GitHub Token Exposure**
-      - Severity: CRITICAL
-      - Token: ghp_token_abc123xyz789
-      - Impact: Access to private repositories, potential source code theft
-      - Recommendation: Revoke token, use SSH keys, never embed tokens in URLs
+      **发现：GitHub 令牌暴露**
+      - 严重程度：严重
+      - 令牌：ghp_token_abc123xyz789
+      - 影响：可访问私有仓库，可能导致源代码泄露
+      - 建议：吊销令牌，改用 SSH 密钥，切勿将令牌嵌入 URL
 
-      **FINDING: Multiple Service Credentials**
-      - Severity: CRITICAL
-      - Services: Jenkins, Redis, multiple databases
-      - Impact: Multi-system compromise
-      - Recommendation: Credential vault, no CLI passwords, regular rotation
+      **发现：多个服务的凭据**
+      - 严重程度：严重
+      - 服务：Jenkins、Redis、多个数据库
+      - 影响：可造成多系统沦陷
+      - 建议：使用凭据保险库，不在命令行使用密码，定期轮换
 
-      **FINDING: Comprehensive Network Topology Disclosure**
-      - Severity: MEDIUM
-      - Information: All internal servers and services mapped
-      - Impact: Aids lateral movement and targeted attacks
-      - Recommendation: Limit history retention, use bastion hosts
+      **发现：完整网络拓扑暴露**
+      - 严重程度：中
+      - 信息：所有内部服务器与服务均被映射
+      - 影响：有助于横向移动与定向攻击
+      - 建议：限制历史记录保留时间，使用堡垒主机
 
-      **Defense recommendations:**
-      1. **NEVER use passwords on command line**
-      2. Use configuration files for credentials (.my.cnf, .pgpass)
-      3. Implement secrets management (HashiCorp Vault)
-      4. Set HISTIGNORE for sensitive commands
-      5. Disable history for sensitive shells
-      6. Regular history audits
-      7. User security training
-      8. Rotate all exposed credentials immediately
-      9. Implement MFA for all services
-      10. Monitor for credential usage
+      **防御建议：**
+      1. **绝不要**在命令行中使用密码
+      2. 使用配置文件保存凭据（.my.cnf、.pgpass）
+      3. 实施密钥管理系统（HashiCorp Vault）
+      4. 为敏感命令设置 HISTIGNORE
+      5. 对敏感 shell 禁用历史记录
+      6. 定期审计历史记录
+      7. 对用户进行安全培训
+      8. 立即轮换所有已暴露的凭据
+      9. 为所有服务实施 MFA
+      10. 监控凭据的使用
 
-      **Bash history security settings:**
+      **bash 历史安全设置：**
 
-      **Disable history for session:**
+      **为会话禁用历史记录：**
       ```bash
       unset HISTFILE
       ```
 
-      **Ignore specific commands:**
+      **忽略特定命令：**
       ```bash
       export HISTIGNORE="*password*:*passwd*:*secret*:*key*:*token*"
       ```
 
-      **Disable history completely:**
+      **完全禁用历史记录：**
       ```bash
       echo 'HISTSIZE=0' >> ~/.bashrc
       ```
 
-      **Clear history:**
+      **清除历史记录：**
       ```bash
       history -c                    # Clear session
       rm ~/.bash_history            # Delete file
       ln -s /dev/null ~/.bash_history  # Prevent future writes
       ```
 
-      **Lessons for security:**
-      - Command history is permanent record of all activities
-      - Users frequently type passwords in commands
-      - History reveals complete attack surface
-      - Multiple history files exist (bash, mysql, python, etc.)
-      - Clearing session history doesn't remove file
-      - Network topology easily mapped from SSH history
-      - Credentials persist indefinitely in history
+      **安全经验：**
+      - 命令历史是所有活动的永久记录
+      - 用户经常在命令中输入密码
+      - 历史记录揭示完整的攻击面
+      - 存在多个历史文件（bash、mysql、python 等）
+      - 清除会话历史并不会删除文件
+      - 网络拓扑可轻易从 SSH 历史中测绘
+      - 凭据会无限期地留在历史记录中
 
-      The flag demonstrates that bash history analysis is one of the most valuable
-      post-exploitation activities, revealing credentials, network topology, and
-      complete user activity patterns.
+      Flag 表明，bash 历史分析是最有价值的后利用活动之一，可揭示凭据、网络拓扑与完整的用户活动模式。
     unlock_after_minutes: 25
 
 credentials:
