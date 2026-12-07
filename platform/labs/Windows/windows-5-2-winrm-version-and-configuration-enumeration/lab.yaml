@@ -23,22 +23,20 @@ flag: "OCR{w1nrm_3num}"
 hints:
   - id: 1
     unlock_after_minutes: 0
-    title: "Understanding WinRM Enumeration"
+    title: "理解 WinRM 枚举"
     text: |
-      ## WinRM Version and Configuration Enumeration
+      ## WinRM 版本与配置枚举
 
-      **Enumeration** is the process of extracting detailed information about
-      a service after discovering it. For WinRM, enumeration reveals:
+      **枚举**是在发现某个服务之后，从中提取详细信息的过程。对 WinRM 而言，枚举可以揭示：
 
-      - **Server version** (e.g., Microsoft-HTTPAPI/2.0)
-      - **Authentication methods** supported (Negotiate, Basic, Kerberos)
-      - **Protocol details** (HTTP vs HTTPS, TLS configuration)
-      - **Configuration weaknesses** that could be exploited
+      - **服务器版本**（例如 Microsoft-HTTPAPI/2.0）
+      - 支持的**身份验证方式**（Negotiate、Basic、Kerberos）
+      - **协议细节**（HTTP 还是 HTTPS、TLS 配置）
+      - 可被利用的**配置弱点**
 
-      ### How WinRM Responds to Requests
+      ### WinRM 如何响应请求
 
-      WinRM runs on top of Microsoft's HTTP API. When you send an HTTP
-      request to a WinRM endpoint, the server responds with headers like:
+      WinRM 运行在微软的 HTTP API 之上。当你向 WinRM 端点发送 HTTP 请求时，服务器会返回类似这样的响应头：
 
       ```
       HTTP/1.1 401 Unauthorized
@@ -47,37 +45,34 @@ hints:
       Date: Mon, 01 Jan 2024 00:00:00 GMT
       ```
 
-      ### What These Headers Reveal
+      ### 这些响应头揭示了什么
 
-      | Header | Information |
+      | 响应头 | 信息 |
       |--------|-------------|
-      | `Server` | Confirms Microsoft HTTP API (WinRM backend) |
-      | `WWW-Authenticate` | Lists supported auth methods |
-      | `Content-Type` | May reveal SOAP/XML configuration |
+      | `Server` | 确认是微软 HTTP API（WinRM 后端） |
+      | `WWW-Authenticate` | 列出支持的身份验证方式 |
+      | `Content-Type` | 可能揭示 SOAP/XML 配置 |
 
-      ### Why Enumeration Matters
+      ### 枚举为何重要
 
-      Before attempting authentication or exploitation, you need to
-      understand the target's configuration:
+      在尝试身份验证或利用之前，你需要了解目标的配置：
 
-      - **Basic auth enabled?** Credentials sent in cleartext
-      - **Negotiate only?** Requires Kerberos/NTLM
-      - **HTTP vs HTTPS?** Determines if traffic is encrypted
-      - **Version info** helps identify known vulnerabilities
+      - **启用了 Basic 认证？** 凭据将以明文传输
+      - **只有 Negotiate？** 需要 Kerberos/NTLM
+      - **HTTP 还是 HTTPS？** 决定流量是否加密
+      - **版本信息**有助于识别已知漏洞
 
-      This lab has WinRM simulators responding on ports 5985 and 5986
-      that you will enumerate to extract configuration details.
+      本练习在 5985 与 5986 端口上有 WinRM 模拟器响应，你将对其进行枚举以提取配置细节。
 
   - id: 2
     unlock_after_minutes: 5
-    title: "Tools for WinRM Enumeration"
+    title: "WinRM 枚举工具"
     text: |
-      ## Enumeration Tools
+      ## 枚举工具
 
-      ### Nmap with HTTP Scripts
+      ### 结合 HTTP 脚本的 Nmap
 
-      Nmap includes NSE (Nmap Scripting Engine) scripts specifically
-      designed for HTTP header and service enumeration:
+      Nmap 提供了专门用于 HTTP 响应头与服务枚举的 NSE（Nmap Scripting Engine）脚本：
 
       ```bash
       # Retrieve HTTP headers from a service
@@ -90,19 +85,19 @@ hints:
       nmap -sV --script http-headers -p 5985,5986 <target>
       ```
 
-      ### Key Nmap HTTP Scripts
+      ### 关键的 Nmap HTTP 脚本
 
-      | Script | Purpose |
+      | 脚本 | 用途 |
       |--------|---------|
-      | `http-headers` | Retrieves all HTTP response headers |
-      | `http-methods` | Discovers allowed HTTP methods |
-      | `http-title` | Gets the page title |
-      | `http-server-header` | Extracts server version string |
-      | `http-auth` | Identifies authentication methods |
+      | `http-headers` | 获取全部 HTTP 响应头 |
+      | `http-methods` | 发现允许的 HTTP 方法 |
+      | `http-title` | 获取页面标题 |
+      | `http-server-header` | 提取服务器版本字符串 |
+      | `http-auth` | 识别身份验证方式 |
 
-      ### curl for Manual Enumeration
+      ### 用 curl 进行手动枚举
 
-      `curl` is excellent for manual HTTP enumeration:
+      `curl` 非常适合手动进行 HTTP 枚举：
 
       ```bash
       # Verbose request showing headers
@@ -115,32 +110,32 @@ hints:
       curl -k -I https://<target>:5986
       ```
 
-      ### What to Look For
+      ### 应当关注什么
 
-      When examining responses from WinRM endpoints:
-      - `Server: Microsoft-HTTPAPI/2.0` confirms WinRM
-      - `WWW-Authenticate: Negotiate` shows auth requirements
-      - `401 Unauthorized` is expected (confirms service is active)
-      - Compare HTTP (5985) vs HTTPS (5986) responses
+      查看 WinRM 端点的响应时：
+      - `Server: Microsoft-HTTPAPI/2.0` 表明是 WinRM
+      - `WWW-Authenticate: Negotiate` 显示了认证要求
+      - `401 Unauthorized` 是正常现象（说明服务处于活动状态）
+      - 对比 HTTP（5985）与 HTTPS（5986）的响应
 
   - id: 3
     unlock_after_minutes: 10
-    title: "Deep Dive into WinRM Enumeration Techniques"
+    title: "深入 WinRM 枚举技巧"
     text: |
-      ## Advanced WinRM Enumeration
+      ## 进阶 WinRM 枚举
 
-      ### Understanding WinRM Protocol Details
+      ### 理解 WinRM 协议细节
 
-      WinRM uses SOAP over HTTP/HTTPS. The authentication flow:
+      WinRM 使用基于 HTTP/HTTPS 的 SOAP。身份验证流程如下：
 
-      1. Client sends initial HTTP request
-      2. Server responds with `401 Unauthorized` + auth methods
-      3. Client selects an auth method and authenticates
-      4. Server grants access to the WinRM SOAP endpoint
+      1. 客户端发送初始 HTTP 请求
+      2. 服务器返回 `401 Unauthorized` 及支持的身份验证方式
+      3. 客户端选择一种认证方式并完成认证
+      4. 服务器允许访问 WinRM 的 SOAP 端点
 
-      ### Interpreting HTTP Headers
+      ### 判读 HTTP 响应头
 
-      When you enumerate a WinRM service, analyze each header:
+      枚举 WinRM 服务时，逐项分析每个响应头：
 
       ```
       HTTP/1.1 401 Unauthorized
@@ -151,91 +146,88 @@ hints:
       Content-Length: 0
       ```
 
-      **Key findings from these headers:**
-      - `Microsoft-HTTPAPI/2.0` = WinRM is running
-      - `Negotiate` = Windows authentication (NTLM/Kerberos)
-      - `401` status = Service is active but requires authentication
+      **这些响应头给出的关键信息：**
+      - `Microsoft-HTTPAPI/2.0` 表示 WinRM 正在运行
+      - `Negotiate` 表示使用 Windows 身份验证（NTLM/Kerberos）
+      - `401` 状态码表示服务处于活动状态但需要身份验证
 
-      ### Comparing HTTP vs HTTPS
+      ### 对比 HTTP 与 HTTPS
 
-      This lab has both ports available:
-      - **Port 5985** (HTTP) - Unencrypted WinRM
-      - **Port 5986** (HTTPS) - Encrypted WinRM
+      本练习把两个端口都开放了：
+      - **5985 端口**（HTTP）——未加密的 WinRM
+      - **5986 端口**（HTTPS）——加密的 WinRM
 
-      Compare the responses from both to identify:
-      - Are both endpoints active?
-      - Do they offer different authentication methods?
-      - Is the HTTPS endpoint using valid certificates?
+      对比两者的响应，以判断：
+      - 两个端点是否都处于活动状态？
+      - 它们提供不同的身份验证方式吗？
+      - HTTPS 端点是否使用有效证书？
 
-      ### This Lab Also Has SSH
+      ### 本练习还开放了 SSH
 
-      Remember that port 22 (SSH) is also available. After
-      gathering WinRM configuration information, you will need
-      to use SSH to access the system and retrieve the flag.
+      请记住 22 端口（SSH）同样可用。在收集完 WinRM 配置信息后，你需要通过 SSH 访问系统并取得 Flag。
 
-      The credentials for this lab are: **admin** / **password123**
+      本练习的凭据是：**admin** / **password123**
 
-      Enumerate the WinRM simulators on 5985/5986 first, then
-      use SSH on port 22 to authenticate and get the flag.
+      先枚举 5985/5986 上的 WinRM 模拟器，然后用 22 端口的 SSH 认证并取得 Flag。
 
   - id: 4
     unlock_after_minutes: 15
-    title: "Step-by-Step Workflow for This Lab"
+    title: "本练习的分步操作流程"
     text: |
-      ## Lab Workflow
+      ## 练习操作流程
 
-      ### Step 1: Scan All Relevant Ports
+      ### 步骤 1：扫描所有相关端口
 
-      Start by identifying all open services:
+      先找出所有开放的服务：
       ```bash
       nmap -sV -p 22,5985,5986 <target>
       ```
 
-      You should find ports 22, 5985, and 5986 all open.
+      你应发现 22、5985、5986 端口全部开放。
 
-      ### Step 2: Enumerate WinRM HTTP Headers (Port 5985)
+      ### 步骤 2：枚举 WinRM 的 HTTP 响应头（5985 端口）
 
-      Use nmap scripts to get HTTP headers:
+      用 nmap 脚本获取 HTTP 响应头：
       ```bash
       nmap --script http-headers -p 5985 <target>
       ```
 
-      Also try curl for manual verification:
+      也可以用 curl 手动验证：
       ```bash
       curl -v http://<target>:5985/
       ```
 
-      Look for `Microsoft-HTTPAPI/2.0` and `WWW-Authenticate`.
+      留意 `Microsoft-HTTPAPI/2.0` 与 `WWW-Authenticate`。
 
-      ### Step 3: Enumerate WinRM HTTPS Headers (Port 5986)
+      ### 步骤 3：枚举 WinRM 的 HTTPS 响应头（5986 端口）
 
-      Repeat for the HTTPS endpoint:
+      对 HTTPS 端点重复同样操作：
       ```bash
       nmap --script http-headers -p 5986 <target>
       ```
 
-      And with curl (using `-k` to skip certificate verification):
+      再用 curl（用 `-k` 跳过证书校验）：
       ```bash
       curl -k -v https://<target>:5986/
       ```
 
-      ### Step 4: Document Your Findings
+      ### 步骤 4：记录你的发现
 
-      Record the following for your report:
-      - Server version string
-      - Authentication methods supported
-      - HTTP vs HTTPS availability
-      - Any configuration differences between ports
+      为报告记录以下内容：
+      - 服务器版本字符串
+      - 支持的身份验证方式
+      - HTTP 与 HTTPS 的可用情况
+      - 各端口之间的任何配置差异
 
-      ### Step 5: Authenticate and Retrieve the Flag
+      ### 步骤 5：认证并取得 Flag
 
-      Use SSH to connect with the discovered credentials:
+      用发现的凭据通过 SSH 连接：
       ```bash
       ssh admin@<target>
       ```
-      Password: `password123`
+      密码：`password123`
 
-      ### Step 6: Get the Flag
+      ### 步骤 6：取得 Flag
 
       ```bash
       cat /home/admin/flag.txt
@@ -243,60 +235,60 @@ hints:
 
   - id: 5
     unlock_after_minutes: 20
-    title: "Exact Commands for This Lab"
+    title: "本练习的确切命令"
     text: |
-      ## Commands to Complete This Lab
+      ## 完成本练习所需的命令
 
-      ### 1. Initial Port Scan
+      ### 1. 初始端口扫描
 
       ```bash
       nmap -sV -sC -p 22,5985,5986 <target>
       ```
 
-      ### 2. Enumerate WinRM HTTP Headers on Port 5985
+      ### 2. 枚举 5985 端口上的 WinRM HTTP 响应头
 
       ```bash
       nmap --script http-headers -p 5985 <target>
       ```
 
-      ### 3. Enumerate WinRM HTTPS Headers on Port 5986
+      ### 3. 枚举 5986 端口上的 WinRM HTTPS 响应头
 
       ```bash
       nmap --script http-headers -p 5986 <target>
       ```
 
-      ### 4. Manual Enumeration with curl
+      ### 4. 用 curl 手动枚举
 
-      HTTP endpoint:
+      HTTP 端点：
       ```bash
       curl -I http://<target>:5985/
       ```
 
-      HTTPS endpoint:
+      HTTPS 端点：
       ```bash
       curl -k -I https://<target>:5986/
       ```
 
-      ### 5. Verbose curl for Full Response Details
+      ### 5. 用详细输出的 curl 查看完整响应细节
 
       ```bash
       curl -v http://<target>:5985/ 2>&1
       ```
 
-      ### 6. Authenticate via SSH
+      ### 6. 通过 SSH 认证
 
       ```bash
       ssh admin@<target>
       ```
-      Enter password: `password123`
+      输入密码：`password123`
 
-      ### 7. Retrieve the Flag
+      ### 7. 取得 Flag
 
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      ### Alternative One-Liner
+      ### 备选的一行命令
 
       ```bash
       sshpass -p 'password123' ssh -o StrictHostKeyChecking=no admin@<target> 'cat /home/admin/flag.txt'
@@ -304,17 +296,17 @@ hints:
 
   - id: 6
     unlock_after_minutes: 25
-    title: "Complete Solution Walkthrough"
+    title: "完整解题过程"
     text: |
-      ## Full Solution Walkthrough
+      ## 完整解题过程
 
-      ### Step 1: Port Scan
+      ### 步骤 1：端口扫描
 
       ```bash
       nmap -sV -p 22,5985,5986 <target>
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       PORT     STATE SERVICE VERSION
       22/tcp   open  ssh     OpenSSH 8.9p1
@@ -322,13 +314,13 @@ hints:
       5986/tcp open  ssl/http Microsoft HTTPAPI httpd 2.0
       ```
 
-      ### Step 2: HTTP Header Enumeration on Port 5985
+      ### 步骤 2：枚举 5985 端口上的 HTTP 响应头
 
       ```bash
       nmap --script http-headers -p 5985 <target>
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       PORT     STATE SERVICE
       5985/tcp open  wsman
@@ -340,13 +332,13 @@ hints:
       |_  (Request type: HEAD)
       ```
 
-      ### Step 3: curl Verification
+      ### 步骤 3：用 curl 验证
 
       ```bash
       curl -I http://<target>:5985/
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       HTTP/1.1 401 Unauthorized
       Server: Microsoft-HTTPAPI/2.0
@@ -355,13 +347,13 @@ hints:
       Content-Length: 0
       ```
 
-      ### Step 4: HTTPS Enumeration on Port 5986
+      ### 步骤 4：在 5986 端口上进行 HTTPS 枚举
 
       ```bash
       curl -k -I https://<target>:5986/
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       HTTP/1.1 401 Unauthorized
       Server: Microsoft-HTTPAPI/2.0
@@ -369,7 +361,7 @@ hints:
       Content-Type: text/html; charset=us-ascii
       ```
 
-      ### Step 5: Authenticate and Get Flag
+      ### 步骤 5：认证并取得 Flag
 
       ```bash
       ssh admin@<target>
@@ -377,22 +369,20 @@ hints:
       cat /home/admin/flag.txt
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       OCR{...}
       ```
 
-      ### Summary of Enumeration Findings
+      ### 枚举发现汇总
 
-      | Port | Service | Server Header | Auth Method |
+      | 端口 | 服务 | 服务器响应头 | 认证方式 |
       |------|---------|--------------|-------------|
-      | 22   | SSH     | OpenSSH 8.9p1 | Password |
+      | 22   | SSH     | OpenSSH 8.9p1 | 密码 |
       | 5985 | WinRM HTTP | Microsoft-HTTPAPI/2.0 | Negotiate |
       | 5986 | WinRM HTTPS | Microsoft-HTTPAPI/2.0 | Negotiate |
 
-      Both WinRM endpoints confirm Microsoft HTTPAPI with Negotiate
-      authentication. The SSH service on port 22 provides shell access
-      for flag retrieval.
+      两个 WinRM 端点都确认使用微软 HTTPAPI 及 Negotiate 认证。22 端口上的 SSH 服务为取得 Flag 提供 shell 访问。
 
 credentials:
   - username: "admin"

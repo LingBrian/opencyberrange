@@ -58,13 +58,13 @@ hints:
 
   - id: 2
     unlock_after_minutes: 5
-    title: "Introduction to Nmap for Service Detection"
+    title: "Nmap 服务探测入门"
     text: |
       ## Nmap——网络映射器
 
       **Nmap** 是网络发现与安全审计的行业标准工具，在渗透测试的服务探测中不可或缺。
 
-    title: "Nmap 服务探测入门"
+      ### 常用的 Nmap 扫描类型
 
       ```
       nmap -sT <target>    # TCP connect scan (full handshake)
@@ -106,7 +106,7 @@ hints:
 
   - id: 3
     unlock_after_minutes: 10
-    title: "WinRM Detection in Practice"
+    title: "实战中的 WinRM 探测"
     text: |
       ## 实用的 WinRM 探测技巧
 
@@ -115,7 +115,7 @@ hints:
       扫描 WinRM 服务时，你应检查：
 
       1. **标准 WinRM 端口**（5985/5986）——最明显的目标
-    title: "实战中的 WinRM 探测"
+      2. **非标准端口**——WinRM 可以配置在任意端口上
       3. **相关服务**——SSH、RDP 以及其他远程管理协议
 
       ### 理解扫描结果
@@ -159,7 +159,7 @@ hints:
 
   - id: 4
     unlock_after_minutes: 15
-    title: "Step-by-Step Workflow for This Lab"
+    title: "本练习的分步操作流程"
     text: |
       ## 练习操作流程
 
@@ -171,7 +171,7 @@ hints:
       ```bash
       nmap -sV -p 22,5985,5986 <target>
       ```
-    title: "本练习的分步操作流程"
+      记下哪些端口开放、哪些关闭。
 
       ### 步骤 2：分析开放的服务
 
@@ -212,7 +212,7 @@ hints:
 
   - id: 5
     unlock_after_minutes: 20
-    title: "Exact Commands for This Lab"
+    title: "本练习的确切命令"
     text: |
       ## 完成本练习所需的命令
 
@@ -226,7 +226,7 @@ hints:
       预期：22 端口显示为**开放**且运行 SSH 服务；5985 与 5986 端口很可能显示为**关闭**。
 
       ### 2. 验证 SSH 服务
-    title: "本练习的确切命令"
+
       确认 SSH 服务可访问：
       ```bash
       nmap -sV -A -p 22 <target>
@@ -264,7 +264,7 @@ hints:
 
   - id: 6
     unlock_after_minutes: 25
-    title: "Complete Solution Walkthrough"
+    title: "完整解题过程"
     text: |
       ## 完整解题过程
 
@@ -280,7 +280,7 @@ hints:
       Nmap scan report for <target>
       Host is up (0.001s latency).
 
-    title: "完整解题过程"
+      PORT     STATE  SERVICE VERSION
       22/tcp   open   ssh     OpenSSH 8.9p1 Ubuntu
       | ssh-hostkey:
       |   256 xx:xx:xx:xx (ECDSA)
