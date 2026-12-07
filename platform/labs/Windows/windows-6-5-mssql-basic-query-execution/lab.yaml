@@ -25,78 +25,71 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding SQL Query Execution in Penetration Testing
+      ## 理解渗透测试中的 SQL 查询执行
 
-      Once you have valid database credentials, the next step is to
-      demonstrate the **security impact** by executing SQL queries to
-      access sensitive data. This is often the most critical finding
-      in a penetration test.
+      一旦你拥有有效的数据库凭据，下一步就是通过执行 SQL 查询访问敏感数据来展示**安全影响**。这往往是渗透测试中最关键的发现。
 
-      ### Why Query Execution Matters
+      ### 查询执行为何重要
 
-      Authenticated database access allows an attacker to:
+      已认证的数据库访问权限让攻击者可以：
 
-      - **Enumerate all databases** on the server
-      - **List all tables** and understand data structures
-      - **Read sensitive data** (PII, financial records, credentials)
-      - **Modify or delete data** (if write access is granted)
-      - **Create new accounts** for persistent access
-      - **Extract password hashes** for offline cracking
+      - **枚举服务器上的所有数据库**
+      - **列出所有表**并理解数据结构
+      - **读取敏感数据**（PII、财务记录、凭据）
+      - **修改或删除数据**（如果被授予写权限）
+      - **创建新账户**以实现持久化访问
+      - **导出密码哈希**用于离线破解
 
-      ### SQL Query Basics
+      ### SQL 查询基础
 
-      SQL (Structured Query Language) is the standard language for
-      interacting with relational databases. Key query types:
+      SQL（结构化查询语言）是与关系型数据库交互的标准语言。关键查询类型：
 
-      | Query Type | Purpose                    | Example              |
-      |-----------|----------------------------|----------------------|
-      | `SELECT`  | Read data from tables      | `SELECT * FROM users`|
-      | `INSERT`  | Add new records            | `INSERT INTO ...`    |
-      | `UPDATE`  | Modify existing records    | `UPDATE users SET ...`|
-      | `DELETE`  | Remove records             | `DELETE FROM users`  |
-      | `SHOW`    | List databases/tables      | `SHOW DATABASES`     |
-      | `DESCRIBE`| Show table structure       | `DESCRIBE tablename` |
+      | 查询类型 | 用途 | 示例 |
+      |---------|------|------|
+      | `SELECT` | 从表中读取数据 | `SELECT * FROM users` |
+      | `INSERT` | 新增记录 | `INSERT INTO ...` |
+      | `UPDATE` | 修改现有记录 | `UPDATE users SET ...` |
+      | `DELETE` | 删除记录 | `DELETE FROM users` |
+      | `SHOW` | 列出数据库/表 | `SHOW DATABASES` |
+      | `DESCRIBE` | 显示表结构 | `DESCRIBE tablename` |
 
-      ### The Goal of This Lab
+      ### 本练习的目标
 
-      In this lab, the flag is stored **inside the database** itself,
-      not in a file on the filesystem. You need to:
+      在本练习中，Flag 存放在**数据库内部**，而不是文件系统上的文件里。你需要：
 
-      1. Authenticate to the database
-      2. Enumerate databases and tables
-      3. Find and query the table containing the flag
-      4. Extract the flag value using a SELECT query
+      1. 认证到数据库
+      2. 枚举数据库和表
+      3. 找到并查询包含 Flag 的表
+      4. 用 SELECT 查询提取 Flag 值
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## MySQL Client for Query Execution
+      ## 用于执行查询的 MySQL 客户端
 
-      The **mysql** command-line client supports both interactive and
-      non-interactive query execution modes.
+      **mysql** 命令行客户端同时支持交互式与非交互式查询执行模式。
 
-      ### Interactive Mode
+      ### 交互式模式
 
-      Connect and enter queries at the prompt:
+      连接后在提示符处输入查询：
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target>
       ```
 
-      Then at the `MariaDB [(none)]>` prompt, type SQL queries ending
-      with a semicolon (`;`).
+      然后在 `MariaDB [(none)]>` 提示符下输入以分号（`;`）结尾的 SQL 查询。
 
-      ### Non-Interactive Mode
+      ### 非交互式模式
 
-      Execute a single query and exit:
+      执行单条查询并退出：
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target> -e "SELECT VERSION();"
       ```
 
-      ### Database Enumeration Commands
+      ### 数据库枚举命令
 
-      These are the key commands for discovering data:
+      以下是发现数据的关键命令：
 
       ```sql
       -- List all databases on the server
@@ -118,7 +111,7 @@ hints:
       SELECT COUNT(*) FROM table_name;
       ```
 
-      ### Reading Data from Tables
+      ### 从表中读取数据
 
       ```sql
       -- Select all columns and all rows
@@ -134,31 +127,30 @@ hints:
       SELECT * FROM table_name LIMIT 10;
       ```
 
-      ### Cross-Database Queries
+      ### 跨库查询
 
-      You can query tables in other databases using dot notation:
+      你可以用点号语法查询其他数据库中的表：
 
       ```sql
       SELECT * FROM database_name.table_name;
       ```
 
-      This is useful when you want to query a table without first
-      running `USE database_name;`.
+      当你想查询某张表而不必先执行 `USE database_name;` 时，这很有用。
 
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Database Enumeration Methodology
+      ## 数据库枚举方法论
 
-      ### Phase 1: Discover Databases
+      ### 阶段 1：发现数据库
 
-      After connecting, your first step is to list all databases:
+      连接之后，第一步是列出所有数据库：
 
       ```sql
       SHOW DATABASES;
       ```
 
-      **Typical output:**
+      **典型输出：**
       ```
       +--------------------+
       | Database           |
@@ -170,25 +162,23 @@ hints:
       +--------------------+
       ```
 
-      **System databases** (usually not your target):
-      - `information_schema` - Metadata about the database server
-      - `mysql` - User accounts and privileges
-      - `performance_schema` - Performance monitoring data
+      **系统数据库**（通常不是你的目标）：
+      - `information_schema` - 关于数据库服务器的元数据
+      - `mysql` - 用户账户与权限
+      - `performance_schema` - 性能监控数据
 
-      **User databases** are where application data lives. Look for
-      databases with non-system names like `testdb`, `webapp`, `app`,
-      etc.
+      **用户数据库**才是应用数据所在之处。寻找名称不像系统库的数据库，如 `testdb`、`webapp`、`app` 等。
 
-      ### Phase 2: Enumerate Tables
+      ### 阶段 2：枚举表
 
-      Once you identify a target database:
+      确定目标数据库后：
 
       ```sql
       USE testdb;
       SHOW TABLES;
       ```
 
-      **Or use the information_schema for detailed enumeration:**
+      **或使用 information_schema 做详细枚举：**
 
       ```sql
       SELECT TABLE_NAME, TABLE_ROWS
@@ -196,15 +186,15 @@ hints:
       WHERE TABLE_SCHEMA = 'testdb';
       ```
 
-      ### Phase 3: Examine Table Structure
+      ### 阶段 3：检查表结构
 
-      Before querying data, understand the table structure:
+      在查询数据之前，先了解表结构：
 
       ```sql
       DESCRIBE testdb.flags;
       ```
 
-      **Expected output:**
+      **预期输出：**
       ```
       +-------+---------+------+-----+---------+-------+
       | Field | Type    | Null | Key | Default | Extra |
@@ -214,121 +204,118 @@ hints:
       +-------+---------+------+-----+---------+-------+
       ```
 
-      ### Phase 4: Extract Data
+      ### 阶段 4：提取数据
 
-      Now query the data:
+      现在查询数据：
 
       ```sql
       SELECT * FROM testdb.flags;
       ```
 
-      In this lab, the flag is stored in the `flags` table of the
-      `testdb` database, in the row with `id = 1`.
+      在本练习中，Flag 存放在 `testdb` 数据库的 `flags` 表中，位于 `id = 1` 的那一行。
 
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本练习的分步工作流程
 
-      ### Step 1: Install the MySQL Client
+      ### 第 1 步：安装 MySQL 客户端
 
       ```bash
       sudo apt install -y default-mysql-client
       ```
 
-      ### Step 2: Connect to the Database
+      ### 第 2 步：连接数据库
 
-      Use the known credentials (`sa` / `password`):
+      使用已知凭据（`sa` / `password`）：
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target>
       ```
 
-      ### Step 3: List All Databases
+      ### 第 3 步：列出所有数据库
 
-      At the MySQL prompt:
+      在 MySQL 提示符下：
 
       ```sql
       SHOW DATABASES;
       ```
 
-      Look for a database named `testdb` in the output.
+      在输出中寻找名为 `testdb` 的数据库。
 
-      ### Step 4: Switch to the Target Database
+      ### 第 4 步：切换到目标数据库
 
       ```sql
       USE testdb;
       ```
 
-      ### Step 5: List Tables in testdb
+      ### 第 5 步：列出 testdb 中的表
 
       ```sql
       SHOW TABLES;
       ```
 
-      Look for a table named `flags`.
+      寻找名为 `flags` 的表。
 
-      ### Step 6: Examine the Flags Table Structure
+      ### 第 6 步：检查 Flags 表结构
 
       ```sql
       DESCRIBE flags;
       ```
 
-      This will show you the columns: `id` (INT) and `flag` (TEXT).
+      这会向你显示各列：`id`（INT）与 `flag`（TEXT）。
 
-      ### Step 7: Query the Flag
+      ### 第 7 步：查询 Flag
 
       ```sql
       SELECT * FROM flags;
       ```
 
-      Or more specifically:
+      或更精确地：
 
       ```sql
       SELECT flag FROM flags WHERE id = 1;
       ```
 
-      ### Step 8: Copy and Submit the Flag
+      ### 第 8 步：复制并提交 Flag
 
-      The query will return the flag value. Copy it and submit it
-      to complete the lab.
+      查询会返回 Flag 值。复制它并提交，以完成本练习。
 
-      ### Important Notes
+      ### 重要说明
 
-      - The flag in this lab is stored **in the database**, not in a
-        file on the filesystem
-      - You must use SQL queries to extract it
-      - The credentials are `sa` / `password`
-      - The database is `testdb`, the table is `flags`
+      - 本练习中的 Flag 存放在**数据库里**，而不是文件系统上的文件里
+      - 你必须用 SQL 查询来提取它
+      - 凭据是 `sa` / `password`
+      - 数据库是 `testdb`，表是 `flags`
 
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands for This Lab
+      ## 本练习的确切命令
 
-      ### One-Line Solution
+      ### 单行解法
 
-      You can do everything in a single command:
+      你可以用一条命令完成所有操作：
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target> -e "SELECT * FROM testdb.flags;"
       ```
 
-      ### Or query only the flag column:
+      ### 或只查询 flag 列：
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target> -e "SELECT flag FROM testdb.flags WHERE id=1;"
       ```
 
-      ### Interactive Approach
+      ### 交互式方式
 
-      Connect first:
+      先连接：
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target>
       ```
 
-      Then run these queries in order:
+      然后按顺序运行以下查询：
 
       ```sql
       SHOW DATABASES;
@@ -338,9 +325,9 @@ hints:
       SELECT * FROM flags;
       ```
 
-      ### Full Enumeration Commands
+      ### 完整枚举命令
 
-      If you want to do thorough enumeration before extracting the flag:
+      如果你想在提取 Flag 之前做彻底枚举：
 
       ```bash
       # List all databases
@@ -356,32 +343,32 @@ hints:
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target> -e "SELECT * FROM testdb.flags;"
       ```
 
-      ### Troubleshooting
+      ### 故障排查
 
-      If you get "Unknown database 'testdb'":
-      - Run `SHOW DATABASES;` to see available databases
-      - The database name may be slightly different
+      如果遇到 “Unknown database 'testdb'”：
+      - 运行 `SHOW DATABASES;` 查看可用的数据库
+      - 数据库名可能略有不同
 
-      If you get "Table doesn't exist":
-      - Run `SHOW TABLES FROM testdb;` to list tables
-      - The table name may be slightly different
+      如果遇到 “Table doesn't exist”：
+      - 运行 `SHOW TABLES FROM testdb;` 列出表
+      - 表名可能略有不同
 
-      If the flag column appears truncated:
-      - Use `SELECT flag FROM testdb.flags \G` for vertical output
-      - Or pipe through: `mysql ... -N -e "SELECT flag FROM testdb.flags WHERE id=1;"`
+      如果 flag 列看起来被截断：
+      - 使用 `SELECT flag FROM testdb.flags \G` 以纵向方式输出
+      - 或者通过管道：`mysql ... -N -e "SELECT flag FROM testdb.flags WHERE id=1;"`
 
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整解题过程
 
-      ### Step 1: Connect to the Database
+      ### 第 1 步：连接数据库
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target>
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       Welcome to the MariaDB monitor.
       Your MySQL connection id is 5
@@ -390,13 +377,13 @@ hints:
       MariaDB [(none)]>
       ```
 
-      ### Step 2: Enumerate Databases
+      ### 第 2 步：枚举数据库
 
       ```sql
       SHOW DATABASES;
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       +--------------------+
       | Database           |
@@ -409,24 +396,24 @@ hints:
       4 rows in set (0.001 sec)
       ```
 
-      ### Step 3: Switch to testdb
+      ### 第 3 步：切换到 testdb
 
       ```sql
       USE testdb;
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       Database changed
       ```
 
-      ### Step 4: List Tables
+      ### 第 4 步：列出表
 
       ```sql
       SHOW TABLES;
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       +------------------+
       | Tables_in_testdb |
@@ -436,13 +423,13 @@ hints:
       1 row in set (0.001 sec)
       ```
 
-      ### Step 5: Examine Table Structure
+      ### 第 5 步：检查表结构
 
       ```sql
       DESCRIBE flags;
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       +-------+---------+------+-----+---------+-------+
       | Field | Type    | Null | Key | Default | Extra |
@@ -452,13 +439,13 @@ hints:
       +-------+---------+------+-----+---------+-------+
       ```
 
-      ### Step 6: Extract the Flag
+      ### 第 6 步：提取 Flag
 
       ```sql
       SELECT * FROM flags;
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       +----+---------------------+
       | id | flag                |
@@ -468,24 +455,23 @@ hints:
       1 row in set (0.001 sec)
       ```
 
-      ### One-Line Solution
+      ### 单行解法
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target> -e "SELECT flag FROM testdb.flags WHERE id=1;"
       ```
 
-      ### Key Takeaways
+      ### 关键要点
 
-      - Database access allows direct extraction of sensitive data
-      - Enumeration follows: databases -> tables -> columns -> data
-      - `SHOW DATABASES`, `SHOW TABLES`, `DESCRIBE` are essential recon
-      - Cross-database queries use `database.table` dot notation
-      - Flags and sensitive data are often stored in database tables
-      - The `sa` account with ALL PRIVILEGES can access everything
-      - In a real assessment, document all accessible databases and
-        sensitive data found
+      - 数据库访问权限可以直接提取敏感数据
+      - 枚举顺序为：数据库 -> 表 -> 列 -> 数据
+      - `SHOW DATABASES`、`SHOW TABLES`、`DESCRIBE` 是必不可少的侦察手段
+      - 跨库查询使用 `database.table` 点号语法
+      - Flag 与敏感数据常常存放在数据库表中
+      - 拥有 ALL PRIVILEGES 的 `sa` 账户可以访问一切
+      - 在实际评估中，记录所有可访问的数据库以及发现的敏感数据
 
-      Submit the flag value to complete this lab.
+      提交 Flag 值以完成本练习。
 
 credentials:
   - username: "sa"

@@ -24,97 +24,81 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding Database Authentication
+      ## 理解数据库认证
 
-      **Database authentication** is the process of verifying a user's identity
-      before granting access to the database system. In penetration testing,
-      testing authentication is critical because weak or default credentials
-      are one of the most common attack vectors.
+      **数据库认证** 是在授予对数据库系统的访问权限之前验证用户身份的过程。在渗透测试中，测试认证至关重要，因为弱口令或默认凭据是最常见的攻击途径之一。
 
-      ### How Database Authentication Works
+      ### 数据库认证是如何工作的
 
-      When you connect to a MySQL/MariaDB database, the authentication
-      process follows these steps:
+      当你连接到 MySQL/MariaDB 数据库时，认证过程遵循以下步骤：
 
-      1. **Client sends connection request** to the server on port 3306
-      2. **Server sends a greeting packet** with a random salt value
-      3. **Client sends credentials** (username + hashed password)
-      4. **Server validates** against its user table
-      5. **Server grants or denies** access
+      1. **客户端向服务器发送连接请求**，目标端口 3306
+      2. **服务器返回问候包**，内含随机盐值
+      3. **客户端发送凭据**（用户名 + 哈希后的密码）
+      4. **服务器对照其用户表进行校验**
+      5. **服务器授予或拒绝** 访问
 
-      ### Common Authentication Weaknesses
+      ### 常见的认证弱点
 
-      In real-world assessments, these issues are frequently discovered:
+      在实际评估中，以下问题屡见不鲜：
 
-      | Weakness                  | Risk Level | Prevalence |
-      |---------------------------|-----------|------------|
-      | Default credentials       | Critical  | Very Common|
-      | Blank/empty passwords     | Critical  | Common     |
-      | Weak passwords            | High      | Very Common|
-      | Remote root access        | Critical  | Common     |
-      | Shared credentials        | High      | Common     |
-      | No account lockout        | Medium    | Very Common|
+      | 弱点 | 风险等级 | 普遍程度 |
+      |------|---------|---------|
+      | 默认凭据 | 严重 | 非常常见 |
+      | 空口令/空密码 | 严重 | 常见 |
+      | 弱口令 | 高 | 非常常见 |
+      | 远程 root 访问 | 严重 | 常见 |
+      | 共享凭据 | 高 | 常见 |
+      | 无账户锁定 | 中 | 非常常见 |
 
-      ### The "sa" Account
+      ### “sa”账户
 
-      In database systems, there is typically a superuser account with
-      full administrative privileges. In MySQL, this is usually `root`.
-      In MSSQL, it is `sa` (System Administrator).
+      在数据库系统中，通常存在一个拥有全部管理权限的超级用户账户。在 MySQL 中，这通常是 `root`。在 MSSQL 中，它是 `sa`（系统管理员）。
 
-      This lab uses the `sa` account with known credentials. Your task
-      is to manually authenticate to the database service using the
-      MySQL command-line client.
+      本练习使用凭据已知的 `sa` 账户。你的任务是使用 MySQL 命令行客户端手动完成对数据库服务的认证。
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## Introduction to the MySQL Command-Line Client
+      ## MySQL 命令行客户端简介
 
-      The **mysql** command-line client is the standard tool for connecting
-      to MySQL and MariaDB databases. It provides an interactive SQL shell
-      for executing queries and managing databases.
+      **mysql** 命令行客户端是连接 MySQL 与 MariaDB 数据库的标准工具。它提供交互式 SQL shell，用于执行查询和管理数据库。
 
-      ### Installing the MySQL Client
+      ### 安装 MySQL 客户端
 
-      On Debian/Ubuntu-based systems (including Kali Linux):
+      在基于 Debian/Ubuntu 的系统上（包括 Kali Linux）：
 
       ```bash
       sudo apt update
       sudo apt install -y default-mysql-client
       ```
 
-      ### Basic Connection Syntax
+      ### 基本连接语法
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u <username> -p -h <host> [-P <port>]
       ```
 
-      ### Connection Parameters
+      ### 连接参数
 
-      | Parameter | Description                          | Example         |
-      |-----------|--------------------------------------|-----------------|
-      | `-u`      | Username to connect with             | `-u sa`         |
-      | `-p`      | Prompt for password                  | `-p`            |
-      | `-p<pass>`| Password inline (no space after -p)  | `-ppassword`    |
-      | `-h`      | Host/IP to connect to                | `-h <target_ip>` |
-      | `-P`      | Port number (capital P)              | `-P 3306`       |
-      | `-e`      | Execute a command and exit           | `-e "SELECT 1"` |
-      | `-D`      | Default database to use              | `-D mydb`       |
-      | `--ssl-verify-server-cert=0` | Skip TLS certificate verification | required on Kali |
+      | 参数 | 说明 | 示例 |
+      |------|------|------|
+      | `-u` | 连接使用的用户名 | `-u sa` |
+      | `-p` | 提示输入密码 | `-p` |
+      | `-p<pass>` | 密码内联（-p 后不加空格） | `-ppassword` |
+      | `-h` | 要连接的主机/IP | `-h <target_ip>` |
+      | `-P` | 端口号（大写 P） | `-P 3306` |
+      | `-e` | 执行一条命令后退出 | `-e "SELECT 1"` |
+      | `-D` | 使用的默认数据库 | `-D mydb` |
+      | `--ssl-verify-server-cert=0` | 跳过 TLS 证书校验 | Kali 上必需 |
 
-      ### Why the SSL Flag Is Required
+      ### 为什么需要 SSL 标志
 
-      Kali ships the MariaDB client as `mysql`. By default that client
-      verifies the server TLS certificate. The lab database presents a
-      self-signed certificate, so a plain connection aborts with
-      `ERROR 2026 (HY000): TLS/SSL error: Certificate verification failure`.
-      Adding `--ssl-verify-server-cert=0` skips that check and lets the
-      connection complete. The alternative flag `--skip-ssl` works the same
-      way on clients that reject the verify flag.
+      Kali 以 `mysql` 之名提供 MariaDB 客户端。默认情况下该客户端会校验服务器的 TLS 证书。练习数据库使用自签名证书，因此裸连接会以 `ERROR 2026 (HY000): TLS/SSL error: Certificate verification failure` 中止。加上 `--ssl-verify-server-cert=0` 即可跳过该校验，让连接完成。对于拒绝该校验标志的客户端，替代标志 `--skip-ssl` 效果相同。
 
-      ### Authentication Methods
+      ### 认证方式
 
-      There are several ways to provide the password:
+      提供密码有几种方式：
 
       ```bash
       # Method 1: Interactive prompt (most secure)
@@ -127,19 +111,16 @@ hints:
       mysql --ssl-verify-server-cert=0 -u sa --password=password -h <target>
       ```
 
-      **Security Note:** Method 1 (interactive prompt) is preferred in
-      real-world scenarios as it does not expose the password in the
-      command history or process list.
+      **安全提示：** 在实际场景中首选方式 1（交互式提示），因为它不会把密码暴露在命令历史或进程列表中。
 
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Practical Authentication Examples and Context
+      ## 认证实战示例与背景
 
-      ### Connecting to a Remote Database
+      ### 连接远程数据库
 
-      When connecting to a remote MySQL server, you must specify the
-      host address. By default, the mysql client connects to localhost:
+      连接远程 MySQL 服务器时，必须指定主机地址。默认情况下，mysql 客户端连接的是 localhost：
 
       ```bash
       # Connect to remote host with interactive password prompt
@@ -149,9 +130,9 @@ hints:
       mysql --ssl-verify-server-cert=0 -u sa -p -h 192.168.1.100 -P 3306
       ```
 
-      ### What Happens After Successful Authentication
+      ### 认证成功之后会发生什么
 
-      When you successfully connect, you will see the MySQL prompt:
+      连接成功后，你会看到 MySQL 提示符：
 
       ```
       Welcome to the MariaDB monitor.  Commands end with ; or \g.
@@ -163,9 +144,9 @@ hints:
       MariaDB [(none)]>
       ```
 
-      ### Basic Commands After Login
+      ### 登录后的基本命令
 
-      Once authenticated, you can run these commands:
+      认证完成后，你可以运行以下命令：
 
       ```sql
       -- Show current user
@@ -184,60 +165,59 @@ hints:
       STATUS;
       ```
 
-      ### Failed Authentication
+      ### 认证失败
 
-      If credentials are wrong, you will see:
+      如果凭据错误，你会看到：
 
       ```
       ERROR 1045 (28000): Access denied for user 'sa'@'<your_ip>'
       (using password: YES)
       ```
 
-      ### The Credentials for This Lab
+      ### 本练习的凭据
 
-      This lab uses the following credentials:
-      - **Username:** `sa`
-      - **Password:** `password`
+      本练习使用以下凭据：
+      - **用户名：** `sa`
+      - **密码：** `password`
 
-      These are intentionally weak credentials to demonstrate the risk
-      of using simple, guessable passwords for database accounts.
+      这些凭据是刻意设置的弱口令，用以演示为数据库账户使用简单、易猜密码的风险。
 
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本练习的分步工作流程
 
-      ### Step 1: Install the MySQL Client
+      ### 第 1 步：安装 MySQL 客户端
 
-      Ensure the MySQL client is available:
+      确保 MySQL 客户端可用：
 
       ```bash
       sudo apt update && sudo apt install -y default-mysql-client
       ```
 
-      ### Step 2: Verify the Target is Reachable
+      ### 第 2 步：确认目标可达
 
-      Confirm the database port is open:
+      确认数据库端口已开放：
 
       ```bash
       nmap -p 3306 <target>
       ```
 
-      You should see `3306/tcp open`.
+      你应该看到 `3306/tcp open`。
 
-      ### Step 3: Attempt Authentication
+      ### 第 3 步：尝试认证
 
-      Connect using the known credentials (`sa` / `password`):
+      使用已知凭据（`sa` / `password`）连接：
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -p -h <target>
       ```
 
-      When prompted, enter the password: `password`
+      出现提示时，输入密码：`password`
 
-      ### Step 4: Verify Your Access
+      ### 第 4 步：验证你的访问权限
 
-      Once connected, run these commands to understand your access level:
+      连接成功后，运行以下命令了解你的访问级别：
 
       ```sql
       -- Check who you are logged in as
@@ -250,9 +230,9 @@ hints:
       SHOW DATABASES;
       ```
 
-      ### Step 5: Explore the System
+      ### 第 5 步：探索系统
 
-      Look for interesting data:
+      寻找有价值的数据：
 
       ```sql
       -- Check server version
@@ -262,60 +242,58 @@ hints:
       SELECT user, host FROM mysql.user;
       ```
 
-      ### Step 6: Retrieve the Flag
+      ### 第 6 步：获取 Flag
 
-      The flag is stored at `/tmp/flag.txt` on the target system.
-      MySQL can read local files using the `LOAD_FILE()` function:
+      Flag 存放在目标系统的 `/tmp/flag.txt`。MySQL 可以用 `LOAD_FILE()` 函数读取本地文件：
 
       ```sql
       SELECT LOAD_FILE('/tmp/flag.txt');
       ```
 
-      This function reads a file from the server's filesystem and
-      returns its contents as a string.
+      该函数从服务器文件系统读取文件，并以字符串形式返回其内容。
 
-      ### Step 7: Document and Submit
+      ### 第 7 步：记录并提交
 
-      Copy the flag value and submit it to complete the lab.
+      复制 Flag 值并提交，以完成本练习。
 
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands for This Lab
+      ## 本练习的确切命令
 
-      ### Install MySQL Client
+      ### 安装 MySQL 客户端
 
       ```bash
       sudo apt install -y default-mysql-client
       ```
 
-      ### Connect to the Database
+      ### 连接数据库
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -p -h <target>
       ```
 
-      When prompted for the password, type: `password`
+      提示输入密码时，输入：`password`
 
-      ### Alternative: Connect with Inline Password
+      ### 备选：使用内联密码连接
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target>
       ```
 
-      **Note:** There is no space between `-p` and the password.
+      **注意：** `-p` 与密码之间没有空格。
 
-      ### One-Line Command to Read the Flag
+      ### 读取 Flag 的单行命令
 
-      If you want to connect, read the flag, and exit in one command:
+      如果你想用一条命令完成连接、读取 Flag 并退出：
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target> -e "SELECT LOAD_FILE('/tmp/flag.txt');"
       ```
 
-      ### Interactive Session Commands
+      ### 交互式会话命令
 
-      If you are in an interactive MySQL session, run:
+      如果你处在交互式 MySQL 会话中，运行：
 
       ```sql
       SELECT CURRENT_USER();
@@ -324,41 +302,41 @@ hints:
       SELECT LOAD_FILE('/tmp/flag.txt');
       ```
 
-      ### Troubleshooting
+      ### 故障排查
 
-      If you get "Access denied":
-      - Double-check the username is `sa` (not `root`)
-      - Verify the password is `password`
-      - Make sure you are using `-h <target>` (not connecting to localhost)
+      如果遇到 “Access denied”：
+      - 仔细核对用户名是 `sa`（不是 `root`）
+      - 确认密码是 `password`
+      - 确保使用了 `-h <target>`（而不是连接 localhost）
 
-      If you get "Can't connect":
-      - Verify the target IP address is correct
-      - Check that port 3306 is open with `nmap -p 3306 <target>`
-      - Ensure your network connection to the lab is active
+      如果遇到 “Can't connect”：
+      - 确认目标 IP 地址正确
+      - 用 `nmap -p 3306 <target>` 检查 3306 端口是否开放
+      - 确认到练习环境的网络连接正常
 
-      If LOAD_FILE returns NULL:
-      - The user may lack FILE privilege
-      - Try: `SHOW GRANTS;` to check your privileges
-      - The file path may be incorrect
+      如果 LOAD_FILE 返回 NULL：
+      - 该用户可能缺少 FILE 权限
+      - 尝试：`SHOW GRANTS;` 检查你的权限
+      - 文件路径可能不正确
 
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整解题过程
 
-      ### Step 1: Install MySQL Client
+      ### 第 1 步：安装 MySQL 客户端
 
       ```bash
       sudo apt install -y default-mysql-client
       ```
 
-      ### Step 2: Connect to the Database
+      ### 第 2 步：连接数据库
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target>
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       Welcome to the MariaDB monitor.  Commands end with ; or \g.
       Your MySQL connection id is 4
@@ -371,13 +349,13 @@ hints:
       MariaDB [(none)]>
       ```
 
-      ### Step 3: Verify Access and Privileges
+      ### 第 3 步：验证访问权限与特权
 
       ```sql
       SELECT CURRENT_USER();
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       +----------------+
       | CURRENT_USER() |
@@ -390,7 +368,7 @@ hints:
       SHOW GRANTS;
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       +-------------------------------------------+
       | Grants for sa@%                           |
@@ -399,16 +377,15 @@ hints:
       +-------------------------------------------+
       ```
 
-      This confirms the `sa` user has ALL PRIVILEGES, including FILE
-      privilege which allows reading files from the server filesystem.
+      这确认了 `sa` 用户拥有 ALL PRIVILEGES，其中包括 FILE 特权——该特权允许从服务器文件系统读取文件。
 
-      ### Step 4: Read the Flag
+      ### 第 4 步：读取 Flag
 
       ```sql
       SELECT LOAD_FILE('/tmp/flag.txt');
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       +------------------------------+
       | LOAD_FILE('/tmp/flag.txt')    |
@@ -417,23 +394,22 @@ hints:
       +------------------------------+
       ```
 
-      ### One-Line Solution
+      ### 单行解法
 
       ```bash
       mysql --ssl-verify-server-cert=0 -u sa -ppassword -h <target> -e "SELECT LOAD_FILE('/tmp/flag.txt');"
       ```
 
-      ### Key Takeaways
+      ### 关键要点
 
-      - The `sa` account has full administrative access (ALL PRIVILEGES)
-      - Using `password` as a password is extremely weak and easily guessed
-      - The `mysql` command-line client is the standard tool for MySQL access
-      - `LOAD_FILE()` allows reading files from the server filesystem
-      - Database accounts accessible from any host (`%`) increase attack surface
-      - Manual authentication testing confirms credential validity before
-        attempting more advanced attacks
+      - `sa` 账户拥有完整的管理访问权限（ALL PRIVILEGES）
+      - 用 `password` 当密码极其薄弱，很容易被猜到
+      - `mysql` 命令行客户端是访问 MySQL 的标准工具
+      - `LOAD_FILE()` 允许从服务器文件系统读取文件
+      - 可从任意主机（`%`）访问的数据库账户会扩大攻击面
+      - 在尝试更高级的攻击之前，手动认证测试可以确认凭据是否有效
 
-      Submit the flag value to complete this lab.
+      提交 Flag 值以完成本练习。
 
 credentials:
   - username: "sa"
