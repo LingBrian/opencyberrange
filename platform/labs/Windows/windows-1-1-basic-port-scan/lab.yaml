@@ -26,84 +26,84 @@ flag: "OCR{b4s1c_p0rt_sc4n}"
 
 hints:
   - text: |
-      Port scanning is the foundational reconnaissance technique in penetration testing. It identifies which **network ports** are open on a target system and what **services** are listening on those ports.
+      端口扫描是渗透测试中最基础的侦察技术。它用于确认目标系统上哪些**网络端口**处于开放状态，以及这些端口上监听着什么**服务**。
 
-      For Windows systems, certain ports are commonly associated with specific services:
-      - Port 445: SMB (Server Message Block)
-      - Port 3389: RDP (Remote Desktop Protocol)
-      - Port 135: RPC (Remote Procedure Call)
+      对于 Windows 系统，某些端口通常与特定服务相关联：
+      - 端口 445：SMB（Server Message Block）
+      - 端口 3389：RDP（Remote Desktop Protocol）
+      - 端口 135：RPC（Remote Procedure Call）
 
-      Your goal is to discover which ports are open on the FinanceCorp Windows server.
+      你的目标是查明 FinanceCorp Windows 服务器上开放了哪些端口。
     unlock_after_minutes: 0
 
   - text: |
-      **Nmap** (Network Mapper) is the industry-standard tool for network discovery and port scanning.
+      **Nmap**（Network Mapper）是网络发现与端口扫描的行业标准工具。
 
-      Basic nmap workflow:
-      1. Identify the target IP or hostname
-      2. Choose which ports to scan
-      3. Optionally detect service versions
-      4. Analyze the results
+      基本的 nmap 工作流程：
+      1. 确定目标 IP 或主机名
+      2. 选择要扫描的端口
+      3. 可选地探测服务版本
+      4. 分析结果
 
-      You can install nmap with: `sudo apt install nmap`
+      你可以用以下命令安装 nmap：`sudo apt install nmap`
     unlock_after_minutes: 5
 
   - text: |
-      Windows servers typically expose several standard ports. For initial reconnaissance, focus on the **most common Windows service ports**:
+      Windows 服务器通常会开放若干标准端口。初次侦察时，重点关注**最常见的 Windows 服务端口**：
 
-      - **SMB** (Port 445): File sharing and remote administration
-      - **RPC** (Port 135): Remote procedure calls
-      - **NetBIOS** (Ports 137-139): Legacy Windows networking
-      - **RDP** (Port 3389): Remote desktop access
-      - **WinRM** (Ports 5985-5986): Windows Remote Management
+      - **SMB**（端口 445）：文件共享与远程管理
+      - **RPC**（端口 135）：远程过程调用
+      - **NetBIOS**（端口 137-139）：早期的 Windows 网络协议
+      - **RDP**（端口 3389）：远程桌面访问
+      - **WinRM**（端口 5985-5986）：Windows 远程管理
 
-      For this lab, you need to identify the SMB service running on the target.
+      在本练习中，你需要识别目标上运行的 SMB 服务。
     unlock_after_minutes: 10
 
   - text: |
-      Basic nmap syntax follows this pattern:
+      基本的 nmap 语法遵循下面的模式：
 
       ```bash
       nmap [scan_type] [options] <target>
       ```
 
-      Useful flags for Windows scanning:
-      - `-p <ports>`: Specify which ports to scan (e.g., `-p 445` or `-p 1-1000`)
-      - `-sV`: Detect service versions
-      - `-sC`: Run default NSE scripts
-      - `-Pn`: Skip host discovery (treat host as online)
+      在 Windows 扫描中常用的参数：
+      - `-p <ports>`：指定要扫描的端口（例如 `-p 445` 或 `-p 1-1000`）
+      - `-sV`：探测服务版本
+      - `-sC`：运行默认的 NSE 脚本
+      - `-Pn`：跳过主机发现（直接视主机为在线）
 
-      Example: `nmap -p 80,443 -sV example.com`
+      示例：`nmap -p 80,443 -sV example.com`
     unlock_after_minutes: 15
 
   - text: |
-      To scan the FinanceCorp Windows server for SMB, run:
+      要在 FinanceCorp Windows 服务器上扫描 SMB，请运行：
 
       ```bash
       nmap -p 445 -sV <target>
       ```
 
-      Replace `<target>` with the server's IP address or hostname from your lab environment.
+      把 `<target>` 替换为靶场环境中该服务器的 IP 地址或主机名。
 
-      This command:
-      - Scans port 445 specifically
-      - Detects the service version running on that port
-      - Returns information about the SMB service
+      这条命令会：
+      - 专门扫描端口 445
+      - 探测该端口上运行的服务版本
+      - 返回 SMB 服务的相关信息
     unlock_after_minutes: 20
 
   - text: |
-      After running the nmap scan, look for output similar to:
+      运行 nmap 扫描后，寻找类似下面的输出：
 
       ```
       PORT    STATE SERVICE     VERSION
       445/tcp open  microsoft-ds
       ```
 
-      This confirms that:
-      - Port 445 is **open** (accepting connections)
-      - The service is **microsoft-ds** (SMB/CIFS)
+      这确认了：
+      - 端口 445 处于**开放**状态（接受连接）
+      - 该服务是 **microsoft-ds**（SMB/CIFS）
 
-      Once you've successfully identified the SMB service on port 445, submit the flag shown in the lab description.
+      一旦你成功确认了端口 445 上的 SMB 服务，就提交练习描述中给出的 Flag。
     unlock_after_minutes: 25
 
 workbook: "wiki/range/winpt/CH01_Enumeration/01_Basic_Port_Scan/"

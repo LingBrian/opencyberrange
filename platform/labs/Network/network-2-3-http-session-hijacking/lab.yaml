@@ -34,167 +34,167 @@ flag: "OCR{s3ss10n_c00k13_st0l3n}"
 
 hints:
   - text: |
-      **HTTP Cookies and Session Management** - Understanding the fundamentals:
+      **HTTP Cookie 与会话管理** - 理解基础概念：
 
-      **What are HTTP cookies?**
-      - HTTP cookies are used to maintain session state between client and server
-      - When you log into a web application, the server sends a Set-Cookie header to establish your session
-      - Your browser then sends this cookie with every subsequent request using the Cookie header
-      - Cookies allow the server to identify you without requiring login on every request
+      **什么是 HTTP Cookie？**
+      - HTTP Cookie 用于在客户端与服务器之间维持会话状态
+      - 当你登录 Web 应用时，服务器会发送 Set-Cookie 头来建立你的会话
+      - 随后浏览器在每次请求中通过 Cookie 头带上该 Cookie
+      - Cookie 让服务器无需每次请求都要求登录即可识别你
 
-      **Why cookies matter for security:**
-      - Session cookies authenticate users after initial login
-      - If stolen, an attacker can impersonate the legitimate user
-      - Unencrypted HTTP makes cookies visible to anyone monitoring the network
-      - Look for these headers in the HTTP traffic to understand session flow
+      **为什么 Cookie 对安全很重要：**
+      - 会话 Cookie 在初次登录后对用户进行认证
+      - 一旦被窃取，攻击者就能冒充合法用户
+      - 未加密的 HTTP 让任何监听网络的人都能看到 Cookie
+      - 在 HTTP 流量中关注这些头，以理解会话流程
 
-      **What to look for in the PCAP:**
-      - `Set-Cookie` headers in HTTP responses (server establishing session)
-      - `Cookie` headers in HTTP requests (client sending session token)
-      - Same cookie value used across multiple requests
-      
-      **Command-line analysis tools:**
-      - `tshark` - Command-line version of Wireshark for packet analysis
-      - `strings` - Extract readable text from binary files
-      - `grep` - Search for patterns in text output
+      **在 PCAP 中要查找什么：**
+      - HTTP 响应中的 `Set-Cookie` 头（服务器建立会话）
+      - HTTP 请求中的 `Cookie` 头（客户端发送会话令牌）
+      - 同一 Cookie 值在多次请求中被重复使用
+
+      **命令行分析工具：**
+      - `tshark` - Wireshark 的命令行版本，用于数据包分析
+      - `strings` - 从二进制文件中提取可读文本
+      - `grep` - 在文本输出中搜索模式
     unlock_after_minutes: 0
 
   - text: |
-      **tshark Command-Line Analysis** - Finding the session data:
+      **tshark 命令行分析** - 找到会话数据：
 
-      **Basic tshark commands for HTTP cookies:**
+      **处理 HTTP Cookie 的基础 tshark 命令：**
       ```bash
       # Find all Set-Cookie headers (session establishment)
       tshark -r captures/session-hijack.pcap -Y "http.set_cookie" -T fields -e http.set_cookie
-      
+
       # Find all Cookie headers (client sending cookies)
       tshark -r captures/session-hijack.pcap -Y "http.cookie" -T fields -e http.cookie
-      
+
       # Show all HTTP traffic
       tshark -r captures/session-hijack.pcap -Y "http"
       ```
 
-      **Alternative: Extract readable strings from PCAP:**
+      **替代方法：从 PCAP 中提取可读字符串：**
       ```bash
       # Search for password-related strings
       strings captures/session-hijack.pcap | grep -i "password"
-      
+
       # Search for cookie-related strings
       strings captures/session-hijack.pcap | grep -i "cookie"
       ```
 
-      **Analysis workflow:**
-      1. Use `tshark -Y "http.set_cookie"` to find when sessions are established
-      2. Note the cookie name and value (e.g., SESSIONID=abc123)
-      3. Use `tshark -Y "http.cookie"` to see when cookies are sent
-      4. Look for the same cookie value from different source IP addresses
+      **分析流程：**
+      1. 使用 `tshark -Y "http.set_cookie"` 找出会话建立的时间点
+      2. 记下 Cookie 名称与值（例如 SESSIONID=abc123）
+      3. 使用 `tshark -Y "http.cookie"` 查看 Cookie 何时被发送
+      4. 寻找来自不同源 IP 地址的相同 Cookie 值
 
-      **Pro tip:** Look for the same cookie value being used from different source IP addresses. This indicates session hijacking.
+      **专业提示：** 留意同一 Cookie 值被不同源 IP 地址使用的情况。这意味着会话劫持。
     unlock_after_minutes: 5
 
   - text: |
-      **Session Hijacking Detection** - Understanding the attack:
+      **检测会话劫持** - 理解攻击过程：
 
-      **How session hijacking works:**
-      - Attacker intercepts or steals a valid session cookie
-      - Attacker reuses the cookie to impersonate the legitimate user
-      - Server can't distinguish between legitimate user and attacker
-      - Attacker gains access without knowing the password
+      **会话劫持如何运作：**
+      - 攻击者截获或窃取有效的会话 Cookie
+      - 攻击者复用该 Cookie 冒充合法用户
+      - 服务器无法区分合法用户与攻击者
+      - 攻击者在不知道密码的情况下获得访问权限
 
-      **What to look for in the PCAP:**
-      - Legitimate user receives Set-Cookie header (session established)
-      - Same cookie value later sent from a different source IP
-      - Attacker's requests may access sensitive data or perform unauthorized actions
-      - Timeline: Legitimate user first, then attacker reuses the cookie
+      **在 PCAP 中要查找什么：**
+      - 合法用户收到 Set-Cookie 头（会话建立）
+      - 相同 Cookie 值随后从不同源 IP 发送
+      - 攻击者的请求可能访问敏感数据或执行未授权操作
+      - 时间线：合法用户先出现，随后攻击者复用 Cookie
 
-      **Key indicators:**
-      - Same cookie value
-      - Different source IP addresses
-      - Different user agents (optional, but common)
-      - Unusual access patterns or sensitive data requests
+      **关键指标：**
+      - 相同的 Cookie 值
+      - 不同的源 IP 地址
+      - 不同的 User-Agent（可选，但很常见）
+      - 异常的访问模式或敏感数据请求
 
-      Focus on finding where the cookie is first established, then track its reuse.
+      先定位 Cookie 首次建立的位置，再追踪它的复用。
     unlock_after_minutes: 10
 
   - text: |
-      **Focusing on the SESSIONID Cookie** - Narrowing your search:
+      **聚焦 SESSIONID Cookie** - 缩小搜索范围：
 
-      **Target cookie:** SESSIONID for the MediCare patient portal
+      **目标 Cookie：** MediCare 患者门户的 SESSIONID
 
-      **Step-by-step analysis with tshark:**
+      **使用 tshark 逐步分析：**
       ```bash
       # 1. Find Set-Cookie headers containing SESSIONID
       tshark -r captures/session-hijack.pcap -Y 'http.set_cookie contains "SESSIONID"'
-      
+
       # 2. Extract just the cookie values
       tshark -r captures/session-hijack.pcap -Y 'http.set_cookie contains "SESSIONID"' -T fields -e http.set_cookie
-      
+
       # 3. Find Cookie headers with SESSIONID
       tshark -r captures/session-hijack.pcap -Y 'http.cookie contains "SESSIONID"'
-      
+
       # 4. Show source IP and cookie value together
       tshark -r captures/session-hijack.pcap -Y 'http.cookie contains "SESSIONID"' -T fields -e ip.src -e http.cookie
       ```
 
-      **Alternative: Use strings to search for the flag:**
+      **替代方法：用 strings 搜索 Flag：**
       ```bash
       strings captures/session-hijack.pcap | grep -i "OCR"
       ```
 
-      **What the attacker did:**
-      - Stole the session cookie (via network sniffing, XSS, or other method)
-      - Reused it to access the patient portal
-      - May have accessed sensitive medical records
-      - The flag is embedded in the cookie value or can be found in the traffic
+      **攻击者做了什么：**
+      - 窃取了会话 Cookie（通过网络嗅探、XSS 或其他方式）
+      - 复用它访问患者门户
+      - 可能访问了敏感的医疗记录
+      - Flag 嵌在 Cookie 值中，也可以从流量里找到
     unlock_after_minutes: 15
 
   - text: |
-      **Complete Solution Walkthrough** - Step-by-step analysis:
+      **完整解题步骤** - 逐步分析：
 
-      **1. SSH to the analyst workstation:**
+      **1. SSH 登录分析师工作站：**
       ```bash
       ssh analyst@10.10.{user_id}.10
       Password: MediCare2024#
       ```
 
-      **2. Navigate to the captures directory:**
+      **2. 进入 captures 目录：**
       ```bash
       cd ~/captures
       ls -lh session-hijack.pcap
       ```
 
-      **3. Find Set-Cookie headers (session establishment):**
+      **3. 查找 Set-Cookie 头（会话建立）：**
       ```bash
       tshark -r session-hijack.pcap -Y 'http.set_cookie contains "SESSIONID"' -T fields -e ip.src -e ip.dst -e http.set_cookie
       ```
-      This shows when sessions were established. Note the first occurrence and the cookie value.
+      这里显示会话是在何时建立的。记下首次出现的时间与 Cookie 值。
 
-      **4. Find Cookie headers (session usage):**
+      **4. 查找 Cookie 头（会话使用）：**
       ```bash
       tshark -r session-hijack.pcap -Y 'http.cookie contains "SESSIONID"' -T fields -e ip.src -e http.cookie
       ```
-      Look for the same SESSIONID value being sent from different source IPs.
+      寻找同一 SESSIONID 值从不同源 IP 发送的情况。
 
-      **5. Alternative: Search for the flag directly:**
+      **5. 替代方法：直接搜索 Flag：**
       ```bash
       strings session-hijack.pcap | grep -i "OCR"
       ```
-      Or search for password-related strings:
+      或者搜索与密码相关的字符串：
       ```bash
       strings session-hijack.pcap | grep -i "password"
       ```
 
-      **6. Extract the flag:**
-      The flag is: `OCR{...}`
-      
-      It can be found in the cookie values or by searching for "OCR" in the packet data.
+      **6. 提取 Flag：**
+      Flag 是：`OCR{...}`
 
-      **Prevention measures:**
-      - Use HTTPS with Secure and HttpOnly cookie flags
-      - Implement proper session timeout
-      - Consider binding sessions to IP addresses or user agents
-      - Use strong, random session tokens
-      - Implement CSRF protection
+      它可以在 Cookie 值中找到，也可以在数据包数据中搜索 “OCR” 找到。
+
+      **防护措施：**
+      - 使用 HTTPS，并设置 Secure 与 HttpOnly Cookie 标志
+      - 实现合理的会话超时
+      - 考虑将会话绑定到 IP 地址或 User-Agent
+      - 使用强度高、随机的会话令牌
+      - 实现 CSRF 防护
     unlock_after_minutes: 20
 
 difficulty: intermediate

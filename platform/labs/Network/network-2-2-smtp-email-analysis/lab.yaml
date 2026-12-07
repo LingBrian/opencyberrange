@@ -31,122 +31,122 @@ flag: "OCR{smtp_d4t4_3xf1ltr4t10n}"
 
 hints:
   - text: |
-      **SMTP Protocol Fundamentals** - Email in cleartext:
+      **SMTP 协议基础** - 明文传输的电子邮件：
 
-      **What is SMTP?**
-      - Simple Mail Transfer Protocol - sends email between servers
-      - Default port: 25 (unencrypted) or 587 (with STARTTLS)
-      - Commands sent in cleartext (like FTP)
-      - Email headers, body, and attachments all visible if unencrypted
+      **什么是 SMTP？**
+      - Simple Mail Transfer Protocol（简单邮件传输协议）- 在服务器之间投递邮件
+      - 默认端口：25（未加密）或 587（配合 STARTTLS）
+      - 命令以明文发送（与 FTP 类似）
+      - 未加密时，邮件头、正文与附件全部可见
 
-      **SMTP Command Structure:**
-      - `HELO/EHLO` - Introduce the client
-      - `MAIL FROM:` - Sender's email address
-      - `RCPT TO:` - Recipient's email address
-      - `DATA` - Start of email content
-      - Email headers (Subject, From, To, Date)
-      - Blank line
-      - Email body
-      - `.` (period on its own line) - End of message
-      - `QUIT` - Close connection
+      **SMTP 命令结构：**
+      - `HELO/EHLO` - 向服务器表明客户端身份
+      - `MAIL FROM:` - 发件人邮箱地址
+      - `RCPT TO:` - 收件人邮箱地址
+      - `DATA` - 邮件内容开始
+      - 邮件头（Subject、From、To、Date）
+      - 空行
+      - 邮件正文
+      - `.`（单独一行的句点）- 邮件结束
+      - `QUIT` - 关闭连接
 
-      **Why unencrypted SMTP is dangerous:**
-      - Entire email readable in packet captures
-      - Sender and recipient visible
-      - Subject line exposed
-      - Email body in plaintext
-      - Attachments can be extracted
-      - Credentials if authentication used
+      **为什么未加密的 SMTP 很危险：**
+      - 整封邮件在数据包捕获中都可直接阅读
+      - 发件人与收件人可见
+      - 主题行暴露
+      - 邮件正文为明文
+      - 附件可以被提取
+      - 若使用认证，凭据也会泄露
 
-      **What defenders look for:**
-      - Unusual recipients (external domains, personal emails)
-      - Suspicious subjects (confidential, password, patient, etc.)
-      - Large emails (potential data exfiltration)
-      - Attachments with sensitive file names
+      **防守方会关注什么：**
+      - 异常的收件人（外部域名、个人邮箱）
+      - 可疑的主题（confidential、password、patient 等）
+      - 大体积邮件（可能存在数据外传）
+      - 文件名敏感的附件
 
-      Modern email should use TLS encryption (SMTPS) to protect content.
+      现代电子邮件应使用 TLS 加密（SMTPS）保护内容。
     unlock_after_minutes: 0
 
   - text: |
-      **Accessing the Analyst Workstation** - Standard procedure:
+      **访问分析师工作站** - 标准流程：
 
-      **Step 1: SSH connection**
+      **步骤 1：SSH 连接**
       ```bash
       ssh analyst@10.10.{user_id}.10
       Password: MediCare2024#
       ```
 
-      **Step 2: Verify PCAP file**
+      **步骤 2：确认 PCAP 文件**
       ```bash
       ls -lh /home/analyst/captures/
       # Should see: email-exfiltration.pcap
       ```
 
-      **Step 3: Download to Kali**
+      **步骤 3：下载到 Kali**
       ```bash
       # From your Kali terminal
       scp analyst@10.10.{user_id}.10:/home/analyst/captures/email-exfiltration.pcap .
       ```
 
-      **Step 4: Open in Wireshark**
+      **步骤 4：在 Wireshark 中打开**
       ```bash
       wireshark email-exfiltration.pcap
       ```
 
-      **What you'll find:**
-      - Traffic from 3-4 hours of email server activity
-      - Multiple email conversations (legitimate and suspicious)
-      - DNS, HTTP, and other protocols as background noise
-      - One email contains suspicious content with the flag
+      **你会看到什么：**
+      - 约 3-4 小时的邮件服务器活动流量
+      - 多组邮件会话（正常与可疑混杂）
+      - DNS、HTTP 等其他协议作为背景噪声
+      - 其中一封邮件包含带有 Flag 的可疑内容
 
-      **Analysis approach:**
-      1. Filter for SMTP traffic (port 25)
-      2. Look for DATA commands (email content starts here)
-      3. Examine email headers (Subject, From, To)
-      4. Read email body for sensitive information
-      5. Extract any embedded data or patterns
+      **分析思路：**
+      1. 过滤 SMTP 流量（端口 25）
+      2. 查找 DATA 命令（邮件内容从这里开始）
+      3. 检查邮件头（Subject、From、To）
+      4. 阅读邮件正文寻找敏感信息
+      5. 提取其中的嵌入数据或模式
 
-      The suspicious email will stand out based on recipients or subject.
+      可疑邮件会因收件人或主题而显得突出。
     unlock_after_minutes: 5
 
   - text: |
-      **Wireshark Filters for SMTP** - Finding email traffic:
+      **用于 SMTP 的 Wireshark 过滤器** - 找到邮件流量：
 
-      **Basic SMTP filter:**
+      **基础 SMTP 过滤器：**
       ```
       smtp
       ```
-      Shows all SMTP protocol traffic.
+      显示所有 SMTP 协议流量。
 
-      **Filter for specific SMTP commands:**
+      **过滤特定的 SMTP 命令：**
       ```
       smtp.req.command == "DATA"
       ```
-      Shows only the start of email content.
+      只显示邮件内容的开始部分。
 
       ```
       smtp.req.command == "MAIL"
       ```
-      Shows sender addresses (MAIL FROM commands).
+      显示发件人地址（MAIL FROM 命令）。
 
       ```
       smtp.req.command == "RCPT"
       ```
-      Shows recipient addresses (RCPT TO commands).
+      显示收件人地址（RCPT TO 命令）。
 
-      **Useful combined filters:**
+      **实用的组合过滤器：**
       ```
       smtp && tcp.port == 25
       ```
-      SMTP on the standard port.
+      标准端口上的 SMTP。
 
-      **Analysis workflow:**
-      1. Apply `smtp` filter to see all email traffic
-      2. Look for DATA commands - these start email content
-      3. Examine packets after DATA for email headers and body
-      4. Use "Follow TCP Stream" to see complete email
+      **分析流程：**
+      1. 应用 `smtp` 过滤器查看全部邮件流量
+      2. 查找 DATA 命令 - 邮件内容由此开始
+      3. 检查 DATA 之后的包，读取邮件头与正文
+      4. 使用 “Follow TCP Stream” 查看完整邮件
 
-      **Email structure in packets:**
+      **数据包中的邮件结构：**
       ```
       MAIL FROM: <sender@domain.com>
       250 OK
@@ -163,25 +163,25 @@ hints:
       250 OK
       ```
 
-      The flag will be in the email body or subject of the suspicious message.
+      Flag 会出现在可疑邮件的正文或主题中。
     unlock_after_minutes: 10
 
   - text: |
-      **Reconstructing Emails** - Follow TCP Stream technique:
+      **重建邮件** - Follow TCP Stream 技巧：
 
-      **Why TCP Stream is perfect for email:**
-      - Shows the entire SMTP conversation in order
-      - Email headers and body appear as sent
-      - Easy to read, no packet-by-packet analysis needed
-      - Can copy/paste email content
+      **为什么 TCP Stream 适合邮件分析：**
+      - 按顺序展示整段 SMTP 会话
+      - 邮件头和正文以发送时的原样呈现
+      - 易于阅读，无需逐包分析
+      - 可以复制粘贴邮件内容
 
-      **How to use it:**
-      1. Filter for `smtp`
-      2. Find a packet with DATA command or 354 response
-      3. Right-click → Follow → TCP Stream
-      4. Wireshark shows complete email exchange
+      **如何使用：**
+      1. 过滤 `smtp`
+      2. 找到带 DATA 命令或 354 响应的数据包
+      3. 右键 → Follow → TCP Stream
+      4. Wireshark 显示完整的邮件往来
 
-      **What you'll see in TCP Stream:**
+      **在 TCP Stream 中你会看到：**
       ```
       220 mail.medicare.local ESMTP
       EHLO workstation.local
@@ -204,19 +204,19 @@ hints:
       QUIT
       ```
 
-      **Red flags to identify:**
-      - External recipient (personal email, suspicious domain)
-      - Sensitive keywords in subject (confidential, password, patient)
-      - Unusual sender (IT admin sending to personal email)
-      - Attachments with database dumps or CSVs
+      **需要识别的危险信号：**
+      - 外部收件人（个人邮箱、可疑域名）
+      - 主题中的敏感关键词（confidential、password、patient）
+      - 异常发件人（IT 管理员向个人邮箱发送）
+      - 带有数据库转储或 CSV 文件的附件
 
-      The suspicious email will have an external recipient or suspicious subject line.
+      可疑邮件会具有外部收件人或可疑的主题行。
     unlock_after_minutes: 15
 
   - text: |
-      **Solution Walkthrough** - Complete analysis steps:
+      **解题步骤** - 完整分析流程：
 
-      **1. Download the PCAP:**
+      **1. 下载 PCAP：**
       ```bash
       ssh analyst@10.10.{user_id}.10  # Password: MediCare2024#
       # Verify file exists
@@ -226,33 +226,33 @@ hints:
       scp analyst@10.10.{user_id}.10:/home/analyst/captures/email-exfiltration.pcap .
       ```
 
-      **2. Open in Wireshark:**
+      **2. 在 Wireshark 中打开：**
       ```bash
       wireshark email-exfiltration.pcap
       ```
 
-      **3. Filter for SMTP:**
+      **3. 过滤 SMTP：**
       ```
       smtp
       ```
 
-      **4. Look for suspicious patterns:**
-      - Check RCPT TO commands for external domains
-      - Look for DATA commands (start of email content)
-      - Watch for sensitive keywords in visible text
+      **4. 查找可疑模式：**
+      - 检查 RCPT TO 命令中是否出现外部域名
+      - 查找 DATA 命令（邮件内容的开始）
+      - 留意可见文本中的敏感关键词
 
-      **5. Follow TCP Stream:**
-      - Find a packet from the suspicious email
-      - Right-click → Follow → TCP Stream
-      - Read the complete email
+      **5. 跟踪 TCP 流：**
+      - 找到可疑邮件对应的数据包
+      - 右键 → Follow → TCP Stream
+      - 阅读完整邮件
 
-      **6. Identify the suspicious email:**
-      - Look for email with external recipient
-      - Subject line might mention: "data", "patient", "confidential"
-      - Sender might be an IT admin or database administrator
+      **6. 定位可疑邮件：**
+      - 寻找收件人为外部地址的邮件
+      - 主题行可能提到：“data”、“patient”、“confidential”
+      - 发件人可能是 IT 管理员或数据库管理员
 
-      **7. Extract the flag:**
-      In the email body, you'll find:
+      **7. 提取 Flag：**
+      在邮件正文中，你会看到：
       ```
       Subject: Database Backup
 
@@ -260,19 +260,19 @@ hints:
       Access code: OCR{...}
       ```
 
-      The flag is: `OCR{...}`
+      Flag 是：`OCR{...}`
 
-      **What happened:**
-      - An insider sent patient data to an external email
-      - Used the hospital's SMTP server (unencrypted)
-      - Entire email captured in cleartext
-      - This is a classic data exfiltration technique
+      **发生了什么：**
+      - 内部人员把患者数据发送到外部邮箱
+      - 使用了医院的 SMTP 服务器（未加密）
+      - 整封邮件以明文被捕获
+      - 这是典型的数据外传手法
     unlock_after_minutes: 20
 
   - text: |
-      **Quick Reference** - Commands and filters:
+      **速查** - 命令与过滤器：
 
-      **SSH and File Transfer:**
+      **SSH 与文件传输：**
       ```bash
       ssh analyst@10.10.{user_id}.10
       # Password: MediCare2024#
@@ -280,7 +280,7 @@ hints:
       scp analyst@10.10.{user_id}.10:/home/analyst/captures/email-exfiltration.pcap .
       ```
 
-      **Wireshark Display Filters:**
+      **Wireshark 显示过滤器：**
       ```
       # All SMTP
       smtp
@@ -298,20 +298,20 @@ hints:
       tcp.port == 25
       ```
 
-      **Analysis shortcuts:**
-      - Follow TCP Stream: Right-click packet → Follow → TCP Stream
-      - Find packet: Ctrl+F, search for "Subject:" or "OCR{"
-      - Export objects: File → Export Objects → IMF (email format)
+      **分析快捷键：**
+      - Follow TCP Stream：右键点击数据包 → Follow → TCP Stream
+      - 查找数据包：Ctrl+F，搜索 “Subject:” 或 “OCR{”
+      - 导出对象：File → Export Objects → IMF（邮件格式）
 
-      **What to document:**
-      - Sender email address
-      - Recipient email address
-      - Subject line
-      - Timestamp
-      - Email body content
-      - Any attachments or embedded data
+      **需要记录的内容：**
+      - 发件人邮箱地址
+      - 收件人邮箱地址
+      - 主题行
+      - 时间戳
+      - 邮件正文内容
+      - 任何附件或嵌入数据
 
-      The flag is in the suspicious email's body text.
+      Flag 位于可疑邮件的正文中。
     unlock_after_minutes: 25
 workbook: "wiki/range/netfor/CH_NET02_PCAP_Forensics/02_SMTP_Email_Analysis/"
 

@@ -26,103 +26,103 @@ flag: "OCR{0s_d3t3ct10n}"
 
 hints:
   - text: |
-      **Operating system detection** (OS fingerprinting) identifies the exact OS version running on a target system. This information helps assess vulnerability exposure and plan attack strategies.
+      **操作系统探测**（OS 指纹识别）用于确定目标系统上运行的操作系统确切版本。这些信息有助于评估漏洞暴露面并规划攻击策略。
 
-      **Why OS detection matters:**
-      - **Vulnerability research**: Different Windows versions have different vulnerabilities
-      - **Exploit compatibility**: Exploits often target specific OS versions
-      - **Patch level assessment**: Reveals if system is running outdated OS
-      - **Security posture**: Modern vs legacy OS versions
-      - **Configuration expectations**: Default settings vary by OS version
+      **为什么操作系统探测很重要：**
+      - **漏洞研究**：不同 Windows 版本的漏洞各不相同
+      - **利用兼容性**：利用代码往往针对特定操作系统版本
+      - **补丁级别评估**：反映系统是否运行过时的操作系统
+      - **安全态势**：现代版本与遗留版本的差别
+      - **配置预期**：默认设置随操作系统版本而变化
 
-      Knowing the OS version is critical for both defensive and offensive security operations.
+      了解操作系统版本对防御与攻击双方的安全工作都至关重要。
     unlock_after_minutes: 0
 
   - text: |
-      **OS fingerprinting techniques** analyze network stack behavior to identify the operating system:
+      **操作系统指纹识别技术** 通过分析网络协议栈行为来识别操作系统：
 
-      **nmap OS detection methods:**
-      1. **TCP/IP stack fingerprinting**: Analyzes how OS responds to various packets
-      2. **Open port patterns**: Service combinations typical of specific OS
-      3. **TTL values**: Different OS use different default TTL values
-      4. **Window sizes**: TCP window size variations between OS
-      5. **Service versions**: Version strings that reveal OS
+      **nmap 的操作系统探测方法：**
+      1. **TCP/IP 协议栈指纹**：分析操作系统对各种数据包的响应方式
+      2. **开放端口模式**：特定操作系统常见的服务组合
+      3. **TTL 值**：不同操作系统的默认 TTL 不同
+      4. **窗口大小**：操作系统之间 TCP 窗口大小的差异
+      5. **服务版本**：能透露操作系统的版本字符串
 
-      nmap maintains a comprehensive database of OS fingerprints for accurate detection.
+      nmap 维护着一个完整的操作系统指纹数据库，以保证识别准确。
     unlock_after_minutes: 5
 
   - text: |
-      **Windows OS versions** have distinct characteristics:
+      **Windows 操作系统版本** 各有鲜明特征：
 
-      **Common Windows Server versions:**
+      **常见的 Windows Server 版本：**
       - Windows Server 2008/2008 R2
       - Windows Server 2012/2012 R2
       - Windows Server 2016
       - Windows Server 2019
       - Windows Server 2022
 
-      **Detection indicators:**
-      - SMB protocol version
-      - RPC endpoints
-      - Service banners
-      - TCP/IP stack behavior
-      - Default open ports
+      **探测指标：**
+      - SMB 协议版本
+      - RPC 端点
+      - 服务横幅
+      - TCP/IP 协议栈行为
+      - 默认开放端口
 
-      Each Windows version has unique network signatures that nmap can identify.
+      每个 Windows 版本都有独特的网络特征，nmap 可以识别出来。
     unlock_after_minutes: 10
 
   - text: |
-      **nmap OS detection syntax:**
+      **nmap 操作系统探测语法：**
 
       ```bash
       nmap -O <target>
       ```
 
-      **Important requirements:**
-      - Requires root/sudo privileges: `sudo nmap -O <target>`
-      - Needs at least one open and one closed port
-      - More accurate with multiple open ports
+      **重要前提：**
+      - 需要 root/sudo 权限：`sudo nmap -O <target>`
+      - 至少需要一个开放端口和一个关闭端口
+      - 开放端口越多，结果越准确
 
-      **Useful OS detection flags:**
-      - `-O`: Enable OS detection
-      - `--osscan-guess`: Guess OS more aggressively
-      - `--osscan-limit`: Only OS detect hosts with open/closed ports
-      - `-A`: Aggressive scan (includes `-O`, `-sV`, `-sC`, traceroute)
+      **有用的操作系统探测参数：**
+      - `-O`：启用操作系统探测
+      - `--osscan-guess`：更激进地猜测操作系统
+      - `--osscan-limit`：只对同时存在开放与关闭端口的主机做探测
+      - `-A`：激进扫描（包含 `-O`、`-sV`、`-sC` 与路由追踪）
 
-      Example: `sudo nmap -O <target>`
+      示例：`sudo nmap -O <target>`
     unlock_after_minutes: 15
 
   - text: |
-      To perform OS detection on FinanceCorp's Windows server:
+      要对 FinanceCorp 的 Windows 服务器执行操作系统探测：
 
       ```bash
       sudo nmap -O <target>
       ```
 
-      This command:
-      - Enables OS fingerprinting
-      - Analyzes TCP/IP stack behavior
-      - Compares results against OS database
-      - Reports most likely OS match
+      这条命令会：
+      - 启用操作系统指纹识别
+      - 分析 TCP/IP 协议栈行为
+      - 把结果与操作系统数据库比对
+      - 报告最可能的操作系统匹配
 
-      For comprehensive detection with version info:
+      若要同时获取版本信息、做更全面的探测：
 
       ```bash
       sudo nmap -O -sV <target>
       ```
 
-      This combines OS detection with service version detection for maximum information.
+      这样就把操作系统探测与服务版本探测结合起来，信息最完整。
     unlock_after_minutes: 20
 
   - text: |
-      nmap OS detection output includes OS guesses and confidence levels:
+      nmap 操作系统探测的输出包含操作系统猜测与可信度：
 
       ```
       OS details: Microsoft Windows Server 2016
       Network Distance: 1 hop
       ```
 
-      Or with more detail:
+      或者更详细的输出：
 
       ```
       OS CPE: cpe:/o:microsoft:windows_server_2016
@@ -130,13 +130,13 @@ hints:
       Network Distance: 1 hop
       ```
 
-      **Interpreting OS detection results:**
-      - **OS details**: Primary OS guess
-      - **CPE**: Common Platform Enumeration (standardized OS identifier)
-      - **Accuracy**: Sometimes shows percentage confidence
-      - **Network Distance**: Hops between scanner and target
+      **解读操作系统探测结果：**
+      - **OS details**：主要的操作系统猜测
+      - **CPE**：Common Platform Enumeration（标准化的操作系统标识）
+      - **Accuracy**：有时会显示百分比可信度
+      - **Network Distance**：扫描器与目标之间的跳数
 
-      The flag is related to the detected operating system. Look for the Windows version in the nmap OS detection output.
+      Flag 与探测到的操作系统有关。在 nmap 操作系统探测输出中寻找 Windows 版本。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH01_Enumeration/04_OS_Detection/"
 

@@ -33,40 +33,40 @@ flag: "OCR{dns_tunn3l_d3t3ct3d}"
 
 hints:
   - text: |
-      **DNS Tunneling Fundamentals** - Understanding the attack:
+      **DNS 隧道基础** - 理解这种攻击：
 
-      **What is DNS tunneling?**
-      - DNS tunneling works by encoding data into DNS query subdomains
-      - Instead of normal DNS queries like "www.google.com", attackers make queries like "encoded-data-here.malicious-domain.com"
-      - Each query carries a small chunk of data in the subdomain portion
-      - Attackers use this because DNS traffic is rarely inspected and usually allowed through firewalls
+      **什么是 DNS 隧道？**
+      - DNS 隧道通过把数据编码进 DNS 查询的子域名来工作
+      - 攻击者不再查询 “www.google.com” 这类正常域名，而是查询 “encoded-data-here.malicious-domain.com”
+      - 每次查询在子域名部分携带一小块数据
+      - 攻击者使用它，是因为 DNS 流量很少被检查，并且通常被防火墙放行
 
-      **Why DNS tunneling is dangerous:**
-      - Bypasses most firewalls (DNS is typically allowed)
-      - Hard to detect without specialized monitoring
-      - Can exfiltrate sensitive data in small chunks
-      - Often goes unnoticed in normal network traffic
+      **为什么 DNS 隧道危险：**
+      - 绕过大多数防火墙（DNS 通常是允许的）
+      - 没有专门的监控很难发现
+      - 可以把敏感数据分成小块外传
+      - 往往混在正常网络流量中而不被注意
     unlock_after_minutes: 0
 
   - text: |
-      **Wireshark Analysis - Identifying DNS Queries:**
+      **Wireshark 分析 - 识别 DNS 查询：**
 
-      **Basic DNS filtering in Wireshark:**
-      - Filter: `dns` - Shows all DNS traffic
-      - Filter: `dns.flags.response == 0` - Shows only DNS queries (not responses)
-      - Filter: `dns.flags.response == 1` - Shows only DNS responses
+      **Wireshark 中的基础 DNS 过滤：**
+      - 过滤器：`dns` - 显示所有 DNS 流量
+      - 过滤器：`dns.flags.response == 0` - 只显示 DNS 查询（不含响应）
+      - 过滤器：`dns.flags.response == 1` - 只显示 DNS 响应
 
-      **What to look for:**
-      - Query names (dns.qry.name) show what domains are being requested
-      - Normal DNS traffic queries well-known domains (google.com, microsoft.com, etc.)
-      - Tunneling shows many queries to the same suspicious domain with different, long subdomains
+      **要关注什么：**
+      - 查询名（dns.qry.name）显示正在请求哪些域名
+      - 正常 DNS 流量查询知名域名（google.com、microsoft.com 等）
+      - 隧道行为表现为大量指向同一可疑域名、且子域名各不相同的查询
 
-      **Using Wireshark Statistics:**
-      - Go to Statistics > DNS to see query frequency by domain
-      - Look for domains with 50+ queries that don't look like legitimate services
-      - Suspicious domains often have random-looking subdomains
+      **使用 Wireshark 的统计功能：**
+      - 打开 Statistics > DNS 查看按域名统计的查询频率
+      - 寻找查询次数在 50 次以上、又不像正规服务的域名
+      - 可疑域名的子域名往往看起来像随机字符串
 
-      **Command-line equivalent with tshark:**
+      **用 tshark 实现同等操作：**
       ```bash
       # Count DNS queries by domain
       tshark -r captures/dns-tunnel.pcap -Y "dns.flags.response == 0" -T fields -e dns.qry.name | sort | uniq -c | sort -rn
@@ -74,113 +74,113 @@ hints:
     unlock_after_minutes: 5
 
   - text: |
-      **Identifying Suspicious DNS Patterns** - What to look for:
+      **识别可疑的 DNS 模式** - 要关注什么：
 
-      **Suspicious DNS tunneling patterns:**
-      - **High frequency:** Many queries in a short time to the same domain
-      - **Long subdomains:** 20+ character random-looking subdomains
-      - **Same base domain:** All queries go to one suspicious domain (not google.com, etc.)
-      - **Sequential pattern:** Queries happening in order, like a data stream
+      **可疑的 DNS 隧道模式：**
+      - **高频：** 短时间内对同一域名的大量查询
+      - **长子域名：** 20 个字符以上、看起来随机的子域名
+      - **同一基础域名：** 所有查询都指向一个可疑域名（而不是 google.com 等）
+      - **顺序模式：** 查询按顺序发生，像一条数据流
 
-      **Comparison: Normal vs. Suspicious DNS:**
-      - **Normal:** Queries to various legitimate domains (google.com, microsoft.com, etc.)
-      - **Suspicious:** 50+ queries all to the same unknown domain with encoded subdomains
+      **对比：正常 DNS 与可疑 DNS：**
+      - **正常：** 查询各类合法域名（google.com、microsoft.com 等）
+      - **可疑：** 50 次以上的查询全部指向同一未知域名，且带有编码过的子域名
 
-      **Using tshark to identify the suspicious domain:**
+      **用 tshark 定位可疑域名：**
       ```bash
       # Find domains with most queries
       tshark -r captures/dns-tunnel.pcap -Y "dns.flags.response == 0" -T fields -e dns.qry.name | \
         sed 's/\..*$//' | sort | uniq -c | sort -rn | head -10
       ```
 
-      Look for a domain that appears many times with long, random-looking subdomains.
+      寻找一个出现次数很多、且子域名又长又像随机字符串的域名。
     unlock_after_minutes: 10
 
   - text: |
-      **Extracting and Decoding Exfiltrated Data** - Recovering the stolen information:
+      **提取并解码外传的数据** - 还原被窃取的信息：
 
-      **Once you identify the suspicious domain (e.g., data-exfil.tk):**
+      **当你定位到可疑域名之后（例如 data-exfil.tk）：**
 
-      **Method 1: Using Wireshark GUI:**
-      1. Filter: `dns.qry.name contains "data-exfil.tk"`
-      2. You'll see 50+ queries with long hex-encoded subdomains
-      3. Extract the subdomains (the part before .data-exfil.tk)
-      4. Copy them in order and concatenate
-      5. Decode from hexadecimal to ASCII
+      **方法 1：使用 Wireshark GUI（图形界面）：**
+      1. 过滤器：`dns.qry.name contains "data-exfil.tk"`
+      2. 你会看到 50 次以上的查询，子域名是长串的十六进制编码
+      3. 提取子域名（.data-exfil.tk 之前的部分）
+      4. 按顺序复制它们并拼接
+      5. 从十六进制解码为 ASCII
 
-      **Method 2: Using tshark (command-line):**
+      **方法 2：使用 tshark（命令行）：**
       ```bash
       # Extract all query names for the suspicious domain
       tshark -r captures/dns-tunnel.pcap -Y 'dns.qry.name contains "data-exfil.tk"' \
         -T fields -e dns.qry.name
       ```
 
-      **Method 3: Extract subdomains and decode automatically:**
+      **方法 3：提取子域名并自动解码：**
       ```bash
       # Extract subdomains, concatenate, and decode from hex
       tshark -r captures/dns-tunnel.pcap -Y 'dns.qry.name contains "data-exfil.tk"' \
         -T fields -e dns.qry.name | cut -d. -f1 | tr -d '\n' | xxd -r -p
       ```
 
-      The subdomains are encoded in hexadecimal. You need to extract them in order and decode them to reconstruct the exfiltrated data.
+      子域名采用十六进制编码。你需要按顺序提取并解码，才能还原被外传的数据。
     unlock_after_minutes: 15
 
   - text: |
-      **Complete Solution Walkthrough** - Step-by-step analysis:
+      **完整解题步骤** - 逐步分析：
 
-      **1. SSH to the analyst workstation:**
+      **1. SSH 登录分析师工作站：**
       ```bash
       ssh analyst@10.10.{user_id}.10
       Password: MediCare2024#
       ```
 
-      **2. Navigate to captures directory:**
+      **2. 进入 captures 目录：**
       ```bash
       cd ~/captures
       ls -lh dns-tunnel.pcap
       ```
 
-      **3. Open in Wireshark (GUI method):**
+      **3. 在 Wireshark 中打开（GUI 方法）：**
       ```bash
       wireshark dns-tunnel.pcap &
       ```
-      - Filter: `dns.flags.response == 0` (DNS queries only)
-      - Go to Statistics > DNS > count by qry.name
-      - Identify the suspicious domain with many queries: `data-exfil.tk`
+      - 过滤器：`dns.flags.response == 0`（仅 DNS 查询）
+      - 打开 Statistics > DNS > count by qry.name
+      - 找出查询次数很多的可疑域名：`data-exfil.tk`
 
-      **4. Filter for the suspicious domain in Wireshark:**
-      - Filter: `dns.qry.name contains "data-exfil.tk"`
-      - You'll see 50+ queries with long hex-encoded subdomains
-      - Note the pattern: each query has a long random-looking subdomain
+      **4. 在 Wireshark 中过滤可疑域名：**
+      - 过滤器：`dns.qry.name contains "data-exfil.tk"`
+      - 你会看到 50 次以上的查询，子域名是长串的十六进制编码
+      - 注意规律：每条查询都有一个很长、看似随机的子域名
 
-      **5. Extract subdomains using tshark (command-line method):**
+      **5. 用 tshark 提取子域名（命令行方法）：**
       ```bash
       # Extract all query names
       tshark -r dns-tunnel.pcap -Y 'dns.qry.name contains "data-exfil.tk"' \
         -T fields -e dns.qry.name
       ```
 
-      **6. Decode the exfiltrated data:**
+      **6. 解码外传的数据：**
       ```bash
       # Extract subdomains, concatenate, and decode from hex to ASCII
       tshark -r dns-tunnel.pcap -Y 'dns.qry.name contains "data-exfil.tk"' \
         -T fields -e dns.qry.name | cut -d. -f1 | tr -d '\n' | xxd -r -p
       ```
 
-      **7. Alternative: Use strings to search for the flag:**
+      **7. 替代方法：用 strings 搜索 Flag：**
       ```bash
       strings dns-tunnel.pcap | grep -i "OCR"
       ```
 
-      **8. Extract the flag:**
-      The decoded data contains patient records and the flag: `OCR{...}`
+      **8. 提取 Flag：**
+      解码后的数据包含患者记录和 Flag：`OCR{...}`
 
-      **Prevention measures:**
-      - Monitor DNS query volume and length
-      - Implement DNS query inspection
-      - Block suspicious domains
-      - Use DNS security solutions that detect tunneling patterns
-      - Set rate limits on DNS queries per host
+      **防护措施：**
+      - 监控 DNS 查询的数量与长度
+      - 实施 DNS 查询内容检查
+      - 拦截可疑域名
+      - 使用能检测隧道模式的 DNS 安全方案
+      - 对每台主机的 DNS 查询设置速率限制
     unlock_after_minutes: 20
 
 difficulty: intermediate

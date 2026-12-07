@@ -31,153 +31,141 @@ flag: "OCR{full_4tt4ck_ch41n_m4pp3d}"
 hints:
   - unlock_after_minutes: 0
     text: |
-      Understanding Attack Chains:
-      Modern cyber attacks follow predictable patterns called "kill chains." The most common
-      framework is the Cyber Kill Chain with these stages:
+      理解攻击链：
+      现代网络攻击遵循可预测的模式，称为“杀伤链”。最常用的框架是 Cyber Kill Chain，包含以下阶段：
 
-      1. Reconnaissance: Gathering information about the target
-      2. Weaponization: Creating malicious payload
-      3. Delivery: Sending payload to victim (phishing, drive-by download, etc.)
-      4. Exploitation: Payload executes and exploits vulnerability
-      5. Installation: Malware installs on system
-      6. Command & Control (C2): Malware connects back to attacker
-      7. Actions on Objectives: Lateral movement, data theft, destruction
+      1. 侦察（Reconnaissance）：收集目标信息
+      2. 武器化（Weaponization）：制作恶意载荷
+      3. 投递（Delivery）：把载荷送达受害者（钓鱼、路过式下载等）
+      4. 利用（Exploitation）：载荷执行并利用漏洞
+      5. 安装（Installation）：恶意软件在系统中落地
+      6. 命令与控制（C2）：恶意软件回连攻击者
+      7. 目标行动（Actions on Objectives）：横向移动、窃取数据、破坏
 
-      In this PCAP, you won't see reconnaissance or weaponization, but you will see
-      the delivery through exfiltration stages. Start by opening the PCAP in Wireshark
-      and looking at the Protocol Hierarchy (Statistics > Protocol Hierarchy) to see
-      what protocols are present. This gives you a high-level view of the traffic types.
+      在这个 PCAP 中，你不会看到侦察或武器化阶段，但会看到从投递到外传的各个阶段。先在 Wireshark 中打开 PCAP，查看协议分层（Statistics > Protocol Hierarchy）以了解存在哪些协议。这能让你对流量类型有一个整体认识。
 
   - unlock_after_minutes: 5
     text: |
-      Finding Initial Access:
-      The initial compromise usually involves downloading a malicious file. Look for:
-      - HTTP downloads of executables (.exe, .dll, .bat, .ps1, .zip)
-      - Downloads from suspicious domains (not well-known CDNs)
-      - File downloads with unusual names or from unusual paths
+      发现初始访问：
+      初始失陷通常涉及下载恶意文件。注意查找：
+      - 通过 HTTP 下载的可执行文件（.exe、.dll、.bat、.ps1、.zip）
+      - 从可疑域名下载（不是知名 CDN）
+      - 名称异常或来自异常路径的文件下载
 
-      In Wireshark, use these filters:
-      - http.request.method == "GET" - Shows all HTTP downloads
-      - http.request.uri contains ".exe" - Look for executable downloads
-      - Export HTTP objects: File > Export Objects > HTTP
+      在 Wireshark 中，使用这些过滤器：
+      - http.request.method == "GET" - 显示所有 HTTP 下载
+      - http.request.uri contains ".exe" - 查找可执行文件下载
+      - 导出 HTTP 对象：File > Export Objects > HTTP
 
-      The initial access should be early in the timeline. Once you find the suspicious
-      download, note:
-      - Source IP (infected workstation)
-      - Destination IP/domain (attacker infrastructure)
-      - Filename being downloaded
-      - Timestamp (this is T+0 for your timeline)
+      初始访问应位于时间线的前段。找到可疑下载后，记录：
+      - 源 IP（被感染的工作站）
+      - 目的 IP/域名（攻击者基础设施）
+      - 被下载的文件名
+      - 时间戳（这是你时间线中的 T+0）
 
   - unlock_after_minutes: 10
     text: |
-      Detecting Command & Control (C2) Traffic:
-      After infection, malware establishes C2 communication with the attacker's server.
-      Look for these patterns:
+      检测命令与控制（C2）流量：
+      感染之后，恶意软件会与攻击者服务器建立 C2 通信。注意以下模式：
 
-      - Regular beaconing: Connections at consistent intervals (every 5 min, 10 min, etc.)
-      - HTTPS to unusual domains (not Google, Microsoft, etc.)
-      - Same destination IP contacted repeatedly
-      - Short connections with small data transfers
+      - 规律性心跳：以固定间隔建立连接（每 5 分钟、每 10 分钟等）
+      - 指向异常域名（不是 Google、Microsoft 等）的 HTTPS
+      - 反复连接同一个目的 IP
+      - 数据传输量很小的短连接
 
-      Wireshark filters:
-      - tls.handshake.type == 1 - Shows TLS/HTTPS connections
-      - Statistics > Conversations > IPv4 - Sort by packets to find repeated connections
-      - Statistics > Endpoints > IPv4 - Look for IPs with many connections
+      Wireshark 过滤器：
+      - tls.handshake.type == 1 - 显示 TLS/HTTPS 连接
+      - Statistics > Conversations > IPv4 - 按数据包数排序，找出重复出现的连接
+      - Statistics > Endpoints > IPv4 - 找出连接数很多的 IP
 
-      The C2 domain/IP will be the same as or related to the initial download domain.
-      C2 traffic typically starts 10-30 minutes after initial infection as the malware
-      establishes persistence and begins checking in.
+      C2 域名/IP 会与初始下载域名相同或相关。C2 流量通常在初始感染后 10-30 分钟开始，因为恶意软件需要先建立持久化，然后才开始回连。
 
   - unlock_after_minutes: 15
     text: |
-      Tracking Lateral Movement:
-      Once attackers have initial access, they move laterally to find valuable data.
-      In Windows networks, this typically uses:
+      追踪横向移动：
+      攻击者获得初始访问权限后，会横向移动以寻找有价值的数据。在 Windows 网络中，这通常使用：
 
-      - SMB (port 445): File sharing and remote access
-      - RDP (port 3389): Remote desktop connections
-      - Windows Admin Shares: \\server\C$ or \\server\ADMIN$
+      - SMB（端口 445）：文件共享与远程访问
+      - RDP（端口 3389）：远程桌面连接
+      - Windows 管理共享：\\server\C$ 或 \\server\ADMIN$
 
-      Look for:
-      - SMB traffic between internal hosts (not just to domain controllers)
-      - Multiple failed SMB authentications followed by success (credential stuffing)
-      - SMB connections to administrative shares
-      - RDP connections from workstation to workstation (unusual)
+      注意查找：
+      - 内部主机之间的 SMB 流量（不只是发往域控制器的流量）
+      - 多次 SMB 认证失败后突然成功（凭据填充）
+      - 连接管理共享的 SMB 会话
+      - 工作站之间的 RDP 连接（不常见）
 
-      Wireshark filters:
-      - smb2 or smb - Shows SMB traffic
-      - rdp or tcp.port == 3389 - Shows RDP traffic
-      - smb2.cmd == 1 - SMB session setup (authentication)
+      Wireshark 过滤器：
+      - smb2 or smb - 显示 SMB 流量
+      - rdp or tcp.port == 3389 - 显示 RDP 流量
+      - smb2.cmd == 1 - SMB 会话建立（认证）
 
-      In a healthcare network, workstations don't normally access each other via SMB.
-      Look for the infected workstation connecting to file servers or other workstations.
+      在医疗网络中，工作站之间通常不会通过 SMB 互相访问。留意被感染的工作站连接文件服务器或其他工作站的情况。
 
   - unlock_after_minutes: 20
     text: |
-      Identifying Data Exfiltration:
-      The final stage is stealing the data. Common exfiltration methods:
+      识别数据外传：
+      最后阶段是窃取数据。常见的外传方式：
 
-      - HTTPS uploads to cloud storage (large POST requests)
-      - FTP uploads to external servers
-      - DNS tunneling (covered in previous labs)
-      - Email attachments
+      - 向云存储的 HTTPS 上传（大体积 POST 请求）
+      - 向外网服务器的 FTP 上传
+      - DNS 隧道（前面的练习已涉及）
+      - 电子邮件附件
 
-      Indicators of exfiltration:
-      - Large uploads from internal to external IPs
-      - Connections to file sharing sites or suspicious domains
-      - Multiple files transferred in sequence
-      - Traffic late at night or outside business hours
+      外传的迹象：
+      - 从内网到外部 IP 的大体积上传
+      - 连接文件分享站点或可疑域名
+      - 多个文件被依次传输
+      - 深夜或非工作时间的流量
 
-      Wireshark filters:
-      - http.request.method == "POST" - HTTP uploads
-      - ftp-data - FTP file transfers
-      - tls and ip.dst_host != 10.0.0.0/8 - HTTPS to external IPs
-      - Statistics > HTTP > Requests - Look for POST requests
+      Wireshark 过滤器：
+      - http.request.method == "POST" - HTTP 上传
+      - ftp-data - FTP 文件传输
+      - tls and ip.dst_host != 10.0.0.0/8 - 发往外部 IP 的 HTTPS
+      - Statistics > HTTP > Requests - 查找 POST 请求
 
-      Exfiltration happens last, usually 2-4 hours after initial compromise.
-      The attackers need time to find the data, compress it, and prepare for upload.
-      Look for the largest data transfers to external IPs.
+      外传发生在最后，通常在初始失陷后 2-4 小时。攻击者需要时间找到数据、压缩数据并准备上传。寻找发往外部 IP 的最大数据传输。
 
   - unlock_after_minutes: 25
     text: |
-      Complete Solution - Attack Timeline:
+      完整答案 - 攻击时间线：
 
-      SSH into the lab: ssh analyst@<target_ip>
-      Open PCAP: wireshark /home/analyst/captures/full-attack.pcap &
+      SSH 登录靶场：ssh analyst@<target_ip>
+      打开 PCAP：wireshark /home/analyst/captures/full-attack.pcap &
 
-      STAGE 1 - INITIAL ACCESS (T+30 minutes):
-      - Filter: http.request.method == "GET" and http.request.uri contains "update"
-      - Workstation 10.0.10.25 downloads "system-update.exe" from malicious-cdn.tk
-      - File: GET /downloads/system-update.exe
-      - Time: ~30 minutes into capture
+      阶段 1 - 初始访问（T+30 分钟）：
+      - 过滤器：http.request.method == "GET" and http.request.uri contains "update"
+      - 工作站 10.0.10.25 从 malicious-cdn.tk 下载 “system-update.exe”
+      - 文件：GET /downloads/system-update.exe
+      - 时间：抓包开始后约 30 分钟
 
-      STAGE 2 - C2 COMMUNICATION (T+45 minutes):
-      - Filter: tls.handshake.extensions_server_name contains "c2-server.tk"
-      - HTTPS beaconing to c2-server.tk (185.220.101.88) every 5 minutes
-      - Small encrypted data transfers, consistent interval
+      阶段 2 - C2 通信（T+45 分钟）：
+      - 过滤器：tls.handshake.extensions_server_name contains "c2-server.tk"
+      - 向 c2-server.tk（185.220.101.88）每 5 分钟发起一次 HTTPS 心跳
+      - 小体积加密数据传输，间隔一致
 
-      STAGE 3 - CREDENTIAL HARVESTING (T+90 minutes):
-      - Filter: smb2.cmd == 1 and smb2.session_id
-      - Multiple failed SMB login attempts from 10.0.10.25
-      - Finally successful authentication with compromised admin credentials
+      阶段 3 - 凭据收集（T+90 分钟）：
+      - 过滤器：smb2.cmd == 1 and smb2.session_id
+      - 来自 10.0.10.25 的多次 SMB 登录失败尝试
+      - 最终使用已失陷的管理员凭据认证成功
 
-      STAGE 4 - LATERAL MOVEMENT (T+120 minutes):
-      - Filter: smb2 and ip.src == 10.0.10.25 and ip.dst == 10.0.10.50
-      - SMB connections to file server 10.0.10.50
-      - Access to \\FILESERVER\PatientRecords$ share
+      阶段 4 - 横向移动（T+120 分钟）：
+      - 过滤器：smb2 and ip.src == 10.0.10.25 and ip.dst == 10.0.10.50
+      - 与文件服务器 10.0.10.50 的 SMB 连接
+      - 访问 \\FILESERVER\PatientRecords$ 共享
 
-      STAGE 5 - DATA EXFILTRATION (T+180 minutes):
-      - Filter: ftp-data or (http.request.method == "POST" and http.user_agent contains "OCR")
-      - Large FTP upload to 198.51.100.42
-      - OR HTTPS POST with User-Agent containing flag
-      - File: patient-records-backup.zip (15MB)
-      - Flag embedded in exfiltration metadata: OCR{...}
+      阶段 5 - 数据外传（T+180 分钟）：
+      - 过滤器：ftp-data or (http.request.method == "POST" and http.user_agent contains "OCR")
+      - 向 198.51.100.42 的大体积 FTP 上传
+      - 或带有 Flag 的 User-Agent 的 HTTPS POST
+      - 文件：patient-records-backup.zip（15MB）
+      - Flag 嵌入在外传元数据中：OCR{...}
 
-      Extract flag:
+      提取 Flag：
       tshark -r /home/analyst/captures/full-attack.pcap -Y "http.user_agent contains OCR" \
         -T fields -e http.user_agent
 
-      OR look at FTP commands for flag in filename or metadata.
+      或者查看 FTP 命令，在文件名或元数据中寻找 Flag。
 
 difficulty: intermediate
 category: network-analysis

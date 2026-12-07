@@ -26,85 +26,85 @@ flag: "OCR{mult1pl3_p0rts}"
 
 hints:
   - text: |
-      **Multi-port scanning** expands beyond single-port reconnaissance to discover all services running on a target system. Windows servers often run multiple services simultaneously, each on different ports.
+      **多端口扫描** 超越了单端口侦察，用于发现目标系统上运行的全部服务。Windows 服务器常常同时运行多个服务，各自监听不同端口。
 
-      **Common Windows service ports:**
-      - Port 80/443: HTTP/HTTPS (web services)
-      - Port 445: SMB (file sharing)
-      - Port 3389: RDP (remote desktop)
-      - Port 135: RPC (remote procedure calls)
-      - Port 5985/5986: WinRM (Windows Remote Management)
-      - Port 1433: MS-SQL (database)
-      - Port 389/636: LDAP (directory services)
+      **常见的 Windows 服务端口：**
+      - 端口 80/443：HTTP/HTTPS（Web 服务）
+      - 端口 445：SMB（文件共享）
+      - 端口 3389：RDP（远程桌面）
+      - 端口 135：RPC（远程过程调用）
+      - 端口 5985/5986：WinRM（Windows 远程管理）
+      - 端口 1433：MS-SQL（数据库）
+      - 端口 389/636：LDAP（目录服务）
 
-      Your goal is to discover all open ports on the FinanceCorp Windows server to map the complete attack surface.
+      你的目标是发现 FinanceCorp Windows 服务器上所有开放的端口，以完整勾勒攻击面。
     unlock_after_minutes: 0
 
   - text: |
-      **nmap port scanning strategies** vary based on thoroughness vs speed requirements:
+      **nmap 端口扫描策略** 因对彻底程度与速度的要求而不同：
 
-      **Common scanning approaches:**
-      - **Top ports**: Scan the most common 100/1000 ports (fast)
-      - **Specific range**: Scan ports 1-1000 or other custom ranges
-      - **Full scan**: All 65535 ports (slow but comprehensive)
-      - **Service-specific**: Target known Windows service ports
+      **常见的扫描方式：**
+      - **Top ports**：扫描最常见的 100/1000 个端口（很快）
+      - **指定范围**：扫描 1-1000 或其他自定义范围
+      - **全端口扫描**：全部 65535 个端口（慢但全面）
+      - **按服务定向**：只针对已知的 Windows 服务端口
 
-      For Windows enumeration, focusing on common service ports (1-10000) provides good coverage without excessive scan time.
+      对 Windows 枚举来说，聚焦常见服务端口（1-10000）既能保证覆盖度，又不会让扫描耗时过长。
     unlock_after_minutes: 5
 
   - text: |
-      **nmap port specification flags** control which ports to scan:
+      **nmap 的端口指定参数** 控制要扫描哪些端口：
 
       ```bash
       nmap -p <port_spec> <target>
       ```
 
-      **Port specification options:**
-      - `-p 80`: Single port
-      - `-p 80,443,445`: Multiple specific ports
-      - `-p 1-1000`: Port range
-      - `-p-`: All 65535 ports (same as `-p 1-65535`)
-      - `--top-ports 100`: Most common 100 ports
-      - `-p U:161,T:80-443`: UDP and TCP ports
+      **端口指定的可选写法：**
+      - `-p 80`：单个端口
+      - `-p 80,443,445`：多个指定端口
+      - `-p 1-1000`：端口范围
+      - `-p-`：全部 65535 个端口（等同 `-p 1-65535`）
+      - `--top-ports 100`：最常见的 100 个端口
+      - `-p U:161,T:80-443`：UDP 与 TCP 端口
 
-      Example: `nmap -p 1-1000 target.com`
+      示例：`nmap -p 1-1000 target.com`
     unlock_after_minutes: 10
 
   - text: |
-      For Windows servers, scan common service ports:
+      对 Windows 服务器，可以扫描常见服务端口：
 
       ```bash
       nmap -p 80,135,139,445,3389,5985 <target>
       ```
 
-      Or scan a broader range to catch all common services:
+      或者扫描更大范围，以覆盖所有常见服务：
 
       ```bash
       nmap -p 1-10000 <target>
       ```
 
-      **Additional useful flags:**
-      - `-Pn`: Skip ping (assume host is up)
-      - `-v`: Verbose output (shows ports as found)
-      - `-T4`: Faster timing (aggressive)
+      **其他有用的参数：**
+      - `-Pn`：跳过 ping（假定主机在线）
+      - `-v`：输出更详细（边扫边显示发现的端口）
+      - `-T4`：更快的时序（激进）
 
-      Example: `nmap -p 1-10000 -Pn -v <target>`
+      示例：`nmap -p 1-10000 -Pn -v <target>`
     unlock_after_minutes: 15
 
   - text: |
-      To scan the FinanceCorp Windows server for multiple ports:
+      要扫描 FinanceCorp Windows 服务器的多个端口：
 
       ```bash
       nmap -p 1-10000 <target>
       ```
 
-      This command:
-      - Scans ports 1 through 10000
-      - Covers all common Windows services
-      - Identifies which ports are open
-      - Reports service names for recognized ports
+      这条命令会：
+      - 扫描 1 到 10000 端口
+      - 覆盖所有常见的 Windows 服务
+      - 识别哪些端口处于开放状态
+      - 对可识别的端口报告服务名
 
-      For the fastest scan of just Windows services:
+      若只想以最快速度扫描 Windows 服务：
 
       ```bash
       nmap -p 80,135,139,445,3389,5985,1433,389 <target>
@@ -112,7 +112,7 @@ hints:
     unlock_after_minutes: 20
 
   - text: |
-      nmap output shows all discovered open ports:
+      nmap 的输出会列出所有发现的开放端口：
 
       ```
       PORT     STATE SERVICE
@@ -122,12 +122,12 @@ hints:
       3389/tcp open  ms-wbt-server
       ```
 
-      **Interpret the results:**
-      - **PORT**: Port number and protocol (TCP/UDP)
-      - **STATE**: Port status (open, closed, filtered)
-      - **SERVICE**: nmap's guess at the service name
+      **解读结果：**
+      - **PORT**：端口号与协议（TCP/UDP）
+      - **STATE**：端口状态（open、closed、filtered）
+      - **SERVICE**：nmap 对服务名的推测
 
-      **Count the open ports** - the flag relates to discovering multiple services. Each open port represents a potential attack vector. Document all discovered ports for the next assessment phase.
+      **统计开放端口数** - Flag 与发现多个服务有关。每个开放端口都代表一个潜在的攻击向量。把发现的全部端口记录下来，供下一阶段的评估使用。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH01_Enumeration/02_Multiple_Port_Discovery/"
 

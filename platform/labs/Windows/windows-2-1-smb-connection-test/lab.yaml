@@ -25,99 +25,99 @@ flag: "OCR{smb_c0nn3ct}"
 
 hints:
   - text: |
-      **SMB (Server Message Block)** is a network protocol used primarily for file sharing in Windows environments. It allows applications and users to read and write files and request services from server programs.
+      **SMB（Server Message Block）** 是一种网络协议，在 Windows 环境中主要用于文件共享。它允许应用程序和用户读写文件，并向服务器程序请求服务。
 
-      **Why SMB matters in penetration testing:**
-      - **File sharing**: Access to network shares and files
-      - **Information disclosure**: Misconfigurations can expose sensitive data
-      - **Authentication testing**: Tests Windows authentication mechanisms
-      - **Common attack surface**: Often found on Windows servers
-      - **Enumeration vector**: Can reveal users, shares, and system information
+      **SMB 在渗透测试中的意义：**
+      - **文件共享**：访问网络共享与文件
+      - **信息泄露**：配置不当会暴露敏感数据
+      - **认证测试**：检验 Windows 的认证机制
+      - **常见攻击面**：Windows 服务器上常常存在
+      - **枚举入口**：可以揭示用户、共享与系统信息
 
-      Your goal is to establish a connection to FinanceCorp's SMB service to begin your enumeration.
+      你的目标是先与 FinanceCorp 的 SMB 服务建立连接，从而开始枚举。
     unlock_after_minutes: 0
 
   - text: |
-      **smbclient** is the primary Linux tool for interacting with SMB/CIFS shares. It provides an FTP-like interface for connecting to Windows file shares.
+      **smbclient** 是 Linux 上与 SMB/CIFS 共享交互的主要工具。它提供类似 FTP 的界面，用于连接 Windows 文件共享。
 
-      **Key smbclient capabilities:**
-      - Connect to SMB shares
-      - List available shares
-      - Browse directories
-      - Upload and download files
-      - Test authentication methods
-      - Enumerate share permissions
+      **smbclient 的主要能力：**
+      - 连接 SMB 共享
+      - 列出可用的共享
+      - 浏览目录
+      - 上传与下载文件
+      - 测试认证方式
+      - 枚举共享权限
 
-      smbclient is part of the Samba suite and is pre-installed on most penetration testing distributions.
+      smbclient 属于 Samba 套件，在大多数渗透测试发行版中已预装。
     unlock_after_minutes: 5
 
   - text: |
-      **SMB connection methods** vary based on authentication requirements:
+      **SMB 连接方式** 因认证要求而不同：
 
-      **Anonymous connection:**
-      - No username or password required
-      - Uses anonymous/guest access
-      - Often allowed on misconfigured servers
+      **匿名连接：**
+      - 不需要用户名或密码
+      - 使用匿名/来宾访问
+      - 在配置不当的服务器上常常被允许
 
-      **Null session:**
-      - Connection with empty username and password
-      - Different from anonymous access
-      - Can provide enumeration capabilities
+      **空会话（Null session）：**
+      - 使用空用户名与空密码连接
+      - 与匿名访问并不相同
+      - 能提供一定的枚举能力
 
-      **Authenticated connection:**
-      - Requires valid username and password
-      - Full access to permitted shares
-      - Most secure but requires credentials
+      **认证连接：**
+      - 需要有效的用户名与密码
+      - 对允许的共享拥有完整访问权限
+      - 最安全，但需要凭据
 
-      Testing anonymous access first is standard practice in SMB enumeration.
+      在 SMB 枚举中，先测试匿名访问是标准做法。
     unlock_after_minutes: 10
 
   - text: |
-      **smbclient connection syntax:**
+      **smbclient 连接语法：**
 
       ```bash
       smbclient //server/share [options]
       ```
 
-      **Common options:**
-      - `-N`: No password (anonymous access)
-      - `-U username`: Specify username
-      - `-L host`: List shares on a host
-      - `-p port`: Specify port (default 445)
+      **常用选项：**
+      - `-N`：不使用密码（匿名访问）
+      - `-U username`：指定用户名
+      - `-L host`：列出主机上的共享
+      - `-p port`：指定端口（默认 445）
 
-      **Connection examples:**
+      **连接示例：**
       ```bash
       smbclient -L //server -N           # List shares anonymously
       smbclient //server/share -N        # Connect to share anonymously
       smbclient //server/share -U user   # Connect with username
       ```
 
-      The `-N` flag is essential for testing anonymous access.
+      `-N` 参数对测试匿名访问必不可少。
     unlock_after_minutes: 15
 
   - text: |
-      To test SMB connectivity to FinanceCorp's server:
+      要测试与 FinanceCorp 服务器的 SMB 连通性：
 
       ```bash
       smbclient -L //<target> -N
       ```
 
-      This command:
-      - Uses `-L` to list available shares
-      - Uses `-N` to attempt anonymous access (no password)
-      - Connects to the target SMB service
-      - Returns list of shares if successful
+      这条命令会：
+      - 用 `-L` 列出可用共享
+      - 用 `-N` 尝试匿名访问（不使用密码）
+      - 连接目标的 SMB 服务
+      - 成功时返回共享列表
 
-      If anonymous access is permitted, you'll see a list of available shares. If denied, you'll receive an access error.
+      如果允许匿名访问，你会看到可用共享的列表；若被拒绝，则会收到访问错误。
 
-      Alternative syntax (both work):
+      另一种写法（两者等效）：
       ```bash
       smbclient -L \\\\<target> -N
       ```
     unlock_after_minutes: 20
 
   - text: |
-      Successful smbclient output shows available shares:
+      smbclient 成功连接后的输出会列出可用共享：
 
       ```
       Sharename       Type      Comment
@@ -128,19 +128,19 @@ hints:
       Public          Disk      Public Files
       ```
 
-      **Understanding share types:**
-      - **Disk**: File system shares
-      - **IPC$**: Inter-Process Communication (used for enumeration)
-      - **ADMIN$/C$**: Administrative shares (usually restricted)
-      - **Custom shares**: User-created shares (like "Public")
+      **理解共享类型：**
+      - **Disk**：文件系统共享
+      - **IPC$**：进程间通信（用于枚举）
+      - **ADMIN$/C$**：管理共享（通常受限）
+      - **自定义共享**：用户创建的共享（例如 “Public”）
 
-      **What to document:**
-      - All visible share names
-      - Share types
-      - Whether anonymous access was successful
-      - Any comments or descriptions
+      **需要记录的内容：**
+      - 所有可见的共享名称
+      - 共享类型
+      - 匿名访问是否成功
+      - 任何注释或描述
 
-      The flag may be displayed in the output or accessible through one of the listed shares.
+      Flag 可能出现在输出中，也可能通过列表中某个共享获取。
     unlock_after_minutes: 25
 workbook: "wiki/range/winpt/CH02_SMB_Reconnaissance/01_Connection_Test/"
 
