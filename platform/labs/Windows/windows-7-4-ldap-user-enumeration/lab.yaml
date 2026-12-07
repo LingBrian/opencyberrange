@@ -24,36 +24,34 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding LDAP User Enumeration
+      ## 理解 LDAP 用户枚举
 
-      ### Why User Enumeration Is Critical
+      ### 为什么用户枚举至关重要
 
-      User enumeration is one of the most valuable steps in a penetration
-      test. A list of valid usernames enables:
+      用户枚举是渗透测试中最有价值的步骤之一。一份有效用户名清单能让你：
 
-      - **Password spraying** -- Try common passwords against all accounts
-      - **Brute-force attacks** -- Target specific high-value accounts
-      - **Social engineering** -- Craft phishing emails using real names
-      - **Privilege escalation** -- Identify admin and service accounts
-      - **Credential stuffing** -- Check leaked credential databases
+      - **密码喷洒** —— 用常见密码尝试所有账户
+      - **暴力破解** —— 针对特定的高价值账户
+      - **社会工程** —— 用真实姓名构造钓鱼邮件
+      - **权限提升** —— 识别管理员账户与服务账户
+      - **凭据填充** —— 核对泄露的凭据数据库
 
-      ### How Users Are Stored in LDAP
+      ### 用户在 LDAP 中如何存储
 
-      In LDAP directories, user accounts are stored as entries with specific
-      **object classes** that define what attributes they can have:
+      在 LDAP 目录中，用户账户以条目形式存储，条目带有特定的**对象类**，对象类定义了这些条目可以拥有哪些属性：
 
-      | Object Class      | Description                              |
+      | 对象类            | 说明                                     |
       |-------------------|------------------------------------------|
-      | `person`          | Basic person entry (cn, sn, userPassword)|
-      | `organizationalPerson` | Extended person (title, phone, etc.)  |
-      | `inetOrgPerson`   | Internet-standard person (mail, uid)     |
-      | `posixAccount`    | UNIX/Linux account (uid, gidNumber, homeDirectory) |
-      | `account`         | Simple account entry                     |
-      | `user`            | Active Directory user class              |
+      | `person`          | 基本人员条目（cn、sn、userPassword）     |
+      | `organizationalPerson` | 扩展人员条目（title、phone 等）     |
+      | `inetOrgPerson`   | 互联网标准人员条目（mail、uid）          |
+      | `posixAccount`    | UNIX/Linux 账户（uid、gidNumber、homeDirectory） |
+      | `account`         | 简单账户条目                             |
+      | `user`            | Active Directory 用户类                  |
 
-      ### LDAP Directory Structure for Users
+      ### 用户的 LDAP 目录结构
 
-      Users are typically organized under an **Organizational Unit (OU)**:
+      用户通常组织在一个**组织单位（OU）**之下：
 
       ```
       dc=financecorp,dc=local          (Base DN)
@@ -66,28 +64,27 @@ hints:
           cn=svc_ldap                   (Service account)
       ```
 
-      ### Key User Attributes to Look For
+      ### 需要留意的关键用户属性
 
-      When enumerating users, pay attention to these attributes:
+      枚举用户时，要特别关注这些属性：
 
-      - **cn** (Common Name) -- Full display name
-      - **uid** -- Username / login ID
-      - **mail** -- Email address
-      - **description** -- Often contains notes (sometimes passwords!)
-      - **userPassword** -- Hashed or cleartext password
-      - **homeDirectory** -- Home directory path
-      - **loginShell** -- Login shell (e.g., `/bin/bash`)
-      - **uidNumber / gidNumber** -- UNIX UID and primary group
+      - **cn**（Common Name）—— 完整显示名称
+      - **uid** —— 用户名 / 登录 ID
+      - **mail** —— 电子邮件地址
+      - **description** —— 常含备注（有时甚至是密码！）
+      - **userPassword** —— 哈希或明文密码
+      - **homeDirectory** —— 主目录路径
+      - **loginShell** —— 登录 shell（例如 `/bin/bash`）
+      - **uidNumber / gidNumber** —— UNIX UID 与主组
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## Tool Introduction: LDAP Filters for User Enumeration
+      ## 工具介绍：用于用户枚举的 LDAP 过滤器
 
-      ### LDAP Search Filter Syntax
+      ### LDAP 搜索过滤器语法
 
-      LDAP uses a filter syntax based on **RFC 4515** to select entries.
-      Filters are enclosed in parentheses and use prefix notation:
+      LDAP 使用基于 **RFC 4515** 的过滤器语法来选择条目。过滤器用圆括号括起，采用前缀表示法：
 
       ```
       (attribute=value)           Equality match
@@ -100,9 +97,9 @@ hints:
       (!(filter))                 NOT -- negation
       ```
 
-      ### Filters for Finding Users
+      ### 用于查找用户的过滤器
 
-      To find user accounts, filter on object classes that represent people:
+      要查找用户账户，就按代表人员的对象类进行过滤：
 
       ```bash
       # All person entries
@@ -124,9 +121,9 @@ hints:
       "(&(objectClass=person)(uid=*))"
       ```
 
-      ### Using Filters with ldapsearch
+      ### 在 ldapsearch 中使用过滤器
 
-      The filter is specified after the base DN and scope options:
+      过滤器写在 Base DN 和范围选项之后：
 
       ```bash
       ldapsearch -x -H ldap://<target> \
@@ -135,10 +132,9 @@ hints:
         "(objectClass=person)"
       ```
 
-      ### Requesting Specific Attributes
+      ### 请求特定属性
 
-      You can limit the attributes returned by listing them after the
-      filter:
+      你可以在过滤器之后列出属性，从而限制返回的属性：
 
       ```bash
       # Only return cn and uid
@@ -152,9 +148,9 @@ hints:
         "(objectClass=person)" dn
       ```
 
-      ### The -LLL Flag for Clean Output
+      ### 用 -LLL 参数获得干净输出
 
-      Use `-LLL` to remove comments, version, and type information:
+      使用 `-LLL` 可去掉注释、版本和类型信息：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -165,11 +161,11 @@ hints:
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Practical User Enumeration Techniques
+      ## 实用的用户枚举技巧
 
-      ### Strategy 1: Broad Search First
+      ### 策略 1：先做范围较宽的搜索
 
-      Start with a broad filter to see what types of entries exist:
+      先用较宽的过滤器看看目录里存在哪些类型的条目：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -177,13 +173,11 @@ hints:
         "(objectClass=*)" objectClass
       ```
 
-      This returns every entry with its object classes, helping you
-      understand what filter to use for users specifically.
+      这会返回每个条目及其对象类，帮助你判断针对用户应当使用哪种过滤器。
 
-      ### Strategy 2: Multiple Object Class Filters
+      ### 策略 2：尝试多种对象类过滤器
 
-      Different LDAP implementations use different object classes for
-      users. Try multiple filters:
+      不同的 LDAP 实现为用户使用不同的对象类。可以多试几种过滤器：
 
       ```bash
       # OpenLDAP typically uses inetOrgPerson or posixAccount
@@ -202,9 +196,9 @@ hints:
         "(objectClass=person)" cn
       ```
 
-      ### Strategy 3: Search Within Specific OUs
+      ### 策略 3：在特定的 OU 内搜索
 
-      If you know users are in a specific OU (from previous enumeration):
+      如果你从前面的枚举中已经知道用户位于某个特定 OU：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -212,9 +206,9 @@ hints:
         "(objectClass=*)" cn uid
       ```
 
-      ### Strategy 4: Search for Specific Attributes
+      ### 策略 4：搜索特定属性
 
-      Look for entries with interesting attributes:
+      寻找带有值得关注的属性的条目：
 
       ```bash
       # Entries with email addresses
@@ -233,46 +227,44 @@ hints:
         "(userPassword=*)" cn
       ```
 
-      ### Using nmap for User Enumeration
+      ### 用 nmap 进行用户枚举
 
       ```bash
       nmap -p 389 --script ldap-search \
         --script-args 'ldap.base="dc=financecorp,dc=local"' <target>
       ```
 
-      The `ldap-search` script performs a basic LDAP search and returns
-      discovered entries, which can include user accounts.
+      `ldap-search` 脚本会执行一次基本的 LDAP 搜索并返回发现的条目，其中可能包含用户账户。
 
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本靶场的分步操作流程
 
-      ### Step 1: Install Required Tools
+      ### 第 1 步：安装所需工具
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils nmap
       ```
 
-      ### Step 2: Confirm LDAP Access and Discover Base DN
+      ### 第 2 步：确认 LDAP 可访问并发现 Base DN
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base namingContexts
       ```
 
-      Note the Base DN (e.g., `dc=financecorp,dc=local`).
+      记下 Base DN（例如 `dc=financecorp,dc=local`）。
 
-      ### Step 3: Enumerate Top-Level Structure
+      ### 第 3 步：枚举顶层结构
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
         -b "dc=financecorp,dc=local" -s one dn
       ```
 
-      This shows the top-level OUs and containers. Look for OUs named
-      `Users`, `People`, `Accounts`, or similar.
+      这会显示顶层的 OU 和容器。留意名为 `Users`、`People`、`Accounts` 或类似名称的 OU。
 
-      ### Step 4: Enumerate Users with objectClass=person
+      ### 第 4 步：用 objectClass=person 枚举用户
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -280,7 +272,7 @@ hints:
         "(objectClass=person)" cn uid description
       ```
 
-      ### Step 5: Try posixAccount Filter
+      ### 第 5 步：尝试 posixAccount 过滤器
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -288,7 +280,7 @@ hints:
         "(objectClass=posixAccount)" cn uid uidNumber gidNumber homeDirectory
       ```
 
-      ### Step 6: Combine Filters for Comprehensive Results
+      ### 第 6 步：组合过滤器以获得更全面的结果
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -296,9 +288,9 @@ hints:
         "(|(objectClass=person)(objectClass=posixAccount))"
       ```
 
-      ### Step 7: Look for Sensitive Information
+      ### 第 7 步：寻找敏感信息
 
-      Search for entries with descriptions or passwords:
+      搜索带有描述或密码的条目：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -306,16 +298,15 @@ hints:
         "(objectClass=person)" cn uid description userPassword
       ```
 
-      Pay special attention to:
+      要特别注意：
 
-      - **description** fields -- may contain passwords or flags
-      - **userPassword** fields -- may be readable
-      - **gecos** fields -- may contain additional info
+      - **description** 字段 —— 可能包含密码或 Flag
+      - **userPassword** 字段 —— 可能是可读的
+      - **gecos** 字段 —— 可能包含额外信息
 
-      ### Step 8: Retrieve the Flag
+      ### 第 8 步：获取 Flag
 
-      The flag is stored in the directory. Look through all user entries
-      and their attributes carefully for the `OCR{...}` value.
+      Flag 存放在目录中。仔细翻查所有用户条目及其属性，寻找 `OCR{...}` 值。
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -326,15 +317,15 @@ hints:
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands for User Enumeration
+      ## 用户枚举的精确命令
 
-      ### Discover the Base DN First
+      ### 先发现 Base DN
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base -LLL namingContexts
       ```
 
-      ### Enumerate All Users (Primary Command)
+      ### 枚举所有用户（主命令）
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -342,7 +333,7 @@ hints:
         "(objectClass=person)"
       ```
 
-      ### Enumerate posixAccount Users
+      ### 枚举 posixAccount 用户
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -350,7 +341,7 @@ hints:
         "(objectClass=posixAccount)" cn uid uidNumber gidNumber homeDirectory loginShell
       ```
 
-      ### Enumerate inetOrgPerson Users
+      ### 枚举 inetOrgPerson 用户
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -358,7 +349,7 @@ hints:
         "(objectClass=inetOrgPerson)" cn uid mail description
       ```
 
-      ### Combined User Filter
+      ### 组合用户过滤器
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -367,7 +358,7 @@ hints:
         cn uid mail description
       ```
 
-      ### Extract Just Usernames
+      ### 只提取用户名
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -376,7 +367,7 @@ hints:
         | grep "^uid:" | awk '{print $2}'
       ```
 
-      ### Search for Flag in User Entries
+      ### 在用户条目中搜索 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -384,7 +375,7 @@ hints:
         "(objectClass=*)" | grep -i "OCR{"
       ```
 
-      ### Check Description Fields
+      ### 检查 description 字段
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -392,7 +383,7 @@ hints:
         "(description=*)" dn description
       ```
 
-      ### Using nmap as Alternative
+      ### 用 nmap 作为替代方案
 
       ```bash
       nmap -p 389 --script ldap-search \
@@ -402,42 +393,42 @@ hints:
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整解题过程
 
-      ### Step 1: Install Tools
+      ### 第 1 步：安装工具
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils
       ```
 
-      ### Step 2: Get the Base DN
+      ### 第 2 步：获取 Base DN
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base -LLL namingContexts
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       dn:
       namingContexts: dc=financecorp,dc=local
       ```
 
-      ### Step 3: List Top-Level Structure
+      ### 第 3 步：列出顶层结构
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
         -b "dc=financecorp,dc=local" -s one dn
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       dn: ou=Users,dc=financecorp,dc=local
       dn: ou=Groups,dc=financecorp,dc=local
       ```
 
-      ### Step 4: Enumerate All Users
+      ### 第 4 步：枚举所有用户
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -445,7 +436,7 @@ hints:
         "(|(objectClass=person)(objectClass=posixAccount))"
       ```
 
-      **Expected output shows user entries like:**
+      **预期输出会显示类似这样的用户条目：**
 
       ```
       dn: cn=James Mitchell,ou=Users,dc=financecorp,dc=local
@@ -468,7 +459,7 @@ hints:
       homeDirectory: /home/schen
       ```
 
-      ### Step 5: Look for the Flag
+      ### 第 5 步：寻找 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -476,28 +467,27 @@ hints:
         "(objectClass=*)" | grep -i "OCR{"
       ```
 
-      The flag `OCR{...}` will appear in one of the directory entries,
-      likely in a description field or a custom attribute.
+      Flag `OCR{...}` 会出现在某个目录条目中，很可能位于 description 字段或某个自定义属性里。
 
-      ### Summary of Discovered Users
+      ### 已发现用户汇总
 
-      | Username     | Full Name           | UID  | Role              |
+      | 用户名       | 全名                | UID  | 角色              |
       |--------------|---------------------|------|-------------------|
       | jmitchell    | James Mitchell      | 1001 | Security Director |
       | schen        | Sarah Chen          | 1002 | Analyst           |
       | admin        | LDAP Admin          | 1000 | Administrator     |
-      | ...          | (additional users)  | ...  | ...               |
+      | ...          | （其他用户）        | ...  | ...               |
 
-      ### Penetration Testing Report Note
+      ### 渗透测试报告备注
 
-      > **Finding**: Anonymous LDAP access permits full user enumeration.
-      > All user accounts, UIDs, home directories, and descriptions are
-      > accessible without authentication. Discovered N user accounts
-      > including service and administrative accounts. **Risk**: High.
-      > **Recommendation**: Restrict anonymous read access using LDAP
-      > ACLs. At minimum, restrict access to sensitive attributes like
-      > `userPassword` and `description`. Implement authentication
-      > requirements for all LDAP queries beyond the Root DSE.
+      > **发现**：匿名 LDAP 访问允许完整的用户枚举。
+      > 所有用户账户、UID、主目录和描述
+      > 都可在未经认证的情况下读取。共发现 N 个用户账户，
+      > 其中包括服务账户和管理账户。**风险**：高。
+      > **建议**：使用 LDAP ACL 限制匿名读取。
+      > 至少应限制对 `userPassword` 和 `description`
+      > 等敏感属性的访问。对 Root DSE 之外的所有 LDAP 查询，
+      > 都应强制要求认证。
 
 workbook: "wiki/range/winpt/CH07_LDAP_Enumeration/04_LDAP_User_Enumeration/"
 

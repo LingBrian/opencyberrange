@@ -24,85 +24,74 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding Base DN and Root DSE
+      ## 理解 Base DN 与 Root DSE
 
-      ### What Is a Distinguished Name (DN)?
+      ### 什么是可分辨名称（DN）？
 
-      In LDAP, every entry has a unique identifier called a **Distinguished
-      Name (DN)**. Think of it like a full file path in a filesystem:
+      在 LDAP 中，每个条目都有一个唯一标识，称为**可分辨名称（DN）**。可以把它想象成文件系统中的完整文件路径：
 
       ```
       Filesystem:  /home/users/jmitchell/documents
       LDAP DN:     cn=jmitchell,ou=Users,dc=financecorp,dc=local
       ```
 
-      A DN is read **right to left**, from the most general to the most
-      specific component:
+      DN 的读取顺序是**从右到左**，从最通用的部分到最具体的部分：
 
-      | Component | Meaning                    | Example                |
+      | 组成部分 | 含义                       | 示例                   |
       |-----------|----------------------------|------------------------|
-      | `dc`      | Domain Component           | `dc=financecorp`       |
-      | `ou`      | Organizational Unit        | `ou=Users`             |
-      | `cn`      | Common Name                | `cn=jmitchell`         |
-      | `uid`     | User ID                    | `uid=jmitchell`        |
+      | `dc`      | 域组件（Domain Component） | `dc=financecorp`       |
+      | `ou`      | 组织单位（Organizational Unit） | `ou=Users`         |
+      | `cn`      | 通用名称（Common Name）    | `cn=jmitchell`         |
+      | `uid`     | 用户 ID                    | `uid=jmitchell`        |
 
-      ### What Is the Base DN?
+      ### 什么是 Base DN？
 
-      The **Base DN** is the root of the LDAP directory tree. It defines
-      the top-level entry from which all searches start. For a domain
-      like `financecorp.local`, the Base DN would be:
+      **Base DN** 是 LDAP 目录树的根。它定义了所有搜索的起始顶层条目。对于 `financecorp.local` 这样的域，Base DN 就是：
 
       ```
       dc=financecorp,dc=local
       ```
 
-      Knowing the Base DN is **essential** for any further LDAP enumeration.
-      Without it, you cannot construct queries to search for users, groups,
-      or other objects.
+      在进行任何进一步的 LDAP 枚举之前，弄清 Base DN 是**必不可少的**。没有它，你就无法构造查询去搜索用户、组或其他对象。
 
-      ### What Is the Root DSE?
+      ### 什么是 Root DSE？
 
-      The **Root DSE** (DSA-Specific Entry) is a special entry at the very
-      top of the LDAP tree (accessed with an empty base DN: `""`). It
-      contains metadata about the LDAP server itself:
+      **Root DSE**（DSA-Specific Entry，DSA 专用条目）是 LDAP 树最顶端的一个特殊条目（用空 Base DN `""` 访问）。它包含关于 LDAP 服务器本身的元数据：
 
-      - **namingContexts** -- Lists all Base DNs the server holds
-      - **supportedLDAPVersion** -- Protocol versions supported
-      - **supportedSASLMechanisms** -- Authentication methods available
-      - **supportedControl** -- LDAP controls the server supports
-      - **supportedExtension** -- Extended operations available
-      - **subschemaSubentry** -- Location of schema definitions
+      - **namingContexts** —— 列出服务器持有的所有 Base DN
+      - **supportedLDAPVersion** —— 支持的协议版本
+      - **supportedSASLMechanisms** —— 可用的认证方式
+      - **supportedControl** —— 服务器支持的 LDAP 控件
+      - **supportedExtension** —— 可用的扩展操作
+      - **subschemaSubentry** —— 模式定义所在位置
 
-      ### Why This Matters for Penetration Testing
+      ### 为什么这对渗透测试很重要
 
-      The Base DN is the **key that unlocks** the rest of LDAP enumeration.
-      Once you know the Base DN, you can enumerate users, groups,
-      organizational units, and the entire directory structure.
+      Base DN 是**解锁**其余 LDAP 枚举的钥匙。一旦你知道 Base DN，就能枚举用户、组、组织单位以及整个目录结构。
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## Tool Introduction: Querying the Root DSE
+      ## 工具介绍：查询 Root DSE
 
-      ### ldapsearch for Root DSE Queries
+      ### 用 ldapsearch 查询 Root DSE
 
-      The Root DSE is queried using a special ldapsearch syntax with an
-      **empty base DN** and **base scope**:
+      查询 Root DSE 要使用一种特殊的 ldapsearch 语法，指定**空 Base DN** 和 **base 范围**：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base
       ```
 
-      Breakdown:
+      逐项说明：
 
-      - `-x` -- Simple authentication (anonymous bind)
-      - `-H ldap://<target>` -- Target LDAP server
-      - `-b ""` -- Empty base DN (Root DSE)
-      - `-s base` -- Base scope (only the Root DSE entry itself)
+      - `-x` —— 简单认证（匿名绑定）
+      - `-H ldap://<target>` —— 目标 LDAP 服务器
+      - `-b ""` —— 空 Base DN（Root DSE）
+      - `-s base` —— base 范围（只取 Root DSE 条目本身）
 
-      ### Requesting Specific Root DSE Attributes
+      ### 请求特定的 Root DSE 属性
 
-      You can request specific attributes from the Root DSE:
+      你可以从 Root DSE 请求特定属性：
 
       ```bash
       # Get naming contexts (Base DNs)
@@ -121,44 +110,37 @@ hints:
       ldapsearch -x -H ldap://<target> -b "" -s base "+" "*"
       ```
 
-      ### Understanding Attribute Types
+      ### 理解属性类型
 
-      LDAP has two categories of attributes:
+      LDAP 的属性分两类：
 
-      - **User attributes** (requested with `*`) -- Normal data attributes
-        like `cn`, `mail`, `description`
-      - **Operational attributes** (requested with `+`) -- Server-managed
-        metadata like `namingContexts`, `supportedLDAPVersion`,
-        `subschemaSubentry`
+      - **用户属性**（用 `*` 请求）—— 普通数据属性，例如 `cn`、`mail`、`description`
+      - **操作属性**（用 `+` 请求）—— 由服务器管理的元数据，例如 `namingContexts`、`supportedLDAPVersion`、`subschemaSubentry`
 
-      The `namingContexts` attribute is an **operational attribute**, so
-      you may need to explicitly request it with `+` or by name.
+      `namingContexts` 属性属于**操作属性**，因此你可能需要用 `+` 或直接按名称显式请求它。
 
-      ### Using nmap for Root DSE
+      ### 用 nmap 查询 Root DSE
 
       ```bash
       nmap -p 389 --script ldap-rootdse <target>
       ```
 
-      The `ldap-rootdse` NSE script automatically queries the Root DSE
-      and displays all available attributes in a formatted output.
+      `ldap-rootdse` 这个 NSE 脚本会自动查询 Root DSE，并以格式化输出显示所有可用属性。
 
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Deeper Context: namingContexts and Directory Structure
+      ## 深入理解：namingContexts 与目录结构
 
-      ### How namingContexts Reveals the Domain
+      ### namingContexts 如何揭示域
 
-      The `namingContexts` attribute in the Root DSE tells you exactly
-      which directory partitions the server holds. For a typical OpenLDAP
-      server, you might see:
+      Root DSE 中的 `namingContexts` 属性会准确告诉你服务器持有哪些目录分区。对于典型的 OpenLDAP 服务器，你可能会看到：
 
       ```
       namingContexts: dc=financecorp,dc=local
       ```
 
-      For an Active Directory server, you would see multiple contexts:
+      对于 Active Directory 服务器，则会看到多个上下文：
 
       ```
       namingContexts: DC=financecorp,DC=local
@@ -168,10 +150,9 @@ hints:
       namingContexts: DC=ForestDnsZones,DC=financecorp,DC=local
       ```
 
-      ### Interpreting the Base DN
+      ### 解读 Base DN
 
-      A Base DN like `dc=financecorp,dc=local` maps to the DNS domain
-      `financecorp.local`:
+      像 `dc=financecorp,dc=local` 这样的 Base DN 对应 DNS 域 `financecorp.local`：
 
       ```
       dc=financecorp,dc=local  -->  financecorp.local
@@ -179,13 +160,11 @@ hints:
       dc=corp,dc=megacorp,dc=net --> corp.megacorp.net
       ```
 
-      ### What Else the Root DSE Reveals
+      ### Root DSE 还能揭示什么
 
-      Beyond the Base DN, the Root DSE provides intelligence about the
-      server:
+      除了 Base DN，Root DSE 还能提供关于服务器的情报：
 
-      **supportedSASLMechanisms** -- Tells you what authentication methods
-      are available:
+      **supportedSASLMechanisms** —— 告诉你可用的认证方式：
 
       ```
       supportedSASLMechanisms: PLAIN
@@ -195,18 +174,17 @@ hints:
       supportedSASLMechanisms: GSSAPI
       ```
 
-      If `GSSAPI` is listed, Kerberos authentication is supported,
-      indicating a more enterprise-grade setup.
+      如果列表中出现 `GSSAPI`，说明支持 Kerberos 认证，意味着该环境更偏向企业级配置。
 
-      **supportedControl** -- LDAP controls enable special features:
+      **supportedControl** —— LDAP 控件可启用特殊功能：
 
-      - `1.2.840.113556.1.4.319` -- Paged results (important for large queries)
-      - `1.2.840.113556.1.4.805` -- Tree delete
-      - `2.16.840.1.113730.3.4.18` -- Proxied authorization
+      - `1.2.840.113556.1.4.319` —— 分页结果（对大查询很重要）
+      - `1.2.840.113556.1.4.805` —— 树删除
+      - `2.16.840.1.113730.3.4.18` —— 代理授权
 
-      ### Using the Base DN for Further Enumeration
+      ### 用 Base DN 进一步枚举
 
-      Once you have the Base DN, you can search the entire directory:
+      拿到 Base DN 之后，就可以搜索整个目录：
 
       ```bash
       # List all entries below the Base DN
@@ -219,42 +197,41 @@ hints:
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本靶场的分步操作流程
 
-      ### Step 1: Install Required Tools
+      ### 第 1 步：安装所需工具
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils nmap
       ```
 
-      ### Step 2: Confirm LDAP Is Accessible
+      ### 第 2 步：确认 LDAP 可访问
 
       ```bash
       nmap -p 389 -sV <target>
       ```
 
-      Verify port 389 is open.
+      确认 389 端口处于开放状态。
 
-      ### Step 3: Query the Root DSE for namingContexts
+      ### 第 3 步：查询 Root DSE 获取 namingContexts
 
-      This is the core task of this lab -- enumerate the Base DN:
+      这是本靶场的核心任务 —— 枚举 Base DN：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base namingContexts
       ```
 
-      Look for the `namingContexts` attribute in the output. This gives
-      you the Base DN.
+      在输出中寻找 `namingContexts` 属性，它就是你需要的 Base DN。
 
-      ### Step 4: Retrieve All Root DSE Information
+      ### 第 4 步：取回完整的 Root DSE 信息
 
-      Get the complete Root DSE with all attributes:
+      获取包含全部属性的完整 Root DSE：
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base "+" "*"
       ```
 
-      Document all returned attributes:
+      记录所有返回的属性：
 
       - namingContexts
       - supportedLDAPVersion
@@ -263,106 +240,102 @@ hints:
       - supportedExtension
       - subschemaSubentry
 
-      ### Step 5: Use nmap for Additional Root DSE Data
+      ### 第 5 步：用 nmap 获取更多 Root DSE 数据
 
       ```bash
       nmap -p 389 --script ldap-rootdse <target>
       ```
 
-      Compare the nmap output with your ldapsearch results to ensure
-      you have not missed any information.
+      把 nmap 的输出与你 ldapsearch 的结果对比，确认没有遗漏任何信息。
 
-      ### Step 6: Verify the Base DN by Searching Below It
+      ### 第 6 步：在 Base DN 之下搜索以验证它
 
-      Use the discovered Base DN to confirm it works:
+      用发现的 Base DN 确认它确实可用：
 
       ```bash
       ldapsearch -x -H ldap://<target> \
         -b "dc=financecorp,dc=local" -s one -LLL
       ```
 
-      This should return the top-level entries (OUs, CNs) under the
-      Base DN.
+      这条命令应返回 Base DN 之下的顶层条目（OU、CN）。
 
-      ### Step 7: Retrieve the Flag
+      ### 第 7 步：获取 Flag
 
-      Search the directory tree for the flag:
+      在目录树中搜索 Flag：
 
       ```bash
       ldapsearch -x -H ldap://<target> \
         -b "dc=financecorp,dc=local" -s sub "(objectClass=*)" -LLL
       ```
 
-      Examine the output for the flag value in entry attributes.
+      检查输出中各条目的属性，寻找 Flag 值。
 
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands for Base DN Enumeration
+      ## Base DN 枚举的精确命令
 
-      ### Primary Command -- Enumerate namingContexts
+      ### 主命令 —— 枚举 namingContexts
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base namingContexts
       ```
 
-      This is the single most important command for this lab. It queries
-      the Root DSE and requests specifically the `namingContexts` attribute,
-      which reveals the Base DN.
+      这是本靶场最重要的单条命令。它查询 Root DSE，并专门请求 `namingContexts` 属性，从而揭示 Base DN。
 
-      ### Full Root DSE Dump
+      ### 完整导出 Root DSE
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base "+" "*"
       ```
 
-      ### Clean Output Format
+      ### 干净的输出格式
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base -LLL namingContexts
       ```
 
-      Expected output:
+      预期输出：
 
       ```
       dn:
       namingContexts: dc=financecorp,dc=local
       ```
 
-      ### Query Supported LDAP Version
+      ### 查询支持的 LDAP 版本
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base supportedLDAPVersion
       ```
 
-      ### Query Supported SASL Mechanisms
+      ### 查询支持的 SASL 机制
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base supportedSASLMechanisms
       ```
 
-      ### Query Schema Location
+      ### 查询模式定义位置
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base subschemaSubentry
       ```
 
-      ### Verify Base DN by Listing Top-Level Entries
+      ### 列出顶层条目以验证 Base DN
 
       ```bash
       ldapsearch -x -H ldap://<target> \
         -b "dc=financecorp,dc=local" -s one -LLL dn
       ```
 
-      This returns only the DNs of entries one level below the Base DN.
+      该命令只返回 Base DN 下一层条目的 DN。
 
-      ### nmap Root DSE Script
+      ### nmap 的 Root DSE 脚本
 
       ```bash
       nmap -p 389 --script ldap-rootdse <target>
       ```
 
-      ### Search for the Flag
+      ### 搜索 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> \
@@ -373,34 +346,34 @@ hints:
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整解题过程
 
-      ### Step 1: Install Tools
+      ### 第 1 步：安装工具
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils nmap
       ```
 
-      ### Step 2: Confirm LDAP Service
+      ### 第 2 步：确认 LDAP 服务
 
       ```bash
       nmap -p 389 -sV <target>
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       PORT    STATE SERVICE VERSION
       389/tcp open  ldap    OpenLDAP 2.2.X - 2.4.X
       ```
 
-      ### Step 3: Enumerate the Base DN
+      ### 第 3 步：枚举 Base DN
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base namingContexts
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       # extended LDIF
@@ -423,15 +396,15 @@ hints:
       # numEntries: 1
       ```
 
-      The Base DN is **dc=financecorp,dc=local**.
+      Base DN 是 **dc=financecorp,dc=local**。
 
-      ### Step 4: Full Root DSE Enumeration
+      ### 第 4 步：完整枚举 Root DSE
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base "+" "*"
       ```
 
-      **Expected output includes:**
+      **预期输出包含：**
 
       ```
       dn:
@@ -442,13 +415,13 @@ hints:
       subschemaSubentry: cn=Subschema
       ```
 
-      ### Step 5: Verify with nmap
+      ### 第 5 步：用 nmap 验证
 
       ```bash
       nmap -p 389 --script ldap-rootdse <target>
       ```
 
-      **Expected output includes:**
+      **预期输出包含：**
 
       ```
       | ldap-rootdse:
@@ -459,21 +432,21 @@ hints:
       |_        subschemaSubentry: cn=Subschema
       ```
 
-      ### Step 6: Confirm by Querying Below the Base DN
+      ### 第 6 步：在 Base DN 之下查询以确认
 
       ```bash
       ldapsearch -x -H ldap://<target> \
         -b "dc=financecorp,dc=local" -s one -LLL dn
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       dn: ou=Users,dc=financecorp,dc=local
       dn: ou=Groups,dc=financecorp,dc=local
       ```
 
-      ### Step 7: Find the Flag
+      ### 第 7 步：找到 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> \
@@ -481,28 +454,28 @@ hints:
         | grep -i "OCR{"
       ```
 
-      The flag `OCR{...}` will be found in the directory entries.
+      Flag `OCR{...}` 会在目录条目中找到。
 
-      ### Summary of Discovered Information
+      ### 已发现信息汇总
 
-      | Attribute                | Value                         |
+      | 属性                     | 值                            |
       |--------------------------|-------------------------------|
       | Base DN                  | dc=financecorp,dc=local       |
-      | Domain Name              | financecorp.local             |
-      | LDAP Version             | 3                             |
-      | Schema Location          | cn=Subschema                  |
-      | Anonymous Bind           | Allowed                       |
-      | Top-Level OUs            | Users, Groups                 |
+      | 域名                     | financecorp.local             |
+      | LDAP 版本                | 3                             |
+      | 模式定义位置             | cn=Subschema                  |
+      | 匿名绑定                 | 允许                          |
+      | 顶层 OU                  | Users、Groups                 |
 
-      ### Penetration Testing Report Note
+      ### 渗透测试报告备注
 
-      > **Finding**: Base DN enumeration via Root DSE query reveals the
-      > domain structure `dc=financecorp,dc=local` (financecorp.local).
-      > The Root DSE is accessible without authentication, exposing
-      > naming contexts, supported LDAP versions, SASL mechanisms,
-      > and schema locations. **Risk**: Medium. **Recommendation**:
-      > While Root DSE access is expected per RFC 4512, ensure that
-      > directory data below the Base DN requires authentication.
+      > **发现**：通过 Root DSE 查询进行 Base DN 枚举，可揭示域结构
+      > `dc=financecorp,dc=local`（financecorp.local）。
+      > Root DSE 可在未经认证的情况下访问，暴露了
+      > 命名上下文、支持的 LDAP 版本、SASL 机制
+      > 以及模式定义位置。**风险**：中。**建议**：
+      > 虽然按 RFC 4512 的规定 Root DSE 本应可访问，仍应确保
+      > Base DN 之下的目录数据需要认证才能读取。
 
 workbook: "wiki/range/winpt/CH07_LDAP_Enumeration/03_LDAP_Base_DN_Enumeration/"
 

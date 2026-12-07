@@ -24,34 +24,31 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding LDAP Group Enumeration
+      ## 理解 LDAP 组枚举
 
-      ### Why Group Enumeration Matters
+      ### 为什么组枚举很重要
 
-      Groups define the **privilege structure** of an organization. In a
-      penetration test, enumerating groups reveals:
+      组定义了组织的**权限结构**。在渗透测试中，枚举组可以揭示：
 
-      - **Who has administrative access** -- Members of admin groups
-      - **Privilege escalation paths** -- Users in multiple high-privilege groups
-      - **Service accounts** -- Often members of specific service groups
-      - **Organizational structure** -- Departments, teams, and roles
-      - **Access control boundaries** -- What resources are protected by groups
-      - **Nested group relationships** -- Groups that contain other groups
+      - **谁拥有管理权限** —— 管理组的成员有哪些
+      - **权限提升路径** —— 同时属于多个高权限组的用户
+      - **服务账户** —— 通常是某些特定服务组的成员
+      - **组织结构** —— 部门、团队与角色
+      - **访问控制边界** —— 哪些资源由组来保护
+      - **嵌套组关系** —— 包含其他组的组
 
-      ### How Groups Work in LDAP
+      ### 组在 LDAP 中如何工作
 
-      LDAP directories store groups as entries with specific object classes.
-      Each group entry contains references to its members. There are several
-      group types used in LDAP:
+      LDAP 目录把组作为条目存储，条目带有特定的对象类。每个组条目都包含对其成员的引用。LDAP 中使用的组类型有以下几种：
 
-      | Object Class       | Member Attribute   | Description                     |
+      | 对象类              | 成员属性           | 说明                            |
       |--------------------|--------------------|---------------------------------|
-      | `posixGroup`       | `memberUid`        | UNIX/Linux groups (stores UIDs) |
-      | `groupOfNames`     | `member`           | Standard LDAP group (stores DNs)|
-      | `groupOfUniqueNames`| `uniqueMember`    | Unique member group (stores DNs)|
-      | `group`            | `member`           | Active Directory group          |
+      | `posixGroup`       | `memberUid`        | UNIX/Linux 组（存储 UID）       |
+      | `groupOfNames`     | `member`           | 标准 LDAP 组（存储 DN）         |
+      | `groupOfUniqueNames`| `uniqueMember`    | 唯一成员组（存储 DN）           |
+      | `group`            | `member`           | Active Directory 组             |
 
-      ### Group Structure in a Typical Directory
+      ### 典型目录中的组结构
 
       ```
       dc=financecorp,dc=local
@@ -68,25 +65,24 @@ hints:
             member: cn=James Mitchell,ou=Users,dc=financecorp,dc=local
       ```
 
-      ### The Intelligence Value of Groups
+      ### 组的情报价值
 
-      From a penetration testing perspective, groups tell you:
+      从渗透测试的角度看，组能告诉你：
 
-      1. **Who to target** -- Members of admin/privileged groups
-      2. **What exists** -- Groups named "Database", "VPN", "Backup"
-         reveal infrastructure
-      3. **Segregation of duties** -- Or lack thereof
-      4. **Stale accounts** -- Users in groups they should not be in
+      1. **该针对谁** —— 管理组/特权组的成员
+      2. **存在什么** —— 名为 "Database"、"VPN"、"Backup" 的组
+         会暴露基础设施信息
+      3. **职责分离情况** —— 或者根本没有分离
+      4. **闲置账户** —— 仍留在不该属于的组里的用户
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## Tool Introduction: LDAP Filters for Group Enumeration
+      ## 工具介绍：用于组枚举的 LDAP 过滤器
 
-      ### LDAP Filters for Finding Groups
+      ### 用于查找组的 LDAP 过滤器
 
-      Groups are identified by their **objectClass**. The primary filters
-      for group enumeration are:
+      组由它们的 **objectClass** 来标识。组枚举用的主要过滤器有：
 
       ```bash
       # POSIX groups (Linux/UNIX style)
@@ -102,20 +98,20 @@ hints:
       "(|(objectClass=posixGroup)(objectClass=groupOfNames)(objectClass=groupOfUniqueNames))"
       ```
 
-      ### Key Group Attributes
+      ### 关键组属性
 
-      When querying groups, request these attributes:
+      查询组时，请请求以下属性：
 
-      | Attribute        | Description                               |
+      | 属性             | 说明                                      |
       |------------------|-------------------------------------------|
-      | `cn`             | Group name                                |
-      | `gidNumber`      | UNIX group ID (posixGroup)                |
-      | `memberUid`      | Member usernames (posixGroup)             |
-      | `member`         | Member DNs (groupOfNames)                 |
-      | `uniqueMember`   | Member DNs (groupOfUniqueNames)           |
-      | `description`    | Group description                         |
+      | `cn`             | 组名                                      |
+      | `gidNumber`      | UNIX 组 ID（posixGroup）                  |
+      | `memberUid`      | 成员用户名（posixGroup）                  |
+      | `member`         | 成员 DN（groupOfNames）                   |
+      | `uniqueMember`   | 成员 DN（groupOfUniqueNames）             |
+      | `description`    | 组说明                                    |
 
-      ### Basic ldapsearch for Groups
+      ### 查询组的基础 ldapsearch 命令
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -124,10 +120,9 @@ hints:
         cn gidNumber memberUid description
       ```
 
-      This returns all POSIX groups with their names, GIDs, members,
-      and descriptions.
+      这会返回所有 POSIX 组及其名称、GID、成员和说明。
 
-      ### Searching for groupOfNames
+      ### 搜索 groupOfNames
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -136,12 +131,11 @@ hints:
         cn member description
       ```
 
-      Note the difference: `posixGroup` uses `memberUid` (stores plain
-      usernames), while `groupOfNames` uses `member` (stores full DNs).
+      注意区别：`posixGroup` 使用 `memberUid`（存储纯用户名），而 `groupOfNames` 使用 `member`（存储完整 DN）。
 
-      ### Searching Within the Groups OU
+      ### 在 Groups OU 内搜索
 
-      If you know groups are in a specific OU:
+      如果你知道组位于某个特定的 OU：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -152,11 +146,11 @@ hints:
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Practical Group Enumeration Techniques
+      ## 实用的组枚举技巧
 
-      ### Strategy 1: Discover All Group Types
+      ### 策略 1：查明所有组类型
 
-      Start by finding what group object classes are in use:
+      先弄清目录中使用了哪些组的对象类：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -165,9 +159,9 @@ hints:
         objectClass cn
       ```
 
-      This reveals which group types are configured in the directory.
+      这能揭示目录中配置了哪些组类型。
 
-      ### Strategy 2: Enumerate POSIX Groups and Members
+      ### 策略 2：枚举 POSIX 组及其成员
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -176,7 +170,7 @@ hints:
         cn gidNumber memberUid
       ```
 
-      Example output:
+      输出示例：
 
       ```
       dn: cn=admins,ou=Groups,dc=financecorp,dc=local
@@ -192,9 +186,9 @@ hints:
       memberUid: developer1
       ```
 
-      ### Strategy 3: Find Privileged Groups
+      ### 策略 3：查找特权组
 
-      Search for groups with names suggesting elevated privileges:
+      搜索名称暗示拥有更高权限的组：
 
       ```bash
       # Groups with "admin" in the name
@@ -210,9 +204,9 @@ hints:
         cn memberUid
       ```
 
-      ### Strategy 4: Reverse Lookup -- Find Groups for a User
+      ### 策略 4：反向查询 —— 查找用户所属的组
 
-      Once you know a username, find all groups they belong to:
+      一旦知道某个用户名，就找出该用户所属的所有组：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -220,7 +214,7 @@ hints:
         "(memberUid=jmitchell)" cn
       ```
 
-      For groupOfNames, use the full DN:
+      对于 groupOfNames，要使用完整的 DN：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -228,9 +222,9 @@ hints:
         "(member=cn=James Mitchell,ou=Users,dc=financecorp,dc=local)" cn
       ```
 
-      ### Strategy 5: Count Group Members
+      ### 策略 5：统计组成员数量
 
-      To understand group sizes:
+      要了解组的规模：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -239,37 +233,37 @@ hints:
         | grep "^memberUid:" | sort | uniq -c | sort -rn
       ```
 
-      This helps identify the largest groups and most privileged users.
+      这有助于识别最大的组以及权限最高的用户。
 
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本靶场的分步操作流程
 
-      ### Step 1: Install Required Tools
+      ### 第 1 步：安装所需工具
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils
       ```
 
-      ### Step 2: Confirm LDAP Access and Get Base DN
+      ### 第 2 步：确认 LDAP 可访问并获取 Base DN
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base -LLL namingContexts
       ```
 
-      Note the Base DN for subsequent queries.
+      记下 Base DN，供后续查询使用。
 
-      ### Step 3: Identify Group Container (OU)
+      ### 第 3 步：确定组所在的容器（OU）
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
         -b "dc=financecorp,dc=local" -s one dn
       ```
 
-      Look for an OU named `Groups`, `Group`, or similar.
+      寻找名为 `Groups`、`Group` 或类似名称的 OU。
 
-      ### Step 4: Enumerate All posixGroup Entries
+      ### 第 4 步：枚举所有 posixGroup 条目
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -278,9 +272,9 @@ hints:
         cn gidNumber memberUid description
       ```
 
-      Document each group, its GID, and all member UIDs.
+      记录每个组、其 GID 以及所有成员 UID。
 
-      ### Step 5: Enumerate groupOfNames Entries
+      ### 第 5 步：枚举 groupOfNames 条目
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -289,11 +283,11 @@ hints:
         cn member description
       ```
 
-      Document each group and its member DNs.
+      记录每个组及其成员的 DN。
 
-      ### Step 6: Identify Privileged Groups
+      ### 第 6 步：识别特权组
 
-      Look for groups with names suggesting admin access:
+      寻找名称暗示拥有管理权限的组：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -302,9 +296,9 @@ hints:
         cn memberUid member
       ```
 
-      ### Step 7: Cross-Reference Users and Groups
+      ### 第 7 步：交叉对照用户与组
 
-      For each admin user discovered, find their group memberships:
+      对发现的每个管理员用户，查明其组归属：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -312,9 +306,9 @@ hints:
         "(memberUid=admin)" cn
       ```
 
-      ### Step 8: Find the Flag
+      ### 第 8 步：找到 Flag
 
-      Search all group entries and their attributes for the flag:
+      在组条目及其属性中搜索 Flag：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -323,7 +317,7 @@ hints:
         | grep -i "OCR{"
       ```
 
-      If not found in group entries, search the entire directory:
+      如果在组条目中没找到，就搜索整个目录：
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -334,9 +328,9 @@ hints:
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands for Group Enumeration
+      ## 组枚举的精确命令
 
-      ### Enumerate All POSIX Groups
+      ### 枚举所有 POSIX 组
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -345,7 +339,7 @@ hints:
         cn gidNumber memberUid description
       ```
 
-      ### Enumerate All groupOfNames Groups
+      ### 枚举所有 groupOfNames 组
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -354,7 +348,7 @@ hints:
         cn member description
       ```
 
-      ### Enumerate All Group Types Combined
+      ### 合并枚举所有组类型
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -362,7 +356,7 @@ hints:
         "(|(objectClass=posixGroup)(objectClass=groupOfNames)(objectClass=groupOfUniqueNames))"
       ```
 
-      ### Find Admin/Privileged Groups
+      ### 查找管理员/特权组
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -371,7 +365,7 @@ hints:
         cn memberUid
       ```
 
-      ### Reverse Lookup: Groups for a Specific User
+      ### 反向查询：特定用户所属的组
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -379,7 +373,7 @@ hints:
         "(memberUid=jmitchell)" cn
       ```
 
-      ### List Only Group Names
+      ### 只列出组名
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -388,7 +382,7 @@ hints:
         | grep "^cn:" | awk '{print $2}'
       ```
 
-      ### Search Groups Within Groups OU
+      ### 在 Groups OU 内搜索组
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -396,7 +390,7 @@ hints:
         "(objectClass=*)" cn memberUid member
       ```
 
-      ### Search for Flag
+      ### 搜索 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -407,42 +401,42 @@ hints:
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整解题过程
 
-      ### Step 1: Install Tools
+      ### 第 1 步：安装工具
 
       ```bash
       sudo apt update && sudo apt install -y ldap-utils
       ```
 
-      ### Step 2: Get the Base DN
+      ### 第 2 步：获取 Base DN
 
       ```bash
       ldapsearch -x -H ldap://<target> -b "" -s base -LLL namingContexts
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       dn:
       namingContexts: dc=financecorp,dc=local
       ```
 
-      ### Step 3: Identify the Groups OU
+      ### 第 3 步：确定 Groups OU
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
         -b "dc=financecorp,dc=local" -s one dn
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       dn: ou=Users,dc=financecorp,dc=local
       dn: ou=Groups,dc=financecorp,dc=local
       ```
 
-      ### Step 4: Enumerate POSIX Groups
+      ### 第 4 步：枚举 POSIX 组
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -451,7 +445,7 @@ hints:
         cn gidNumber memberUid description
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       dn: cn=admins,ou=Groups,dc=financecorp,dc=local
@@ -472,7 +466,7 @@ hints:
       memberUid: accountant1
       ```
 
-      ### Step 5: Check for groupOfNames
+      ### 第 5 步：检查 groupOfNames
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -480,7 +474,7 @@ hints:
         "(objectClass=groupOfNames)" cn member
       ```
 
-      ### Step 6: Find Privileged Groups
+      ### 第 6 步：查找特权组
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -488,7 +482,7 @@ hints:
         "(&(objectClass=posixGroup)(cn=*admin*))" cn memberUid
       ```
 
-      **Expected output:**
+      **预期输出：**
 
       ```
       dn: cn=admins,ou=Groups,dc=financecorp,dc=local
@@ -497,7 +491,7 @@ hints:
       memberUid: admin
       ```
 
-      ### Step 7: Find the Flag
+      ### 第 7 步：找到 Flag
 
       ```bash
       ldapsearch -x -H ldap://<target> -LLL \
@@ -505,26 +499,26 @@ hints:
         "(objectClass=*)" | grep -i "OCR{"
       ```
 
-      The flag `OCR{...}` will appear in the directory entries.
+      Flag `OCR{...}` 会出现在目录条目中。
 
-      ### Summary of Discovered Groups
+      ### 已发现组汇总
 
-      | Group Name   | GID  | Members                | Type        |
+      | 组名         | GID  | 成员                   | 类型        |
       |--------------|------|------------------------|-------------|
       | admins       | 1000 | jmitchell, admin       | posixGroup  |
       | developers   | 1001 | schen, developer1      | posixGroup  |
       | finance      | 1002 | accountant1            | posixGroup  |
 
-      ### Penetration Testing Report Note
+      ### 渗透测试报告备注
 
-      > **Finding**: Anonymous LDAP access permits complete group enumeration
-      > including membership lists. Administrative group members are fully
-      > disclosed, revealing high-value targets for credential attacks.
-      > The `admins` group membership (jmitchell, admin) identifies accounts
-      > with elevated privileges. **Risk**: High. **Recommendation**:
-      > Restrict anonymous read access to group entries. Implement ACLs
-      > that require authentication before group membership can be queried.
-      > Consider using LDAP referral integrity to prevent stale memberships.
+      > **发现**：匿名 LDAP 访问允许完整的组枚举，
+      > 包括成员列表。管理组成员被完全
+      > 披露，暴露了可用于凭据攻击的高价值目标。
+      > `admins` 组的成员（jmitchell、admin）标识出了
+      > 拥有更高权限的账户。**风险**：高。**建议**：
+      > 限制对组条目的匿名读取访问。实施 ACL，
+      > 要求在查询组成员关系之前先通过认证。
+      > 可考虑使用 LDAP 引用完整性来避免出现过期的成员关系。
 
 workbook: "wiki/range/winpt/CH07_LDAP_Enumeration/05_LDAP_Group_Enumeration/"
 
