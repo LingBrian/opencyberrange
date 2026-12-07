@@ -23,55 +23,48 @@ flag: "OCR{w1nrm_d3t3ct}"
 hints:
   - id: 1
     unlock_after_minutes: 0
-    title: "Understanding WinRM Service Detection"
+    title: "理解 WinRM 服务探测"
     text: |
-      ## What is WinRM?
+      ## 什么是 WinRM？
 
-      **Windows Remote Management (WinRM)** is Microsoft's implementation of the
-      WS-Management protocol. It provides a way to remotely manage Windows systems
-      using SOAP-based requests over HTTP/HTTPS.
+      **Windows 远程管理（WinRM）**是微软对 WS-Management 协议的实现。它通过 HTTP/HTTPS 上的 SOAP 请求，提供远程管理 Windows 系统的方式。
 
-      ### Why WinRM Matters in Penetration Testing
+      ### WinRM 在渗透测试中为何重要
 
-      WinRM is a high-value target because it provides:
-      - **Remote PowerShell access** to Windows machines
-      - **Command execution** capabilities equivalent to sitting at the console
-      - **File transfer** abilities for data exfiltration
-      - **Lateral movement** opportunities across a Windows domain
+      WinRM 是高价值目标，因为它提供：
+      - **远程 PowerShell 访问** Windows 机器
+      - 与坐在控制台前等效的**命令执行**能力
+      - 用于数据外传的**文件传输**能力
+      - 跨 Windows 域进行**横向移动**的机会
 
-      ### Default WinRM Ports
+      ### WinRM 的默认端口
 
-      WinRM typically listens on two ports:
-      - **Port 5985** - WinRM over HTTP (unencrypted)
-      - **Port 5986** - WinRM over HTTPS (encrypted with TLS)
+      WinRM 通常监听两个端口：
+      - **5985 端口**——基于 HTTP 的 WinRM（不加密）
+      - **5986 端口**——基于 HTTPS 的 WinRM（TLS 加密）
 
-      ### Service Detection Fundamentals
+      ### 服务探测基础
 
-      The first step in any penetration test is **reconnaissance** and **service
-      detection**. Before you can exploit a service, you must:
+      任何渗透测试的第一步都是**侦察**与**服务探测**。在利用某个服务之前，你必须：
 
-      1. Discover which ports are open on the target
-      2. Identify what services are running on those ports
-      3. Determine service versions and configurations
-      4. Map the attack surface
+      1. 查明目标上开放了哪些端口
+      2. 识别这些端口上运行的服务
+      3. 确定服务版本与配置
+      4. 勾画攻击面
 
-      In this lab, you will perform service detection against a target that may
-      have remote management services running. Your goal is to identify all
-      open ports and the services behind them.
+      在本练习中，你将针对一个可能运行着远程管理服务的目标执行服务探测。你的目标是找出所有开放端口及其背后的服务。
 
-      > **Note:** In real-world scenarios, WinRM may not always be on its
-      > default ports. Always perform a comprehensive port scan.
+      > **注意：** 在真实场景中，WinRM 不一定监听默认端口。请始终执行全面的端口扫描。
 
   - id: 2
     unlock_after_minutes: 5
     title: "Introduction to Nmap for Service Detection"
     text: |
-      ## Nmap - The Network Mapper
+      ## Nmap——网络映射器
 
-      **Nmap** is the industry-standard tool for network discovery and security
-      auditing. It is essential for service detection during penetration tests.
+      **Nmap** 是网络发现与安全审计的行业标准工具，在渗透测试的服务探测中不可或缺。
 
-      ### Key Nmap Scan Types
+    title: "Nmap 服务探测入门"
 
       ```
       nmap -sT <target>    # TCP connect scan (full handshake)
@@ -81,55 +74,53 @@ hints:
       nmap -A <target>     # Aggressive scan (OS + version + scripts)
       ```
 
-      ### Important Nmap Flags
+      ### 重要的 Nmap 参数
 
-      | Flag | Description |
+      | 参数 | 说明 |
       |------|-------------|
-      | `-p` | Specify ports to scan |
-      | `-sV` | Probe open ports for service/version info |
-      | `-sC` | Run default NSE scripts |
-      | `-A` | Enable OS detection, version detection, scripts |
-      | `-v` | Increase verbosity |
-      | `--open` | Only show open ports |
+      | `-p` | 指定要扫描的端口 |
+      | `-sV` | 探测开放端口上的服务与版本信息 |
+      | `-sC` | 运行默认 NSE 脚本 |
+      | `-A` | 启用操作系统探测、版本探测与脚本 |
+      | `-v` | 提高输出详细程度 |
+      | `--open` | 只显示开放端口 |
 
-      ### Specifying Ports
+      ### 指定端口
 
-      You can target specific ports relevant to WinRM:
+      你可以只针对与 WinRM 相关的端口：
       ```bash
       nmap -p 5985,5986 <target>       # Only WinRM ports
       nmap -p 22,5985,5986 <target>    # Include SSH as well
       nmap -p- <target>                # Scan ALL 65535 ports
       ```
 
-      ### Version Detection
+      ### 版本探测
 
-      The `-sV` flag is critical for identifying what service is actually
-      running on a port. It sends probes and analyzes responses to determine
-      the service name and version:
+      `-sV` 参数对于识别端口上实际运行的服务至关重要。它会发送探测包并分析响应，以确定服务名与版本：
 
       ```bash
       nmap -sV -p 22,5985,5986 <target>
       ```
 
-      This will tell you exactly what software is listening on each port.
+      它会明确告诉你每个端口上监听的是什么软件。
 
   - id: 3
     unlock_after_minutes: 10
     title: "WinRM Detection in Practice"
     text: |
-      ## Practical WinRM Detection Techniques
+      ## 实用的 WinRM 探测技巧
 
-      ### What to Look For
+      ### 应当关注什么
 
-      When scanning for WinRM services, you should check for:
+      扫描 WinRM 服务时，你应检查：
 
-      1. **Standard WinRM ports** (5985/5986) - the obvious targets
-      2. **Non-standard ports** - WinRM can be configured on any port
-      3. **Related services** - SSH, RDP, and other remote management protocols
+      1. **标准 WinRM 端口**（5985/5986）——最明显的目标
+    title: "实战中的 WinRM 探测"
+      3. **相关服务**——SSH、RDP 以及其他远程管理协议
 
-      ### Understanding Scan Results
+      ### 理解扫描结果
 
-      When nmap detects a service, the output looks like:
+      nmap 探测到服务时，输出大致如下：
       ```
       PORT     STATE  SERVICE  VERSION
       22/tcp   open   ssh      OpenSSH 8.x
@@ -137,24 +128,22 @@ hints:
       5986/tcp closed ssl/http
       ```
 
-      **Port states explained:**
-      - `open` - The port is accepting connections (service is running)
-      - `closed` - The port is reachable but no service is listening
-      - `filtered` - A firewall is blocking the probe
+      **端口状态说明：**
+      - `open`——端口正在接受连接（服务在运行）
+      - `closed`——端口可达但没有服务在监听
+      - `filtered`——防火墙拦截了探测包
 
-      ### Important Consideration for This Lab
+      ### 本练习的重要考量
 
-      In penetration testing, the service you are looking for may not always
-      be on the port you expect. Remote management services can run on
-      various ports. Consider the following:
+      在渗透测试中，你要找的服务不一定在你预期的端口上。远程管理服务可以运行在各种端口上。请考虑：
 
-      - **Port 22 (SSH)** can provide similar remote access to WinRM
-      - Some environments use SSH as an alternative to WinRM
-      - Always scan common management ports: 22, 3389, 5985, 5986
+      - **22 端口（SSH）**可以提供与 WinRM 类似的远程访问
+      - 有些环境用 SSH 作为 WinRM 的替代
+      - 始终扫描常见管理端口：22、3389、5985、5986
 
-      ### Combining Scan Techniques
+      ### 组合多种扫描技巧
 
-      For thorough detection, combine multiple scan types:
+      为了彻底探测，请组合多种扫描方式：
       ```bash
       # Quick scan of common ports
       nmap -sV -p 22,5985,5986 <target>
@@ -166,137 +155,132 @@ hints:
       nmap -sV -p- <target>
       ```
 
-      Focus on identifying which ports are **open** and what services
-      are running on them.
+      重点弄清哪些端口是**开放**的，以及这些端口上运行着什么服务。
 
   - id: 4
     unlock_after_minutes: 15
     title: "Step-by-Step Workflow for This Lab"
     text: |
-      ## Lab Workflow
+      ## 练习操作流程
 
-      Follow these steps to complete the service detection lab:
+      按以下步骤完成服务探测练习：
 
-      ### Step 1: Initial Reconnaissance
+      ### 步骤 1：初步侦察
 
-      Start with a targeted scan of known WinRM and management ports:
+      先针对已知的 WinRM 与管理端口做定向扫描：
       ```bash
       nmap -sV -p 22,5985,5986 <target>
       ```
-      Note which ports are open and which are closed.
+    title: "本练习的分步操作流程"
 
-      ### Step 2: Analyze Open Services
+      ### 步骤 2：分析开放的服务
 
-      For any open ports discovered, examine:
-      - What service is running?
-      - What version is reported?
-      - Does it accept connections?
+      对发现开放的每个端口，检查：
+      - 运行的是什么服务？
+      - 报告的版本是什么？
+      - 它是否接受连接？
 
-      ### Step 3: Run Script Scans
+      ### 步骤 3：运行脚本扫描
 
-      Use nmap's scripting engine for deeper enumeration:
+      用 nmap 的脚本引擎做更深入的枚举：
       ```bash
       nmap -sV -sC -p <open_ports> <target>
       ```
 
-      ### Step 4: Connect to the Detected Service
+      ### 步骤 4：连接探测到的服务
 
-      Once you identify an open remote management service, attempt
-      to connect to it. If SSH is detected on port 22:
+      一旦发现开放的远程管理服务，就尝试连接。如果在 22 端口探测到 SSH：
       ```bash
       ssh admin@<target>
       ```
 
-      You will need valid credentials to authenticate. The lab
-      provides credentials: **admin** / **password123**
+      你需要有效凭据才能通过身份验证。本练习提供的凭据是：**admin** / **password123**
 
-      ### Step 5: Retrieve the Flag
+      ### 步骤 5：取得 Flag
 
-      After successful authentication, look for the flag file:
+      身份验证成功后，查找 Flag 文件：
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      ### Key Takeaways
+      ### 关键要点
 
-      - Always scan **all** relevant ports, not just the defaults
-      - Service detection (`-sV`) reveals what is actually running
-      - The service on port 22 provides remote management access
-      - Document all findings for your penetration test report
+      - 始终扫描**所有**相关端口，而不只是默认端口
+      - 服务探测（`-sV`）能揭示端口上实际运行的东西
+      - 22 端口上的服务提供了远程管理访问
+      - 把全部发现记录进你的渗透测试报告
 
   - id: 5
     unlock_after_minutes: 20
     title: "Exact Commands for This Lab"
     text: |
-      ## Commands to Complete This Lab
+      ## 完成本练习所需的命令
 
-      ### 1. Scan for Services
+      ### 1. 扫描服务
 
-      Run a version-detection scan targeting WinRM and SSH ports:
+      针对 WinRM 与 SSH 端口执行版本探测扫描：
       ```bash
       nmap -sV -sC -p 22,5985,5986 <target>
       ```
 
-      Expected: Port 22 will show as **open** with an SSH service.
-      Ports 5985 and 5986 will likely show as **closed**.
+      预期：22 端口显示为**开放**且运行 SSH 服务；5985 与 5986 端口很可能显示为**关闭**。
 
-      ### 2. Verify the SSH Service
-
-      Confirm the SSH service is accessible:
+      ### 2. 验证 SSH 服务
+    title: "本练习的确切命令"
+      确认 SSH 服务可访问：
       ```bash
       nmap -sV -A -p 22 <target>
       ```
 
-      ### 3. Authenticate to the Service
+      ### 3. 向服务进行身份验证
 
-      Connect using the provided credentials:
+      使用提供的凭据连接：
       ```bash
       ssh admin@<target>
       ```
 
-      When prompted for a password, enter: `password123`
+      提示输入密码时，输入：`password123`
 
-      ### 4. Retrieve the Flag
+      ### 4. 取得 Flag
 
-      Once logged in, read the flag file:
+      登录后读取 Flag 文件：
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      ### 5. Submit the Flag
+      ### 5. 提交 Flag
 
-      The flag will be in the format `OCR{...}`. Copy it exactly
-      and submit it in the lab interface.
+      Flag 的格式为 `OCR{...}`。请完整复制，并在练习界面中提交。
 
-      ### Alternative: One-Line Command
+      ### 备选方式：一行命令
 
-      You can also retrieve the flag in a single command:
+      你也可以用一条命令取得 Flag：
       ```bash
       sshpass -p 'password123' ssh -o StrictHostKeyChecking=no admin@<target> 'cat /home/admin/flag.txt'
       ```
 
-      > **Note:** `sshpass` may need to be installed first:
+      > **注意：** `sshpass` 可能需要先安装：
       > `apt install sshpass`
 
   - id: 6
     unlock_after_minutes: 25
     title: "Complete Solution Walkthrough"
     text: |
-      ## Full Solution Walkthrough
+      ## 完整解题过程
 
-      ### Step 1: Service Detection Scan
+      ### 步骤 1：服务探测扫描
 
       ```bash
       nmap -sV -sC -p 22,5985,5986 <target>
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       Starting Nmap 7.94 ( https://nmap.org )
       Nmap scan report for <target>
       Host is up (0.001s latency).
 
-      PORT     STATE  SERVICE VERSION
+    title: "完整解题过程"
       22/tcp   open   ssh     OpenSSH 8.9p1 Ubuntu
       | ssh-hostkey:
       |   256 xx:xx:xx:xx (ECDSA)
@@ -308,18 +292,15 @@ hints:
       Nmap done: 1 IP address (1 host up) scanned in X.XX seconds
       ```
 
-      **Analysis:** Port 22 is open with SSH running. This is the
-      remote management service you will use to gain access. Ports
-      5985 and 5986 are closed, meaning WinRM is not running on its
-      default ports in this environment.
+      **分析：** 22 端口开放并运行 SSH，这就是你将用来获取访问权限的远程管理服务。5985 与 5986 端口关闭，说明在此环境中 WinRM 没有运行在默认端口上。
 
-      ### Step 2: Connect via SSH
+      ### 步骤 2：通过 SSH 连接
 
       ```bash
       ssh admin@<target>
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       The authenticity of host '<target>' can't be established.
       ED25519 key fingerprint is SHA256:xxxxx.
@@ -327,30 +308,28 @@ hints:
       admin@<target>'s password: password123
       ```
 
-      ### Step 3: Retrieve the Flag
+      ### 步骤 3：取得 Flag
 
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       OCR{...}
       ```
 
-      Copy and submit the entire flag string including `OCR{` and `}`.
+      请复制包括 `OCR{` 与 `}` 在内的完整 Flag 字符串并提交。
 
-      ### Summary of Findings
+      ### 发现汇总
 
-      | Port | State  | Service | Notes |
+      | 端口 | 状态 | 服务 | 备注 |
       |------|--------|---------|-------|
-      | 22   | Open   | SSH     | Remote management access |
-      | 5985 | Closed | -       | WinRM HTTP not running |
-      | 5986 | Closed | -       | WinRM HTTPS not running |
+      | 22   | 开放   | SSH     | 远程管理访问 |
+      | 5985 | 关闭 | -       | WinRM HTTP 未运行 |
+      | 5986 | 关闭 | -       | WinRM HTTPS 未运行 |
 
-      The target exposes remote management via SSH on port 22.
-      Successful authentication with known credentials provides
-      full shell access to the system.
+      目标通过 22 端口的 SSH 暴露远程管理能力。使用已知凭据成功认证即可获得系统的完整 shell 访问权限。
 
 credentials:
   - username: "admin"

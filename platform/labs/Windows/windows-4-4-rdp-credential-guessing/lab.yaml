@@ -22,76 +22,66 @@ flag: "OCR{rdp_cr3d_gu3ss}"
 
 hints:
   - text: |
-      ## What is Credential Guessing?
+      ## 什么是凭据猜测？
 
-      **Credential guessing** (also called password guessing or manual credential
-      testing) is the process of manually trying common username and password
-      combinations against a service to gain unauthorized access. Unlike brute force
-      attacks, credential guessing is a **targeted, low-volume approach** that focuses
-      on the most likely combinations.
+      **凭据猜测**（也称密码猜测或手动凭据测试）是手动对某个服务尝试常见用户名与密码组合、以获取未授权访问的过程。与暴力破解攻击不同，凭据猜测是一种**有针对性、低频率的方法**，专注于最可能的组合。
 
-      ### Why Credential Guessing is Effective
+      ### 凭据猜测为何有效
 
-      Credential guessing exploits human behavior and organizational patterns:
+      凭据猜测利用的是人的行为与组织习惯：
 
-      - **Default credentials**: Many services ship with default username/password
-        combinations that administrators forget to change (admin/admin, admin/password)
-      - **Common passwords**: Users frequently choose easily guessable passwords
-        like "password123", "admin123", "qwerty", "letmein", or "welcome1"
-      - **Predictable patterns**: Organizations often use patterns like
-        "CompanyName2024", "Season+Year", or "username+123"
-      - **Credential reuse**: Users often reuse passwords across multiple services
+      - **默认凭据**：许多服务出厂就带有默认用户名/密码组合，管理员忘了修改（admin/admin、admin/password）
+      - **常见密码**：用户经常选择容易猜到的密码，如 "password123"、"admin123"、"qwerty"、"letmein" 或 "welcome1"
+      - **可预测的模式**：组织常使用「公司名+2024」「季节+年份」或「用户名+123」这类模式
+      - **凭据复用**：用户常在多个服务上重复使用同一密码
 
-      ### Credential Guessing vs Brute Force
+      ### 凭据猜测与暴力破解的对比
 
-      | Aspect           | Credential Guessing        | Brute Force              |
+      | 方面             | 凭据猜测                   | 暴力破解                 |
       |------------------|---------------------------|--------------------------|
-      | Volume           | Low (5-20 attempts)        | High (thousands+)        |
-      | Detection risk   | Low                        | High                     |
-      | Speed            | Slow (manual)              | Fast (automated)         |
-      | Approach         | Targeted, educated guesses | Exhaustive, systematic   |
-      | Account lockout  | Unlikely to trigger        | Likely to trigger        |
+      | 数量             | 低（5-20 次尝试）          | 高（数千次以上）         |
+      | 被发现风险       | 低                        | 高                       |
+      | 速度             | 慢（手动）                | 快（自动化）             |
+      | 方法             | 有针对性、有依据的猜测     | 穷举、系统化             |
+      | 账户锁定         | 不太可能触发              | 很可能触发               |
 
-      In this lab, you will test common credential combinations against the
-      FinanceCorp RDP service to identify weak authentication.
+      在本练习中，你将针对 FinanceCorp 的 RDP 服务测试常见凭据组合，以找出薄弱的身份验证。
     unlock_after_minutes: 0
 
   - text: |
-      ## Tools for RDP Credential Guessing
+      ## RDP 凭据猜测的常用工具
 
-      For manual credential guessing against RDP, the primary tool is **xfreerdp**.
-      Each connection attempt tests one credential combination, and the result
-      tells you whether authentication succeeded or failed.
+      针对 RDP 进行手动凭据猜测，主要工具是 **xfreerdp**。每次连接尝试测试一组凭据，其结果会告诉你身份验证是成功还是失败。
 
-      ### Installation
+      ### 安装
 
       ```bash
       sudo apt update && sudo apt install freerdp2-x11 -y
       ```
 
-      ### Basic Connection Syntax
+      ### 基本连接语法
 
       ```bash
       xfreerdp /v:<target> /u:<username> /p:<password> /cert:ignore
       ```
 
-      ### Interpreting Results
+      ### 判读结果
 
-      **Successful authentication:**
-      - The RDP desktop window opens
-      - You see the remote desktop environment
-      - xfreerdp does not immediately exit with an error
+      **身份验证成功：**
+      - 会打开 RDP 桌面窗口
+      - 你能看到远程桌面环境
+      - xfreerdp 不会立即以错误退出
 
-      **Failed authentication:**
-      - xfreerdp exits with an error message
-      - Common error messages include:
-        - `ERRCONNECT_LOGON_FAILURE` - Wrong username or password
-        - `ERRCONNECT_ACCOUNT_LOCKED_OUT` - Account is locked
-        - `ERRCONNECT_PASSWORD_EXPIRED` - Password has expired
+      **身份验证失败：**
+      - xfreerdp 以错误信息退出
+      - 常见错误信息包括：
+        - `ERRCONNECT_LOGON_FAILURE` —— 用户名或密码错误
+        - `ERRCONNECT_ACCOUNT_LOCKED_OUT` —— 账户已被锁定
+        - `ERRCONNECT_PASSWORD_EXPIRED` —— 密码已过期
 
-      ### Common Username/Password Combinations to Try
+      ### 可以尝试的常见用户名/密码组合
 
-      | Username       | Passwords to Try                           |
+      | 用户名         | 可尝试的密码                               |
       |---------------|-------------------------------------------|
       | admin         | admin, admin123, password, password123     |
       | administrator | admin, password, Administrator, P@ssw0rd   |
@@ -101,24 +91,23 @@ hints:
     unlock_after_minutes: 5
 
   - text: |
-      ## Practical Credential Guessing Strategy
+      ## 实用的凭据猜测策略
 
-      ### Building a Target Credential List
+      ### 构建目标凭据清单
 
-      Effective credential guessing requires an educated approach. Consider these
-      factors when building your guess list:
+      有效的凭据猜测需要有依据的方法。构建猜测清单时请考虑以下因素：
 
-      **1. Service-specific defaults:**
-      - xrdp commonly uses Linux system accounts
-      - Default installations may have accounts like `admin`, `user`, or `test`
-      - Some xrdp setups use the same credentials as SSH
+      **1. 服务特有的默认值：**
+      - xrdp 通常使用 Linux 系统账户
+      - 默认安装中可能有 `admin`、`user` 或 `test` 之类的账户
+      - 某些 xrdp 配置直接沿用与 SSH 相同的凭据
 
-      **2. Organization context:**
-      - FinanceCorp is a financial services company
-      - Common admin patterns in enterprises include "admin" accounts
-      - IT teams often use simple passwords for service accounts
+      **2. 组织背景：**
+      - FinanceCorp 是一家金融服务公司
+      - 企业环境中的常见管理习惯包括使用「admin」账户
+      - IT 团队常为服务账户设置简单密码
 
-      **3. Common weak passwords (Top 10 for enterprise environments):**
+      **3. 常见弱密码（企业环境前十位）：**
       ```
       password
       password123
@@ -132,39 +121,37 @@ hints:
       P@ssw0rd
       ```
 
-      ### Testing Strategy for RDP
+      ### RDP 测试策略
 
-      When manually guessing against RDP:
+      对 RDP 进行手动猜测时：
 
-      1. **Start with the most common usernames**: admin, administrator, user
-      2. **Try the most common passwords first**: admin123, password, password123
-      3. **Watch for lockout policies**: If you get locked out after 3-5 attempts,
-         wait before continuing or try a different username
-      4. **Note partial successes**: Error messages that differ from "wrong password"
-         may indicate the username exists (account locked, password expired, etc.)
+      1. **从最常见的用户名开始**：admin、administrator、user
+      2. **先试最常见的密码**：admin123、password、password123
+      3. **留意锁定策略**：如果尝试 3-5 次后就被锁定，先等待再继续，或换一个用户名
+      4. **注意部分成功的迹象**：与「密码错误」不同的错误信息可能说明用户名存在（账户锁定、密码过期等）
 
-      ### Rate Limiting Awareness
+      ### 注意速率限制
 
-      Keep your attempts spaced apart. Rapid consecutive failed logins may:
-      - Trigger account lockout policies
-      - Generate security alerts
-      - Block your IP address temporarily
+      让每次尝试之间留出间隔。短时间连续多次登录失败可能：
+      - 触发账户锁定策略
+      - 产生安全告警
+      - 临时封禁你的 IP 地址
     unlock_after_minutes: 10
 
   - text: |
-      ## Step-by-Step Workflow for This Lab
+      ## 本练习的分步操作流程
 
-      ### Step 1: Verify the RDP Service
+      ### 步骤 1：确认 RDP 服务
 
-      Confirm port 3389 is open:
+      确认 3389 端口已开放：
 
       ```bash
       nmap -p 3389 -sV -Pn <target>
       ```
 
-      ### Step 2: Prepare Your Credential List
+      ### 步骤 2：准备凭据清单
 
-      Based on common enterprise patterns, prepare these combinations to test:
+      根据常见的企业习惯，准备以下待测试组合：
 
       ```
       admin / admin
@@ -178,53 +165,51 @@ hints:
       user / password
       ```
 
-      ### Step 3: Test Each Combination
+      ### 步骤 3：逐个测试组合
 
-      Try each credential pair using xfreerdp:
+      用 xfreerdp 依次尝试每一组凭据：
 
       ```bash
       xfreerdp /v:<target> /u:admin /p:admin /cert:ignore
       ```
 
-      If this fails (you see an error and the window closes), try the next:
+      如果这次失败（出现错误且窗口关闭），就试下一组：
 
       ```bash
       xfreerdp /v:<target> /u:admin /p:admin123 /cert:ignore
       ```
 
-      Continue through your list until you find a working combination.
+      沿着清单继续尝试，直到找到可用的组合。
 
-      ### Step 4: Identify Successful Login
+      ### 步骤 4：确认登录成功
 
-      When you find working credentials, the XFCE desktop will appear in a
-      new window. This means authentication was successful.
+      找到可用凭据后，XFCE 桌面会在新窗口中弹出，这说明身份验证成功。
 
-      ### Step 5: Retrieve the Flag
+      ### 步骤 5：取得 Flag
 
-      Open a terminal in the remote desktop session:
+      在远程桌面会话中打开终端：
 
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      ### Step 6: Document All Attempts
+      ### 步骤 6：记录全部尝试
 
-      Record which credentials worked and which failed. This information is
-      valuable for the penetration test report.
+      记录哪些凭据成功、哪些失败。这些信息对渗透测试报告很有价值。
     unlock_after_minutes: 15
 
   - text: |
-      ## Exact Commands to Run
+      ## 需要执行的确切命令
 
-      ### Install the RDP Client
+      ### 安装 RDP 客户端
 
       ```bash
       sudo apt update && sudo apt install freerdp2-x11 -y
       ```
 
-      ### Test Credential Combinations
+      ### 测试凭据组合
 
-      Try these combinations in order (the correct one is included in this list):
+      按顺序尝试以下组合（正确的那组就在清单里）：
 
       ```bash
       # Attempt 1: admin/admin
@@ -240,27 +225,26 @@ hints:
       xfreerdp /v:<target> /u:admin /p:password123 /cert:ignore
       ```
 
-      Watch the output of each command:
-      - **Failed**: You will see `ERRCONNECT_LOGON_FAILURE` and xfreerdp will exit
-      - **Success**: An RDP window opens showing the remote XFCE desktop
+      留意每条命令的输出：
+      - **失败**：你会看到 `ERRCONNECT_LOGON_FAILURE`，xfreerdp 随即退出
+      - **成功**：会打开 RDP 窗口，显示远程 XFCE 桌面
 
-      ### After Successful Connection
+      ### 连接成功之后
 
-      Once you are connected to the remote desktop:
+      连上远程桌面后：
 
-      1. Right-click the desktop and select **"Open Terminal Here"**
-      2. Run the following command:
+      1. 在桌面空白处右键，选择 **"Open Terminal Here"**
+      2. 执行以下命令：
 
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      3. Copy the flag value (`OCR{...}`) and submit it
+      3. 复制 Flag 值（`OCR{...}`）并提交
 
-      ### Quick Scripted Approach
+      ### 快速脚本化方法
 
-      You can also test credentials quickly from the command line. If xfreerdp
-      exits with return code 0, the connection was accepted:
+      你也可以在命令行中快速测试凭据。如果 xfreerdp 以返回码 0 退出，说明连接被接受：
 
       ```bash
       xfreerdp /v:<target> /u:admin /p:admin123 /cert:ignore +clipboard /size:1280x720
@@ -268,58 +252,55 @@ hints:
     unlock_after_minutes: 20
 
   - text: |
-      ## Complete Solution Walkthrough
+      ## 完整解题过程
 
-      ### 1. Install FreeRDP
+      ### 1. 安装 FreeRDP
 
       ```bash
       sudo apt update && sudo apt install freerdp2-x11 -y
       ```
 
-      ### 2. Verify the RDP Service
+      ### 2. 确认 RDP 服务
 
       ```bash
       nmap -p 3389 -sV -Pn <target>
       ```
 
-      Expected output:
+      预期输出：
       ```
       PORT     STATE SERVICE        VERSION
       3389/tcp open  ms-wbt-server  xrdp
       ```
 
-      ### 3. Test Credentials
+      ### 3. 测试凭据
 
-      The working credentials for this lab are **admin:admin123**. Testing
-      systematically, you would discover this after a few attempts:
+      本练习可用的凭据是 **admin:admin123**。系统性地测试，尝试几次后就会发现：
 
       ```bash
       # This will SUCCEED:
       xfreerdp /v:<target> /u:admin /p:admin123 /cert:ignore +clipboard /size:1280x720
       ```
 
-      When `admin:admin123` is used, an RDP window opens showing the XFCE desktop.
+      使用 `admin:admin123` 时，会打开 RDP 窗口并显示 XFCE 桌面。
 
-      ### 4. Retrieve the Flag
+      ### 4. 取得 Flag
 
-      In the remote desktop session, open a terminal and run:
+      在远程桌面会话中打开终端并执行：
 
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      Expected output:
+      预期输出：
       ```
       OCR{...}
       ```
 
-      Copy the flag and submit it through the lab platform.
+      复制 Flag 并通过靶场平台提交。
 
-      ### Key Takeaway
+      ### 关键结论
 
-      The credentials `admin:admin123` are extremely common and represent a
-      **Critical** severity finding because they grant full remote desktop
-      access with minimal effort.
+      凭据 `admin:admin123` 极其常见，属于 **Critical** 级别的发现，因为它几乎不费力气就能获得完整的远程桌面访问权限。
     unlock_after_minutes: 25
 
 credentials:
