@@ -24,28 +24,26 @@ flag: "OCR{w1nrm_cmd_3x3c}"
 hints:
   - id: 1
     unlock_after_minutes: 0
-    title: "Understanding Remote Command Execution"
+    title: "理解远程命令执行"
     text: |
-      ## Remote Command Execution via WinRM
+      ## 通过 WinRM 远程执行命令
 
-      **Remote command execution** is the ability to run commands on a
-      target system from a remote location. This is one of the most
-      significant capabilities an attacker gains through WinRM access.
+      **远程命令执行**是指从远程位置在目标系统上运行命令的能力。这是攻击者通过 WinRM 访问所获得的最重要的能力之一。
 
-      ### Why Command Execution Matters
+      ### 命令执行为何重要
 
-      Once an attacker can execute commands remotely, they can:
+      一旦攻击者能够远程执行命令，他们就可以：
 
-      - **Gather system information** (hostname, OS, users, network config)
-      - **Read sensitive files** (configuration files, credentials, data)
-      - **Modify system settings** (create accounts, change permissions)
-      - **Install persistence** (backdoors, scheduled tasks, services)
-      - **Move laterally** to other systems on the network
-      - **Exfiltrate data** from the compromised system
+      - **收集系统信息**（主机名、操作系统、用户、网络配置）
+      - **读取敏感文件**（配置文件、凭据、数据）
+      - **修改系统设置**（创建账户、更改权限）
+      - **植入持久化**（后门、计划任务、服务）
+      - **横向移动**到网络中的其他系统
+      - **外传数据**（从被攻陷的系统）
 
-      ### WinRM Command Execution in Practice
+      ### 真实环境中的 WinRM 命令执行
 
-      In a real Windows environment, WinRM command execution looks like:
+      在真实的 Windows 环境中，WinRM 命令执行看起来是这样的：
 
       ```powershell
       # Using evil-winrm
@@ -56,37 +54,36 @@ hints:
       OCR{...}
       ```
 
-      ### Command Execution via SSH (Lab Simulation)
+      ### 通过 SSH 执行命令（靶场模拟）
 
-      This lab simulates WinRM command execution using SSH. The concepts
-      are identical:
+      本靶场使用 SSH 模拟 WinRM 的命令执行。两者的概念完全相同：
 
-      1. **Authenticate** to the remote service
-      2. **Gain a shell** (PowerShell via WinRM, Bash via SSH)
-      3. **Execute commands** to gather information and find the flag
-      4. **Document findings** for the penetration test report
+      1. **登录**远程服务
+      2. **获得 Shell**（WinRM 为 PowerShell，SSH 为 Bash）
+      3. **执行命令**收集信息并找到 Flag
+      4. **记录发现**，用于渗透测试报告
 
-      ### Common Post-Authentication Commands
+      ### 常见的登录后命令
 
-      | Command | Purpose |
+      | 命令 | 用途 |
       |---------|---------|
-      | `whoami` | Identify current user |
-      | `id` | Check user groups/privileges |
-      | `hostname` | Get system name |
-      | `uname -a` | Get OS/kernel information |
-      | `ls -la` | List files with permissions |
-      | `cat <file>` | Read file contents |
-      | `find / -name "*.txt"` | Search for files |
+      | `whoami` | 识别当前用户 |
+      | `id` | 查看用户所属组/权限 |
+      | `hostname` | 获取系统名称 |
+      | `uname -a` | 获取操作系统/内核信息 |
+      | `ls -la` | 带权限列出文件 |
+      | `cat <file>` | 读取文件内容 |
+      | `find / -name "*.txt"` | 搜索文件 |
 
   - id: 2
     unlock_after_minutes: 5
-    title: "Tools for Remote Command Execution"
+    title: "远程命令执行工具"
     text: |
-      ## Command Execution Tools
+      ## 命令执行工具
 
-      ### SSH for Interactive Sessions
+      ### 用 SSH 建立交互式会话
 
-      SSH provides a full interactive shell after authentication:
+      SSH 在登录后提供一个完整的交互式 Shell：
 
       ```bash
       # Connect to target
@@ -98,9 +95,9 @@ hints:
       admin@target:~$ cat flag.txt
       ```
 
-      ### SSH for Single Command Execution
+      ### 用 SSH 执行单条命令
 
-      You can also execute single commands without an interactive shell:
+      你也可以不进入交互式 Shell，直接执行单条命令：
 
       ```bash
       # Execute a single command
@@ -113,18 +110,18 @@ hints:
       ssh admin@<target> 'cat /home/admin/flag.txt'
       ```
 
-      ### sshpass for Automated Command Execution
+      ### 用 sshpass 自动执行命令
 
-      Combine `sshpass` with SSH for fully automated execution:
+      将 `sshpass` 与 SSH 结合，可实现全自动执行：
 
       ```bash
       sshpass -p 'password123' ssh -o StrictHostKeyChecking=no \
         admin@<target> 'whoami'
       ```
 
-      ### Evil-WinRM Equivalent Commands
+      ### 与 Evil-WinRM 等价的命令
 
-      In a real WinRM scenario, you would use evil-winrm:
+      在真实的 WinRM 场景中，你会使用 evil-winrm：
 
       ```powershell
       # Connect
@@ -136,30 +133,29 @@ hints:
       *Evil-WinRM* PS > Get-Content C:\Users\admin\flag.txt
       ```
 
-      ### Key Reconnaissance Commands
+      ### 关键信息收集命令
 
-      After gaining access, run these commands to understand the system:
+      获得访问权限后，运行以下命令来了解系统：
 
-      | Linux (SSH) | Windows (WinRM) | Purpose |
+      | Linux（SSH） | Windows（WinRM） | 用途 |
       |-------------|-----------------|---------|
-      | `whoami` | `whoami` | Current user |
-      | `id` | `whoami /groups` | Group membership |
-      | `uname -a` | `systeminfo` | OS information |
-      | `cat /etc/passwd` | `net user` | List users |
-      | `ifconfig` | `ipconfig` | Network configuration |
+      | `whoami` | `whoami` | 当前用户 |
+      | `id` | `whoami /groups` | 组成员身份 |
+      | `uname -a` | `systeminfo` | 操作系统信息 |
+      | `cat /etc/passwd` | `net user` | 列出用户 |
+      | `ifconfig` | `ipconfig` | 网络配置 |
 
   - id: 3
     unlock_after_minutes: 10
-    title: "Post-Authentication Enumeration"
+    title: "登录后枚举"
     text: |
-      ## What to Do After Gaining Access
+      ## 获得访问权限后该做什么
 
-      ### Systematic Post-Authentication Enumeration
+      ### 系统性的登录后枚举
 
-      After authenticating to a remote system, follow a structured
-      enumeration process to maximize the value of your access:
+      登录远程系统后，请遵循结构化的枚举流程，以最大化你所获访问权限的价值：
 
-      #### 1. User Context
+      #### 1. 用户上下文
 
       ```bash
       whoami                    # Who am I?
@@ -167,7 +163,7 @@ hints:
       sudo -l                   # What can I run as root?
       ```
 
-      #### 2. System Information
+      #### 2. 系统信息
 
       ```bash
       hostname                  # System name
@@ -175,7 +171,7 @@ hints:
       cat /etc/os-release       # OS distribution
       ```
 
-      #### 3. Network Information
+      #### 3. 网络信息
 
       ```bash
       ifconfig                  # Network interfaces
@@ -183,7 +179,7 @@ hints:
       cat /etc/hosts            # Host mappings
       ```
 
-      #### 4. File System Exploration
+      #### 4. 文件系统探索
 
       ```bash
       ls -la /home/             # Home directories
@@ -192,7 +188,7 @@ hints:
       find / -name "flag*" 2>/dev/null  # Search for flags
       ```
 
-      #### 5. Sensitive Files
+      #### 5. 敏感文件
 
       ```bash
       cat /etc/shadow           # Password hashes (if readable)
@@ -200,113 +196,109 @@ hints:
       ls -la /var/log/          # Log files
       ```
 
-      ### Demonstrating Impact
+      ### 演示影响
 
-      For a penetration test report, you need to demonstrate the
-      **security impact** of the access you gained. Command execution
-      proves that an attacker with these credentials could:
+      对于渗透测试报告，你需要演示所获访问权限的**安全影响**。命令执行证明持有这些凭据的攻击者可以：
 
-      - Read any file the user has access to
-      - Modify system configurations
-      - Potentially escalate privileges
-      - Use the system as a pivot point
+      - 读取该用户有权访问的任意文件
+      - 修改系统配置
+      - 有可能提升权限
+      - 将该系统作为跳板
 
-      In this lab, the flag at `/home/admin/flag.txt` represents
-      a sensitive file that demonstrates information disclosure.
+      在本靶场中，`/home/admin/flag.txt` 处的 Flag 就代表一个演示信息泄露的敏感文件。
 
   - id: 4
     unlock_after_minutes: 15
-    title: "Step-by-Step Workflow for This Lab"
+    title: "本靶场的分步操作流程"
     text: |
-      ## Lab Workflow
+      ## 靶场操作流程
 
-      ### Step 1: Verify Target Access
+      ### 步骤 1：确认可访问目标
 
-      Confirm the SSH service is running:
+      确认 SSH 服务正在运行：
       ```bash
       nmap -sV -p 22 <target>
       ```
 
-      ### Step 2: Authenticate to the Target
+      ### 步骤 2：登录目标
 
-      Connect using SSH with the provided credentials:
+      使用提供的凭据通过 SSH 连接：
       ```bash
       ssh admin@<target>
       ```
-      Password: `password123`
+      密码：`password123`
 
-      ### Step 3: Verify Your Access
+      ### 步骤 3：验证访问权限
 
-      Run basic identity commands:
+      运行基本的身份识别命令：
       ```bash
       whoami
       id
       hostname
       ```
 
-      ### Step 4: Explore the System
+      ### 步骤 4：探索系统
 
-      Enumerate the file system:
+      枚举文件系统：
       ```bash
       pwd
       ls -la
       ls -la /home/admin/
       ```
 
-      ### Step 5: Execute Information Gathering Commands
+      ### 步骤 5：执行信息收集命令
 
-      Demonstrate command execution capabilities:
+      演示命令执行能力：
       ```bash
       uname -a
       cat /etc/passwd
       ifconfig
       ```
 
-      ### Step 6: Retrieve the Flag
+      ### 步骤 6：获取 Flag
 
-      Read the flag file:
+      读取 Flag 文件：
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      ### Step 7: Document Findings
+      ### 步骤 7：记录发现
 
-      Before exiting, document the commands you executed and their
-      output for your penetration test report.
+      在退出之前，记录你执行过的命令及其输出，用于渗透测试报告。
 
       ```bash
       exit
       ```
 
-      ### Key Points
+      ### 关键点
 
-      - The credentials are `admin` / `password123`
-      - The flag is at `/home/admin/flag.txt`
-      - Demonstrate multiple command execution capabilities
-      - Show that you can read sensitive files
-      - This proves the security impact of compromised WinRM access
+      - 凭据为 `admin` / `password123`
+      - Flag 位于 `/home/admin/flag.txt`
+      - 演示多种命令执行能力
+      - 证明你可以读取敏感文件
+      - 这证明了 WinRM 访问被攻陷后的安全影响
 
   - id: 5
     unlock_after_minutes: 20
-    title: "Exact Commands for This Lab"
+    title: "本靶场的具体命令"
     text: |
-      ## Commands to Complete This Lab
+      ## 完成本靶场的命令
 
-      ### 1. Verify Service
+      ### 1. 确认服务
 
       ```bash
       nmap -sV -p 22 <target>
       ```
 
-      ### 2. Connect via SSH
+      ### 2. 通过 SSH 连接
 
       ```bash
       ssh admin@<target>
       ```
-      Accept host key: `yes`
-      Password: `password123`
+      接受主机密钥：`yes`
+      密码：`password123`
 
-      ### 3. Execute Reconnaissance Commands
+      ### 3. 执行信息收集命令
 
       ```bash
       whoami
@@ -315,39 +307,39 @@ hints:
       uname -a
       ```
 
-      ### 4. List Files
+      ### 4. 列出文件
 
       ```bash
       ls -la /home/admin/
       ```
 
-      ### 5. Read the Flag
+      ### 5. 读取 Flag
 
       ```bash
       cat /home/admin/flag.txt
       ```
 
-      ### 6. Exit
+      ### 6. 退出
 
       ```bash
       exit
       ```
 
-      ### Alternative: Execute Commands Without Interactive Shell
+      ### 备选方案：不进入交互式 Shell 直接执行命令
 
-      Run commands directly via SSH:
+      通过 SSH 直接运行命令：
       ```bash
       sshpass -p 'password123' ssh -o StrictHostKeyChecking=no \
         admin@<target> 'whoami && id && hostname'
       ```
 
-      Retrieve the flag directly:
+      直接获取 Flag：
       ```bash
       sshpass -p 'password123' ssh -o StrictHostKeyChecking=no \
         admin@<target> 'cat /home/admin/flag.txt'
       ```
 
-      ### Alternative: Multiple Commands in Sequence
+      ### 备选方案：按顺序执行多条命令
 
       ```bash
       sshpass -p 'password123' ssh -o StrictHostKeyChecking=no \
@@ -356,36 +348,36 @@ hints:
 
   - id: 6
     unlock_after_minutes: 25
-    title: "Complete Solution Walkthrough"
+    title: "完整解题过程"
     text: |
-      ## Full Solution Walkthrough
+      ## 完整解题过程
 
-      ### Step 1: Service Scan
+      ### 步骤 1：服务扫描
 
       ```bash
       nmap -sV -p 22 <target>
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       PORT   STATE SERVICE VERSION
       22/tcp open  ssh     OpenSSH 8.9p1 Ubuntu
       ```
 
-      ### Step 2: SSH Authentication
+      ### 步骤 2：SSH 登录
 
       ```bash
       ssh admin@<target>
       ```
 
-      **Expected Interaction:**
+      **预期交互：**
       ```
       admin@<target>'s password: password123
       Welcome to Ubuntu 22.04 LTS
       admin@target:~$
       ```
 
-      ### Step 3: Command Execution Demonstration
+      ### 步骤 3：演示命令执行
 
       ```bash
       whoami
@@ -415,7 +407,7 @@ hints:
       Linux target 5.15.0 #1 SMP x86_64 GNU/Linux
       ```
 
-      ### Step 4: File System Exploration
+      ### 步骤 4：探索文件系统
 
       ```bash
       ls -la /home/admin/
@@ -427,7 +419,7 @@ hints:
       -rw-r--r-- 1 admin admin   25 Jan  1 00:00 flag.txt
       ```
 
-      ### Step 5: Flag Retrieval
+      ### 步骤 5：获取 Flag
 
       ```bash
       cat /home/admin/flag.txt
@@ -436,20 +428,18 @@ hints:
       OCR{...}
       ```
 
-      ### Summary
+      ### 小结
 
-      | Command | Output | Purpose |
+      | 命令 | 输出 | 用途 |
       |---------|--------|---------|
-      | `whoami` | admin | Confirmed user identity |
-      | `id` | uid=1000(admin) | Confirmed group membership |
-      | `hostname` | target | Identified system name |
-      | `uname -a` | Linux 5.15.0 | Identified OS/kernel |
-      | `ls -la` | flag.txt visible | Found target file |
-      | `cat flag.txt` | OCR{...} | Retrieved the flag |
+      | `whoami` | admin | 确认用户身份 |
+      | `id` | uid=1000(admin) | 确认组成员身份 |
+      | `hostname` | target | 识别系统名称 |
+      | `uname -a` | Linux 5.15.0 | 识别操作系统/内核 |
+      | `ls -la` | flag.txt 可见 | 找到目标文件 |
+      | `cat flag.txt` | OCR{...} | 获取 Flag |
 
-      This lab demonstrates that WinRM (or SSH) access with valid
-      credentials provides full command execution capability on the
-      target system, representing a critical security risk.
+      本靶场说明：只要持有有效凭据，WinRM（或 SSH）访问就能在目标系统上提供完整的命令执行能力，这是严重的安全风险。
 
 credentials:
   - username: "admin"

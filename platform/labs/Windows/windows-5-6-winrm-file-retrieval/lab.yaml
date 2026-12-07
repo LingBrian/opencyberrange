@@ -23,59 +23,52 @@ flag: "OCR{w1nrm_f1l3_r3tr13v3}"
 hints:
   - id: 1
     unlock_after_minutes: 0
-    title: "Understanding File Retrieval Through Remote Access"
+    title: "理解通过远程访问获取文件"
     text: |
-      ## File Retrieval via WinRM
+      ## 通过 WinRM 获取文件
 
-      **File retrieval** through remote management services demonstrates
-      one of the most critical security risks: **data exfiltration**. When
-      an attacker gains remote access, they can search for and retrieve
-      sensitive files from the target system.
+      **文件获取**——借助远程管理服务取走文件——展示了最严重的安全风险之一：**数据外传**。攻击者一旦获得远程访问权限，就能在目标系统中搜索并取走敏感文件。
 
-      ### Why File Retrieval Matters
+      ### 文件获取为何重要
 
-      In a penetration test, retrieving files proves that an attacker could:
+      在渗透测试中，成功取回文件可以证明攻击者能够：
 
-      - **Steal confidential documents** (financial records, PII, trade secrets)
-      - **Harvest credentials** (configuration files, password databases)
-      - **Access intellectual property** (source code, designs, research)
-      - **Gather intelligence** for further attacks (network diagrams, policies)
+      - **窃取机密文档**（财务记录、个人身份信息、商业秘密）
+      - **收集凭据**（配置文件、密码数据库）
+      - **获取知识产权**（源代码、设计、研究成果）
+      - **收集情报**以支撑后续攻击（网络拓扑图、策略文件）
 
-      ### File Retrieval in WinRM vs SSH
+      ### WinRM 与 SSH 下的文件获取对比
 
-      | WinRM (Evil-WinRM) | SSH/SCP | Purpose |
+      | WinRM（Evil-WinRM） | SSH/SCP | 用途 |
       |-------------------|---------|---------|
-      | `download C:\file.txt` | `scp admin@host:/file.txt .` | Download files |
-      | `upload local.txt C:\` | `scp local.txt admin@host:/` | Upload files |
-      | `Get-Content C:\file.txt` | `cat /path/to/file` | Read file contents |
-      | `Get-ChildItem C:\` | `ls -la /` | List directory |
+      | `download C:\file.txt` | `scp admin@host:/file.txt .` | 下载文件 |
+      | `upload local.txt C:\` | `scp local.txt admin@host:/` | 上传文件 |
+      | `Get-Content C:\file.txt` | `cat /path/to/file` | 读取文件内容 |
+      | `Get-ChildItem C:\` | `ls -la /` | 列出目录 |
 
-      ### The Challenge: Finding the File
+      ### 挑战：找到目标文件
 
-      In real penetration tests, sensitive files are not always in
-      obvious locations. You may need to:
+      在真实的渗透测试中，敏感文件并不总在显而易见的位置。你可能需要：
 
-      1. **Search the filesystem** using find/search commands
-      2. **Check common locations** (/tmp, /var, /opt, home directories)
-      3. **Look for file patterns** (*.txt, *.conf, *.bak, *.log)
-      4. **Check environment variables** and configuration files
+      1. **搜索文件系统**，使用 find/search 类命令
+      2. **检查常见位置**（/tmp、/var、/opt、用户主目录）
+      3. **寻找文件特征**（*.txt、*.conf、*.bak、*.log）
+      4. **检查环境变量**与配置文件
 
-      ### This Lab's Challenge
+      ### 本靶场的挑战
 
-      In this lab, the flag file is **NOT** in the home directory.
-      You will need to search the filesystem to locate it. Think
-      about common locations where files might be stored outside
-      of user home directories.
+      在本靶场中，Flag 文件**并不**在用户主目录里。你需要搜索文件系统来定位它。想一想，在用户主目录之外，文件通常还可能存放在哪些常见位置。
 
   - id: 2
     unlock_after_minutes: 5
-    title: "File Search and Retrieval Tools"
+    title: "文件搜索与获取工具"
     text: |
-      ## Tools for Finding and Retrieving Files
+      ## 查找与获取文件的工具
 
-      ### The find Command
+      ### find 命令
 
-      `find` is the most powerful file search tool on Linux systems:
+      `find` 是 Linux 系统上最强大的文件搜索工具：
 
       ```bash
       # Find files by name
@@ -92,36 +85,35 @@ hints:
       find / -size +1M 2>/dev/null
       ```
 
-      The `2>/dev/null` redirects error messages (permission denied)
-      to keep output clean.
+      `2>/dev/null` 会把错误信息（权限不足）重定向掉，从而保持输出干净。
 
-      ### The locate Command
+      ### locate 命令
 
-      If available, `locate` provides faster file searching:
+      如果系统中有 `locate`，它可以提供更快的文件搜索：
 
       ```bash
       locate flag.txt
       locate "*.txt"
       ```
 
-      ### Common File Locations to Check
+      ### 需要检查的常见文件位置
 
-      Always check these directories when searching for files:
+      搜索文件时，务必检查以下目录：
 
-      | Directory | Description |
+      | 目录 | 说明 |
       |-----------|-------------|
-      | `/home/<user>/` | User home directories |
-      | `/root/` | Root user home |
-      | `/tmp/` | Temporary files |
-      | `/var/tmp/` | Persistent temporary files |
-      | `/opt/` | Optional software |
-      | `/var/www/` | Web server files |
-      | `/etc/` | Configuration files |
-      | `/var/log/` | Log files |
+      | `/home/<user>/` | 用户主目录 |
+      | `/root/` | root 用户主目录 |
+      | `/tmp/` | 临时文件 |
+      | `/var/tmp/` | 持久化临时文件 |
+      | `/opt/` | 可选安装的软件 |
+      | `/var/www/` | Web 服务器文件 |
+      | `/etc/` | 配置文件 |
+      | `/var/log/` | 日志文件 |
 
-      ### File Transfer with SCP
+      ### 用 SCP 传输文件
 
-      To download files from the remote system:
+      从远程系统下载文件：
 
       ```bash
       # Download a file
@@ -132,25 +124,24 @@ hints:
         admin@<target>:/path/to/file ./local_copy
       ```
 
-      ### Reading Files Remotely
+      ### 远程读取文件
 
-      You can read files without downloading them:
+      你也可以不下载文件，直接在远端读取：
       ```bash
       ssh admin@<target> 'cat /path/to/file'
       ```
 
   - id: 3
     unlock_after_minutes: 10
-    title: "Filesystem Enumeration Strategies"
+    title: "文件系统枚举策略"
     text: |
-      ## Strategies for Finding Hidden Files
+      ## 查找隐藏文件的策略
 
-      ### Systematic Search Approach
+      ### 系统性搜索方法
 
-      When the flag is not in an obvious location, use a systematic
-      approach to search the entire filesystem:
+      当 Flag 不在显而易见的位置时，请用系统化的方法搜索整个文件系统：
 
-      #### 1. Search by Filename
+      #### 1. 按文件名搜索
 
       ```bash
       # Exact name search
@@ -163,7 +154,7 @@ hints:
       find / -iname "flag*" 2>/dev/null
       ```
 
-      #### 2. Search by Content
+      #### 2. 按内容搜索
 
       ```bash
       # Search for files containing "OCR"
@@ -173,7 +164,7 @@ hints:
       grep -r "OCR{" /tmp/ /var/ /opt/ 2>/dev/null
       ```
 
-      #### 3. Check Common Non-Home Locations
+      #### 3. 检查常见的非主目录位置
 
       ```bash
       ls -la /tmp/
@@ -182,149 +173,147 @@ hints:
       ls -la /root/          # May require elevated privileges
       ```
 
-      ### The /tmp Directory
+      ### /tmp 目录
 
-      The `/tmp` directory is a common location for:
-      - Temporary files created by applications
-      - Files placed by system administrators
-      - Artifacts left by other users or processes
-      - **In CTFs and labs: hidden flag files**
+      `/tmp` 目录是以下内容的常见存放位置：
+      - 应用程序创建的临时文件
+      - 系统管理员放置的文件
+      - 其他用户或进程留下的痕迹
+      - **在 CTF 与靶场中：隐藏的 Flag 文件**
 
-      Key properties of `/tmp`:
-      - **World-readable** by default (anyone can read files)
-      - **World-writable** (anyone can create files)
-      - Often **cleaned on reboot** (but not always)
-      - Common hiding spot for sensitive data
+      `/tmp` 的关键属性：
+      - 默认**全局可读**（任何人都能读取文件）
+      - **全局可写**（任何人都能创建文件）
+      - 往往会在**重启时被清理**（但并非总是如此）
+      - 常见的敏感数据藏匿点
 
-      ### Hint for This Lab
+      ### 本靶场的提示
 
-      The flag in this lab is stored in a temporary directory,
-      not in the admin user's home directory. After authenticating,
-      you should check `/tmp/` for the flag file.
+      本靶场中的 Flag 存放在临时目录里，而不是 admin 用户的主目录。登录成功后，你应该检查 `/tmp/` 中的 Flag 文件。
 
   - id: 4
     unlock_after_minutes: 15
-    title: "Step-by-Step Workflow for This Lab"
+    title: "本靶场的分步操作流程"
     text: |
-      ## Lab Workflow
+      ## 靶场操作流程
 
-      ### Step 1: Verify Target Access
+      ### 步骤 1：确认可访问目标
 
-      Scan the target to confirm SSH is running:
+      扫描目标，确认 SSH 正在运行：
       ```bash
       nmap -sV -p 22 <target>
       ```
 
-      ### Step 2: Authenticate to the Target
+      ### 步骤 2：登录目标
 
-      Connect using SSH:
+      通过 SSH 连接：
       ```bash
       ssh admin@<target>
       ```
-      Password: `password123`
+      密码：`password123`
 
-      ### Step 3: Check the Home Directory First
+      ### 步骤 3：先检查用户主目录
 
-      Always check the obvious location first:
+      始终先检查显而易见的位置：
       ```bash
       ls -la /home/admin/
       ```
 
-      You will notice the flag is **NOT** here.
+      你会发现 Flag 并**不**在这里。
 
-      ### Step 4: Search for the Flag File
+      ### 步骤 4：搜索 Flag 文件
 
-      Use `find` to locate the flag:
+      用 `find` 定位 Flag：
       ```bash
       find / -name "flag.txt" 2>/dev/null
       ```
 
-      This will reveal the flag is at `/tmp/flag.txt`.
+      结果会显示 Flag 位于 `/tmp/flag.txt`。
 
-      ### Step 5: Read the Flag
+      ### 步骤 5：读取 Flag
 
       ```bash
       cat /tmp/flag.txt
       ```
 
-      ### Step 6: Verify with Alternative Methods
+      ### 步骤 6：用其他方法验证
 
-      You can also use grep to search for flag content:
+      你也可以用 grep 搜索 Flag 内容：
       ```bash
       grep -r "OCR{" /tmp/ 2>/dev/null
       ```
 
-      ### Step 7: Document and Exit
+      ### 步骤 7：记录并退出
 
-      Record the file location and contents, then exit:
+      记录文件位置与内容，然后退出：
       ```bash
       exit
       ```
 
-      ### Key Takeaways
+      ### 关键要点
 
-      - Files are not always in expected locations
-      - The `/tmp` directory is a common hiding spot
-      - Use `find` and `grep` to search the entire filesystem
-      - In real assessments, sensitive data can be anywhere
-      - Always check world-readable directories like `/tmp`
+      - 文件并不总在预期位置
+      - `/tmp` 目录是常见的藏匿点
+      - 使用 `find` 和 `grep` 搜索整个文件系统
+      - 在真实评估中，敏感数据可能在任何地方
+      - 始终检查像 `/tmp` 这样的全局可读目录
 
   - id: 5
     unlock_after_minutes: 20
-    title: "Exact Commands for This Lab"
+    title: "本靶场的具体命令"
     text: |
-      ## Commands to Complete This Lab
+      ## 完成本靶场的命令
 
-      ### 1. Scan the Target
+      ### 1. 扫描目标
 
       ```bash
       nmap -sV -p 22 <target>
       ```
 
-      ### 2. Connect via SSH
+      ### 2. 通过 SSH 连接
 
       ```bash
       ssh admin@<target>
       ```
-      Accept host key: `yes`
-      Password: `password123`
+      接受主机密钥：`yes`
+      密码：`password123`
 
-      ### 3. Search for the Flag
+      ### 3. 搜索 Flag
 
       ```bash
       find / -name "flag.txt" 2>/dev/null
       ```
 
-      Expected result: `/tmp/flag.txt`
+      预期结果：`/tmp/flag.txt`
 
-      ### 4. Read the Flag
+      ### 4. 读取 Flag
 
       ```bash
       cat /tmp/flag.txt
       ```
 
-      ### 5. Exit
+      ### 5. 退出
 
       ```bash
       exit
       ```
 
-      ### Alternative: Direct File Retrieval
+      ### 备选方案：直接获取文件
 
-      If you already know the location:
+      如果你已经知道文件位置：
       ```bash
       sshpass -p 'password123' ssh -o StrictHostKeyChecking=no \
         admin@<target> 'cat /tmp/flag.txt'
       ```
 
-      ### Alternative: Search and Read in One Session
+      ### 备选方案：在同一个会话中搜索并读取
 
       ```bash
       sshpass -p 'password123' ssh -o StrictHostKeyChecking=no \
         admin@<target> 'find / -name "flag.txt" 2>/dev/null && cat /tmp/flag.txt'
       ```
 
-      ### Alternative: Download the File with SCP
+      ### 备选方案：用 SCP 下载文件
 
       ```bash
       sshpass -p 'password123' scp -o StrictHostKeyChecking=no \
@@ -332,105 +321,99 @@ hints:
       cat ./flag.txt
       ```
 
-      ### Important Notes
+      ### 重要说明
 
-      - The flag is at `/tmp/flag.txt` (NOT `/home/admin/flag.txt`)
-      - Credentials: `admin` / `password123`
-      - The flag format is `OCR{...}`
+      - Flag 位于 `/tmp/flag.txt`（不是 `/home/admin/flag.txt`）
+      - 凭据：`admin` / `password123`
+      - Flag 格式为 `OCR{...}`
 
   - id: 6
     unlock_after_minutes: 25
-    title: "Complete Solution Walkthrough"
+    title: "完整解题过程"
     text: |
-      ## Full Solution Walkthrough
+      ## 完整解题过程
 
-      ### Step 1: Service Scan
+      ### 步骤 1：服务扫描
 
       ```bash
       nmap -sV -p 22 <target>
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       PORT   STATE SERVICE VERSION
       22/tcp open  ssh     OpenSSH 8.9p1 Ubuntu
       ```
 
-      ### Step 2: SSH Authentication
+      ### 步骤 2：SSH 登录
 
       ```bash
       ssh admin@<target>
       ```
 
-      **Expected Interaction:**
+      **预期交互：**
       ```
       admin@<target>'s password: password123
       Welcome to Ubuntu 22.04 LTS
       admin@target:~$
       ```
 
-      ### Step 3: Check Home Directory (Flag Not Here)
+      ### 步骤 3：检查用户主目录（Flag 不在这里）
 
       ```bash
       ls -la /home/admin/
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       total 8
       drwxr-xr-x 2 admin admin 4096 Jan  1 00:00 .
       drwxr-xr-x 3 root  root  4096 Jan  1 00:00 ..
       ```
 
-      No flag.txt in the home directory.
+      主目录中没有 flag.txt。
 
-      ### Step 4: Search the Filesystem
+      ### 步骤 4：搜索文件系统
 
       ```bash
       find / -name "flag.txt" 2>/dev/null
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       /tmp/flag.txt
       ```
 
-      The flag is located at `/tmp/flag.txt`.
+      Flag 位于 `/tmp/flag.txt`。
 
-      ### Step 5: Retrieve the Flag
+      ### 步骤 5：获取 Flag
 
       ```bash
       cat /tmp/flag.txt
       ```
 
-      **Expected Output:**
+      **预期输出：**
       ```
       OCR{...}
       ```
 
-      ### Step 6: Exit
+      ### 步骤 6：退出
 
       ```bash
       exit
       ```
 
-      ### Summary
+      ### 小结
 
-      | Step | Command | Result |
+      | 步骤 | 命令 | 结果 |
       |------|---------|--------|
-      | 1 | `nmap -sV -p 22` | SSH detected on port 22 |
-      | 2 | `ssh admin@<target>` | Authenticated with password123 |
-      | 3 | `ls -la /home/admin/` | Flag NOT in home directory |
-      | 4 | `find / -name "flag.txt"` | Found at /tmp/flag.txt |
-      | 5 | `cat /tmp/flag.txt` | Flag retrieved: OCR{...} |
+      | 1 | `nmap -sV -p 22` | 发现 22 端口上的 SSH |
+      | 2 | `ssh admin@<target>` | 使用 password123 登录 |
+      | 3 | `ls -la /home/admin/` | Flag 不在主目录 |
+      | 4 | `find / -name "flag.txt"` | 在 /tmp/flag.txt 找到 |
+      | 5 | `cat /tmp/flag.txt` | 获取 Flag：OCR{...} |
 
-      This lab demonstrates that in real-world scenarios, sensitive
-      data can be stored anywhere on the filesystem. An attacker with
-      remote access through WinRM or SSH can search the entire system
-      and retrieve files from any location they have read permissions
-      to. The `/tmp` directory is particularly dangerous as it is
-      world-readable by default, making any files stored there
-      accessible to any authenticated user.
+      本靶场说明：在真实场景中，敏感数据可能存放在文件系统的任何位置。拥有 WinRM 或 SSH 远程访问权限的攻击者可以搜索整个系统，并从任何其具有读取权限的位置取走文件。`/tmp` 目录尤其危险，因为它默认全局可读，存放在其中的任何文件都能被任意已登录用户访问。
 
 credentials:
   - username: "admin"
