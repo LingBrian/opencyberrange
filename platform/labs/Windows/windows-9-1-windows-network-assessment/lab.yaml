@@ -25,15 +25,13 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding Windows Network Assessment
+      ## 理解 Windows 网络评估
 
-      A **network assessment** is a systematic evaluation of a network's
-      security posture. It combines multiple techniques in a structured
-      methodology to discover, enumerate, and evaluate services.
+      **网络评估**是对网络安全性状况的系统性评价。它把多种技术按结构化方法论组合起来，以发现、枚举并评估服务。
 
-      ### The Assessment Methodology
+      ### 评估方法论
 
-      A professional network assessment follows these phases:
+      专业的网络评估遵循以下阶段：
 
       ```
       Phase 1: Reconnaissance    --> Discover hosts and services
@@ -43,39 +41,38 @@ hints:
       Phase 5: Documentation     --> Report findings
       ```
 
-      ### Services in This Lab
+      ### 本靶场中的服务
 
-      | Service | Port | Notes |
+      | 服务 | 端口 | 说明 |
       |---------|------|-------|
-      | SMB | 445 | File sharing with **guest access** enabled |
-      | RDP | 3389 | Remote Desktop |
+      | SMB | 445 | 启用了 **guest 访问**的文件共享 |
+      | RDP | 3389 | 远程桌面 |
 
-      ### Guest Access - Key Concept
+      ### Guest 访问 —— 关键概念
 
-      This lab features **guest access** on SMB. This means:
-      - No credentials are needed to list and access certain shares
-      - A share named "public" allows anonymous/guest connections
-      - This is a significant misconfiguration in real environments
+      本靶场在 SMB 上提供 **guest 访问**。这意味着：
+      - 无需凭据即可列出并访问某些共享
+      - 名为 "public" 的共享允许匿名/guest 连接
+      - 在真实环境中，这是一个严重的安全配置缺陷
 
-      ### Your Goal
+      ### 你的目标
 
-      Perform a complete network assessment:
-      1. Discover running services via port scanning
-      2. Enumerate SMB shares and identify guest-accessible ones
-      3. Access the public share without credentials
-      4. Retrieve the flag from the publicly accessible share
+      完成一次完整的网络评估：
+      1. 通过端口扫描发现正在运行的服务
+      2. 枚举 SMB 共享并找出 guest 可访问的共享
+      3. 无需凭据即访问 public 共享
+      4. 从可公开访问的共享中取得 Flag
 
-      The key insight: you do NOT need credentials for this lab.
-      Guest/anonymous access is the vulnerability.
+      关键思路：本靶场不需要凭据。guest/匿名访问本身就是漏洞。
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## Tools for Network Assessment
+      ## 网络评估所需工具
 
-      ### Reconnaissance Tools
+      ### 侦察工具
 
-      **nmap - Network Scanning:**
+      **nmap —— 网络扫描：**
       ```bash
       # Basic service version scan
       nmap -sV -p 445,3389 <target>
@@ -87,12 +84,11 @@ hints:
       nmap -sV -O -p 445,3389 <target>
       ```
 
-      The `-sC` flag runs default NSE scripts, which can reveal
-      additional information about services.
+      `-sC` 参数会运行默认的 NSE 脚本，这些脚本可以揭示有关服务的额外信息。
 
-      ### SMB Enumeration Tools
+      ### SMB 枚举工具
 
-      **smbclient - Anonymous/Guest Access:**
+      **smbclient —— 匿名/guest 访问：**
       ```bash
       # List shares without credentials (null session)
       smbclient -L //<target> -N
@@ -104,20 +100,20 @@ hints:
       smbclient //<target>/<share> -N
       ```
 
-      Key flags for anonymous access:
-      | Flag | Purpose |
+      匿名访问的关键参数：
+      | 参数 | 用途 |
       |------|---------|
-      | `-N` | No password (suppress prompt) |
-      | `-U guest` | Connect as guest user |
-      | `-U ""` | Connect with empty username |
+      | `-N` | 不使用密码（抑制提示） |
+      | `-U guest` | 以 guest 用户身份连接 |
+      | `-U ""` | 以空用户名连接 |
 
-      **enum4linux - Comprehensive Enumeration:**
+      **enum4linux —— 综合枚举：**
       ```bash
       sudo apt install enum4linux
       enum4linux -a <target>
       ```
 
-      **smbmap - Share Permission Mapping:**
+      **smbmap —— 共享权限映射：**
       ```bash
       sudo apt install smbmap
 
@@ -126,29 +122,29 @@ hints:
       smbmap -H <target> -u guest -p ""
       ```
 
-      **crackmapexec - Quick Assessment:**
+      **crackmapexec —— 快速评估：**
       ```bash
       # Check for null session / guest access
       crackmapexec smb <target> -u "" -p ""
       crackmapexec smb <target> -u guest -p ""
       ```
 
-      ### Key Insight
+      ### 关键思路
 
-      For this lab, focus on **anonymous/guest** access methods.
-      The `-N` flag with smbclient is your primary tool.
+      在本靶场中，请重点关注**匿名/guest** 访问方法。
+      smbclient 的 `-N` 参数是你的首选工具。
 
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Practical Network Assessment Examples
+      ## 网络评估实战示例
 
-      ### Step 1: Service Discovery
+      ### 第 1 步：服务发现
       ```bash
       nmap -sV -sC -p 445,3389 <target>
       ```
 
-      Expected output:
+      预期输出：
       ```
       PORT     STATE SERVICE       VERSION
       445/tcp  open  netbios-ssn   Samba smbd 4.x
@@ -159,15 +155,15 @@ hints:
       |   Message signing enabled but not required
       ```
 
-      The NSE scripts may reveal SMB security configuration details.
+      NSE 脚本可能会揭示 SMB 的安全配置细节。
 
-      ### Step 2: Anonymous Share Enumeration
+      ### 第 2 步：匿名共享枚举
       ```bash
       # Try null session share listing
       smbclient -L //<target> -N
       ```
 
-      Expected output:
+      预期输出：
       ```
       Sharename       Type      Comment
       ---------       ----      -------
@@ -175,14 +171,14 @@ hints:
       IPC$            IPC       IPC Service
       ```
 
-      The `public` share is visible without credentials.
+      `public` 共享无需凭据即可见。
 
-      ### Step 3: Check Share Permissions
+      ### 第 3 步：检查共享权限
       ```bash
       smbmap -H <target> -u guest -p ""
       ```
 
-      Expected output:
+      预期输出：
       ```
       [+] Guest session      IP: <target>:445   Name: <target>
       Disk        Permissions     Comment
@@ -191,36 +187,34 @@ hints:
       IPC$        NO ACCESS       IPC Service
       ```
 
-      ### Step 4: Retrieve the Flag via HTTP
+      ### 第 4 步：通过 HTTP 取得 Flag
 
-      The target also runs an HTTP service. Use curl to retrieve the flag:
+      目标还运行着一个 HTTP 服务。使用 curl 取得 Flag：
       ```bash
       curl http://<target>/flag.txt
       ```
 
-      ### Key Insight
+      ### 关键思路
 
-      Guest access on SMB is a significant misconfiguration, and the
-      HTTP service exposes sensitive files without authentication.
-      Always check all services for unauthenticated access.
+      SMB 上的 guest 访问是严重的安全配置缺陷，而 HTTP 服务在未经认证的情况下暴露敏感文件。务必检查所有服务是否存在未认证访问。
 
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step Network Assessment Workflow
+      ## 网络评估分步工作流程
 
-      ### Phase 1: Reconnaissance
+      ### 阶段 1：侦察
       ```bash
       # Full port scan with service detection
       nmap -sV -sC -p 445,3389 <target>
       ```
 
-      Document:
-      - Open ports and services
-      - Service versions
-      - Any information from NSE scripts
+      记录：
+      - 开放的端口与服务
+      - 服务版本
+      - NSE 脚本给出的任何信息
 
-      ### Phase 2: SMB Enumeration
+      ### 阶段 2：SMB 枚举
       ```bash
       # Null session share listing
       smbclient -L //<target> -N
@@ -236,57 +230,55 @@ hints:
       enum4linux -a <target>
       ```
 
-      Document:
-      - Available shares and their permissions
-      - Whether guest/anonymous access is enabled
-      - User accounts discovered (if any)
+      记录：
+      - 可用的共享及其权限
+      - 是否启用了 guest/匿名访问
+      - 发现的用户账户（如有）
 
-      ### Phase 3: Vulnerability Identification
+      ### 阶段 3：识别漏洞
 
-      The key vulnerability here is **guest access on SMB shares**.
-      This allows unauthenticated users to read files from the `public` share.
+      这里的核心漏洞是 **SMB 共享上的 guest 访问**。它使未认证用户能够从 `public` 共享读取文件。
 
-      ### Phase 4: Exploitation - Flag Retrieval via HTTP
+      ### 阶段 4：利用 —— 通过 HTTP 取得 Flag
 
-      The target runs an HTTP service that exposes the flag:
+      目标运行着一个暴露 Flag 的 HTTP 服务：
       ```bash
       # Retrieve the flag directly via HTTP
       curl http://<target>/flag.txt
       ```
 
-      ### Phase 5: RDP Assessment (Optional)
+      ### 阶段 5：RDP 评估（可选）
       ```bash
       # Check if RDP allows connections without credentials
       crackmapexec rdp <target> -u "" -p ""
       crackmapexec rdp <target> -u guest -p ""
       ```
 
-      RDP typically requires valid credentials, unlike the misconfigured
-      SMB share.
+      与配置不当的 SMB 共享不同，RDP 通常需要有效凭据。
 
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands to Solve This Lab
+      ## 解出本靶场的准确命令
 
-      ### 1. Scan the Target
+      ### 1. 扫描目标
       ```bash
       nmap -sV -sC -p 445,3389 <target>
       ```
 
-      ### 2. List SMB Shares (No Credentials Needed)
+      ### 2. 列出 SMB 共享（无需凭据）
       ```bash
       smbclient -L //<target> -N
       ```
 
-      You should see a share named `public`.
+      你应该能看到一个名为 `public` 的共享。
 
-      ### 3. Retrieve the Flag via HTTP
+      ### 3. 通过 HTTP 取得 Flag
       ```bash
       curl http://<target>/flag.txt
       ```
 
-      ### Alternative: One-Liner with wget
+      ### 备选方案：用 wget 的一行命令
       ```bash
       wget -qO- http://<target>/flag.txt
       ```
@@ -294,9 +286,9 @@ hints:
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整解法逐步讲解
 
-      ### Full Command Sequence
+      ### 完整命令序列
 
       ```bash
       # Step 1: Service discovery
@@ -324,31 +316,24 @@ hints:
       # Output: OCR{...}
       ```
 
-      ### Assessment Summary
+      ### 评估小结
 
-      | Phase | Finding | Severity |
+      | 阶段 | 发现 | 严重程度 |
       |-------|---------|----------|
-      | Recon | SMB (445) and RDP (3389) running | Info |
-      | Enum | Guest access enabled on SMB | High |
-      | Enum | "public" share readable by anyone | Critical |
-      | Exploit | Flag file accessible without auth | Critical |
+      | 侦察 | SMB（445）与 RDP（3389）正在运行 | 信息 |
+      | 枚举 | SMB 上启用了 guest 访问 | 高 |
+      | 枚举 | "public" 共享可被任何人读取 | 严重 |
+      | 利用 | Flag 文件可在未认证情况下访问 | 严重 |
 
-      ### Key Takeaways
+      ### 关键要点
 
-      - **No credentials were needed** for this lab - guest access was the
-        vulnerability
-      - The `-N` flag in smbclient suppresses the password prompt and
-        connects without authentication
-      - Guest-accessible SMB shares are a **critical misconfiguration**
-        in enterprise environments
-      - In a real assessment, you would document this as a finding:
-        "SMB share 'public' allows unauthenticated read access, exposing
-        sensitive files to any network user"
-      - Network assessments follow a structured methodology: recon,
-        enumeration, vulnerability identification, exploitation
-      - Always check for anonymous/guest access before attempting
-        credential attacks - the easiest path is often the right one
-      - Submit the flag value in the format `OCR{...}`
+      - 本靶场**无需任何凭据**——guest 访问本身就是漏洞
+      - smbclient 的 `-N` 参数会抑制密码提示，并在不进行认证的情况下连接
+      - 在企业环境中，guest 可访问的 SMB 共享是**严重的安全配置缺陷**
+      - 在真实评估中，你会把它记为一项发现："SMB 共享 'public' 允许未认证的读取访问，将敏感文件暴露给任何网络用户"
+      - 网络评估遵循结构化方法论：侦察、枚举、漏洞识别、利用
+      - 在尝试凭据攻击之前，务必先检查匿名/guest 访问——最简单的路径往往就是正确的路径
+      - 请按 `OCR{...}` 的格式提交 Flag 值
 
 workbook: "wiki/range/winpt/CH09_Assessment/01_Windows_Network_Assessment/"
 

@@ -28,61 +28,56 @@ hints:
   - id: 1
     unlock_after_minutes: 0
     text: |
-      ## Understanding CrackMapExec and Credential Automation
+      ## 理解 CrackMapExec 与凭据自动化
 
-      **CrackMapExec (CME)** is a post-exploitation tool designed to automate
-      security assessments of large Active Directory networks. It is one of the
-      most powerful tools for **credential testing at scale**.
+      **CrackMapExec（CME）** 是一款后渗透工具，用于自动化评估大型 Active Directory 网络的安全性。它是**规模化凭据测试**中最强大的工具之一。
 
-      ### Why Automation Matters
+      ### 为什么自动化很重要
 
-      In previous labs, you tested credentials manually against one target at
-      a time. In real enterprise networks, there may be hundreds or thousands
-      of hosts. Manual testing is:
-      - **Slow** - testing one host at a time
-      - **Error-prone** - easy to miss hosts
-      - **Inconsistent** - different tools for different protocols
+      在之前的关卡中，你每次只针对一个目标手工测试凭据。在真实企业网络中，可能有数百甚至数千台主机。手工测试存在以下问题：
+      - **缓慢** —— 一次只能测试一台主机
+      - **容易出错** —— 很容易遗漏主机
+      - **不一致** —— 不同协议要用不同工具
 
-      CME solves all of these by automating credential testing across:
-      - **Multiple protocols** (SMB, SSH, RDP, WinRM, LDAP, MSSQL)
-      - **Multiple targets** simultaneously
-      - **Multiple credentials** (username/password lists)
+      CME 通过自动化以下范围内的凭据测试来解决这些问题：
+      - **多种协议**（SMB、SSH、RDP、WinRM、LDAP、MSSQL）
+      - **多个目标**同时进行
+      - **多组凭据**（用户名/密码列表）
 
-      ### This Lab's Setup - Three Separate Targets
+      ### 本靶场的设置 —— 三台独立目标
 
-      This lab has **three independent target machines**:
+      本靶场有**三台独立的目标机器**：
 
-      | Target | Service | Port | Flag Location |
+      | 目标 | 服务 | 端口 | Flag 位置 |
       |--------|---------|------|---------------|
       | `<target1>` | SMB | 445 | `/tmp/private/flag.txt` |
       | `<target2>` | RDP | 3389 | `/home/admin/flag.txt` |
       | `<target3>` | SSH | 22 | `/home/admin/flag.txt` |
 
-      All three targets use the same credentials: `admin:password123`
+      三台目标都使用同一组凭据：`admin:password123`
 
-      ### Your Goal
+      ### 你的目标
 
-      Use CrackMapExec to efficiently test credentials across all three
-      targets and protocols, then retrieve the flag from target3 via SSH.
+      使用 CrackMapExec 高效地在全部三个目标和协议上测试凭据，然后通过 SSH 从 target3 获取 Flag。
 
   - id: 2
     unlock_after_minutes: 5
     text: |
-      ## CrackMapExec (CME) - Tool Deep Dive
+      ## CrackMapExec（CME）—— 工具深入解析
 
-      ### Installation
+      ### 安装
       ```bash
       sudo apt install crackmapexec
       ```
 
-      ### Basic Syntax
+      ### 基本语法
       ```bash
       crackmapexec <protocol> <target(s)> -u <user> -p <password> [options]
       ```
 
-      ### Supported Protocols
+      ### 支持的协议
 
-      | Protocol | Port | Command |
+      | 协议 | 端口 | 命令 |
       |----------|------|---------|
       | SMB | 445 | `crackmapexec smb` |
       | SSH | 22 | `crackmapexec ssh` |
@@ -91,9 +86,9 @@ hints:
       | LDAP | 389 | `crackmapexec ldap` |
       | MSSQL | 1433 | `crackmapexec mssql` |
 
-      ### Target Specification
+      ### 目标指定方式
 
-      CME accepts targets in multiple formats:
+      CME 接受多种格式的目标：
       ```bash
       # Single IP
       crackmapexec smb <target_ip>
@@ -108,30 +103,30 @@ hints:
       crackmapexec smb targets.txt
       ```
 
-      ### Key CME Options
+      ### CME 关键选项
 
-      | Option | Purpose |
+      | 选项 | 用途 |
       |--------|---------|
-      | `-u <user>` | Username |
-      | `-p <pass>` | Password |
-      | `-x <cmd>` | Execute command (requires admin) |
-      | `--shares` | List SMB shares |
-      | `--users` | Enumerate users |
-      | `--pass-pol` | Get password policy |
-      | `-M <module>` | Run a CME module |
+      | `-u <user>` | 用户名 |
+      | `-p <pass>` | 密码 |
+      | `-x <cmd>` | 执行命令（需要管理员权限） |
+      | `--shares` | 列出 SMB 共享 |
+      | `--users` | 枚举用户 |
+      | `--pass-pol` | 获取密码策略 |
+      | `-M <module>` | 运行 CME 模块 |
 
-      ### Output Indicators
+      ### 输出标识
 
-      - `[+]` - Successful authentication
-      - `[-]` - Failed authentication
-      - `[*]` - Informational message
+      - `[+]` —— 认证成功
+      - `[-]` —— 认证失败
+      - `[*]` —— 提示信息
 
   - id: 3
     unlock_after_minutes: 10
     text: |
-      ## Practical CME Examples for Multi-Target Testing
+      ## 面向多目标测试的 CME 实战示例
 
-      ### Step 1: Scan All Targets
+      ### 第 1 步：扫描全部目标
       ```bash
       # Scan target1 (SMB)
       nmap -sV -p 445 <target1>
@@ -143,41 +138,41 @@ hints:
       nmap -sV -p 22 <target3>
       ```
 
-      ### Step 2: Test SMB Credentials Across All Targets
+      ### 第 2 步：在全部目标上测试 SMB 凭据
       ```bash
       # Test SMB on all three targets at once
       crackmapexec smb <target1> <target2> <target3> -u admin -p password123
       ```
 
-      Expected output:
+      预期输出：
       ```
       SMB  <target1>  445  TARGET1  [+] admin:password123
       SMB  <target2>  445  TARGET2  [-] admin:password123
       SMB  <target3>  445  TARGET3  [-] admin:password123
       ```
 
-      Only target1 has SMB running, so only it shows `[+]`.
+      只有 target1 上运行着 SMB，所以只有它显示 `[+]`。
 
-      ### Step 3: Test SSH Credentials
+      ### 第 3 步：测试 SSH 凭据
       ```bash
       crackmapexec ssh <target1> <target2> <target3> -u admin -p password123
       ```
 
-      Expected: Only target3 shows `[+]` (SSH on port 22).
+      预期：只有 target3 显示 `[+]`（端口 22 上的 SSH）。
 
-      ### Step 4: Test RDP Credentials
+      ### 第 4 步：测试 RDP 凭据
       ```bash
       crackmapexec rdp <target1> <target2> <target3> -u admin -p password123
       ```
 
-      Expected: Only target2 shows `[+]` (RDP on port 3389).
+      预期：只有 target2 显示 `[+]`（端口 3389 上的 RDP）。
 
-      ### Step 5: Enumerate SMB Shares on Target1
+      ### 第 5 步：枚举 target1 上的 SMB 共享
       ```bash
       crackmapexec smb <target1> -u admin -p password123 --shares
       ```
 
-      Expected output:
+      预期输出：
       ```
       SMB  <target1>  445  TARGET1  [+] admin:password123
       SMB  <target1>  445  TARGET1  [+] Enumerated shares
@@ -188,22 +183,22 @@ hints:
   - id: 4
     unlock_after_minutes: 15
     text: |
-      ## Step-by-Step CME Automation Workflow
+      ## CME 自动化分步工作流程
 
-      ### Phase 1: Reconnaissance
+      ### 阶段 1：侦察
       ```bash
       # Scan all three targets for all relevant ports
       nmap -sV -p 22,445,3389 <target1> <target2> <target3>
       ```
 
-      Map which services run on which targets:
-      - target1: SMB (445)
-      - target2: RDP (3389)
-      - target3: SSH (22)
+      梳理哪些服务运行在哪些目标上：
+      - target1：SMB（445）
+      - target2：RDP（3389）
+      - target3：SSH（22）
 
-      ### Phase 2: Automated Credential Testing with CME
+      ### 阶段 2：使用 CME 自动化测试凭据
 
-      Test the credentials against each protocol:
+      针对每种协议测试凭据：
       ```bash
       # Test SMB on target1
       crackmapexec smb <target1> -u admin -p password123
@@ -215,9 +210,9 @@ hints:
       crackmapexec ssh <target3> -u admin -p password123
       ```
 
-      All three should show `[+]` indicating successful authentication.
+      三者都应显示 `[+]`，表示认证成功。
 
-      ### Phase 3: SMB Share Enumeration (Target1)
+      ### 阶段 3：枚举 SMB 共享（target1）
       ```bash
       # List shares
       crackmapexec smb <target1> -u admin -p password123 --shares
@@ -225,9 +220,9 @@ hints:
       # You should see a "private" share
       ```
 
-      ### Phase 4: Flag Retrieval from Target3 (SSH)
+      ### 阶段 4：从 target3 获取 Flag（SSH）
 
-      The flag is on target3, accessible via SSH:
+      Flag 位于 target3 上，可通过 SSH 访问：
       ```bash
       # Connect via SSH
       ssh admin@<target3>
@@ -235,7 +230,7 @@ hints:
       cat /home/admin/flag.txt
       ```
 
-      ### Phase 5: Command Execution via CME (Alternative)
+      ### 阶段 5：通过 CME 执行命令（备选）
       ```bash
       # Execute commands on target3 via SSH
       crackmapexec ssh <target3> -u admin -p password123 -x "cat /home/admin/flag.txt"
@@ -244,53 +239,53 @@ hints:
   - id: 5
     unlock_after_minutes: 20
     text: |
-      ## Exact Commands to Solve This Lab
+      ## 解出本靶场的准确命令
 
-      ### 1. Scan All Targets
+      ### 1. 扫描全部目标
       ```bash
       nmap -sV -p 22,445,3389 <target1> <target2> <target3>
       ```
 
-      ### 2. Test Credentials with CME
+      ### 2. 用 CME 测试凭据
       ```bash
       crackmapexec smb <target1> -u admin -p password123
       crackmapexec rdp <target2> -u admin -p password123
       crackmapexec ssh <target3> -u admin -p password123
       ```
 
-      ### 3. Enumerate SMB Shares on Target1
+      ### 3. 枚举 target1 上的 SMB 共享
       ```bash
       crackmapexec smb <target1> -u admin -p password123 --shares
       ```
 
-      ### 4. Connect via SSH to Target3 and Read the Flag
+      ### 4. 通过 SSH 连接 target3 并读取 Flag
       ```bash
       ssh admin@<target3>
       # Password: password123
       cat /home/admin/flag.txt
       ```
 
-      ### Alternative: CME Command Execution
+      ### 备选方案：CME 执行命令
       ```bash
       # Read flag from target3 via CME
       crackmapexec ssh <target3> -u admin -p password123 \
         -x "cat /home/admin/flag.txt"
       ```
 
-      ### Alternative: SSH One-Liner
+      ### 备选方案：SSH 单行命令
       ```bash
       ssh admin@<target3>
       # Password: password123
       cat /home/admin/flag.txt
       ```
 
-      ### Alternative: RDP to Target2
+      ### 备选方案：用 RDP 连接 target2
       ```bash
       xfreerdp /v:<target2> /u:admin /p:password123 /cert:ignore
       # In terminal: cat /home/admin/flag.txt
       ```
 
-      ### Using a Targets File
+      ### 使用目标文件
       ```bash
       # Create a targets file
       echo -e "<target1>\n<target2>\n<target3>" > targets.txt
@@ -300,14 +295,14 @@ hints:
       crackmapexec ssh targets.txt -u admin -p password123
       ```
 
-      The **primary flag** to submit is from target3 via SSH.
+      要提交的**主 Flag** 来自通过 SSH 访问的 target3。
 
   - id: 6
     unlock_after_minutes: 25
     text: |
-      ## Complete Solution Walkthrough
+      ## 完整解法逐步讲解
 
-      ### Full Command Sequence
+      ### 完整命令序列
 
       ```bash
       # Step 1: Scan all targets
@@ -340,35 +335,32 @@ hints:
       # Output: OCR{...}
       ```
 
-      ### Multi-Target Summary
+      ### 多目标小结
 
-      | Target | Service | Port | Credential Test | Flag Location |
+      | 目标 | 服务 | 端口 | 凭据测试 | Flag 位置 |
       |--------|---------|------|-----------------|---------------|
       | `<target1>` | SMB | 445 | `[+] admin:password123` | `/tmp/private/flag.txt` |
       | `<target2>` | RDP | 3389 | `[+] admin:password123` | `/home/admin/flag.txt` |
       | `<target3>` | SSH | 22 | `[+] admin:password123` | `/home/admin/flag.txt` |
 
-      ### CME vs Manual Testing Comparison
+      ### CME 与手工测试对比
 
-      | Aspect | Manual | CME Automated |
+      | 方面 | 手工 | CME 自动化 |
       |--------|--------|---------------|
-      | Speed | Slow (one at a time) | Fast (parallel) |
-      | Consistency | Varies by tool | Same syntax for all |
-      | Scalability | Impractical at scale | Handles hundreds of hosts |
-      | Documentation | Manual notes | Structured output |
+      | 速度 | 慢（一次一台） | 快（并行） |
+      | 一致性 | 因工具而异 | 全部使用同一套语法 |
+      | 可扩展性 | 规模化时不切实际 | 可处理数百台主机 |
+      | 记录方式 | 手工笔记 | 结构化输出 |
 
-      ### Key Takeaways
+      ### 关键要点
 
-      - CrackMapExec automates credential testing across multiple protocols
-        and targets with a consistent interface
-      - The same credentials `admin:password123` worked on all three targets
-        running different services (SMB, RDP, SSH)
-      - CME's `--shares` flag quickly enumerates accessible SMB shares
-      - CME's `-x` flag enables remote command execution
-      - In real assessments, CME can test thousands of hosts in minutes,
-        making it essential for enterprise-scale credential reuse testing
-      - The flag from target3 via SSH is the primary submission
-      - Submit the flag value in the format `OCR{...}`
+      - CrackMapExec 以一致的接口自动化跨多种协议和多个目标的凭据测试
+      - 同一组凭据 `admin:password123` 在运行不同服务（SMB、RDP、SSH）的全部三台目标上都有效
+      - CME 的 `--shares` 参数能快速枚举可访问的 SMB 共享
+      - CME 的 `-x` 参数可以远程执行命令
+      - 在真实评估中，CME 能在几分钟内测试数千台主机，使其成为企业级凭据重用测试的必备工具
+      - 通过 SSH 从 target3 取得的 Flag 是主要提交项
+      - 请按 `OCR{...}` 的格式提交 Flag 值
 
 credentials:
   - username: "admin"
